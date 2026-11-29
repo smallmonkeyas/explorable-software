@@ -1,0 +1,189 @@
+{
+  "schema_version": "genesis.coverage-registry.v1",
+  "generated_from": "Project Genesis selected protocol samples",
+  "scope": {
+    "kind": "selected_samples_not_whole_project",
+    "denominator": null,
+    "engineering_coverage_percentage": null,
+    "world_coverage_percentage": null,
+    "personal_coverage_percentage": null,
+    "reason": "未建立全 CTP 知识分母，禁止用文件数、函数数或源码行数冒充掌握度。"
+  },
+  "ontology_baseline": {
+    "repository": "D:/prj/item/ontology",
+    "branch": "feature/ctp-agent-linkage-analysis",
+    "commit": "e6e6f7d434aa9e60a5c9f5f6fbffd2d47e5fffac",
+    "repository_dirty": true,
+    "files": [
+      {"path": "ctp/yaml/m1-object-model.yaml", "sha256": "00141e05f5a79f0fca8d058f5f89e2c2c83ac2ecfdcefa4b16e02d9c22345853", "worktree_status": ""},
+      {"path": "ctp/yaml/m2-behavior-model.yaml", "sha256": "4e6ddeb64ec9093146290aecb9f77b593099c5a74c9155e764d403ccf0cd812a", "worktree_status": ""},
+      {"path": "ctp/yaml/m4-scenario-model.yaml", "sha256": "37d02d91dd1ffa87b0582ea3a1a0b62ce43c4691bc5f694d21f41b22a027d195", "worktree_status": ""},
+      {"path": "ctp/yaml/me-event-model.yaml", "sha256": "2383cb23e824b7eadc7fa3ce3f54368bfeca28406b5bf81bd005fd4bda0ff8f1", "worktree_status": ""}
+    ],
+    "protocol_indexing_limitation": "现有稳定 ID 覆盖 Transport、Session、Main/Input 等聚合，但没有 CCtpMsgOutBuffer、CCtpMsgInBuffer、Proxy 帧或应用分片的独立 ID；GEN-K-* 是本项目本地知识 ID，不冒充 Ontology ID。"
+  },
+  "entries": [
+    {
+      "id": "GEN-K-PROTO-LAYOUT-001",
+      "title": "Proxy 与 CTP 数据头的当前 MSVC 字节布局",
+      "categories": ["protocol", "dataflow", "runtime_evidence"],
+      "engineering_area": "ctp_common/protocol/ctp",
+      "ontology_refs": ["OBJ-CT-CTP-TRANSPORT"],
+      "source_refs": [{"repository": "ctp_common", "branch": "develop", "commit": "15bad086dc3d73735c219876c8fa1037967846ac", "path": "protocol/ctp/protocol.h", "lines": "137-149", "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5", "worktree_status": ""}],
+      "knowledge_evidence": [{"type": "real_component_execution", "status": "passed", "result": "experiments/protocol/results/client_protocol_result.json#layout_constants", "scope": "MSVC 19.44 x64 Debug little-endian"}],
+      "verified_conclusions": ["ProxyProtolHeader=4 字节", "CtpDataHeader=19 字节", "当前 CTP_VERSION=2.2"],
+      "unknowns": ["其他编译器、ABI、端序和上线对端部署的字节兼容性未实测。"],
+      "conflicts": [],
+      "next_verification": "在目标 Linux GCC 构建与实际上线对端重复布局及字节测试。",
+      "engineering_coverage": {"state": "verified_within_scope"},
+      "world_implementation_coverage": {"state": "observable", "observable": true, "executable": true, "experimentable": false, "modifiable": false, "observation": "observations/protocol_world.json"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "GEN-K-CLIENT-BUFFER-001",
+      "title": "客户端封包、Proxy 头添加/移除与输入缓冲职责",
+      "categories": ["protocol", "architecture", "exception", "runtime_evidence"],
+      "engineering_area": "ctp_sdk_core/framework",
+      "ontology_refs": [],
+      "ontology_gap": "没有独立的封包/缓冲对象 ID，仅在后续候选流程中考虑新增，不自动改本体。",
+      "source_refs": [
+        {"repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpMsgOutBuffer.cpp", "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246", "worktree_status": ""},
+        {"repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpMsgInBuffer.cpp", "sha256": "591c86cb6b779fa65e1ffb8688b7fb095cd70e41a03aeebcc826383442d390d0", "worktree_status": ""}
+      ],
+      "knowledge_evidence": [{"type": "real_component_execution", "status": "passed", "result": "experiments/protocol/results/client_protocol_result.json#normal_message_and_actual_bytes", "scope": "直接编译真实源文件；日志为无操作替身"}],
+      "verified_conclusions": ["真实 CTP 头和 Payload 字节符合当前结构体布局", "重复 AddProxyHeader 被拒绝", "RemoveProxyHeader 恢复 CTP 视图", "零长度输入缓冲可分配但 body 视图为空", "非零长度空 Payload 输入被零初始化"],
+      "unknowns": ["零长度包在 CCtpProxyChannel 中的接受/拒绝策略未执行。", "真实日志与完整 Channel 行为未验证。"],
+      "conflicts": [],
+      "next_verification": "在真实 Qt/Channel 测试中覆盖零长度策略和异常输入。",
+      "engineering_coverage": {"state": "verified_component_scope_with_open_channel_questions"},
+      "world_implementation_coverage": {"state": "observable_and_experimentable", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "entity_ids": ["ctp.component.client-protocol", "ctp.proxy-frame.client-normal"]},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "GEN-K-TCP-RECV-001",
+      "title": "TCP 任意输入块与 exact-size Recv 适配边界",
+      "categories": ["protocol", "thread", "dataflow", "runtime_evidence"],
+      "engineering_area": "ctp_sdk_core/framework/os_depends/win",
+      "ontology_refs": ["OBJ-CT-CTP-TRANSPORT"],
+      "source_refs": [{"repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/os_depends/win/TCPSocket.cpp", "sha256": "4cc71455910eac286fae5f1aa454a3a8ba5db84008c38e4737bb4ff9717f3ba6", "worktree_status": ""}],
+      "knowledge_evidence": [{"type": "real_component_execution", "status": "passed", "result": "experiments/protocol/results/client_protocol_result.json#tcp_header_body_splits_and_consecutive_frames", "scope": "真实本地 loopback TCP；适配器按 Proxy 头和 Body 的声明长度调用真实 Recv"}],
+      "verified_conclusions": ["2/5/7/1/39 字节发送块可重组为两个连续 Proxy 帧", "采集到真实 sender/receiver Windows TID", "TCP 发送块不是 CTP 应用分片"],
+      "unknowns": ["未执行 CCtpProxyChannel 或服务端 CCtpTransport 的流解析。", "未证明业务消息重组或交付。"],
+      "conflicts": [],
+      "next_verification": "执行 CCtpTransport 的真实 Qt 测试，采集增量缓冲状态和业务交付证据。",
+      "engineering_coverage": {"state": "verified_adapter_orchestration_not_full_parser"},
+      "world_implementation_coverage": {"state": "observable_and_experimentable", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "observations/protocol_world.json"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "GEN-K-PROTO-FRAGMENT-001",
+      "title": "服务端真实应用分片边界及受控演进",
+      "categories": ["protocol", "dataflow", "exception", "runtime_evidence"],
+      "engineering_area": "ctp_agent/main_service/framework",
+      "ontology_refs": ["OBJ-CT-CTP-TRANSPORT", "OBJ-CT-CLIENT-SESSION"],
+      "ontology_gap": "没有应用分片独立实体 ID。",
+      "source_refs": [{"repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/framework/CCtpMsgOutBuffer.cpp", "sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865", "worktree_status": ""}],
+      "knowledge_evidence": [
+        {"type": "real_component_execution", "status": "passed", "result": "experiments/protocol/results/server_fragmentation_result.json", "scope": "当前真实源文件；QObject/类型注册/日志仅为依赖替身"},
+        {"type": "real_component_execution", "status": "passed", "result": "experiments/evolution/results/evolution_report.json", "scope": "65535→65534 仅发生于隔离副本；不是当前真实 CTP"}
+      ],
+      "verified_conclusions": ["首片 Payload 容量 65516", "65517 字节产生第二片 1 字节", "200000 字节产生 4 片", "单消息 MAX_MSG_SIZE=65512 与首片容量是不同约束", "独立副本常量变更导致 65516 字节输入从 1 片变为 2 片"],
+      "unknowns": ["分片的协议归属和真实消费者尚待确认；通用服务端接收路径没有已验证的 serial 重组或完整业务交付证据。"],
+      "conflicts": [],
+      "next_verification": "先确认分片协议设计责任和真实消费者，再把真实分片输入交给对应 Transport/Session/业务路径并采集显式交付事件。",
+      "engineering_coverage": {"state": "verified_fragmentation_only"},
+      "world_implementation_coverage": {"state": "observable_experimentable_and_isolated_modifiable", "observable": true, "executable": true, "experimentable": true, "modifiable": true, "modification_scope": "isolated_copy_only", "observation": "observations/protocol_world.json", "world_versions": ["experiments/evolution/results/world_v1.json", "experiments/evolution/results/world_v2.json"]},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "GEN-K-TRANSPORT-PARSER-001",
+      "title": "服务端 CCtpTransport 增量解析状态机",
+      "categories": ["protocol", "architecture", "thread", "lifecycle", "exception"],
+      "engineering_area": "ctp_agent/main_service/framework",
+      "ontology_refs": ["OBJ-CT-CTP-TRANSPORT", "EVT-CT-TRANSPORT-CONNECTED"],
+      "source_refs": [
+        {"repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/framework/CCtpTransport.cpp", "sha256": "f02c051f863ffca430430a215cd4c0cdc8ccce8445590429b95a60a1a350acb2", "worktree_status": ""},
+        {"repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/framework/CCtpTransport.h", "sha256": "150dd482c5cc3577fc9d427f16390c87e677d967f8601ded10c5d42b5d298670", "worktree_status": ""}
+      ],
+      "knowledge_evidence": [{"type": "static_source_analysis", "status": "identified_not_executed", "scope": "m_recvBuffer、WAITING_HEADER/WAITING_BODY/MESSAGE_COMPLETE；ProcessDataHeader 仍有 TODO，ProcessMessageBody 偏占位"}],
+      "verified_conclusions": [],
+      "unknowns": ["真实 Qt 信号交付、异常输入策略、完整缓冲等待与后续业务交付均未运行验证。"],
+      "conflicts": [],
+      "next_verification": "使用真实 Qt 或现有 Qt 测试构建执行 HandlePacket；不得用空 QObject 替身伪造信号通过。",
+      "engineering_coverage": {"state": "statically_identified_runtime_unverified"},
+      "world_implementation_coverage": {"state": "knowledge_fog", "observable": false, "executable": false, "experimentable": false, "modifiable": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "GEN-K-BUSINESS-REASSEMBLY-001",
+      "title": "应用分片到业务消息的重组与交付边界",
+      "categories": ["business", "protocol", "dataflow", "lifecycle", "runtime_evidence"],
+      "engineering_area": "ctp_agent/main_service/framework",
+      "ontology_refs": ["BHV-CT-ROUTE-BUSINESS-DATA", "OBJ-CT-CLIENT-SESSION"],
+      "source_refs": [
+        {"repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/framework/CCtpTransport.cpp", "sha256": "f02c051f863ffca430430a215cd4c0cdc8ccce8445590429b95a60a1a350acb2", "worktree_status": ""},
+        {"repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/framework/CCtpProxyChannel.cpp", "sha256": "efc538752906018b87577c1a283385223b100ba9dce9ed3ba1f0333895e999de", "worktree_status": ""}
+      ],
+      "knowledge_evidence": [
+        {"type": "test_adapter_assertion", "status": "adapter_only", "result": "experiments/protocol/results/server_fragmentation_result.json#large_message_binary_evidence", "scope": "证明真实分片字节能被测试适配器还原，不是真实业务重组"},
+        {"type": "static_source_search", "status": "not_found_in_explicit_scope_not_runtime_verified", "scope": "ctp_server/ctp_agent/src/services/main_service 下 *.cpp/*.h 的 serial/Serial/fragment/Fragment/reassembl/Reassembl 检索，并回核 CCtpTransport/CCtpMsgInBuffer/CCtpProxyChannel；serial 生产命中仅在 CCtpMsgOutBuffer.cpp:146,162,173-176。不是全系统不存在的证明。"}
+      ],
+      "verified_conclusions": ["测试适配器重组结果与原输入 SHA-256 相同；该结论严格限于适配器。", "限定静态检索范围内未发现按 serial 聚合分片的通用重组表；通用 CCtpTransport 更接近按 Proxy 帧边界交付。该结论不证明其他专用消费者或全系统不存在重组。"],
+      "unknowns": ["分片重组的协议设计责任、真实消费者、serial 关联、长度上限、超时/断连清理、背压和最终业务交付语义。", "其他服务、业务模块或未核查目录是否存在专用重组实现。"],
+      "conflicts": [{"id": "GEN-CONFLICT-PROXY-VS-BUSINESS", "description": "Proxy 帧完整不等于业务消息重组完成；禁止静默合并两个状态，也不能把静态未发现写成运行失败。"}],
+      "next_verification": "先由协议负责人确认重组责任和真实消费者，再针对该路径验证 serial 关联、完整性、异常清理和背压，并为原消息、分片和交付消息建立显式因果 ID。",
+      "engineering_coverage": {"state": "adapter_verified_generic_reassembly_not_found_in_static_scope_runtime_unverified"},
+      "world_implementation_coverage": {"state": "knowledge_fog", "observable": false, "executable": false, "experimentable": false, "modifiable": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "GEN-K-SERVER-IN-BUFFER-001",
+      "title": "服务端 CCtpMsgInBuffer 对后续裸分片与短帧的静态风险",
+      "categories": ["protocol", "dataflow", "exception", "static_risk"],
+      "engineering_area": "ctp_agent/main_service/framework",
+      "ontology_refs": ["OBJ-CT-CTP-TRANSPORT"],
+      "ontology_gap": "现有 Ontology 没有 CCtpMsgInBuffer 独立对象 ID；GEN-K-SERVER-IN-BUFFER-001 只是 Genesis 本地知识 ID。",
+      "source_refs": [{"repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/framework/CCtpMsgInBuffer.cpp", "sha256": "0fa253d975b80ad16e87f4c8fd3d42976cac3eb67b00eb72da6c5e3f6be59041", "worktree_status": ""}],
+      "knowledge_evidence": [{"type": "static_source_analysis", "status": "risk_identified_not_reproduced", "scope": "CCtpMsgInBuffer.cpp:59-72,138-188；未执行 ASan、畸形帧测试或真实 CCtpTransport/Qt 信号交付"}],
+      "verified_conclusions": ["GetProxyBodyBuffer 对非空 Proxy body 无条件设置 m_hasCtpHeader=true，并同时设置 proxy/CTP body ready。", "GetCtpBodySize 返回 CTP 头声明的 size，不是当前 Proxy 帧可访问的剩余字节数，且调用 GetCtpHeader 后未判空。", "后续裸分片若进入该通用路径，存在被误解释为带 CTP 头的静态风险；短帧存在空指针解引用风险。两者均未做运行复现。"],
+      "unknowns": ["真实输入是否会把后续裸分片或短帧交给该路径、实际消费者如何限制长度、风险是否可触发及其内存安全后果。"],
+      "conflicts": [{"id": "GEN-CONFLICT-CONTINUATION-HEADER", "description": "真实发送端后续片只有 Proxy 头，而通用接收缓冲对非空 Proxy body 标记 CTP 头就绪；这是待运行验证的协议责任冲突候选。"}],
+      "next_verification": "在适用真实 Qt/Transport 环境或独立真实 CCtpMsgInBuffer 测试中以首片、后续裸片、短帧和畸形长度复现，并启用 ASan；不得把静态风险写成已通过或已复现。",
+      "engineering_coverage": {"state": "static_risk_candidate_not_runtime_reproduced"},
+      "world_implementation_coverage": {"state": "knowledge_fog_static_risk_visible", "observable": false, "executable": false, "experimentable": false, "modifiable": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "GEN-K-INPUT-OWNER-001",
+      "title": "Input 行为在本体与源码间的 owner 冲突",
+      "categories": ["business", "architecture", "design_rationale"],
+      "engineering_area": "ctp_agent/input_module",
+      "ontology_refs": ["OBJ-CT-INPUT-CHANNEL", "OBJ-CT-RECORD-CHANNEL", "BHV-CT-RECEIVE-INPUT-EVENTS"],
+      "source_refs": [{"repository": "ontology", "branch": "feature/ctp-agent-linkage-analysis", "commit": "e6e6f7d434aa9e60a5c9f5f6fbffd2d47e5fffac", "path": "ctp/yaml/m2-behavior-model.yaml", "sha256": "4e6ddeb64ec9093146290aecb9f77b593099c5a74c9155e764d403ccf0cd812a", "worktree_status": ""}],
+      "knowledge_evidence": [{"type": "ontology_and_static_source_comparison", "status": "conflicted", "scope": "BHV-CT-RECEIVE-INPUT-EVENTS ownerEntity 写为 OBJ-CT-RECORD-CHANNEL，但步骤、input-ref 和通道目录指向 Input"}],
+      "verified_conclusions": ["存在可复现的 owner 指向冲突。"],
+      "unknowns": ["应由本体负责人确认的目标模型和迁移方式。"],
+      "conflicts": [{"id": "GEN-CONFLICT-INPUT-OWNER", "description": "RecordChannel owner 与 InputChannel 语义冲突；保留冲突，不自动修改。"}],
+      "next_verification": "回核 CInputChannel/RecordChannel 真实消费者后提交 Ontology 候选修正。",
+      "engineering_coverage": {"state": "conflict_preserved"},
+      "world_implementation_coverage": {"state": "not_implemented_conflict_visible", "observable": false, "executable": false, "experimentable": false, "modifiable": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "GEN-K-SESSION-CREATION-001",
+      "title": "Main 会话创建场景的本体覆盖与执行缺口",
+      "categories": ["business", "architecture", "lifecycle", "dataflow"],
+      "engineering_area": "ctp_agent/session_and_channel",
+      "ontology_refs": ["SCN-CT-CLIENT-CONNECT", "BHV-CT-CREATE-CLIENT-SESSION", "OBJ-CT-CLIENT-SESSION", "OBJ-CT-MAIN-CHANNEL", "OBJ-CT-CTP-TRANSPORT"],
+      "source_refs": [{"repository": "ontology", "branch": "feature/ctp-agent-linkage-analysis", "commit": "e6e6f7d434aa9e60a5c9f5f6fbffd2d47e5fffac", "path": "ctp/yaml/m4-scenario-model.yaml", "sha256": "37d02d91dd1ffa87b0582ea3a1a0b62ce43c4691bc5f694d21f41b22a027d195", "worktree_status": ""}],
+      "knowledge_evidence": [{"type": "ontology_static_analysis", "status": "defined_not_executed", "scope": "已有场景 ID 与行为链，但本轮没有真实 Session 创建运行证据"}],
+      "verified_conclusions": [],
+      "unknowns": ["场景中的步骤、事件和状态是否与当前源码及真实运行轨迹一致。"],
+      "conflicts": [],
+      "next_verification": "选择 Main 建链最小真实测试，在验证会话闭环前不宣称 Main/Input/Display 游戏闭环完成。",
+      "engineering_coverage": {"state": "ontology_defined_source_and_runtime_pending"},
+      "world_implementation_coverage": {"state": "not_implemented", "observable": false, "executable": false, "experimentable": false, "modifiable": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    }
+  ]
+}

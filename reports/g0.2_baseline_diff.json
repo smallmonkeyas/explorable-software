@@ -1,0 +1,25 @@
+{
+  "schema_version": "genesis.baseline.diff.v1",
+  "generated_at": "2026-11-29T01:03:15.150566+00:00",
+  "previous": {
+    "path": "D:\\prj\\explorable-software\\baseline\\history\\g0.1-baseline.json",
+    "sha256": "cc6c14a403cfc9472a0e547e2f03c2f13e7eae172d5b58d950f0dd7584c0b3c2",
+    "generated_at": "2026-11-28T15:53:05.356129+00:00"
+  },
+  "current": {
+    "path": "D:\\prj\\explorable-software\\baseline\\baseline.json",
+    "sha256": "9df1cae541ef388d781204ca99387611ab1907fdaa6f006cdf158ee2da7eb0be",
+    "generated_at": "2026-11-29T01:02:40.204771+00:00"
+  },
+  "repository_changes": [],
+  "source_anchor_changes": [],
+  "tool_changes": {},
+  "summary": {
+    "repositories_compared": 10,
+    "repositories_changed": 0,
+    "source_anchors_compared": 16,
+    "source_anchors_changed": 0,
+    "tools_changed": 0
+  },
+  "interpretation": "这是两个采集快照的差异，不代表变更由本项目造成；所有参考仓库继续保持只读。"
+}

@@ -1,0 +1,2004 @@
+{
+  "schema_version": "genesis.unified-observation.v1",
+  "observation_id": "obs_4ed9452204befa84",
+  "generated_at": "2026-11-28T16:04:45.267692+00:00",
+  "world": {
+    "world_id": "ctp-world-genesis-protocol-lab",
+    "world_version": "world-v0.1-protocol-evidence",
+    "rendering_coupling": "decoupled_observation_data"
+  },
+  "source_runs": [
+    {
+      "run_id": "run_8977e0e6553a55c7",
+      "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+      "result_sha256": "8977e0e6553a55c793d2ccfe4ebf5d553678fc314ce42ccb1ba0cb58eac962b0",
+      "execution_class": "real_component_with_test_orchestration_and_logging_stub",
+      "provenance": {
+        "repositories": {
+          "ctp_sdk_core": {
+            "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core",
+            "git_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+            "branch": "develop",
+            "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+            "dirty": false
+          },
+          "ctp_common": {
+            "path": "D:\\prj\\item\\ctp\\ctp_common",
+            "git_root": "D:/prj/item/ctp/ctp_common",
+            "branch": "develop",
+            "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+            "dirty": true
+          }
+        },
+        "sources": [
+          {
+            "repository": "ctp_sdk_core",
+            "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+            "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgOutBuffer.cpp",
+            "relative_path": "src/framework/CCtpMsgOutBuffer.cpp",
+            "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_sdk_core",
+            "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+            "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgOutBuffer.h",
+            "relative_path": "src/framework/CCtpMsgOutBuffer.h",
+            "sha256": "66c7d4584e71c367d1de0a786b183dd13c6fda6335c452727decd9598831ee45",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_sdk_core",
+            "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+            "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgInBuffer.cpp",
+            "relative_path": "src/framework/CCtpMsgInBuffer.cpp",
+            "sha256": "591c86cb6b779fa65e1ffb8688b7fb095cd70e41a03aeebcc826383442d390d0",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_sdk_core",
+            "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+            "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgInBuffer.h",
+            "relative_path": "src/framework/CCtpMsgInBuffer.h",
+            "sha256": "8cee6d0005e88b33e65892fb59aa21ed079c064a26fbaa1902608366b6950e0a",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_sdk_core",
+            "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+            "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\os_depends\\win\\TCPSocket.cpp",
+            "relative_path": "src/framework/os_depends/win/TCPSocket.cpp",
+            "sha256": "4cc71455910eac286fae5f1aa454a3a8ba5db84008c38e4737bb4ff9717f3ba6",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_sdk_core",
+            "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+            "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\TCPSocket.h",
+            "relative_path": "src/framework/TCPSocket.h",
+            "sha256": "a8373feb6887e6223cc58b01cce9601e50f0492ddc4f26cd31b844b947b39747",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_common",
+            "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+            "path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\protocol.h",
+            "relative_path": "protocol/ctp/protocol.h",
+            "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_common",
+            "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+            "path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\enums.h",
+            "relative_path": "protocol/ctp/enums.h",
+            "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e",
+            "worktree_status": "M  protocol/ctp/enums.h"
+          }
+        ],
+        "adapter": [
+          {
+            "path": "D:\\prj\\explorable-software\\experiments\\protocol\\client_protocol_harness.cpp",
+            "relative_path": "client_protocol_harness.cpp",
+            "sha256": "d8356547fd104415d0d86223915a12c592363e27b801bcc1ad039c63c7b45575"
+          },
+          {
+            "path": "D:\\prj\\explorable-software\\experiments\\protocol\\harness_common.h",
+            "relative_path": "harness_common.h",
+            "sha256": "3d69d6b9902b36191b22f50eecac9a05b6aa6d2812fe7f0f6be8b61efbc8e4d8"
+          },
+          {
+            "path": "D:\\prj\\explorable-software\\experiments\\protocol\\logging_stub.cpp",
+            "relative_path": "logging_stub.cpp",
+            "sha256": "129999e980a998e964f7614329ad23405aedbbdda3283e02a5229cb85f93ec81"
+          }
+        ]
+      },
+      "build": {
+        "generator": "Ninja",
+        "configuration": "Debug",
+        "cxx_standard": "C++17",
+        "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+        "toolchain": {
+          "initialization": "explicit_verified_paths_without_registry_or_vcvars",
+          "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+          "msvc_root": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207",
+          "windows_sdk_version": "10.0.26100.0",
+          "resource_compiler": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+          "manifest_tool": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe",
+          "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+          "ninja": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+          "include_directories": [
+            "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt"
+          ],
+          "library_directories": [
+            "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+          ]
+        },
+        "build_directory": "D:\\prj\\explorable-software\\experiments\\protocol\\build",
+        "executable": "D:\\prj\\explorable-software\\experiments\\protocol\\build\\client_protocol_harness.exe",
+        "executable_sha256": "5c395cb5381d07b81f85ec2ca4b22fea949157297e2bb3d25c3b6abcfb7b0433",
+        "reference_sources_modified": false
+      },
+      "process": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "execution_window": {
+        "started_at": "2026-11-28T15:59:55.481588+00:00",
+        "finished_at": "2026-11-28T15:59:56.222544+00:00",
+        "scope": "whole_harness_process_not_individual_events"
+      },
+      "limitations": [
+        "测试适配器编排 exact-size Recv 与缓冲访问；未执行 CCtpProxyChannel 或服务端 CCtpTransport。",
+        "TCP 分段到达不是 CTP 应用分片；两帧交付不是按 serial 的业务重组证明。",
+        "日志函数为无操作替身；未验证真实日志、CAG、加密、建链或真实 CTP 系统。"
+      ]
+    },
+    {
+      "run_id": "run_85d6aabf26489e54",
+      "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+      "result_sha256": "85d6aabf26489e54ab8c443632108acf0f26e545e1f1f8ba7bda132b947d878b",
+      "execution_class": "real_component_with_qt_and_logging_dependency_stubs",
+      "provenance": {
+        "repositories": {
+          "ctp_agent": {
+            "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent",
+            "git_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+            "branch": "ctp-base",
+            "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+            "dirty": false
+          },
+          "ctp_common": {
+            "path": "D:\\prj\\item\\ctp\\ctp_common",
+            "git_root": "D:/prj/item/ctp/ctp_common",
+            "branch": "develop",
+            "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+            "dirty": true
+          }
+        },
+        "sources": [
+          {
+            "repository": "ctp_agent",
+            "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+            "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp",
+            "relative_path": "src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+            "sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_agent",
+            "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+            "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.h",
+            "relative_path": "src/services/main_service/framework/CCtpMsgOutBuffer.h",
+            "sha256": "8ec8ad6eeea3a9f0045635508296b3172fe23b06faf795836c0e7138aa410ee7",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_common",
+            "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+            "path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\protocol.h",
+            "relative_path": "protocol/ctp/protocol.h",
+            "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5",
+            "worktree_status": ""
+          },
+          {
+            "repository": "ctp_common",
+            "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+            "path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\enums.h",
+            "relative_path": "protocol/ctp/enums.h",
+            "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e",
+            "worktree_status": "M  protocol/ctp/enums.h"
+          }
+        ],
+        "adapter": [
+          {
+            "path": "D:\\prj\\explorable-software\\experiments\\protocol\\server_fragmentation_harness.cpp",
+            "relative_path": "server_fragmentation_harness.cpp",
+            "sha256": "abdf30d82106d164e6886dec6a9fbbe6fd801c136a10d3e75047886024c67f15"
+          },
+          {
+            "path": "D:\\prj\\explorable-software\\experiments\\protocol\\harness_common.h",
+            "relative_path": "harness_common.h",
+            "sha256": "3d69d6b9902b36191b22f50eecac9a05b6aa6d2812fe7f0f6be8b61efbc8e4d8"
+          },
+          {
+            "path": "D:\\prj\\explorable-software\\experiments\\protocol\\logging_stub.cpp",
+            "relative_path": "logging_stub.cpp",
+            "sha256": "129999e980a998e964f7614329ad23405aedbbdda3283e02a5229cb85f93ec81"
+          },
+          {
+            "path": "D:\\prj\\explorable-software\\experiments\\protocol\\stubs\\QObject",
+            "relative_path": "stubs/QObject",
+            "sha256": "9fb5878338abff091534c5864311c49e24609c98aca824b48aa324603b0e1fde"
+          },
+          {
+            "path": "D:\\prj\\explorable-software\\experiments\\protocol\\stubs\\middleware\\qt_type_register\\CtpQtTypeRegister.h",
+            "relative_path": "stubs/middleware/qt_type_register/CtpQtTypeRegister.h",
+            "sha256": "37b67e8b939673739f44ab01d59dde09e48e3ede890649bef001a570aa7565fd"
+          }
+        ]
+      },
+      "build": {
+        "generator": "Ninja",
+        "configuration": "Debug",
+        "cxx_standard": "C++17",
+        "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+        "toolchain": {
+          "initialization": "explicit_verified_paths_without_registry_or_vcvars",
+          "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+          "msvc_root": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207",
+          "windows_sdk_version": "10.0.26100.0",
+          "resource_compiler": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+          "manifest_tool": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe",
+          "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+          "ninja": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+          "include_directories": [
+            "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt"
+          ],
+          "library_directories": [
+            "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+            "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+          ]
+        },
+        "build_directory": "D:\\prj\\explorable-software\\experiments\\protocol\\build",
+        "executable": "D:\\prj\\explorable-software\\experiments\\protocol\\build\\server_fragmentation_harness.exe",
+        "executable_sha256": "a4ceb87dd872464a86fa3af702deca8078c985cfafbaf12d30b219cf8144b331",
+        "reference_sources_modified": false
+      },
+      "process": {
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "execution_window": {
+        "started_at": "2026-11-28T15:59:57.910435+00:00",
+        "finished_at": "2026-11-28T15:59:58.410278+00:00",
+        "scope": "whole_harness_process_not_individual_events"
+      },
+      "limitations": [
+        "真实分片算法源文件直接参与编译；QObject 与 Qt 类型注册仅为空依赖替身，未执行 Qt 信号或 MOC。",
+        "重组循环属于测试断言适配器，不是服务端业务重组实现。",
+        "未执行 CCtpTransport、Channel 交付、真实日志或完整 CTP 系统。"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "ctp.component.client-protocol@run_8977e0e6553a55c7",
+      "stable_key": "ctp.component.client-protocol",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "CCtpMsgOutBuffer/CCtpMsgInBuffer/TcpSocket",
+      "layer": "software_component",
+      "execution_subject": "real_component",
+      "state": {
+        "harness": "client_current_source_with_local_tcp"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.message.client-normal@run_8977e0e6553a55c7",
+      "stable_key": "ctp.message.client-normal",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "ctp_application_message",
+      "layer": "ctp_application_message",
+      "execution_subject": "real_component",
+      "state": {
+        "serial": 1,
+        "type": 112,
+        "payload_hex": "de ad be ef 00 7f"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.proxy-frame.client-normal@run_8977e0e6553a55c7",
+      "stable_key": "ctp.proxy-frame.client-normal",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "encoded_proxy_frame",
+      "layer": "proxy_frame",
+      "execution_subject": "real_component",
+      "state": {
+        "full_frame_hex": "0a 07 19 00 01 00 00 00 00 00 00 00 70 00 06 00 00 00 00 00 00 00 00 de ad be ef 00 7f",
+        "ctp_frame_hex": "01 00 00 00 00 00 00 00 70 00 06 00 00 00 00 00 00 00 00 de ad be ef 00 7f"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.tcp-chunk.0@run_8977e0e6553a55c7",
+      "stable_key": "ctp.tcp-chunk.0",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "tcp_send_chunk",
+      "layer": "tcp_input_chunk",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 0,
+        "size": 2,
+        "hex": "0a 03"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.tcp-chunk.1@run_8977e0e6553a55c7",
+      "stable_key": "ctp.tcp-chunk.1",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "tcp_send_chunk",
+      "layer": "tcp_input_chunk",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 1,
+        "size": 5,
+        "hex": "18 00 03 00 00"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.tcp-chunk.2@run_8977e0e6553a55c7",
+      "stable_key": "ctp.tcp-chunk.2",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "tcp_send_chunk",
+      "layer": "tcp_input_chunk",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 2,
+        "size": 7,
+        "hex": "00 00 00 00 00 70 00"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.tcp-chunk.3@run_8977e0e6553a55c7",
+      "stable_key": "ctp.tcp-chunk.3",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "tcp_send_chunk",
+      "layer": "tcp_input_chunk",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 3,
+        "size": 1,
+        "hex": "05"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.tcp-chunk.4@run_8977e0e6553a55c7",
+      "stable_key": "ctp.tcp-chunk.4",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "tcp_send_chunk",
+      "layer": "tcp_input_chunk",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 4,
+        "size": 39,
+        "hex": "00 00 00 00 00 00 00 00 10 20 30 40 50 0a 03 16 00 04 00 00 00 00 00 00 00 71 00 03 00 00 00 00 00 00 00 00 aa bb cc"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.message.tcp-received.0@run_8977e0e6553a55c7",
+      "stable_key": "ctp.message.tcp-received.0",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "received_ctp_message",
+      "layer": "ctp_application_message",
+      "execution_subject": "real_component",
+      "state": {
+        "serial": 3,
+        "type": 112,
+        "size": 5,
+        "sub_list": 0,
+        "is_encrypted": 0
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.proxy-frame.tcp-received.0@run_8977e0e6553a55c7",
+      "stable_key": "ctp.proxy-frame.tcp-received.0",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "received_proxy_frame",
+      "layer": "proxy_frame",
+      "execution_subject": "real_component",
+      "state": {
+        "proxy": {
+          "cmd": 10,
+          "id": 3,
+          "data_len": 24
+        },
+        "full_frame_hex": "0a 03 18 00 03 00 00 00 00 00 00 00 70 00 05 00 00 00 00 00 00 00 00 10 20 30 40 50"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.message.tcp-received.1@run_8977e0e6553a55c7",
+      "stable_key": "ctp.message.tcp-received.1",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "received_ctp_message",
+      "layer": "ctp_application_message",
+      "execution_subject": "real_component",
+      "state": {
+        "serial": 4,
+        "type": 113,
+        "size": 3,
+        "sub_list": 0,
+        "is_encrypted": 0
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.proxy-frame.tcp-received.1@run_8977e0e6553a55c7",
+      "stable_key": "ctp.proxy-frame.tcp-received.1",
+      "run_id": "run_8977e0e6553a55c7",
+      "kind": "received_proxy_frame",
+      "layer": "proxy_frame",
+      "execution_subject": "real_component",
+      "state": {
+        "proxy": {
+          "cmd": 10,
+          "id": 3,
+          "data_len": 22
+        },
+        "full_frame_hex": "0a 03 16 00 04 00 00 00 00 00 00 00 71 00 03 00 00 00 00 00 00 00 00 aa bb cc"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.component.server-fragmentation@run_85d6aabf26489e54",
+      "stable_key": "ctp.component.server-fragmentation",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "CCtpMsgOutBuffer",
+      "layer": "software_component",
+      "execution_subject": "real_component",
+      "state": {
+        "harness": "server_current_source_with_qt_dependency_stub",
+        "qt_and_logging_dependencies": "compile/link stubs only"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.legal_fragment_boundaries.65516.0@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.legal_fragment_boundaries.65516.0",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 0,
+        "proxy_data_len": 65535,
+        "frame_size": 65539,
+        "payload_size": 65516,
+        "has_ctp_header": true,
+        "frame_prefix_suffix_hex": "0a 0b ff ff 02 00 00 00 00 00 00 00 e9 03 ec ff ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.legal_fragment_boundaries.65517.0@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.legal_fragment_boundaries.65517.0",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 0,
+        "proxy_data_len": 65535,
+        "frame_size": 65539,
+        "payload_size": 65516,
+        "has_ctp_header": true,
+        "frame_prefix_suffix_hex": "0a 0b ff ff 03 00 00 00 00 00 00 00 e9 03 ed ff ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.legal_fragment_boundaries.65517.1@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.legal_fragment_boundaries.65517.1",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 1,
+        "proxy_data_len": 1,
+        "frame_size": 5,
+        "payload_size": 1,
+        "has_ctp_header": false,
+        "frame_prefix_suffix_hex": "0a 0b 01 00 ec"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.legal_fragment_boundaries.200000.0@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.legal_fragment_boundaries.200000.0",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 0,
+        "proxy_data_len": 65535,
+        "frame_size": 65539,
+        "payload_size": 65516,
+        "has_ctp_header": true,
+        "frame_prefix_suffix_hex": "0a 0b ff ff 04 00 00 00 00 00 00 00 e9 03 40 0d ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.legal_fragment_boundaries.200000.1@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.legal_fragment_boundaries.200000.1",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 1,
+        "proxy_data_len": 65535,
+        "frame_size": 65539,
+        "payload_size": 65535,
+        "has_ctp_header": false,
+        "frame_prefix_suffix_hex": "0a 0b ff ff ec ed ee ef f0 f1 f2 f3 f4 f5 f6 f7 ... db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.legal_fragment_boundaries.200000.2@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.legal_fragment_boundaries.200000.2",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 2,
+        "proxy_data_len": 65535,
+        "frame_size": 65539,
+        "payload_size": 65535,
+        "has_ctp_header": false,
+        "frame_prefix_suffix_hex": "0a 0b ff ff eb ec ed ee ef f0 f1 f2 f3 f4 f5 f6 ... da db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.legal_fragment_boundaries.200000.3@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.legal_fragment_boundaries.200000.3",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 3,
+        "proxy_data_len": 3414,
+        "frame_size": 3418,
+        "payload_size": 3414,
+        "has_ctp_header": false,
+        "frame_prefix_suffix_hex": "0a 0b 56 0d ea eb ec ed ee ef f0 f1 f2 f3 f4 f5 ... 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.large_message_binary_evidence.200000.0@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.large_message_binary_evidence.200000.0",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 0,
+        "proxy_data_len": 65535,
+        "frame_size": 65539,
+        "payload_size": 65516,
+        "has_ctp_header": true,
+        "frame_prefix_suffix_hex": "0a 0b ff ff 05 00 00 00 00 00 00 00 e9 03 40 0d ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.large_message_binary_evidence.200000.1@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.large_message_binary_evidence.200000.1",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 1,
+        "proxy_data_len": 65535,
+        "frame_size": 65539,
+        "payload_size": 65535,
+        "has_ctp_header": false,
+        "frame_prefix_suffix_hex": "0a 0b ff ff ec ed ee ef f0 f1 f2 f3 f4 f5 f6 f7 ... db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.large_message_binary_evidence.200000.2@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.large_message_binary_evidence.200000.2",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 2,
+        "proxy_data_len": 65535,
+        "frame_size": 65539,
+        "payload_size": 65535,
+        "has_ctp_header": false,
+        "frame_prefix_suffix_hex": "0a 0b ff ff eb ec ed ee ef f0 f1 f2 f3 f4 f5 f6 ... da db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9"
+      },
+      "verification_status": "passed"
+    },
+    {
+      "entity_id": "ctp.fragment.large_message_binary_evidence.200000.3@run_85d6aabf26489e54",
+      "stable_key": "ctp.fragment.large_message_binary_evidence.200000.3",
+      "run_id": "run_85d6aabf26489e54",
+      "kind": "ctp_application_fragment",
+      "layer": "ctp_application_fragment",
+      "execution_subject": "real_component",
+      "state": {
+        "index": 3,
+        "proxy_data_len": 3414,
+        "frame_size": 3418,
+        "payload_size": 3414,
+        "has_ctp_header": false,
+        "frame_prefix_suffix_hex": "0a 0b 56 0d ea eb ec ed ee ef f0 f1 f2 f3 f4 f5 ... 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f"
+      },
+      "verification_status": "passed"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0000",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "experiment.case.completed",
+      "sequence": 0,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [],
+      "attributes": {
+        "details": {
+          "proxy_header_size": 4,
+          "ctp_data_header_size": 19,
+          "protocol_version": "2.2",
+          "max_msg_buffer_size": 209715200,
+          "layout_note": "packed structs; byte output is actual MSVC x64 little-endian execution, not a cross-platform wire portability proof"
+        }
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "layout_constants",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0001",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "experiment.case.completed",
+      "sequence": 1,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [],
+      "attributes": {
+        "details": {
+          "message_type": 112,
+          "serial": 1,
+          "payload_hex": "de ad be ef 00 7f",
+          "ctp_frame_hex": "01 00 00 00 00 00 00 00 70 00 06 00 00 00 00 00 00 00 00 de ad be ef 00 7f",
+          "full_proxy_frame_hex": "0a 07 19 00 01 00 00 00 00 00 00 00 70 00 06 00 00 00 00 00 00 00 00 de ad be ef 00 7f",
+          "duplicate_proxy_add_accepted": false,
+          "proxy_remove_restores_ctp_view": true
+        }
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "normal_message_and_actual_bytes",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0002",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "experiment.case.completed",
+      "sequence": 2,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [],
+      "attributes": {
+        "details": {
+          "oversize_rejected": true,
+          "zero_length_input": {
+            "allocated": true,
+            "body_buffer": null,
+            "body_view": null
+          },
+          "null_payload_with_nonzero_size": {
+            "allocated": true,
+            "body_hex": "00 00 00 00"
+          },
+          "scope": "buffer behavior only; CCtpProxyChannel rejection policy was not executed"
+        }
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "meaningful_buffer_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0003",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "experiment.case.completed",
+      "sequence": 3,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [],
+      "attributes": {
+        "details": {
+          "orchestration": "test adapter calls real TcpSocket::Recv for exact proxy-header and body lengths, then real CCtpMsgInBuffer accessors; CCtpProxyChannel and CCtpTransport were not executed",
+          "tcp_chunks_are_not_ctp_fragments": true,
+          "receiver_tid": 33216,
+          "sender_tid": 43880,
+          "send_chunks": [
+            {
+              "index": 0,
+              "size": 2,
+              "hex": "0a 03"
+            },
+            {
+              "index": 1,
+              "size": 5,
+              "hex": "18 00 03 00 00"
+            },
+            {
+              "index": 2,
+              "size": 7,
+              "hex": "00 00 00 00 00 70 00"
+            },
+            {
+              "index": 3,
+              "size": 1,
+              "hex": "05"
+            },
+            {
+              "index": 4,
+              "size": 39,
+              "hex": "00 00 00 00 00 00 00 00 10 20 30 40 50 0a 03 16 00 04 00 00 00 00 00 00 00 71 00 03 00 00 00 00 00 00 00 00 aa bb cc"
+            }
+          ],
+          "expected_frame_hex": [
+            "0a 03 18 00 03 00 00 00 00 00 00 00 70 00 05 00 00 00 00 00 00 00 00 10 20 30 40 50",
+            "0a 03 16 00 04 00 00 00 00 00 00 00 71 00 03 00 00 00 00 00 00 00 00 aa bb cc"
+          ],
+          "received_frames": [
+            {
+              "proxy": {
+                "cmd": 10,
+                "id": 3,
+                "data_len": 24
+              },
+              "ctp": {
+                "serial": 3,
+                "type": 112,
+                "size": 5,
+                "sub_list": 0,
+                "is_encrypted": 0
+              },
+              "header_wait_ms": 25,
+              "full_frame_hex": "0a 03 18 00 03 00 00 00 00 00 00 00 70 00 05 00 00 00 00 00 00 00 00 10 20 30 40 50"
+            },
+            {
+              "proxy": {
+                "cmd": 10,
+                "id": 3,
+                "data_len": 22
+              },
+              "ctp": {
+                "serial": 4,
+                "type": 113,
+                "size": 3,
+                "sub_list": 0,
+                "is_encrypted": 0
+              },
+              "header_wait_ms": 0,
+              "full_frame_hex": "0a 03 16 00 04 00 00 00 00 00 00 00 71 00 03 00 00 00 00 00 00 00 00 aa bb cc"
+            }
+          ],
+          "business_reassembly_verified": false
+        }
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "tcp_header_body_splits_and_consecutive_frames",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0004",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "protocol.proxy_frame.encoded",
+      "sequence": 4,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [
+        "ctp.message.client-normal@run_8977e0e6553a55c7",
+        "ctp.proxy-frame.client-normal@run_8977e0e6553a55c7"
+      ],
+      "attributes": {
+        "duplicate_proxy_add_accepted": false,
+        "proxy_remove_restores_ctp_view": true
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "normal_message_and_actual_bytes",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0005",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "transport.tcp_chunk.sent",
+      "sequence": 5,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": 43880,
+        "thread_capture_status": "real_windows_tid",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [
+        "ctp.tcp-chunk.0@run_8977e0e6553a55c7"
+      ],
+      "attributes": {
+        "index": 0,
+        "size": 2,
+        "semantic_boundary": "test_sender_chunk_not_ctp_application_fragment"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "tcp_header_body_splits_and_consecutive_frames",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0006",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "transport.tcp_chunk.sent",
+      "sequence": 6,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": 43880,
+        "thread_capture_status": "real_windows_tid",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [
+        "ctp.tcp-chunk.1@run_8977e0e6553a55c7"
+      ],
+      "attributes": {
+        "index": 1,
+        "size": 5,
+        "semantic_boundary": "test_sender_chunk_not_ctp_application_fragment"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "tcp_header_body_splits_and_consecutive_frames",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0007",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "transport.tcp_chunk.sent",
+      "sequence": 7,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": 43880,
+        "thread_capture_status": "real_windows_tid",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [
+        "ctp.tcp-chunk.2@run_8977e0e6553a55c7"
+      ],
+      "attributes": {
+        "index": 2,
+        "size": 7,
+        "semantic_boundary": "test_sender_chunk_not_ctp_application_fragment"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "tcp_header_body_splits_and_consecutive_frames",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0008",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "transport.tcp_chunk.sent",
+      "sequence": 8,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": 43880,
+        "thread_capture_status": "real_windows_tid",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [
+        "ctp.tcp-chunk.3@run_8977e0e6553a55c7"
+      ],
+      "attributes": {
+        "index": 3,
+        "size": 1,
+        "semantic_boundary": "test_sender_chunk_not_ctp_application_fragment"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "tcp_header_body_splits_and_consecutive_frames",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0009",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "transport.tcp_chunk.sent",
+      "sequence": 9,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": 43880,
+        "thread_capture_status": "real_windows_tid",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [
+        "ctp.tcp-chunk.4@run_8977e0e6553a55c7"
+      ],
+      "attributes": {
+        "index": 4,
+        "size": 39,
+        "semantic_boundary": "test_sender_chunk_not_ctp_application_fragment"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "tcp_header_body_splits_and_consecutive_frames",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0010",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "protocol.proxy_frame.received",
+      "sequence": 10,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": 33216,
+        "thread_capture_status": "real_windows_tid",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [
+        "ctp.message.tcp-received.0@run_8977e0e6553a55c7",
+        "ctp.proxy-frame.tcp-received.0@run_8977e0e6553a55c7"
+      ],
+      "attributes": {
+        "index": 0,
+        "header_wait_ms": 25,
+        "exact_size_recv_orchestration": true,
+        "business_reassembly_verified": false
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "tcp_header_body_splits_and_consecutive_frames",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_8977e0e6553a55c7:event:0011",
+      "run_id": "run_8977e0e6553a55c7",
+      "event_type": "protocol.proxy_frame.received",
+      "sequence": 11,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": 33216,
+        "thread_capture_status": "real_windows_tid",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.client-protocol@run_8977e0e6553a55c7"
+      ],
+      "object_entity_ids": [
+        "ctp.message.tcp-received.1@run_8977e0e6553a55c7",
+        "ctp.proxy-frame.tcp-received.1@run_8977e0e6553a55c7"
+      ],
+      "attributes": {
+        "index": 1,
+        "header_wait_ms": 0,
+        "exact_size_recv_orchestration": true,
+        "business_reassembly_verified": false
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+        "case_name": "tcp_header_body_splits_and_consecutive_frames",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0012",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "experiment.case.completed",
+      "sequence": 12,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [],
+      "attributes": {
+        "details": {
+          "serial": 1,
+          "ctp_frame_hex": "01 00 00 00 00 00 00 00 e9 03 06 00 00 00 00 00 00 00 00 00 01 02 fd fe ff",
+          "full_proxy_frame_hex": "0a 0b 19 00 01 00 00 00 00 00 00 00 e9 03 06 00 00 00 00 00 00 00 00 00 01 02 fd fe ff"
+        }
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "normal_message_actual_bytes",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0013",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "experiment.case.completed",
+      "sequence": 13,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [],
+      "attributes": {
+        "details": {
+          "first_segment_payload_capacity": 65516,
+          "cases": [
+            {
+              "input_size": 65516,
+              "segment_count": 1,
+              "segments": [
+                {
+                  "index": 0,
+                  "proxy_data_len": 65535,
+                  "frame_size": 65539,
+                  "payload_size": 65516,
+                  "has_ctp_header": true,
+                  "frame_prefix_suffix_hex": "0a 0b ff ff 02 00 00 00 00 00 00 00 e9 03 ec ff ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+                }
+              ]
+            },
+            {
+              "input_size": 65517,
+              "segment_count": 2,
+              "segments": [
+                {
+                  "index": 0,
+                  "proxy_data_len": 65535,
+                  "frame_size": 65539,
+                  "payload_size": 65516,
+                  "has_ctp_header": true,
+                  "frame_prefix_suffix_hex": "0a 0b ff ff 03 00 00 00 00 00 00 00 e9 03 ed ff ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+                },
+                {
+                  "index": 1,
+                  "proxy_data_len": 1,
+                  "frame_size": 5,
+                  "payload_size": 1,
+                  "has_ctp_header": false,
+                  "frame_prefix_suffix_hex": "0a 0b 01 00 ec"
+                }
+              ]
+            },
+            {
+              "input_size": 200000,
+              "segment_count": 4,
+              "segments": [
+                {
+                  "index": 0,
+                  "proxy_data_len": 65535,
+                  "frame_size": 65539,
+                  "payload_size": 65516,
+                  "has_ctp_header": true,
+                  "frame_prefix_suffix_hex": "0a 0b ff ff 04 00 00 00 00 00 00 00 e9 03 40 0d ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+                },
+                {
+                  "index": 1,
+                  "proxy_data_len": 65535,
+                  "frame_size": 65539,
+                  "payload_size": 65535,
+                  "has_ctp_header": false,
+                  "frame_prefix_suffix_hex": "0a 0b ff ff ec ed ee ef f0 f1 f2 f3 f4 f5 f6 f7 ... db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea"
+                },
+                {
+                  "index": 2,
+                  "proxy_data_len": 65535,
+                  "frame_size": 65539,
+                  "payload_size": 65535,
+                  "has_ctp_header": false,
+                  "frame_prefix_suffix_hex": "0a 0b ff ff eb ec ed ee ef f0 f1 f2 f3 f4 f5 f6 ... da db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9"
+                },
+                {
+                  "index": 3,
+                  "proxy_data_len": 3414,
+                  "frame_size": 3418,
+                  "payload_size": 3414,
+                  "has_ctp_header": false,
+                  "frame_prefix_suffix_hex": "0a 0b 56 0d ea eb ec ed ee ef f0 f1 f2 f3 f4 f5 ... 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f"
+                }
+              ]
+            }
+          ],
+          "reassembly_check": "test adapter only; validates real segment bytes, not CCtpTransport business reassembly"
+        }
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "legal_fragment_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0014",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "experiment.case.completed",
+      "sequence": 14,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [],
+      "attributes": {
+        "details": {
+          "input_file": "server_large_input.bin",
+          "reassembled_file": "server_large_reassembled.bin",
+          "segment_files": [
+            "server_large_segment_0.bin",
+            "server_large_segment_1.bin",
+            "server_large_segment_2.bin",
+            "server_large_segment_3.bin"
+          ],
+          "input_prefix_suffix_hex": "00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f ... 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f",
+          "segments": [
+            {
+              "index": 0,
+              "proxy_data_len": 65535,
+              "frame_size": 65539,
+              "payload_size": 65516,
+              "has_ctp_header": true,
+              "frame_prefix_suffix_hex": "0a 0b ff ff 05 00 00 00 00 00 00 00 e9 03 40 0d ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+            },
+            {
+              "index": 1,
+              "proxy_data_len": 65535,
+              "frame_size": 65539,
+              "payload_size": 65535,
+              "has_ctp_header": false,
+              "frame_prefix_suffix_hex": "0a 0b ff ff ec ed ee ef f0 f1 f2 f3 f4 f5 f6 f7 ... db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea"
+            },
+            {
+              "index": 2,
+              "proxy_data_len": 65535,
+              "frame_size": 65539,
+              "payload_size": 65535,
+              "has_ctp_header": false,
+              "frame_prefix_suffix_hex": "0a 0b ff ff eb ec ed ee ef f0 f1 f2 f3 f4 f5 f6 ... da db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9"
+            },
+            {
+              "index": 3,
+              "proxy_data_len": 3414,
+              "frame_size": 3418,
+              "payload_size": 3414,
+              "has_ctp_header": false,
+              "frame_prefix_suffix_hex": "0a 0b 56 0d ea eb ec ed ee ef f0 f1 f2 f3 f4 f5 ... 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f"
+            }
+          ]
+        }
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "large_message_binary_evidence",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0015",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "experiment.case.completed",
+      "sequence": 15,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [],
+      "attributes": {
+        "details": {
+          "zero_size_fragment_count": 0,
+          "null_data_fragment_count": 0,
+          "single_message_max_payload": 65512,
+          "single_message_above_max_rejected": true,
+          "note": "single-message MAX_MSG_SIZE and fragmented first-segment capacity are different constants and must not be conflated"
+        }
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "invalid_and_single_message_limits",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0016",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 16,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.legal_fragment_boundaries.65516.0@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 65516,
+        "segment_index": 0,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "not_executed"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "legal_fragment_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0017",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 17,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.legal_fragment_boundaries.65517.0@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 65517,
+        "segment_index": 0,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "not_executed"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "legal_fragment_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0018",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 18,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.legal_fragment_boundaries.65517.1@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 65517,
+        "segment_index": 1,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "not_executed"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "legal_fragment_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0019",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 19,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.legal_fragment_boundaries.200000.0@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 200000,
+        "segment_index": 0,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "not_executed"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "legal_fragment_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0020",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 20,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.legal_fragment_boundaries.200000.1@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 200000,
+        "segment_index": 1,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "not_executed"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "legal_fragment_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0021",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 21,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.legal_fragment_boundaries.200000.2@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 200000,
+        "segment_index": 2,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "not_executed"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "legal_fragment_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0022",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 22,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.legal_fragment_boundaries.200000.3@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 200000,
+        "segment_index": 3,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "not_executed"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "legal_fragment_boundaries",
+        "binary_files": []
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0023",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 23,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.large_message_binary_evidence.200000.0@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 200000,
+        "segment_index": 0,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "test_adapter_assertion_only"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "large_message_binary_evidence",
+        "binary_files": [
+          {
+            "file": "server_large_segment_0.bin",
+            "size_bytes": 65539,
+            "sha256": "0760e91370287fb026e180f7685be5075aaeda53828022d29bb68e0bb3a29dbf"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0024",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 24,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.large_message_binary_evidence.200000.1@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 200000,
+        "segment_index": 1,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "test_adapter_assertion_only"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "large_message_binary_evidence",
+        "binary_files": [
+          {
+            "file": "server_large_segment_1.bin",
+            "size_bytes": 65539,
+            "sha256": "6f6f696747df256b12b7781ee67aea53aff1ec77d1675180148e50df8a84a05b"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0025",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 25,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.large_message_binary_evidence.200000.2@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 200000,
+        "segment_index": 2,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "test_adapter_assertion_only"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "large_message_binary_evidence",
+        "binary_files": [
+          {
+            "file": "server_large_segment_2.bin",
+            "size_bytes": 65539,
+            "sha256": "3cced8c0713728d0c4e0f81c230cd05bf1ac79345dc8adfafe0007004d66fc4e"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "run_85d6aabf26489e54:event:0026",
+      "run_id": "run_85d6aabf26489e54",
+      "event_type": "protocol.application_fragment.produced",
+      "sequence": 26,
+      "execution_subject": "real_component",
+      "verification_status": "passed",
+      "time": {
+        "wall_clock": null,
+        "monotonic_ns": null,
+        "capture_status": "not_captured"
+      },
+      "execution_context": {
+        "process_id": null,
+        "thread_id": null,
+        "thread_capture_status": "not_captured",
+        "adapter": "test orchestration and explicit dependency stubs; see source_runs.provenance.adapter"
+      },
+      "subject_entity_ids": [
+        "ctp.component.server-fragmentation@run_85d6aabf26489e54"
+      ],
+      "object_entity_ids": [
+        "ctp.fragment.large_message_binary_evidence.200000.3@run_85d6aabf26489e54"
+      ],
+      "attributes": {
+        "input_size": 200000,
+        "segment_index": 3,
+        "fragment_is_also_one_proxy_frame": true,
+        "business_reassembly": "test_adapter_assertion_only"
+      },
+      "causality": {
+        "status": "not_established",
+        "parent_event_ids": []
+      },
+      "evidence": {
+        "evidence_type": "real_component_execution",
+        "result_file": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+        "case_name": "large_message_binary_evidence",
+        "binary_files": [
+          {
+            "file": "server_large_segment_3.bin",
+            "size_bytes": 3418,
+            "sha256": "9948a5d597dfa6bdb5efc444f0693ce7f77ec6fcde8ca8e57e119c699977ca61"
+          }
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "事件 sequence 是转换后的确定性输出顺序，不是真实时间轴或因果证明。",
+    "仅 TCP 发送/接收事件使用 harness 实际采集的 Windows TID；其余线程和时间未采集，保持 null。",
+    "所有 causality 均为 not_established；不得从数组顺序推断因果。",
+    "该数据可直接驱动调试实体，但不构成正式游戏原型或真实 CTP 系统轨迹。"
+  ]
+}

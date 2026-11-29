@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://explorable-software.local/contracts/unified_observation.schema.json",
+  "title": "Genesis unified entity and event observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "observation_id", "generated_at", "world", "source_runs", "entities", "events", "limitations"],
+  "properties": {
+    "schema_version": {"const": "genesis.unified-observation.v1"},
+    "observation_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time", "description": "Transformation time, not the time of individual source events."},
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["world_id", "world_version", "rendering_coupling"],
+      "properties": {
+        "world_id": {"type": "string"},
+        "world_version": {"type": "string"},
+        "rendering_coupling": {"const": "decoupled_observation_data"}
+      }
+    },
+    "source_runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["run_id", "result_file", "result_sha256", "execution_class", "provenance", "build", "process", "execution_window", "limitations"],
+        "properties": {
+          "run_id": {"type": "string"},
+          "result_file": {"type": "string"},
+          "result_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "execution_class": {"type": "string"},
+          "provenance": {"type": "object"},
+          "build": {"type": "object"},
+          "process": {"type": "object"},
+          "execution_window": {
+            "type": "object",
+            "required": ["started_at", "finished_at", "scope"],
+            "properties": {
+              "started_at": {"type": ["string", "null"], "format": "date-time"},
+              "finished_at": {"type": ["string", "null"], "format": "date-time"},
+              "scope": {"const": "whole_harness_process_not_individual_events"}
+            }
+          },
+          "limitations": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity_id", "stable_key", "run_id", "kind", "layer", "execution_subject", "state", "verification_status"],
+        "properties": {
+          "entity_id": {"type": "string"},
+          "stable_key": {"type": "string", "description": "Stable semantic identity; does not contain a run-specific hash."},
+          "run_id": {"type": "string"},
+          "kind": {"type": "string"},
+          "layer": {"enum": ["ctp_application_message", "ctp_application_fragment", "proxy_frame", "tcp_input_chunk", "receive_buffer", "parser_state", "business_delivery", "software_component", "experiment"]},
+          "execution_subject": {"enum": ["static_source", "simulation_model", "real_component", "real_system"]},
+          "state": {"type": "object"},
+          "verification_status": {"enum": ["passed", "failed", "unverified", "stale", "conflicted"]}
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id", "run_id", "event_type", "sequence", "execution_subject", "verification_status", "time", "execution_context", "subject_entity_ids", "object_entity_ids", "attributes", "causality", "evidence"],
+        "properties": {
+          "event_id": {"type": "string"},
+          "run_id": {"type": "string"},
+          "event_type": {"type": "string"},
+          "sequence": {"type": "integer", "minimum": 0, "description": "Deterministic output order only; never proof of causality."},
+          "execution_subject": {"enum": ["static_source", "simulation_model", "real_component", "real_system"]},
+          "verification_status": {"enum": ["passed", "failed", "unverified", "stale", "conflicted"]},
+          "time": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["wall_clock", "monotonic_ns", "capture_status"],
+            "properties": {
+              "wall_clock": {"type": ["string", "null"]},
+              "monotonic_ns": {"type": ["integer", "null"], "minimum": 0},
+              "capture_status": {"enum": ["captured", "not_captured", "not_applicable"]}
+            }
+          },
+          "execution_context": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["process_id", "thread_id", "thread_capture_status", "adapter"],
+            "properties": {
+              "process_id": {"type": ["integer", "null"]},
+              "thread_id": {"type": ["integer", "null"]},
+              "thread_capture_status": {"enum": ["real_windows_tid", "not_captured", "not_applicable"]},
+              "adapter": {"type": "string"}
+            }
+          },
+          "subject_entity_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "object_entity_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+          "attributes": {"type": "object"},
+          "causality": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "parent_event_ids"],
+            "properties": {
+              "status": {"enum": ["observed", "instrumented", "not_established"]},
+              "parent_event_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["evidence_type", "result_file", "case_name", "binary_files"],
+            "properties": {
+              "evidence_type": {"enum": ["static_source_analysis", "simulation_trace", "real_component_execution", "real_system_trace"]},
+              "result_file": {"type": "string"},
+              "case_name": {"type": "string"},
+              "binary_files": {"type": "array", "items": {"type": "object"}}
+            }
+          }
+        }
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}

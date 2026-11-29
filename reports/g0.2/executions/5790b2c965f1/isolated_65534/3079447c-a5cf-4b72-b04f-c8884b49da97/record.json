@@ -1,0 +1,24 @@
+{
+  "request_id": "3079447c-a5cf-4b72-b04f-c8884b49da97",
+  "fingerprint": "7110d25877a256f01f4e53d2ad447a72ad05475b7a6c66908b3e7a74c8701a6b",
+  "status": "succeeded",
+  "created_at": "2026-11-29T02:31:17.545897+00:00",
+  "updated_at": "2026-11-29T02:31:17.793536+00:00",
+  "evidence_dir": "D:\\prj\\explorable-software\\runtime\\executions\\isolated_65534\\3079447c-a5cf-4b72-b04f-c8884b49da97",
+  "command": [
+    "D:\\prj\\explorable-software\\experiments\\protocol\\build-bridge\\ctp_protocol_bridge_isolated_65534.exe",
+    "--request-id",
+    "3079447c-a5cf-4b72-b04f-c8884b49da97",
+    "--input",
+    "D:\\prj\\explorable-software\\runtime\\executions\\isolated_65534\\3079447c-a5cf-4b72-b04f-c8884b49da97\\input.bin",
+    "--output-dir",
+    "D:\\prj\\explorable-software\\runtime\\executions\\isolated_65534\\3079447c-a5cf-4b72-b04f-c8884b49da97",
+    "--message-type",
+    "1001",
+    "--proxy-id",
+    "11"
+  ],
+  "started_at": "2026-11-29T02:31:17.568227+00:00",
+  "finished_at": "2026-11-29T02:31:17.793524+00:00",
+  "error": null
+}

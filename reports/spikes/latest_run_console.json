@@ -1,0 +1,163 @@
+{
+  "schema_version": "ctp_world.engine-spike-results.v1",
+  "generated_at": "2026-11-29T01:39:20.193Z",
+  "base_url": "http://127.0.0.1:5173",
+  "scene_spec_sha256": "adf58a9a3e668daecd018bce29b2508a2f234d7a0081ab06f9a57e35da0548ba",
+  "shared_protocol_request_id": "smoke-real-001",
+  "human_playtest": "not_performed_automation_is_not_fun_validation",
+  "engines": [
+    {
+      "engine": "three",
+      "version": "0.180.0",
+      "result": "passed",
+      "summary": {
+        "total": 13,
+        "passed": 13,
+        "failed": 0
+      },
+      "checks": [
+        {
+          "name": "world_worker_progresses_without_render_dependency",
+          "passed": true
+        },
+        {
+          "name": "keyboard_movement_changes_player_position",
+          "passed": true
+        },
+        {
+          "name": "overhead_view_switch",
+          "passed": true
+        },
+        {
+          "name": "first_person_view_switch",
+          "passed": true
+        },
+        {
+          "name": "companion_follow_mode",
+          "passed": true
+        },
+        {
+          "name": "real_protocol_result_visible",
+          "passed": true
+        },
+        {
+          "name": "u64_serial_remains_string",
+          "passed": true
+        },
+        {
+          "name": "actual_frame_bytes_visible",
+          "passed": true
+        },
+        {
+          "name": "test_adapter_scope_visible",
+          "passed": true
+        },
+        {
+          "name": "pause_stops_simulation_tick",
+          "passed": true
+        },
+        {
+          "name": "resume_advances_simulation_tick",
+          "passed": true
+        },
+        {
+          "name": "frames_actually_rendered",
+          "passed": true
+        },
+        {
+          "name": "no_browser_runtime_errors",
+          "passed": true
+        }
+      ],
+      "console_errors": [],
+      "metrics": {
+        "engine": "three@0.180.0",
+        "rendered_frames": 160,
+        "world_ticks": 106,
+        "last_frame_ms": 66.70000000000073,
+        "average_frame_ms": 62.51081249940396,
+        "browser_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "initial_bundle_bytes": 498399,
+      "screenshot": "reports/spikes/three.png"
+    },
+    {
+      "engine": "babylon",
+      "version": "8.0.0",
+      "result": "passed",
+      "summary": {
+        "total": 13,
+        "passed": 13,
+        "failed": 0
+      },
+      "checks": [
+        {
+          "name": "world_worker_progresses_without_render_dependency",
+          "passed": true
+        },
+        {
+          "name": "keyboard_movement_changes_player_position",
+          "passed": true
+        },
+        {
+          "name": "overhead_view_switch",
+          "passed": true
+        },
+        {
+          "name": "first_person_view_switch",
+          "passed": true
+        },
+        {
+          "name": "companion_follow_mode",
+          "passed": true
+        },
+        {
+          "name": "real_protocol_result_visible",
+          "passed": true
+        },
+        {
+          "name": "u64_serial_remains_string",
+          "passed": true
+        },
+        {
+          "name": "actual_frame_bytes_visible",
+          "passed": true
+        },
+        {
+          "name": "test_adapter_scope_visible",
+          "passed": true
+        },
+        {
+          "name": "pause_stops_simulation_tick",
+          "passed": true
+        },
+        {
+          "name": "resume_advances_simulation_tick",
+          "passed": true
+        },
+        {
+          "name": "frames_actually_rendered",
+          "passed": true
+        },
+        {
+          "name": "no_browser_runtime_errors",
+          "passed": true
+        }
+      ],
+      "console_errors": [],
+      "metrics": {
+        "engine": "babylon@8.0.0",
+        "rendered_frames": 161,
+        "world_ticks": 151,
+        "last_frame_ms": 66.90000009536743,
+        "average_frame_ms": 59.207453416741416,
+        "browser_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+        "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "initial_bundle_bytes": 6765441,
+      "screenshot": "reports/spikes/babylon.png"
+    }
+  ],
+  "result": "passed"
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": "ctp_world.g02-world-acceptance.v1",
+  "generated_at": "2026-11-29T02:50:20.729Z",
+  "url": "http://127.0.0.1:8765",
+  "result": "failed",
+  "checks": [
+    {
+      "name": "loopback_backend_and_static_world_ready",
+      "passed": true
+    },
+    {
+      "name": "reference_and_isolated_real_bridges_available",
+      "passed": true
+    },
+    {
+      "name": "world_starts_without_premade_protocol_entities",
+      "passed": true
+    },
+    {
+      "name": "nearby_device_opens_real_operation_panel",
+      "passed": true
+    },
+    {
+      "name": "first_game_operation_executes_real_cpp",
+      "passed": true,
+      "details": "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer"
+    },
+    {
+      "name": "first_real_result_creates_one_world_entity",
+      "passed": false
+    },
+    {
+      "name": "unexpected_world_acceptance_error",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: first_real_result_creates_one_world_entity: undefined"
+    }
+  ],
+  "executions": [
+    {
+      "request_id": "3621eb33-390f-4fce-a637-5c6e8f377c5d",
+      "status": "succeeded",
+      "source_variant": "reference",
+      "execution_class": "real_component",
+      "source_implementation": "current_reference_server",
+      "executable_sha256": "7e541f031c0e489218d09d9aec87735d059642de75146fa587ec58d62e2ac262",
+      "input_size": 14,
+      "segment_count": 1,
+      "serial": "1",
+      "serial_type": "string",
+      "evidence_directory": "runtime/executions/reference/3621eb33-390f-4fce-a637-5c6e8f377c5d",
+      "artifacts": {
+        "input.bin": {
+          "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
+          "size_bytes": 14
+        },
+        "result.json": {
+          "sha256": "90aa65c35ab448c1505af0f2346dfa7684e4d22535b56ac0982e17ceb5022d56",
+          "size_bytes": 1051
+        },
+        "stdout.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "stderr.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "segment_0.bin": {
+          "sha256": "489e77dc60382e3e1d3c9332bccd9da8a3544a0902d3fbcccc7c6adad04036e6",
+          "size_bytes": 37
+        }
+      }
+    }
+  ],
+  "console_errors": [],
+  "screenshots": {
+    "failed-world-acceptance": "reports/g0.2/failed-world-acceptance.png"
+  },
+  "human_playtest": "not_performed_automation_cannot_judge_fun_or_return_intent",
+  "summary": {
+    "total": 7,
+    "passed": 5,
+    "failed": 2
+  },
+  "unique_check_names": true
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": "ctp_world.g02-delivery-checks.v1",
+  "started_at": "2026-11-29T02:11:59.201957+00:00",
+  "result": "failed",
+  "working_directory": "D:\\prj\\explorable-software",
+  "frontend_fresh_npm_ci_directory": "new_empty_temporary_directory_removed_after_install",
+  "steps": [
+    {
+      "name": "real_cpp_bridge_build",
+      "command": [
+        "C:\\Users\\Admin\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe",
+        "tools/build_protocol_bridge.py"
+      ],
+      "started_at": "2026-11-29T02:11:59.205035+00:00",
+      "exit_code": 0,
+      "duration_ms": 11737,
+      "stdout": "{\n  \"result\": \"passed\",\n  \"executable\": \"D:\\\\prj\\\\explorable-software\\\\experiments\\\\protocol\\\\build-bridge\\\\ctp_protocol_bridge_current.exe\",\n  \"sha256\": \"49b51cc90aa1db3a6167c9f5a9381e3f353fa91f1bb622bf520b53ac0943e805\",\n  \"report\": \"D:\\\\prj\\\\explorable-software\\\\experiments\\\\interactive\\\\results\\\\bridge_build.json\"\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "name": "protocol_verification_84",
+      "command": [
+        "C:\\Users\\Admin\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe",
+        "tools/verify_protocol_results.py"
+      ],
+      "started_at": "2026-11-29T02:12:10.944659+00:00",
+      "exit_code": 0,
+      "duration_ms": 3296,
+      "stdout": "{\n  \"result\": \"passed\",\n  \"summary\": {\n    \"total\": 84,\n    \"passed\": 84,\n    \"failed\": 0\n  },\n  \"unique_check_names\": true,\n  \"output\": \"D:\\\\prj\\\\explorable-software\\\\experiments\\\\protocol\\\\results\\\\verification_report.json\"\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "name": "isolated_evolution_6",
+      "command": [
+        "C:\\Users\\Admin\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe",
+        "tools/run_evolution_experiment.py"
+      ],
+      "started_at": "2026-11-29T02:12:14.244298+00:00",
+      "exit_code": 0,
+      "duration_ms": 21258,
+      "stdout": "{\n  \"result\": \"passed\",\n  \"summary\": {\n    \"total\": 6,\n    \"passed\": 6,\n    \"failed\": 0\n  },\n  \"boundary_shift\": {\n    \"input_size\": 65516,\n    \"v1_segments\": 1,\n    \"v2_segments\": 2\n  },\n  \"reference_source_unchanged\": true,\n  \"report\": \"D:\\\\prj\\\\explorable-software\\\\experiments\\\\evolution\\\\results\\\\evolution_report.json\"\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "name": "schema_and_artifact_validation_71",
+      "command": [
+        "D:\\prj\\explorable-software\\.venv\\Scripts\\python.exe",
+        "tools/validate_genesis_artifacts.py"
+      ],
+      "started_at": "2026-11-29T02:12:35.505376+00:00",
+      "exit_code": 1,
+      "duration_ms": 1598,
+      "stdout": "{\n  \"result\": \"failed\",\n  \"summary\": {\n    \"total\": 64,\n    \"passed\": 64,\n    \"failed\": 0\n  },\n  \"error\": \"PermissionError: [WinError 5] 拒绝访问。: 'D:\\\\\\\\prj\\\\\\\\explorable-software\\\\\\\\tools\\\\\\\\__pycache__\\\\\\\\build_protocol_bridge.cpython-313.pyc.1717338276656' -> 'D:\\\\\\\\prj\\\\\\\\explorable-software\\\\\\\\tools\\\\\\\\__pycache__\\\\\\\\build_protocol_bridge.cpython-313.pyc'\",\n  \"output\": \"D:\\\\prj\\\\explorable-software\\\\reports\\\\validation_report.json\"\n}\n",
+      "stderr": "",
+      "passed": false
+    }
+  ],
+  "human_playtest": "not_performed_automation_cannot_judge_fun_or_return_intent",
+  "finished_at": "2026-11-29T02:12:37.106718+00:00"
+}

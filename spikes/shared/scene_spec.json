@@ -1,0 +1,13 @@
+{
+  "scene_id": "g0.2-engine-spike-v1",
+  "world_tick_ms": 50,
+  "player_spawn": [0, 1.7, 6],
+  "objects": [
+    {"semantic_key": "base.research", "kind": "base", "position": [-3, 0, -2]},
+    {"semantic_key": "device.protocol.out", "kind": "device", "position": [0, 0, 1]},
+    {"semantic_key": "facility.remote.model", "kind": "remote", "position": [4, 0, -2]},
+    {"semantic_key": "knowledge.fog.reassembly", "kind": "fog", "position": [3, 0, 3]}
+  ],
+  "controls": {"forward": "W", "back": "S", "left": "A", "right": "D", "view": "V", "follow": "F", "inspect": "I"},
+  "shared_acceptance": ["keyboard_movement", "first_person_and_overhead", "npc_worker_progress", "real_protocol_inspection", "data_follow", "pause_and_resume"]
+}

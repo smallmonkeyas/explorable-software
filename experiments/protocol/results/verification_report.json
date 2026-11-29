@@ -1,0 +1,354 @@
+{
+  "schema_version": "genesis.protocol-verification.v1",
+  "generated_at": "2026-11-29T07:33:33.451588+00:00",
+  "result": "passed",
+  "checks": [
+    {
+      "name": "aggregate_8_of_8_passed",
+      "passed": true
+    },
+    {
+      "name": "both_harness_processes_exited_zero",
+      "passed": true
+    },
+    {
+      "name": "result_hash_stable:client_protocol_result.json",
+      "passed": true
+    },
+    {
+      "name": "result_hash_stable:server_fragmentation_result.json",
+      "passed": true
+    },
+    {
+      "name": "layout_4_and_19_bytes",
+      "passed": true
+    },
+    {
+      "name": "client_ctp_bytes_reparsed",
+      "passed": true
+    },
+    {
+      "name": "client_proxy_bytes_reparsed",
+      "passed": true
+    },
+    {
+      "name": "tcp_chunks_reconstruct_exact_stream",
+      "passed": true
+    },
+    {
+      "name": "two_received_frames_equal_expected",
+      "passed": true
+    },
+    {
+      "name": "tcp_split_pattern_verified",
+      "passed": true
+    },
+    {
+      "name": "real_distinct_sender_receiver_tids",
+      "passed": true
+    },
+    {
+      "name": "tcp_not_mislabeled_as_business_reassembly",
+      "passed": true
+    },
+    {
+      "name": "fragment_boundary_counts",
+      "passed": true
+    },
+    {
+      "name": "fragment_boundary_input_sizes",
+      "passed": true
+    },
+    {
+      "name": "one_byte_continuation_at_boundary",
+      "passed": true
+    },
+    {
+      "name": "large_fragment_layout",
+      "passed": true
+    },
+    {
+      "name": "single_message_limit_distinct_from_fragment_capacity",
+      "passed": true
+    },
+    {
+      "name": "binary_size:server_large_input.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_hash:server_large_input.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_size:server_large_reassembled.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_hash:server_large_reassembled.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_size:server_large_segment_0.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_hash:server_large_segment_0.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_size:server_large_segment_1.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_hash:server_large_segment_1.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_size:server_large_segment_2.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_hash:server_large_segment_2.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_size:server_large_segment_3.bin",
+      "passed": true
+    },
+    {
+      "name": "binary_hash:server_large_segment_3.bin",
+      "passed": true
+    },
+    {
+      "name": "large_input_pattern_complete",
+      "passed": true
+    },
+    {
+      "name": "adapter_reassembly_complete",
+      "passed": true
+    },
+    {
+      "name": "large_first_ctp_header",
+      "passed": true
+    },
+    {
+      "name": "independent_segment_reconstruction",
+      "passed": true
+    },
+    {
+      "name": "only_first_large_segment_has_ctp_header",
+      "passed": true
+    },
+    {
+      "name": "executable_hash:client",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgOutBuffer.cpp",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgOutBuffer.h",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgInBuffer.cpp",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgInBuffer.h",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\os_depends\\win\\TCPSocket.cpp",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\TCPSocket.h",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\protocol.h",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\enums.h",
+      "passed": true
+    },
+    {
+      "name": "adapter_hash:client:client_protocol_harness.cpp",
+      "passed": true
+    },
+    {
+      "name": "adapter_hash:client:harness_common.h",
+      "passed": true
+    },
+    {
+      "name": "adapter_hash:client:logging_stub.cpp",
+      "passed": true
+    },
+    {
+      "name": "executable_hash:server",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp",
+      "passed": true
+    },
+    {
+      "name": "source_unchanged:D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.h",
+      "passed": true
+    },
+    {
+      "name": "adapter_hash:server:server_fragmentation_harness.cpp",
+      "passed": true
+    },
+    {
+      "name": "adapter_hash:server:harness_common.h",
+      "passed": true
+    },
+    {
+      "name": "adapter_hash:server:logging_stub.cpp",
+      "passed": true
+    },
+    {
+      "name": "adapter_hash:server:stubs/QObject",
+      "passed": true
+    },
+    {
+      "name": "adapter_hash:server:stubs/middleware/qt_type_register/CtpQtTypeRegister.h",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:ontology",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:ontology",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:ontology",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:ctp_common",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:ctp_common",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:ctp_common",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:ctp_build",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:ctp_build",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:ctp_build",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:ctp_sdk_core",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:ctp_sdk_core",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:ctp_sdk_core",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:ctp_sdk",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:ctp_sdk",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:ctp_sdk",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:ctp_agent",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:ctp_agent",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:ctp_agent",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:ctp_auto_test",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:ctp_auto_test",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:ctp_auto_test",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:ctp_thirdparty",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:ctp_thirdparty",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:ctp_thirdparty",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:cutt_vdi",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:cutt_vdi",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:cutt_vdi",
+      "passed": true
+    },
+    {
+      "name": "repo_commit_same:cutt_gtk",
+      "passed": true
+    },
+    {
+      "name": "repo_branch_same:cutt_gtk",
+      "passed": true
+    },
+    {
+      "name": "repo_status_same:cutt_gtk",
+      "passed": true
+    }
+  ],
+  "summary": {
+    "total": 84,
+    "passed": 84,
+    "failed": 0
+  },
+  "unique_check_names": true,
+  "scope": [
+    "独立重算字节布局、TCP 流拼接、大二进制分片重组和 SHA-256。",
+    "比较所有 10 个参考仓库采集前后的 branch、HEAD 与 porcelain 状态。",
+    "不验证 CCtpTransport、真实业务重组、建链、Qt 信号或完整 CTP 系统。"
+  ]
+}

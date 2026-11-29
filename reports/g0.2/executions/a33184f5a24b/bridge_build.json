@@ -1,0 +1,117 @@
+{
+  "schema_version": "ctp_world.bridge-build.v1",
+  "generated_at": "2026-11-29T03:18:18.639575+00:00",
+  "result": "passed",
+  "target": "ctp_protocol_bridge_current",
+  "execution_class": "real_component_with_thin_adapter_and_qt_logging_stubs",
+  "executable": "D:\\prj\\explorable-software\\experiments\\protocol\\build-bridge\\ctp_protocol_bridge_current.exe",
+  "executable_sha256": "97901ac899eabdedcd10f790da4856312c5b35da9ba59b1a5b42fe82b9c9959a",
+  "executables": {
+    "reference": {
+      "path": "D:\\prj\\explorable-software\\experiments\\protocol\\build-bridge\\ctp_protocol_bridge_current.exe",
+      "sha256": "97901ac899eabdedcd10f790da4856312c5b35da9ba59b1a5b42fe82b9c9959a",
+      "source_implementation": "current_reference_server"
+    },
+    "isolated_65534": {
+      "path": "D:\\prj\\explorable-software\\experiments\\protocol\\build-bridge\\ctp_protocol_bridge_isolated_65534.exe",
+      "sha256": "efd25becf6316dd736abf4553f99698be9e90d5c0734a6cd733420e8a43b28dd",
+      "source_implementation": "isolated_65534_not_current_ctp",
+      "not_current_reference_ctp": true
+    }
+  },
+  "sources": [
+    {
+      "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp",
+      "sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+      "read_only_reference": true
+    },
+    {
+      "path": "D:\\prj\\explorable-software\\experiments\\evolution\\isolated\\v2\\CCtpMsgOutBuffer.cpp",
+      "sha256": "37ac4f67d22edc244e420241904a221d5e15f73ae6071d052137fc398d82aa38",
+      "read_only_reference": false
+    },
+    {
+      "path": "D:\\prj\\explorable-software\\experiments\\protocol\\protocol_bridge.cpp",
+      "sha256": "f30fdc718c4d9d71fa4a46fe5f2bb69bd6e3ee5c820629acd613baa3c7677ea3",
+      "read_only_reference": false
+    },
+    {
+      "path": "D:\\prj\\explorable-software\\experiments\\protocol\\harness_common.h",
+      "sha256": "3d69d6b9902b36191b22f50eecac9a05b6aa6d2812fe7f0f6be8b61efbc8e4d8",
+      "read_only_reference": false
+    },
+    {
+      "path": "D:\\prj\\explorable-software\\experiments\\protocol\\logging_stub.cpp",
+      "sha256": "129999e980a998e964f7614329ad23405aedbbdda3283e02a5229cb85f93ec81",
+      "read_only_reference": false
+    },
+    {
+      "path": "D:\\prj\\explorable-software\\experiments\\protocol\\CMakeLists.txt",
+      "sha256": "756a1e1f565cc2edcaea45368a078b8202cc4cfef4dc756e471407488eb1faec",
+      "read_only_reference": false
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+        "--fresh",
+        "-S",
+        "D:\\prj\\explorable-software\\experiments\\protocol",
+        "-B",
+        "D:\\prj\\explorable-software\\experiments\\protocol\\build-bridge",
+        "-G",
+        "Ninja",
+        "-DCMAKE_MAKE_PROGRAM=D:/VS2022BT/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
+        "-DCMAKE_BUILD_TYPE=Debug",
+        "-DCTP_ROOT=D:/prj/item/ctp",
+        "-DCMAKE_RC_COMPILER=C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/rc.exe",
+        "-DCMAKE_MT=C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/mt.exe"
+      ],
+      "started_at": "2026-11-29T03:18:05.123009+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-29T03:18:13.813131+00:00",
+      "stdout": "-- The CXX compiler identification is MSVC 19.44.35229.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: D:/VS2022BT/BuildTools/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Configuring done (7.6s)\n-- Generating done (0.3s)\n-- Build files have been written to: D:/prj/explorable-software/experiments/protocol/build-bridge\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+        "--build",
+        "D:\\prj\\explorable-software\\experiments\\protocol\\build-bridge",
+        "--target",
+        "ctp_protocol_bridge_current",
+        "ctp_protocol_bridge_isolated_65534",
+        "--verbose"
+      ],
+      "started_at": "2026-11-29T03:18:13.813199+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-29T03:18:18.639510+00:00",
+      "stdout": "Change Dir: 'D:/prj/explorable-software/experiments/protocol/build-bridge'\n\nRun Build Command(s): D:/VS2022BT/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe -v ctp_protocol_bridge_current ctp_protocol_bridge_isolated_65534\n[1/8] D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DLOGUTILS_EXPORT -ID:\\prj\\explorable-software\\experiments\\protocol\\stubs -ID:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework -ID:\\prj\\item\\ctp\\ctp_common\\utils -ID:\\prj\\item\\ctp\\ctp_common\\protocol /DWIN32 /D_WINDOWS /EHsc /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /W4 /EHsc /utf-8 /showIncludes /FoCMakeFiles\\ctp_protocol_bridge_current.dir\\logging_stub.cpp.obj /FdCMakeFiles\\ctp_protocol_bridge_current.dir\\ /FS -c D:\\prj\\explorable-software\\experiments\\protocol\\logging_stub.cpp\n[2/8] D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DCTP_BRIDGE_SOURCE_IMPLEMENTATION=\\\"isolated_65534_not_current_ctp\\\" -DLOGUTILS_EXPORT -ID:\\prj\\explorable-software\\experiments\\protocol\\stubs -ID:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework -ID:\\prj\\item\\ctp\\ctp_common\\utils -ID:\\prj\\item\\ctp\\ctp_common\\protocol /DWIN32 /D_WINDOWS /EHsc /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /W4 /EHsc /utf-8 /showIncludes /FoCMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\logging_stub.cpp.obj /FdCMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\ /FS -c D:\\prj\\explorable-software\\experiments\\protocol\\logging_stub.cpp\n[3/8] D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DLOGUTILS_EXPORT -ID:\\prj\\explorable-software\\experiments\\protocol\\stubs -ID:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework -ID:\\prj\\item\\ctp\\ctp_common\\utils -ID:\\prj\\item\\ctp\\ctp_common\\protocol /DWIN32 /D_WINDOWS /EHsc /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /W4 /EHsc /utf-8 /showIncludes /FoCMakeFiles\\ctp_protocol_bridge_current.dir\\D_\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp.obj /FdCMakeFiles\\ctp_protocol_bridge_current.dir\\ /FS -c D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp\nD:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp(244): warning C4267: ��return��: �ӡ�size_t��ת������const uint32_t�������ܶ�ʧ����\nD:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp(246): warning C4267: ��return��: �ӡ�size_t��ת������const uint32_t�������ܶ�ʧ����\nD:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp(320): warning C4189: ��requiredSize��: �ֲ������ѳ�ʼ����������\n[4/8] D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DCTP_BRIDGE_SOURCE_IMPLEMENTATION=\\\"isolated_65534_not_current_ctp\\\" -DLOGUTILS_EXPORT -ID:\\prj\\explorable-software\\experiments\\protocol\\stubs -ID:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework -ID:\\prj\\item\\ctp\\ctp_common\\utils -ID:\\prj\\item\\ctp\\ctp_common\\protocol /DWIN32 /D_WINDOWS /EHsc /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /W4 /EHsc /utf-8 /showIncludes /FoCMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\D_\\prj\\explorable-software\\experiments\\evolution\\isolated\\v2\\CCtpMsgOutBuffer.cpp.obj /FdCMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\ /FS -c D:\\prj\\explorable-software\\experiments\\evolution\\isolated\\v2\\CCtpMsgOutBuffer.cpp\nD:\\prj\\explorable-software\\experiments\\evolution\\isolated\\v2\\CCtpMsgOutBuffer.cpp(244): warning C4267: ��return��: �ӡ�size_t��ת������const uint32_t�������ܶ�ʧ����\nD:\\prj\\explorable-software\\experiments\\evolution\\isolated\\v2\\CCtpMsgOutBuffer.cpp(246): warning C4267: ��return��: �ӡ�size_t��ת������const uint32_t�������ܶ�ʧ����\nD:\\prj\\explorable-software\\experiments\\evolution\\isolated\\v2\\CCtpMsgOutBuffer.cpp(320): warning C4189: ��requiredSize��: �ֲ������ѳ�ʼ����������\n[5/8] D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DLOGUTILS_EXPORT -ID:\\prj\\explorable-software\\experiments\\protocol\\stubs -ID:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework -ID:\\prj\\item\\ctp\\ctp_common\\utils -ID:\\prj\\item\\ctp\\ctp_common\\protocol /DWIN32 /D_WINDOWS /EHsc /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /W4 /EHsc /utf-8 /showIncludes /FoCMakeFiles\\ctp_protocol_bridge_current.dir\\protocol_bridge.cpp.obj /FdCMakeFiles\\ctp_protocol_bridge_current.dir\\ /FS -c D:\\prj\\explorable-software\\experiments\\protocol\\protocol_bridge.cpp\nD:\\prj\\explorable-software\\experiments\\protocol\\protocol_bridge.cpp(122): warning C4267: ��������: �ӡ�size_t��ת������uint32_t�������ܶ�ʧ����\n[6/8] D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DCTP_BRIDGE_SOURCE_IMPLEMENTATION=\\\"isolated_65534_not_current_ctp\\\" -DLOGUTILS_EXPORT -ID:\\prj\\explorable-software\\experiments\\protocol\\stubs -ID:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework -ID:\\prj\\item\\ctp\\ctp_common\\utils -ID:\\prj\\item\\ctp\\ctp_common\\protocol /DWIN32 /D_WINDOWS /EHsc /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /W4 /EHsc /utf-8 /showIncludes /FoCMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\protocol_bridge.cpp.obj /FdCMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\ /FS -c D:\\prj\\explorable-software\\experiments\\protocol\\protocol_bridge.cpp\nD:\\prj\\explorable-software\\experiments\\protocol\\protocol_bridge.cpp(122): warning C4267: ��������: �ӡ�size_t��ת������uint32_t�������ܶ�ʧ����\n[7/8] C:\\Windows\\system32\\cmd.exe /C \"cd . && D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1944 --intdir=CMakeFiles\\ctp_protocol_bridge_isolated_65534.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\protocol_bridge.cpp.obj CMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\logging_stub.cpp.obj CMakeFiles\\ctp_protocol_bridge_isolated_65534.dir\\D_\\prj\\explorable-software\\experiments\\evolution\\isolated\\v2\\CCtpMsgOutBuffer.cpp.obj  /out:ctp_protocol_bridge_isolated_65534.exe /implib:ctp_protocol_bridge_isolated_65534.lib /pdb:ctp_protocol_bridge_isolated_65534.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd .\"\n[8/8] C:\\Windows\\system32\\cmd.exe /C \"cd . && D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1944 --intdir=CMakeFiles\\ctp_protocol_bridge_current.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\ctp_protocol_bridge_current.dir\\protocol_bridge.cpp.obj CMakeFiles\\ctp_protocol_bridge_current.dir\\logging_stub.cpp.obj CMakeFiles\\ctp_protocol_bridge_current.dir\\D_\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp.obj  /out:ctp_protocol_bridge_current.exe /implib:ctp_protocol_bridge_current.lib /pdb:ctp_protocol_bridge_current.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd .\"\n\n",
+      "stderr": ""
+    }
+  ],
+  "toolchain": {
+    "initialization": "explicit_verified_paths_without_registry_or_vcvars",
+    "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "msvc_root": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207",
+    "windows_sdk_version": "10.0.26100.0",
+    "resource_compiler": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+    "manifest_tool": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe",
+    "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+    "ninja": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+    "include_directories": [
+      "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt"
+    ],
+    "library_directories": [
+      "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+    ]
+  }
+}

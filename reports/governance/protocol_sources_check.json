@@ -1,0 +1,1647 @@
+{
+  "schema_version": 2,
+  "tool": "ctp-governance",
+  "ruleset_version": "2.1.0",
+  "checker_version": "0.2.4",
+  "registry_sha256": "b21d11072a96072fc0d516b5b80d88c3edfef7f490b569ef736b4a5cb900a0b8",
+  "rule_semantics": {
+    "CTP-GOV-001": "f10475e30559dcf923d2e82e06d79cf794ba3598419036713a1c17f5da4b846b",
+    "CTP-GOV-007": "df549ad021832d89a4794db32578e325254430892896fd7bd6e36405885ae125",
+    "CTP-GOV-002": "56024efdbaa13075fc9b84f41a806196e5b510e957ad9b083e4c26cdc9fe70fa",
+    "CTP-GOV-003": "87cd1413892b7401b79cadc078cbd4ef137c25044d802c67528b4a338192abe3",
+    "CTP-GOV-004": "8307e1e46c61520f52b03709cec9726ad0eff1f336e3153a9777327bdd622647",
+    "CTP-GOV-005": "9b0f1494249c07f52728b3bf25f8d52ac96a40abd8464dc58747c0f92a070af6",
+    "CTP-GOV-006": "8fe6a5ecbc6215bdb327ff1841316902f9d108b183df2668ed78e211c329424c",
+    "CTP-ARCH-001": "012bcb0cb5d72402e10664f20b9dea2ca28db8ba5fa45a6bd3f263cecb530659",
+    "CTP-ARCH-002": "de9ae61b61e14261d7da755c1e6101be57c60534a2d2a10344fa49cf0ff72c35",
+    "CTP-ARCH-003": "c15667cc712e92e0d4599c302c9b6e99ac3f88e0fefedca16f70d93096404616",
+    "CTP-ARCH-004": "713013f228ba897fb54807fe56519f36ad1dbef7253e25b6c802d6c18fe04b56",
+    "CTP-ARCH-005": "8e3219607c411bacbae18279faf934c665080c8fc5755992820dd96d58178ab4",
+    "CTP-ARCH-006": "b50a07fe9aa46ea62270f506b8d1584247f2e03e2242926691ff6e57d4946bd5",
+    "CTP-ARCH-007": "37abb1c6c2e6234c3cf15bf808c16ab8bf463abd75ede45a0363579c26ce9213",
+    "CTP-ARCH-008": "98aee8a24d4df77e667e4fac1920432a19c07b764aa68665a52177b88c4fb625",
+    "CTP-ARCH-009": "c5cdcafb856bb934cd0282844a428e86ebed9b7d54c3b87e678dfbb877ef912c",
+    "CTP-ARCH-010": "b257fef48df971b22b293385aa750ce9570531c0caffc49b3263555779946415",
+    "CTP-ARCH-011": "0e91ec0d02b6548e717e575f860dc290ee9e50fa80deba6f62f87d53f0679ec0",
+    "CTP-ARCH-012": "b26afcaaacc47ffd832f4f9a089de376a57526754b88c8932b9cc7832fad9cd1",
+    "CTP-ARCH-013": "983760a1a362ed025eb5ae56e04708d687c2a734f82feea9358c22cd4b531d57",
+    "CTP-ARCH-014": "5cc4e279f310ae9bb95dfc131ec707b8773cd4750d23f6949bbbda1a4dd48b11",
+    "CTP-ARCH-015": "b1f9db9df5d817062dbd0d4779f3e54bcf27acd019f5c3131f39deb36b6b1008",
+    "CTP-ARCH-016": "965d950bec8469ee2f5681d8896a0a184b72ef58b23d29ae80b513c8999282cd",
+    "CTP-ARCH-017": "5971ca93241b43578e984128581939b65ea01a10f045d2c5c23baaa8b3a2403d",
+    "CTP-ARCH-018": "3d6374663e6c494003f8e800e0579ab614ad57d99dc16ce37fe068844716705b",
+    "CTP-PROTO-001": "6b821300b1bdd88c6de3a238f879b2a5f130c97711ca7cbb44a656b759c7ed67",
+    "CTP-PROTO-002": "fa5a04f9dce979abe1b54fd0152be8408aac957669363fa7e0add15fb4853f67",
+    "CTP-PROTO-003": "297a1af6c65d8b52b08b6dc6a0d858dbed9401c50d5eccf33e7ad2bc5a59ab2f",
+    "CTP-PROTO-004": "2422e6426ea0b581e7d0f767e9a0b1789b3662d4d917ac368498413e6008b3e0",
+    "CTP-PROTO-005": "36fff55bde82e5fb85a7bc48aeb9aef462a4555b5698cf6e57d73a80b3a854a9",
+    "CTP-PROTO-006": "f9f914f8ddba68a197ee2c5499e41febd1768c3cb8c3123d5f2078ed9ac2cf3e",
+    "CTP-STYLE-001": "a1977a806abfb8f0cbb6bb52336bf771a3b31d3a71086c6c94547e21380c0667",
+    "CTP-STYLE-002": "1f82247966fb022e22676873c74ccc659c331bfe98a1a3209daee5d128d9a02c",
+    "CTP-STYLE-003": "a7bc016325aeea6b0796df5a479f79689da394d4b53ef8c0dcf21dce9e1890e1",
+    "CTP-STYLE-004": "e3ac239bc0c9a1780d564c973c1bf3ea48f42f66b8eeea66ac0027535e03f1f3",
+    "CTP-STYLE-005": "0a6c17fd822238a59bdf8833b18c900f9c2558305a77062137124f541358b819",
+    "CTP-STYLE-006": "3333f4577028982bde965a626a4917a67e21d3a916017cfd02c073c062bcbdc9",
+    "CTP-STYLE-007": "82b38b1ed3490862b83f33338fcd58502f46eee7031a804a33521a72cb4e04e5",
+    "CTP-STYLE-008": "46abff984e212ac1eb11e22882203dbe67de7acbd8f3ffec25ae564eb069400c",
+    "CTP-STYLE-009": "585baec0724b64ff703e56eabb0814dc0f8296c13dde737082a3f8f7152f132d",
+    "CTP-STYLE-010": "54d157686c8d199404bee34194324058951578d65e8ad793b84c7385dd8291f4",
+    "CTP-STYLE-011": "41d095848473d82cec6af4e303c212f81b07fd82da85b8a5b67ced52c83ae906",
+    "CTP-STYLE-012": "4c80a38c9bf8e2d6c43d3b85d545e700adeca935bb6a8882645f8f9b028b4dee",
+    "CTP-STYLE-013": "4a8019bd1c158f74db64a7e3b756caa3e3deeec5f50b67875787c16b8abd81e5",
+    "CTP-STYLE-014": "6da459dbf0b9791d625b3b7b4393a82c98fbcb8a50a19e99bff9a1bf25065feb",
+    "CTP-BUILD-001": "4e8c6f702e98598ce2892ba590d3519d7c8cbbeabc101ce80b24d4fa50a47905",
+    "CTP-BUILD-002": "94ef037206d351945d0af63d47bb9df2219a9daab035b245a87d79ae3d52576d",
+    "CTP-DOC-001": "a9041a3af2df58d64151eae5ee4047259874c63e785508a94b36891509e9cca0",
+    "CTP-DOC-002": "f944887bf53e252229d9a5e9c160e9fe60a1dac5b19546f58ab5c76673032a73",
+    "CTP-DOC-003": "48fb26b5423bd9271839deb188acc839f7305fb87c26b5b9d01f60aaf34641df",
+    "CTP-DOC-004": "eb58df0a5930b84c6a5daad777adb013430c51567f0e2de1a5f05b235f6395af",
+    "CTP-DOC-005": "5de6d30e06cc419f4588a8906b2601c7e4889ad6200878390b300ec46762d2d1",
+    "CTP-DOC-006": "41ba8889177450e21eb99ce80585d68f9cdd4481986ec8081f504c6f2835a06f",
+    "CTP-PROC-001": "85888dbb2597d0687d5f93a5d6f358c5f9374f223aef4e7782b075f1c9f27a30",
+    "CTP-PROC-002": "c3ba647d8219208f5b9b20c3c1c992be844d8ebdd2bba5a0c524e766742aac98",
+    "CTP-PROC-003": "722ff378ebdc1fe73cea0054188defbfe88b9d7896d8967a012ccd450c2e28e8",
+    "CTP-PROC-004": "6c96654e9cf6459970f6ff8966317f016f1342c2f343b7c991239c15909d7f2d",
+    "CTP-PROC-005": "964693106e04b616f7854b8e1dad2cb8bb5726597d189e72a7a063df51c1c4e8",
+    "CTP-REF-001": "a6ee3642d4ca07fb1b1cc8fb2f5eef67bbc0087bccd489a5ad112391181f5deb",
+    "CTP-REF-002": "abe33266ba0030f80f5b8b077edd20f93336efcbf8bb1cfbb729760b5d49a5fb"
+  },
+  "rule_semantics_contract": {
+    "version": 1,
+    "algorithm": "sha256",
+    "canonicalization": "complete rule as canonical JSON with sorted keys"
+  },
+  "generated_at": "2026-11-28T16:22:55.166333+00:00",
+  "source_root": "D:/prj/item/ctp",
+  "source_revisions": [
+    {
+      "root": "ctp_auto_test",
+      "status": "ok",
+      "commit": "0fb89058fb057e73c81f69a6f2c0c76417487270",
+      "repository_id": "sha256:256a959b4154bf774a41454ec35e5cf3df148d9389277f5f2c5a2bcb8ac2ccb0",
+      "root_commits": [
+        "ba0520755513219a7f0408c430027b7b99439329"
+      ],
+      "dirty": false,
+      "deleted_files": [],
+      "sparse_checkout": false,
+      "skip_worktree_files": [],
+      "error": null
+    },
+    {
+      "root": "ctp_build",
+      "status": "ok",
+      "commit": "4dfe48c0063d908fb679ca949375981c5f717c0b",
+      "repository_id": "sha256:0401cc8343a74328d480431d21d2549282d0851cb2fb781f29011a6fd34ab6bc",
+      "root_commits": [
+        "7e63299ecf37262c3b1e5cf54ff468d21076318b"
+      ],
+      "dirty": false,
+      "deleted_files": [],
+      "sparse_checkout": false,
+      "skip_worktree_files": [],
+      "error": null
+    },
+    {
+      "root": "ctp_client/ctp_sdk",
+      "status": "ok",
+      "commit": "70e8e6a5db4d8a0aea2cd5419c7c8edfa52e596e",
+      "repository_id": "sha256:0401cc8343a74328d480431d21d2549282d0851cb2fb781f29011a6fd34ab6bc",
+      "root_commits": [
+        "7e63299ecf37262c3b1e5cf54ff468d21076318b"
+      ],
+      "dirty": false,
+      "deleted_files": [],
+      "sparse_checkout": false,
+      "skip_worktree_files": [],
+      "error": null
+    },
+    {
+      "root": "ctp_client/ctp_sdk_core",
+      "status": "ok",
+      "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "repository_id": "sha256:9538e7ffb5055dafbfdfa054a769f38387e33661a8601a46ec72811678843eb9",
+      "root_commits": [
+        "b91bae7160da79b13387af3fbf4d2b073313c1a5"
+      ],
+      "dirty": false,
+      "deleted_files": [],
+      "sparse_checkout": false,
+      "skip_worktree_files": [],
+      "error": null
+    },
+    {
+      "root": "ctp_client/ctp_sdk_device",
+      "status": "ok",
+      "commit": "ba0520755513219a7f0408c430027b7b99439329",
+      "repository_id": "sha256:256a959b4154bf774a41454ec35e5cf3df148d9389277f5f2c5a2bcb8ac2ccb0",
+      "root_commits": [
+        "ba0520755513219a7f0408c430027b7b99439329"
+      ],
+      "dirty": false,
+      "deleted_files": [],
+      "sparse_checkout": false,
+      "skip_worktree_files": [],
+      "error": null
+    },
+    {
+      "root": "ctp_common",
+      "status": "ok",
+      "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+      "repository_id": "sha256:f814bedd8f8e25d16d6e7ee33a1e852f919cb329a9734e5ce874135d22d4d3c7",
+      "root_commits": [
+        "2977c0a45e1f77c35a830de8a407bc393cf95915"
+      ],
+      "dirty": true,
+      "deleted_files": [],
+      "sparse_checkout": false,
+      "skip_worktree_files": [],
+      "error": null
+    },
+    {
+      "root": "ctp_server/ctp_agent",
+      "status": "ok",
+      "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+      "repository_id": "sha256:df4a42ade2eba922f5fb73deb821f124860c8ada771547d1bbdadbca93422017",
+      "root_commits": [
+        "6842108ec13ee43a8b152d453d0b110a15659324"
+      ],
+      "dirty": false,
+      "deleted_files": [],
+      "sparse_checkout": false,
+      "skip_worktree_files": [],
+      "error": null
+    },
+    {
+      "root": "ctp_thirdparty",
+      "status": "ok",
+      "commit": "cef5306318dd714c79f178d2d61117dc1ceb3719",
+      "repository_id": "sha256:9538e7ffb5055dafbfdfa054a769f38387e33661a8601a46ec72811678843eb9",
+      "root_commits": [
+        "b91bae7160da79b13387af3fbf4d2b073313c1a5"
+      ],
+      "dirty": false,
+      "deleted_files": [],
+      "sparse_checkout": false,
+      "skip_worktree_files": [],
+      "error": null
+    }
+  ],
+  "source_identity": {
+    "contract_version": 1,
+    "repositories": [
+      {
+        "root": "ctp_auto_test",
+        "repository_id": "sha256:256a959b4154bf774a41454ec35e5cf3df148d9389277f5f2c5a2bcb8ac2ccb0"
+      },
+      {
+        "root": "ctp_build",
+        "repository_id": "sha256:0401cc8343a74328d480431d21d2549282d0851cb2fb781f29011a6fd34ab6bc"
+      },
+      {
+        "root": "ctp_client/ctp_sdk",
+        "repository_id": "sha256:0401cc8343a74328d480431d21d2549282d0851cb2fb781f29011a6fd34ab6bc"
+      },
+      {
+        "root": "ctp_client/ctp_sdk_core",
+        "repository_id": "sha256:9538e7ffb5055dafbfdfa054a769f38387e33661a8601a46ec72811678843eb9"
+      },
+      {
+        "root": "ctp_client/ctp_sdk_device",
+        "repository_id": "sha256:256a959b4154bf774a41454ec35e5cf3df148d9389277f5f2c5a2bcb8ac2ccb0"
+      },
+      {
+        "root": "ctp_common",
+        "repository_id": "sha256:f814bedd8f8e25d16d6e7ee33a1e852f919cb329a9734e5ce874135d22d4d3c7"
+      },
+      {
+        "root": "ctp_server/ctp_agent",
+        "repository_id": "sha256:df4a42ade2eba922f5fb73deb821f124860c8ada771547d1bbdadbca93422017"
+      },
+      {
+        "root": "ctp_thirdparty",
+        "repository_id": "sha256:9538e7ffb5055dafbfdfa054a769f38387e33661a8601a46ec72811678843eb9"
+      }
+    ],
+    "identity_sha256": "b80874e4120493dca168bb7231a7ef89ff60c4c78c94fae21ba4bb659fed2fba"
+  },
+  "selected_rules": [],
+  "mode": "files",
+  "include_draft": false,
+  "execution_success": true,
+  "scan_coverage": {
+    "contract_version": 1,
+    "mode": "files",
+    "complete": false,
+    "scope_complete": true,
+    "checkout_complete": true,
+    "selection_complete": true,
+    "selected_rules": [
+      "CTP-ARCH-002",
+      "CTP-ARCH-005",
+      "CTP-ARCH-013",
+      "CTP-ARCH-014",
+      "CTP-ARCH-015",
+      "CTP-ARCH-016",
+      "CTP-ARCH-017",
+      "CTP-BUILD-001",
+      "CTP-DOC-001",
+      "CTP-DOC-002",
+      "CTP-DOC-005",
+      "CTP-DOC-006",
+      "CTP-PROTO-001",
+      "CTP-PROTO-006",
+      "CTP-STYLE-007",
+      "CTP-STYLE-009"
+    ],
+    "eligible_rules": [
+      "CTP-ARCH-002",
+      "CTP-ARCH-005",
+      "CTP-ARCH-013",
+      "CTP-ARCH-014",
+      "CTP-ARCH-015",
+      "CTP-ARCH-016",
+      "CTP-ARCH-017",
+      "CTP-BUILD-001",
+      "CTP-DOC-001",
+      "CTP-DOC-002",
+      "CTP-DOC-005",
+      "CTP-DOC-006",
+      "CTP-PROTO-001",
+      "CTP-PROTO-006",
+      "CTP-STYLE-007",
+      "CTP-STYLE-009"
+    ],
+    "incomplete_scope_rules": [],
+    "input_file_count": 3,
+    "input_manifest_sha256": "cece72e3fc0e4f4397a17a82daeff96d99edad2f60d0e4b9cbc4bb33c9e4bb30"
+  },
+  "input_manifest": [
+    {
+      "path": "ctp_common/protocol/ctp/protocol.h",
+      "size": 9983,
+      "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5"
+    },
+    {
+      "path": "ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+      "size": 14010,
+      "sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865"
+    },
+    {
+      "path": "ctp_server/ctp_agent/src/services/main_service/framework/CCtpTransport.cpp",
+      "size": 13092,
+      "sha256": "f02c051f863ffca430430a215cd4c0cdc8ccce8445590429b95a60a1a350acb2"
+    }
+  ],
+  "reproducibility": {
+    "source_files_hashed": true,
+    "business_sources_copied": false,
+    "dirty_repository_boundary": "HEAD plus dirty flag does not reproduce a worktree; input_manifest hashes identify the actual scanned source files, while unscanned dirty changes remain outside coverage"
+  },
+  "compile_verified": false,
+  "duration_ms": 5838.467,
+  "summary": {
+    "rules_executed": 15,
+    "rules_passed": 14,
+    "rules_with_violations": 1,
+    "rules_errored": 0,
+    "rules_unsupported": 1,
+    "rules_skipped": 3,
+    "rules_not_executed": 41,
+    "rules_coverage_incomplete": 0,
+    "findings": 32,
+    "new_findings": 0,
+    "baseline_findings": 0,
+    "excepted_findings": 0,
+    "skipped_findings": 0,
+    "resolved_findings": 0,
+    "trusted_resolved_findings": 0,
+    "revalidation_required_findings": 0,
+    "stale_baseline_findings": 0,
+    "source_revision_errors": 0
+  },
+  "results": [
+    {
+      "rule_id": "CTP-ARCH-002",
+      "title": "禁止直接跨进程业务源码依赖",
+      "rule_status": "active",
+      "rule_type": "architecture",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "de9ae61b61e14261d7da755c1e6101be57c60534a2d2a10344fa49cf0ff72c35",
+      "checker": "process_boundary",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 2,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src/services/main_service",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_server/ctp_agent/src/services/user_session",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpTransport.cpp"
+      ],
+      "input_manifest_sha256": "1c2d8b515cc551d9c4af846638321773ab68381dcf0e0298c56e2100da778b6c",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 35.211
+    },
+    {
+      "rule_id": "CTP-ARCH-005",
+      "title": "主服务和用户会话禁止平台条件分支",
+      "rule_status": "active",
+      "rule_type": "architecture",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "8e3219607c411bacbae18279faf934c665080c8fc5755992820dd96d58178ab4",
+      "checker": "platform_conditionals",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 2,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src/services/main_service",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_server/ctp_agent/src/services/user_session",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpTransport.cpp"
+      ],
+      "input_manifest_sha256": "1c2d8b515cc551d9c4af846638321773ab68381dcf0e0298c56e2100da778b6c",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 15.571
+    },
+    {
+      "rule_id": "CTP-ARCH-013",
+      "title": "禁止未批准的 src 顶层公共工具目录",
+      "rule_status": "active",
+      "rule_type": "architecture",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "983760a1a362ed025eb5ae56e04708d687c2a734f82feea9358c22cd4b531d57",
+      "checker": "top_level_utils",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 2,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpTransport.cpp"
+      ],
+      "input_manifest_sha256": "1c2d8b515cc551d9c4af846638321773ab68381dcf0e0298c56e2100da778b6c",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 5.547
+    },
+    {
+      "rule_id": "CTP-ARCH-014",
+      "title": "独立进程 target 不得互相链接",
+      "rule_status": "active",
+      "rule_type": "architecture",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "5cc4e279f310ae9bb95dfc131ec707b8773cd4750d23f6949bbbda1a4dd48b11",
+      "checker": "service_target_link_direction",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src/services/main_service",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_server/ctp_agent/src/services/user_session",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 3.456
+    },
+    {
+      "rule_id": "CTP-ARCH-015",
+      "title": "进程 target 不得拥有另一进程业务源码",
+      "rule_status": "active",
+      "rule_type": "architecture",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "b1f9db9df5d817062dbd0d4779f3e54bcf27acd019f5c3131f39deb36b6b1008",
+      "checker": "service_cmake_source_ownership",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src/services/main_service",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_server/ctp_agent/src/services/user_session",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 2.755
+    },
+    {
+      "rule_id": "CTP-ARCH-016",
+      "title": "公共协议不得反向依赖业务实现",
+      "rule_status": "active",
+      "rule_type": "architecture",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "965d950bec8469ee2f5681d8896a0a184b72ef58b23d29ae80b513c8999282cd",
+      "checker": "protocol_dependency_direction",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 1,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_common/protocol",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [
+        "ctp_common/protocol/ctp/protocol.h"
+      ],
+      "input_manifest_sha256": "c233f9effb047826f2798564f32c1414c4dc8333377a07819533d651c5908806",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 29.818
+    },
+    {
+      "rule_id": "CTP-ARCH-017",
+      "title": "系统抽象不得反向依赖业务服务",
+      "rule_status": "active",
+      "rule_type": "architecture",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "5971ca93241b43578e984128581939b65ea01a10f045d2c5c23baaa8b3a2403d",
+      "checker": "abstraction_dependency_direction",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 2,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src/system_abstraction",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_server/ctp_agent/src/services",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpTransport.cpp"
+      ],
+      "input_manifest_sha256": "1c2d8b515cc551d9c4af846638321773ab68381dcf0e0298c56e2100da778b6c",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 6.395
+    },
+    {
+      "rule_id": "CTP-PROTO-001",
+      "title": "公共 C 协议目录保持 header-only",
+      "rule_status": "active",
+      "rule_type": "contract",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "6b821300b1bdd88c6de3a238f879b2a5f130c97711ca7cbb44a656b759c7ed67",
+      "checker": "protocol_header_only",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_common/protocol/ctp",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 2.691
+    },
+    {
+      "rule_id": "CTP-PROTO-006",
+      "title": "TOOL_DATA 真实编解码契约与黄金样例",
+      "rule_status": "active",
+      "rule_type": "contract",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "f9f914f8ddba68a197ee2c5499e41febd1768c3cb8c3123d5f2078ed9ac2cf3e",
+      "checker": "run_tool_contract",
+      "status": "unsupported",
+      "executed": false,
+      "reason": "CTP_TOOL_CONTRACT_TEST 未设置：TOOL_DATA 契约需要匹配的 C++/Qt 工具链构建并链接真实 CToolMessageParser.cpp 的测试二进制；当前未运行 C++ 协议验证。",
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src/services/main_service/modules/guest_tool_module/CToolMessageParser.cpp",
+            "status": "file"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 3.205
+    },
+    {
+      "rule_id": "CTP-STYLE-007",
+      "title": "头文件保护宏合法且符合同层基准",
+      "rule_status": "active",
+      "rule_type": "style",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "82b38b1ed3490862b83f33338fcd58502f46eee7031a804a33521a72cb4e04e5",
+      "checker": "header_guard",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 1,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_common",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [
+        "ctp_common/protocol/ctp/protocol.h"
+      ],
+      "input_manifest_sha256": "c233f9effb047826f2798564f32c1414c4dc8333377a07819533d651c5908806",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 8.229
+    },
+    {
+      "rule_id": "CTP-STYLE-009",
+      "title": "大括号另起一行",
+      "rule_status": "active",
+      "rule_type": "style",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "585baec0724b64ff703e56eabb0814dc0f8296c13dde737082a3f8f7152f132d",
+      "checker": "brace_style",
+      "status": "violations",
+      "executed": true,
+      "reason": null,
+      "files_examined": 3,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src/services/main_service",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_server/ctp_agent/src/services/user_session",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_server/ctp_agent/src/system_abstraction",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_common",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [
+        "ctp_common/protocol/ctp/protocol.h",
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+        "ctp_server/ctp_agent/src/services/main_service/framework/CCtpTransport.cpp"
+      ],
+      "input_manifest_sha256": "cece72e3fc0e4f4397a17a82daeff96d99edad2f60d0e4b9cbc4bb33c9e4bb30",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 37,
+          "column": 48,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpTcpProxyHead {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "dc769ab38251841282577b07940c58b68dd4b577257aa9a4c8c9bb9e43792df9",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 46,
+          "column": 46,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpCommonHead {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "89b8e252a32016a5ced5383fe53c7257e64ce46b52bbb0e1507e751ac875b60e",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 51,
+          "column": 46,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpLinkHeader {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "f479db68c0cc8bfa6052955c7d985d961bc71185c0c6f6d9cb359e3805e2cc85",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 58,
+          "column": 6,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "enum {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4c9c23cfad48950f1679f39384068656d11a171d7a38f7f676aca5bae5ce5bda",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 71,
+          "column": 6,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "enum {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4c9c23cfad48950f1679f39384068656d11a171d7a38f7f676aca5bae5ce5bda",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 76,
+          "column": 44,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpLinkMess {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "76abf9e9296838148076d16327571652afeeca0a40a30bafe84019ccf827d661",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 98,
+          "column": 46,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpLinkMessEx {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "346db7c58d6fb8844744683016d63e7073ee501fc4bb891f741c366ca93f77ca",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 111,
+          "column": 45,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpLinkReply {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4309124e5e6877018025ee8ab2c64af68964a5cd481e9161ee9a06bc654a5b29",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 120,
+          "column": 48,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpLinkReply_ex {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "a35ae15ab276bfc4126a3a51f502cfcdb1894bae3431f973b4e731ef53d133d6",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 129,
+          "column": 55,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpLinkEncryptedTicket {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "be9582e566d49b8819e209e5cf50a65fadd41cc2d5b36be3a1c224c7bb717038",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 133,
+          "column": 53,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpLinkAuthMechanism {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "688eb2577b0f00d2758de11f7f1958daaf14f4c9aaf9a089c04b983c4da055c9",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 137,
+          "column": 34,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct ProxyProtolHeader {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4cffbe2fee613cb44d704bbef09668f41687824555606ca112baa1c431e501d3",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 143,
+          "column": 46,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpDataHeader {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "8ac6e904d114bffbfafd698b2e9a3b3f91945a2782193f20d6e3fc3e6244d593",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 151,
+          "column": 49,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpDataHeaderOpt {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "756d191cd0b81ef5586b8158b624015e8a6ce2985a4d6d362a2feb0d4a552459",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 159,
+          "column": 50,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpMiniDataHeader {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "1d171c0394caaea39f1fb602f800ca7b4f5d1b7f524410116c264c49eee211dc",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 165,
+          "column": 46,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpSubMessage {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "e990692f4c0de0e1695a7dbc2cd5e0b3e6a3c4d5c718ca7ac2c569a322c1bd40",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 170,
+          "column": 50,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct CTP_ATTR_PACKED CtpSubMessageList {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "87cbeff830811661dcfc86f67ea5e9537a7612d2f9a1ebeb1a87148444d36975",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 175,
+          "column": 27,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct _CtpMsgOut {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "a95e25a5d89312c3a7dd37ba1bd30d4a4958dd40d38a5190710c7fb37d32c913",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 184,
+          "column": 26,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct _CtpMsgIn {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "ebea02ae9a28e42f5f93d890b1b4ae738a5ab9452e942ada8cd43ad14e861f48",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 204,
+          "column": 6,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "enum {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4c9c23cfad48950f1679f39384068656d11a171d7a38f7f676aca5bae5ce5bda",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 211,
+          "column": 6,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "enum {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4c9c23cfad48950f1679f39384068656d11a171d7a38f7f676aca5bae5ce5bda",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 240,
+          "column": 6,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "enum {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4c9c23cfad48950f1679f39384068656d11a171d7a38f7f676aca5bae5ce5bda",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 273,
+          "column": 6,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "enum {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4c9c23cfad48950f1679f39384068656d11a171d7a38f7f676aca5bae5ce5bda",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 278,
+          "column": 6,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "enum {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4c9c23cfad48950f1679f39384068656d11a171d7a38f7f676aca5bae5ce5bda",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 284,
+          "column": 6,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "enum {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4c9c23cfad48950f1679f39384068656d11a171d7a38f7f676aca5bae5ce5bda",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 295,
+          "column": 32,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct ChannelLIinkInfo{",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "04fdd2e9874728c5affd3c433da22bbff5080e726287fc2ae57688323c9f8371",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 302,
+          "column": 29,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct NetDetectInfo{",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "4be3a55bc8022c53e25dd73a3dce40b635491a60d503a9f4995325f28461fef9",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 309,
+          "column": 26,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct FingerInfo{",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "f491f6f93e742ee54fc71e827a22bed168140ad2c1108f1511defd5fa0639cfc",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 316,
+          "column": 34,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct ChannelLinkInfoEx {",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "49f6105fcf392e1c2fd3bc772395927dd83f984453df98ee5d688cf299cca559",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 332,
+          "column": 33,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct ChannelLinkSocket{",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "036d172d8e12e266953790156b82ed8b8d8161f08249a399061264a75986e92d",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 338,
+          "column": 35,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct ChannelLinkSocketEx{",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "8da38e18495a7190eb1546665065532a6b750be71129a8cd737240a96cade7d7",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        },
+        {
+          "rule_id": "CTP-STYLE-009",
+          "path": "ctp_common/protocol/ctp/protocol.h",
+          "line": 344,
+          "column": 34,
+          "message": "多行函数/控制/类型/命名空间的左大括号未另起一行",
+          "evidence": "typedef struct ProxyChannelManage{",
+          "suggestion": "将左大括号移到下一行；完整缩进和格式仍需 clang-format 或人工复核。",
+          "severity": "warning",
+          "fingerprint": "2be1c9a982d55d552a034b3eec9cc9f33fc3a55239c26336cedcb439ab042a03",
+          "rule_version": "1.0.0",
+          "rule_type": "style"
+        }
+      ],
+      "error": null,
+      "duration_ms": 35.848
+    },
+    {
+      "rule_id": "CTP-BUILD-001",
+      "title": "CMake 字面量源码引用必须存在",
+      "rule_status": "active",
+      "rule_type": "static",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "4e8c6f702e98598ce2892ba590d3519d7c8cbbeabc101ce80b24d4fa50a47905",
+      "checker": "cmake_source_refs",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/src",
+            "status": "directory"
+          },
+          {
+            "path": "ctp_common",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 3.996
+    },
+    {
+      "rule_id": "CTP-DOC-001",
+      "title": "设计文档平铺并使用中文名称",
+      "rule_status": "active",
+      "rule_type": "static",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "a9041a3af2df58d64151eae5ee4047259874c63e785508a94b36891509e9cca0",
+      "checker": "docs_design_names",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/docs/design",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 2.901
+    },
+    {
+      "rule_id": "CTP-DOC-002",
+      "title": "设计文档图片与 Mermaid 资源组织",
+      "rule_status": "active",
+      "rule_type": "static",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "f944887bf53e252229d9a5e9c160e9fe60a1dac5b19546f58ab5c76673032a73",
+      "checker": "docs_resources",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/docs",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 3.515
+    },
+    {
+      "rule_id": "CTP-DOC-005",
+      "title": "文档协议常量引用存在",
+      "rule_status": "active",
+      "rule_type": "static",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "5de6d30e06cc419f4588a8906b2601c7e4889ad6200878390b300ec46762d2d1",
+      "checker": "docs_protocol_constants",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/docs/design",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 40.987
+    },
+    {
+      "rule_id": "CTP-DOC-006",
+      "title": "设计文档日期与 Mermaid 提示",
+      "rule_status": "active",
+      "rule_type": "static",
+      "rule_version": "1.0.0",
+      "rule_semantic_sha256": "41ba8889177450e21eb99ce80585d68f9cdd4481986ec8081f504c6f2835a06f",
+      "checker": "docs_metadata",
+      "status": "passed",
+      "executed": true,
+      "reason": null,
+      "files_examined": 0,
+      "coverage": {
+        "mode": "files",
+        "scope_paths": [
+          {
+            "path": "ctp_server/ctp_agent/docs/design",
+            "status": "directory"
+          }
+        ],
+        "scope_complete": true
+      },
+      "input_files": [],
+      "input_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "excepted_findings": 0,
+      "skipped_findings": [],
+      "findings": [],
+      "error": null,
+      "duration_ms": 4.223
+    }
+  ],
+  "rule_states": [
+    {
+      "rule_id": "CTP-GOV-001",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "informational validation"
+    },
+    {
+      "rule_id": "CTP-GOV-007",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-GOV-002",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-GOV-003",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-GOV-004",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-GOV-005",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-GOV-006",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-001",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-002",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-ARCH-003",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-004",
+      "rule_version": "1.0.0",
+      "status": "skipped",
+      "reason": "manual validation (draft); no automatic checker"
+    },
+    {
+      "rule_id": "CTP-ARCH-005",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-ARCH-006",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-007",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-008",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-009",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-010",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-011",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-012",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-ARCH-013",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-ARCH-014",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-ARCH-015",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-ARCH-016",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-ARCH-017",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-ARCH-018",
+      "rule_version": "1.0.0",
+      "status": "skipped",
+      "reason": "draft rule requires --include-draft"
+    },
+    {
+      "rule_id": "CTP-PROTO-001",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-PROTO-002",
+      "rule_version": "1.0.0",
+      "status": "skipped",
+      "reason": "draft rule requires --include-draft"
+    },
+    {
+      "rule_id": "CTP-PROTO-003",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-PROTO-004",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-PROTO-005",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-PROTO-006",
+      "rule_version": "1.0.0",
+      "status": "unsupported",
+      "reason": "CTP_TOOL_CONTRACT_TEST 未设置：TOOL_DATA 契约需要匹配的 C++/Qt 工具链构建并链接真实 CToolMessageParser.cpp 的测试二进制；当前未运行 C++ 协议验证。"
+    },
+    {
+      "rule_id": "CTP-STYLE-001",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-002",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-003",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-004",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-005",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-006",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-007",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-STYLE-008",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-009",
+      "rule_version": "1.0.0",
+      "status": "violations",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-STYLE-010",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-011",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-012",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-013",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-STYLE-014",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-BUILD-001",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-BUILD-002",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-DOC-001",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-DOC-002",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-DOC-003",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-DOC-004",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-DOC-005",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-DOC-006",
+      "rule_version": "1.0.0",
+      "status": "passed",
+      "reason": null
+    },
+    {
+      "rule_id": "CTP-PROC-001",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-PROC-002",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-PROC-003",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "informational validation"
+    },
+    {
+      "rule_id": "CTP-PROC-004",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-PROC-005",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "manual validation"
+    },
+    {
+      "rule_id": "CTP-REF-001",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "informational validation"
+    },
+    {
+      "rule_id": "CTP-REF-002",
+      "rule_version": "1.0.0",
+      "status": "not_executed",
+      "reason": "informational validation"
+    }
+  ],
+  "resolved_findings": [],
+  "stale_baseline_findings": [],
+  "revalidation_required_findings": []
+}

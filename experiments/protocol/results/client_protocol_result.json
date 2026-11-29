@@ -1,0 +1,274 @@
+{
+  "schema_version": "genesis.protocol-result.v1",
+  "execution_class": "real_component_with_test_orchestration_and_logging_stub",
+  "harness": "client_current_source_with_local_tcp",
+  "cases": [
+    {
+      "name": "layout_constants",
+      "passed": true,
+      "details": {
+        "proxy_header_size": 4,
+        "ctp_data_header_size": 19,
+        "protocol_version": "2.2",
+        "max_msg_buffer_size": 209715200,
+        "layout_note": "packed structs; byte output is actual MSVC x64 little-endian execution, not a cross-platform wire portability proof"
+      }
+    },
+    {
+      "name": "normal_message_and_actual_bytes",
+      "passed": true,
+      "details": {
+        "message_type": 112,
+        "serial": 1,
+        "payload_hex": "de ad be ef 00 7f",
+        "ctp_frame_hex": "01 00 00 00 00 00 00 00 70 00 06 00 00 00 00 00 00 00 00 de ad be ef 00 7f",
+        "full_proxy_frame_hex": "0a 07 19 00 01 00 00 00 00 00 00 00 70 00 06 00 00 00 00 00 00 00 00 de ad be ef 00 7f",
+        "duplicate_proxy_add_accepted": false,
+        "proxy_remove_restores_ctp_view": true
+      }
+    },
+    {
+      "name": "meaningful_buffer_boundaries",
+      "passed": true,
+      "details": {
+        "oversize_rejected": true,
+        "zero_length_input": {
+          "allocated": true,
+          "body_buffer": null,
+          "body_view": null
+        },
+        "null_payload_with_nonzero_size": {
+          "allocated": true,
+          "body_hex": "00 00 00 00"
+        },
+        "scope": "buffer behavior only; CCtpProxyChannel rejection policy was not executed"
+      }
+    },
+    {
+      "name": "tcp_header_body_splits_and_consecutive_frames",
+      "passed": true,
+      "details": {
+        "orchestration": "test adapter calls real TcpSocket::Recv for exact proxy-header and body lengths, then real CCtpMsgInBuffer accessors; CCtpProxyChannel and CCtpTransport were not executed",
+        "tcp_chunks_are_not_ctp_fragments": true,
+        "receiver_tid": 33216,
+        "sender_tid": 43880,
+        "send_chunks": [
+          {
+            "index": 0,
+            "size": 2,
+            "hex": "0a 03"
+          },
+          {
+            "index": 1,
+            "size": 5,
+            "hex": "18 00 03 00 00"
+          },
+          {
+            "index": 2,
+            "size": 7,
+            "hex": "00 00 00 00 00 70 00"
+          },
+          {
+            "index": 3,
+            "size": 1,
+            "hex": "05"
+          },
+          {
+            "index": 4,
+            "size": 39,
+            "hex": "00 00 00 00 00 00 00 00 10 20 30 40 50 0a 03 16 00 04 00 00 00 00 00 00 00 71 00 03 00 00 00 00 00 00 00 00 aa bb cc"
+          }
+        ],
+        "expected_frame_hex": [
+          "0a 03 18 00 03 00 00 00 00 00 00 00 70 00 05 00 00 00 00 00 00 00 00 10 20 30 40 50",
+          "0a 03 16 00 04 00 00 00 00 00 00 00 71 00 03 00 00 00 00 00 00 00 00 aa bb cc"
+        ],
+        "received_frames": [
+          {
+            "proxy": {
+              "cmd": 10,
+              "id": 3,
+              "data_len": 24
+            },
+            "ctp": {
+              "serial": 3,
+              "type": 112,
+              "size": 5,
+              "sub_list": 0,
+              "is_encrypted": 0
+            },
+            "header_wait_ms": 25,
+            "full_frame_hex": "0a 03 18 00 03 00 00 00 00 00 00 00 70 00 05 00 00 00 00 00 00 00 00 10 20 30 40 50"
+          },
+          {
+            "proxy": {
+              "cmd": 10,
+              "id": 3,
+              "data_len": 22
+            },
+            "ctp": {
+              "serial": 4,
+              "type": 113,
+              "size": 3,
+              "sub_list": 0,
+              "is_encrypted": 0
+            },
+            "header_wait_ms": 0,
+            "full_frame_hex": "0a 03 16 00 04 00 00 00 00 00 00 00 71 00 03 00 00 00 00 00 00 00 00 aa bb cc"
+          }
+        ],
+        "business_reassembly_verified": false
+      }
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0
+  },
+  "provenance": {
+    "repositories": {
+      "ctp_sdk_core": {
+        "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core",
+        "git_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+        "branch": "develop",
+        "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+        "dirty": false
+      },
+      "ctp_common": {
+        "path": "D:\\prj\\item\\ctp\\ctp_common",
+        "git_root": "D:/prj/item/ctp/ctp_common",
+        "branch": "develop",
+        "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+        "dirty": true
+      }
+    },
+    "sources": [
+      {
+        "repository": "ctp_sdk_core",
+        "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+        "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgOutBuffer.cpp",
+        "relative_path": "src/framework/CCtpMsgOutBuffer.cpp",
+        "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_sdk_core",
+        "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+        "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgOutBuffer.h",
+        "relative_path": "src/framework/CCtpMsgOutBuffer.h",
+        "sha256": "66c7d4584e71c367d1de0a786b183dd13c6fda6335c452727decd9598831ee45",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_sdk_core",
+        "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+        "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgInBuffer.cpp",
+        "relative_path": "src/framework/CCtpMsgInBuffer.cpp",
+        "sha256": "591c86cb6b779fa65e1ffb8688b7fb095cd70e41a03aeebcc826383442d390d0",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_sdk_core",
+        "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+        "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgInBuffer.h",
+        "relative_path": "src/framework/CCtpMsgInBuffer.h",
+        "sha256": "8cee6d0005e88b33e65892fb59aa21ed079c064a26fbaa1902608366b6950e0a",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_sdk_core",
+        "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+        "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\os_depends\\win\\TCPSocket.cpp",
+        "relative_path": "src/framework/os_depends/win/TCPSocket.cpp",
+        "sha256": "4cc71455910eac286fae5f1aa454a3a8ba5db84008c38e4737bb4ff9717f3ba6",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_sdk_core",
+        "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+        "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\TCPSocket.h",
+        "relative_path": "src/framework/TCPSocket.h",
+        "sha256": "a8373feb6887e6223cc58b01cce9601e50f0492ddc4f26cd31b844b947b39747",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_common",
+        "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+        "path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\protocol.h",
+        "relative_path": "protocol/ctp/protocol.h",
+        "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_common",
+        "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+        "path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\enums.h",
+        "relative_path": "protocol/ctp/enums.h",
+        "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e",
+        "worktree_status": "M  protocol/ctp/enums.h"
+      }
+    ],
+    "adapter": [
+      {
+        "path": "D:\\prj\\explorable-software\\experiments\\protocol\\client_protocol_harness.cpp",
+        "relative_path": "client_protocol_harness.cpp",
+        "sha256": "d8356547fd104415d0d86223915a12c592363e27b801bcc1ad039c63c7b45575"
+      },
+      {
+        "path": "D:\\prj\\explorable-software\\experiments\\protocol\\harness_common.h",
+        "relative_path": "harness_common.h",
+        "sha256": "3d69d6b9902b36191b22f50eecac9a05b6aa6d2812fe7f0f6be8b61efbc8e4d8"
+      },
+      {
+        "path": "D:\\prj\\explorable-software\\experiments\\protocol\\logging_stub.cpp",
+        "relative_path": "logging_stub.cpp",
+        "sha256": "129999e980a998e964f7614329ad23405aedbbdda3283e02a5229cb85f93ec81"
+      }
+    ]
+  },
+  "build": {
+    "generator": "Ninja",
+    "configuration": "Debug",
+    "cxx_standard": "C++17",
+    "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+    "toolchain": {
+      "initialization": "explicit_verified_paths_without_registry_or_vcvars",
+      "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+      "msvc_root": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207",
+      "windows_sdk_version": "10.0.26100.0",
+      "resource_compiler": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+      "manifest_tool": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe",
+      "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+      "ninja": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+      "include_directories": [
+        "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt"
+      ],
+      "library_directories": [
+        "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+      ]
+    },
+    "build_directory": "D:\\prj\\explorable-software\\experiments\\protocol\\build",
+    "executable": "D:\\prj\\explorable-software\\experiments\\protocol\\build\\client_protocol_harness.exe",
+    "executable_sha256": "5c395cb5381d07b81f85ec2ca4b22fea949157297e2bb3d25c3b6abcfb7b0433",
+    "reference_sources_modified": false
+  },
+  "limitations": [
+    "测试适配器编排 exact-size Recv 与缓冲访问；未执行 CCtpProxyChannel 或服务端 CCtpTransport。",
+    "TCP 分段到达不是 CTP 应用分片；两帧交付不是按 serial 的业务重组证明。",
+    "日志函数为无操作替身；未验证真实日志、CAG、加密、建链或真实 CTP 系统。"
+  ],
+  "process": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

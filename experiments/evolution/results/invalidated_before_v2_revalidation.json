@@ -1,0 +1,37 @@
+{
+  "schema_version": "genesis.model-invalidation.v1",
+  "detected_at": "2026-11-29T07:34:02.653791+00:00",
+  "change": {
+    "symbol": "CCtpMsgOutBuffer.cpp::MAX_MSG_BUFFER_SEGMENT_SIZE",
+    "old": 65535,
+    "new": 65534,
+    "old_sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+    "new_sha256": "37ac4f67d22edc244e420241904a221d5e15f73ae6071d052137fc398d82aa38",
+    "change_location": "independent isolated copy only"
+  },
+  "impacted_knowledge": [
+    "GEN-K-PROTO-FRAGMENT-001"
+  ],
+  "impacted_models": [
+    "GEN-MODEL-SERVER-FRAGMENTATION"
+  ],
+  "impacted_entities": [
+    "ctp.component.server-fragmentation",
+    "ctp.application-fragment-boundary"
+  ],
+  "old_world": "D:\\prj\\explorable-software\\experiments\\evolution\\results\\world_v1.json",
+  "old_evidence_disposition": "retained_and_valid_only_for_v1_source_hash",
+  "new_model_status": "revalidated_and_promoted_only_for_isolated_v2",
+  "status_history": [
+    {
+      "status": "stale_pending_revalidation",
+      "at": "2026-11-29T07:34:02.654842+00:00"
+    },
+    {
+      "status": "revalidated_and_promoted_only_for_isolated_v2",
+      "at": "2026-11-29T07:34:19.572618+00:00"
+    }
+  ],
+  "automatic_semantic_rewrite": false,
+  "new_world": "D:\\prj\\explorable-software\\experiments\\evolution\\results\\world_v2.json"
+}

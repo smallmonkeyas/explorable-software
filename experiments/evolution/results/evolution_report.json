@@ -1,0 +1,149 @@
+{
+  "schema_version": "genesis.evolution-result.v1",
+  "generated_at": "2026-11-29T07:34:19.576267+00:00",
+  "result": "passed",
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "name": "v1:controlled_boundary_shift",
+      "variant": "v1",
+      "passed": true,
+      "result_file": "experiments/evolution/results/v1_result.json",
+      "result_sha256": "d58c098d9b4f54bcd950f587707970108f0fc672766c821569ef80bc7dc49962"
+    },
+    {
+      "name": "v1:variant_matrix_and_reassembly",
+      "variant": "v1",
+      "passed": true,
+      "result_file": "experiments/evolution/results/v1_result.json",
+      "result_sha256": "d58c098d9b4f54bcd950f587707970108f0fc672766c821569ef80bc7dc49962"
+    },
+    {
+      "name": "v1:variant_invalid_inputs",
+      "variant": "v1",
+      "passed": true,
+      "result_file": "experiments/evolution/results/v1_result.json",
+      "result_sha256": "d58c098d9b4f54bcd950f587707970108f0fc672766c821569ef80bc7dc49962"
+    },
+    {
+      "name": "v2:controlled_boundary_shift",
+      "variant": "v2",
+      "passed": true,
+      "result_file": "experiments/evolution/results/v2_result.json",
+      "result_sha256": "c3d8625663cc5781978258cb0cb1d3a3b85884721b3df71427df0b88bf54b87c"
+    },
+    {
+      "name": "v2:variant_matrix_and_reassembly",
+      "variant": "v2",
+      "passed": true,
+      "result_file": "experiments/evolution/results/v2_result.json",
+      "result_sha256": "c3d8625663cc5781978258cb0cb1d3a3b85884721b3df71427df0b88bf54b87c"
+    },
+    {
+      "name": "v2:variant_invalid_inputs",
+      "variant": "v2",
+      "passed": true,
+      "result_file": "experiments/evolution/results/v2_result.json",
+      "result_sha256": "c3d8625663cc5781978258cb0cb1d3a3b85884721b3df71427df0b88bf54b87c"
+    }
+  ],
+  "unique_check_names": true,
+  "controlled_change": {
+    "symbol": "CCtpMsgOutBuffer.cpp::MAX_MSG_BUFFER_SEGMENT_SIZE",
+    "old": 65535,
+    "new": 65534,
+    "old_sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+    "new_sha256": "37ac4f67d22edc244e420241904a221d5e15f73ae6071d052137fc398d82aa38",
+    "change_location": "independent isolated copy only"
+  },
+  "observed_boundary_shift": {
+    "input_size": 65516,
+    "v1_segments": 1,
+    "v2_segments": 2
+  },
+  "closed_loop": [
+    "v1_build_and_execute",
+    "isolated_source_change",
+    "impact_detection",
+    "knowledge_entity_model_invalidation",
+    "v2_build_and_execute",
+    "world_v2_update"
+  ],
+  "old_world_retained": true,
+  "old_result_retained": true,
+  "reference_source_unchanged": true,
+  "new_model_scope": "isolated modified copy only; never current real CTP evidence",
+  "commands": [
+    {
+      "command": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe --fresh -S D:\\prj\\explorable-software\\experiments\\evolution -B D:\\prj\\explorable-software\\experiments\\evolution\\build-v1 -G Ninja -DCMAKE_MAKE_PROGRAM=D:/VS2022BT/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe -DCMAKE_BUILD_TYPE=Debug -DCTP_ROOT=D:/prj/item/ctp -DVARIANT_SOURCE=D:/prj/explorable-software/experiments/evolution/isolated/v1/CCtpMsgOutBuffer.cpp \"-DCMAKE_RC_COMPILER=C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/rc.exe\" \"-DCMAKE_MT=C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/mt.exe\"",
+      "started_at": "2026-11-29T07:33:37.758891+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-29T07:33:53.260332+00:00"
+    },
+    {
+      "command": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe --build D:\\prj\\explorable-software\\experiments\\evolution\\build-v1 --verbose",
+      "started_at": "2026-11-29T07:33:53.263475+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-29T07:34:02.217827+00:00"
+    },
+    {
+      "command": "D:\\prj\\explorable-software\\experiments\\evolution\\build-v1\\evolution_fragmentation_harness.exe D:\\prj\\explorable-software\\experiments\\evolution\\results\\v1_result.json 65535",
+      "started_at": "2026-11-29T07:34:02.222137+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-29T07:34:02.612125+00:00"
+    },
+    {
+      "command": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe --fresh -S D:\\prj\\explorable-software\\experiments\\evolution -B D:\\prj\\explorable-software\\experiments\\evolution\\build-v2 -G Ninja -DCMAKE_MAKE_PROGRAM=D:/VS2022BT/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe -DCMAKE_BUILD_TYPE=Debug -DCTP_ROOT=D:/prj/item/ctp -DVARIANT_SOURCE=D:/prj/explorable-software/experiments/evolution/isolated/v2/CCtpMsgOutBuffer.cpp \"-DCMAKE_RC_COMPILER=C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/rc.exe\" \"-DCMAKE_MT=C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/mt.exe\"",
+      "started_at": "2026-11-29T07:34:02.666620+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-29T07:34:11.918191+00:00"
+    },
+    {
+      "command": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe --build D:\\prj\\explorable-software\\experiments\\evolution\\build-v2 --verbose",
+      "started_at": "2026-11-29T07:34:11.920607+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-29T07:34:18.458042+00:00"
+    },
+    {
+      "command": "D:\\prj\\explorable-software\\experiments\\evolution\\build-v2\\evolution_fragmentation_harness.exe D:\\prj\\explorable-software\\experiments\\evolution\\results\\v2_result.json 65534",
+      "started_at": "2026-11-29T07:34:18.460471+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-29T07:34:18.788055+00:00"
+    }
+  ],
+  "log": "D:\\prj\\explorable-software\\experiments\\evolution\\results\\build_and_execution.log",
+  "toolchain": {
+    "initialization": "explicit_verified_paths_without_registry_or_vcvars",
+    "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "msvc_root": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207",
+    "windows_sdk_version": "10.0.26100.0",
+    "resource_compiler": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+    "manifest_tool": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe",
+    "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+    "ninja": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+    "include_directories": [
+      "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt"
+    ],
+    "library_directories": [
+      "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+    ]
+  },
+  "artifacts": [
+    "D:\\prj\\explorable-software\\experiments\\evolution\\results\\world_v1.json",
+    "D:\\prj\\explorable-software\\experiments\\evolution\\results\\invalidated_before_v2_revalidation.json",
+    "D:\\prj\\explorable-software\\experiments\\evolution\\results\\world_v2.json",
+    "D:\\prj\\explorable-software\\experiments\\evolution\\results\\v1_result.json",
+    "D:\\prj\\explorable-software\\experiments\\evolution\\results\\v2_result.json"
+  ]
+}

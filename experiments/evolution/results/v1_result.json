@@ -1,0 +1,131 @@
+{
+  "schema_version": "genesis.protocol-result.v1",
+  "execution_class": "real_component",
+  "harness": "isolated_server_fragmentation_proxy_max_65535",
+  "cases": [
+    {
+      "name": "controlled_boundary_shift",
+      "passed": true,
+      "details": {
+        "input_size": 65516,
+        "expected_segment_count": 1,
+        "actual_segment_count": 1,
+        "segments": [
+          {
+            "index": 0,
+            "proxy_data_len": 65535,
+            "payload_size": 65516,
+            "has_ctp_header": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant_matrix_and_reassembly",
+      "passed": true,
+      "details": {
+        "expected_proxy_body_max": 65535,
+        "cases": [
+          {
+            "input_size": 65515,
+            "expected_segment_count": 1,
+            "actual_segment_count": 1,
+            "segments": [
+              {
+                "index": 0,
+                "proxy_data_len": 65534,
+                "payload_size": 65515,
+                "has_ctp_header": true
+              }
+            ]
+          },
+          {
+            "input_size": 65516,
+            "expected_segment_count": 1,
+            "actual_segment_count": 1,
+            "segments": [
+              {
+                "index": 0,
+                "proxy_data_len": 65535,
+                "payload_size": 65516,
+                "has_ctp_header": true
+              }
+            ]
+          },
+          {
+            "input_size": 65517,
+            "expected_segment_count": 2,
+            "actual_segment_count": 2,
+            "segments": [
+              {
+                "index": 0,
+                "proxy_data_len": 65535,
+                "payload_size": 65516,
+                "has_ctp_header": true
+              },
+              {
+                "index": 1,
+                "proxy_data_len": 1,
+                "payload_size": 1,
+                "has_ctp_header": false
+              }
+            ]
+          },
+          {
+            "input_size": 200000,
+            "expected_segment_count": 4,
+            "actual_segment_count": 4,
+            "segments": [
+              {
+                "index": 0,
+                "proxy_data_len": 65535,
+                "payload_size": 65516,
+                "has_ctp_header": true
+              },
+              {
+                "index": 1,
+                "proxy_data_len": 65535,
+                "payload_size": 65535,
+                "has_ctp_header": false
+              },
+              {
+                "index": 2,
+                "proxy_data_len": 65535,
+                "payload_size": 65535,
+                "has_ctp_header": false
+              },
+              {
+                "index": 3,
+                "proxy_data_len": 3414,
+                "payload_size": 3414,
+                "has_ctp_header": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant_invalid_inputs",
+      "passed": true,
+      "details": {
+        "zero_size_rejected": true,
+        "null_data_rejected": true
+      }
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0
+  },
+  "controlled_variant": {
+    "isolated_source": "D:\\prj\\explorable-software\\experiments\\evolution\\isolated\\v1\\CCtpMsgOutBuffer.cpp",
+    "isolated_source_sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+    "original_reference_source": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp",
+    "original_reference_sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+    "expected_proxy_body_max": 65535,
+    "execution_class": "real_algorithm_in_isolated_modified_copy_with_qt_and_logging_stubs",
+    "not_current_reference_ctp": false
+  }
+}

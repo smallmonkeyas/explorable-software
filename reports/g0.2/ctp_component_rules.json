@@ -1,0 +1,1075 @@
+{
+  "rules": [
+    {
+      "id": "CTP-GOV-001",
+      "title": "事实优先级与资产边界",
+      "status": "active",
+      "severity": "info",
+      "category": "governance",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "informational",
+      "checker": "",
+      "validation_type": "informational",
+      "execution_capability": "informational",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-GOV-007",
+      "title": "会话启动读取并确认适用范围",
+      "status": "active",
+      "severity": "warning",
+      "category": "governance",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "process_audit",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-GOV-002",
+      "title": "修改前五步决策顺序",
+      "status": "active",
+      "severity": "warning",
+      "category": "governance",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-GOV-003",
+      "title": "高风险架构变更需用户裁决",
+      "status": "active",
+      "severity": "error",
+      "category": "governance",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-GOV-004",
+      "title": "先读真实代码和邻近基准",
+      "status": "active",
+      "severity": "warning",
+      "category": "governance",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "process_audit",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-GOV-005",
+      "title": "最小必要改动",
+      "status": "active",
+      "severity": "warning",
+      "category": "governance",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "process_audit",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-ARCH-001",
+      "title": "独立进程通过 ServiceBus 协作",
+      "status": "active",
+      "severity": "error",
+      "category": "architecture",
+      "rule_type": "architecture",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/services/main_service",
+          "ctp_server/ctp_agent/src/services/user_session"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-ARCH-002",
+      "title": "禁止直接跨进程业务源码依赖",
+      "status": "active",
+      "severity": "error",
+      "category": "architecture",
+      "rule_type": "architecture",
+      "version": "1.0.0",
+      "method": "automatic",
+      "checker": "process_boundary",
+      "validation_type": "architecture_fitness",
+      "execution_capability": "automatic_partial",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/services/main_service",
+          "ctp_server/ctp_agent/src/services/user_session"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp",
+          "*.cc",
+          "*.cxx",
+          "CMakeLists.txt",
+          "cmakelists.txt"
+        ],
+        "exclude": [
+          "**/.git/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-003",
+      "title": "仅复用既有共享层",
+      "status": "active",
+      "severity": "error",
+      "category": "architecture",
+      "rule_type": "architecture",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-004",
+      "title": "操作系统与终端适配仅放系统抽象层",
+      "status": "draft",
+      "severity": "error",
+      "category": "architecture",
+      "rule_type": "architecture",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/services"
+        ],
+        "files": [
+          "*.h",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-005",
+      "title": "主服务和用户会话禁止平台条件分支",
+      "status": "active",
+      "severity": "error",
+      "category": "architecture",
+      "rule_type": "architecture",
+      "version": "1.0.0",
+      "method": "automatic",
+      "checker": "platform_conditionals",
+      "validation_type": "architecture_fitness",
+      "execution_capability": "automatic_partial",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/services/main_service",
+          "ctp_server/ctp_agent/src/services/user_session"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.c",
+          "*.cc",
+          "*.cpp",
+          "*.cxx"
+        ],
+        "exclude": [
+          "**/.git/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-006",
+      "title": "业务层不得直接调用平台专属 API",
+      "status": "active",
+      "severity": "error",
+      "category": "architecture",
+      "rule_type": "architecture",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/services"
+        ],
+        "files": [
+          "*.h",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-007",
+      "title": "依赖边界优先于文本去重",
+      "status": "active",
+      "severity": "info",
+      "category": "architecture",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/services"
+        ],
+        "files": [
+          "*.h",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-008",
+      "title": "优先复用现有系统能力",
+      "status": "active",
+      "severity": "warning",
+      "category": "architecture",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-009",
+      "title": "公共抽象必须有真实多消费者",
+      "status": "active",
+      "severity": "warning",
+      "category": "architecture",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-010",
+      "title": "单一消费者代码就近放置",
+      "status": "active",
+      "severity": "warning",
+      "category": "architecture",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-011",
+      "title": "模块 utils 提取门槛与批准",
+      "status": "active",
+      "severity": "warning",
+      "category": "architecture",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/services"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-012",
+      "title": "编解码实现归属消费者",
+      "status": "active",
+      "severity": "warning",
+      "category": "architecture",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-013",
+      "title": "禁止未批准的 src 顶层公共工具目录",
+      "status": "active",
+      "severity": "error",
+      "category": "architecture",
+      "rule_type": "architecture",
+      "version": "1.0.0",
+      "method": "automatic",
+      "checker": "top_level_utils",
+      "validation_type": "architecture_fitness",
+      "execution_capability": "automatic_partial",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/.git/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-ARCH-017",
+      "title": "系统抽象不得反向依赖业务服务",
+      "status": "active",
+      "severity": "error",
+      "category": "architecture",
+      "rule_type": "architecture",
+      "version": "1.0.0",
+      "method": "automatic",
+      "checker": "abstraction_dependency_direction",
+      "validation_type": "architecture_fitness",
+      "execution_capability": "automatic_partial",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/system_abstraction",
+          "ctp_server/ctp_agent/src/services"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp",
+          "*.cc",
+          "*.cxx"
+        ],
+        "exclude": [
+          "**/redirect_service/**",
+          "**/thirdparty/**",
+          "**/.git/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-PROTO-005",
+      "title": "C++ 编解码不得放入公共协议目录",
+      "status": "active",
+      "severity": "error",
+      "category": "protocol",
+      "rule_type": "contract",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_common/protocol/ctp",
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-002",
+      "title": "实现专用依赖放实现文件",
+      "status": "active",
+      "severity": "warning",
+      "category": "style",
+      "rule_type": "static",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-003",
+      "title": "include 路径与顺序遵循项目约定",
+      "status": "active",
+      "severity": "warning",
+      "category": "style",
+      "rule_type": "style",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-004",
+      "title": "移动文件同步更新全部引用",
+      "status": "active",
+      "severity": "error",
+      "category": "style",
+      "rule_type": "static",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-005",
+      "title": "类型与文件命名遵循同层惯例",
+      "status": "active",
+      "severity": "warning",
+      "category": "style",
+      "rule_type": "style",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-006",
+      "title": "成员与常量命名",
+      "status": "active",
+      "severity": "warning",
+      "category": "style",
+      "rule_type": "style",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-008",
+      "title": "成员初始化避免重复",
+      "status": "active",
+      "severity": "warning",
+      "category": "style",
+      "rule_type": "style",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-009",
+      "title": "大括号另起一行",
+      "status": "active",
+      "severity": "warning",
+      "category": "style",
+      "rule_type": "style",
+      "version": "1.0.0",
+      "method": "automatic",
+      "checker": "brace_style",
+      "validation_type": "static_check",
+      "execution_capability": "automatic_partial",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src/services/main_service",
+          "ctp_server/ctp_agent/src/services/user_session",
+          "ctp_server/ctp_agent/src/system_abstraction",
+          "ctp_common"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp",
+          "*.cc",
+          "*.cxx"
+        ],
+        "exclude": [
+          "**/redirect_service/**",
+          "**/thirdparty/**",
+          "**/json_parser/**",
+          "**/kcp/**",
+          "**/md5/**",
+          "**/stb/**",
+          "**/srt/**",
+          "**/plugin_framework/**",
+          "**/ctp_common/protocol/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-010",
+      "title": "命名空间按需且遵循两行式嵌套",
+      "status": "active",
+      "severity": "warning",
+      "category": "style",
+      "rule_type": "style",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "manual_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-012",
+      "title": "Qt 与 STL 按边界和周边代码选择",
+      "status": "active",
+      "severity": "info",
+      "category": "style",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-013",
+      "title": "字节流和容器按语义选择",
+      "status": "active",
+      "severity": "info",
+      "category": "style",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-STYLE-014",
+      "title": "同层最近基准优先",
+      "status": "active",
+      "severity": "info",
+      "category": "style",
+      "rule_type": "decision",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "adr_review",
+      "execution_capability": "manual_required",
+      "adr_refs": [
+        "adr/0003-original-agents-decision-register.md"
+      ],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*.h",
+          "*.hpp",
+          "*.cpp"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-PROC-001",
+      "title": "修改后执行完整检查矩阵",
+      "status": "active",
+      "severity": "warning",
+      "category": "process",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "process_audit",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-PROC-002",
+      "title": "真实场景语义验证",
+      "status": "active",
+      "severity": "warning",
+      "category": "process",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "process_audit",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-PROC-003",
+      "title": "不得把文本检查称为编译通过",
+      "status": "active",
+      "severity": "error",
+      "category": "process",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "informational",
+      "checker": "",
+      "validation_type": "informational",
+      "execution_capability": "informational",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-PROC-004",
+      "title": "旁路审核仅作补充",
+      "status": "active",
+      "severity": "warning",
+      "category": "process",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "process_audit",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    },
+    {
+      "id": "CTP-PROC-005",
+      "title": "越界方向错误先回滚",
+      "status": "active",
+      "severity": "warning",
+      "category": "process",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "manual",
+      "checker": "",
+      "validation_type": "process_audit",
+      "execution_capability": "manual_required",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": [
+          "**/redirect_service/**"
+        ]
+      }
+    },
+    {
+      "id": "CTP-REF-002",
+      "title": "规范更新时间与恢复版本",
+      "status": "active",
+      "severity": "info",
+      "category": "reference",
+      "rule_type": "process",
+      "version": "1.0.0",
+      "method": "informational",
+      "checker": "",
+      "validation_type": "informational",
+      "execution_capability": "informational",
+      "adr_refs": [],
+      "enforcement": "report",
+      "scope": {
+        "paths": [
+          "ctp_server/ctp_agent/src",
+          "ctp_common"
+        ],
+        "files": [
+          "*"
+        ],
+        "exclude": []
+      }
+    }
+  ],
+  "count": 38
+}

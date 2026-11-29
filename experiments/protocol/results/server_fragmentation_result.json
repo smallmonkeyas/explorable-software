@@ -1,0 +1,320 @@
+{
+  "schema_version": "genesis.protocol-result.v1",
+  "execution_class": "real_component_with_qt_and_logging_dependency_stubs",
+  "harness": "server_current_source_with_qt_dependency_stub",
+  "cases": [
+    {
+      "name": "normal_message_actual_bytes",
+      "passed": true,
+      "details": {
+        "serial": 1,
+        "ctp_frame_hex": "01 00 00 00 00 00 00 00 e9 03 06 00 00 00 00 00 00 00 00 00 01 02 fd fe ff",
+        "full_proxy_frame_hex": "0a 0b 19 00 01 00 00 00 00 00 00 00 e9 03 06 00 00 00 00 00 00 00 00 00 01 02 fd fe ff"
+      }
+    },
+    {
+      "name": "legal_fragment_boundaries",
+      "passed": true,
+      "details": {
+        "first_segment_payload_capacity": 65516,
+        "cases": [
+          {
+            "input_size": 65516,
+            "segment_count": 1,
+            "segments": [
+              {
+                "index": 0,
+                "proxy_data_len": 65535,
+                "frame_size": 65539,
+                "payload_size": 65516,
+                "has_ctp_header": true,
+                "frame_prefix_suffix_hex": "0a 0b ff ff 02 00 00 00 00 00 00 00 e9 03 ec ff ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+              }
+            ]
+          },
+          {
+            "input_size": 65517,
+            "segment_count": 2,
+            "segments": [
+              {
+                "index": 0,
+                "proxy_data_len": 65535,
+                "frame_size": 65539,
+                "payload_size": 65516,
+                "has_ctp_header": true,
+                "frame_prefix_suffix_hex": "0a 0b ff ff 03 00 00 00 00 00 00 00 e9 03 ed ff ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+              },
+              {
+                "index": 1,
+                "proxy_data_len": 1,
+                "frame_size": 5,
+                "payload_size": 1,
+                "has_ctp_header": false,
+                "frame_prefix_suffix_hex": "0a 0b 01 00 ec"
+              }
+            ]
+          },
+          {
+            "input_size": 200000,
+            "segment_count": 4,
+            "segments": [
+              {
+                "index": 0,
+                "proxy_data_len": 65535,
+                "frame_size": 65539,
+                "payload_size": 65516,
+                "has_ctp_header": true,
+                "frame_prefix_suffix_hex": "0a 0b ff ff 04 00 00 00 00 00 00 00 e9 03 40 0d ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+              },
+              {
+                "index": 1,
+                "proxy_data_len": 65535,
+                "frame_size": 65539,
+                "payload_size": 65535,
+                "has_ctp_header": false,
+                "frame_prefix_suffix_hex": "0a 0b ff ff ec ed ee ef f0 f1 f2 f3 f4 f5 f6 f7 ... db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea"
+              },
+              {
+                "index": 2,
+                "proxy_data_len": 65535,
+                "frame_size": 65539,
+                "payload_size": 65535,
+                "has_ctp_header": false,
+                "frame_prefix_suffix_hex": "0a 0b ff ff eb ec ed ee ef f0 f1 f2 f3 f4 f5 f6 ... da db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9"
+              },
+              {
+                "index": 3,
+                "proxy_data_len": 3414,
+                "frame_size": 3418,
+                "payload_size": 3414,
+                "has_ctp_header": false,
+                "frame_prefix_suffix_hex": "0a 0b 56 0d ea eb ec ed ee ef f0 f1 f2 f3 f4 f5 ... 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f"
+              }
+            ]
+          }
+        ],
+        "reassembly_check": "test adapter only; validates real segment bytes, not CCtpTransport business reassembly"
+      }
+    },
+    {
+      "name": "large_message_binary_evidence",
+      "passed": true,
+      "details": {
+        "input_file": "server_large_input.bin",
+        "reassembled_file": "server_large_reassembled.bin",
+        "segment_files": [
+          "server_large_segment_0.bin",
+          "server_large_segment_1.bin",
+          "server_large_segment_2.bin",
+          "server_large_segment_3.bin"
+        ],
+        "input_prefix_suffix_hex": "00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f ... 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f",
+        "segments": [
+          {
+            "index": 0,
+            "proxy_data_len": 65535,
+            "frame_size": 65539,
+            "payload_size": 65516,
+            "has_ctp_header": true,
+            "frame_prefix_suffix_hex": "0a 0b ff ff 05 00 00 00 00 00 00 00 e9 03 40 0d ... dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea eb"
+          },
+          {
+            "index": 1,
+            "proxy_data_len": 65535,
+            "frame_size": 65539,
+            "payload_size": 65535,
+            "has_ctp_header": false,
+            "frame_prefix_suffix_hex": "0a 0b ff ff ec ed ee ef f0 f1 f2 f3 f4 f5 f6 f7 ... db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 ea"
+          },
+          {
+            "index": 2,
+            "proxy_data_len": 65535,
+            "frame_size": 65539,
+            "payload_size": 65535,
+            "has_ctp_header": false,
+            "frame_prefix_suffix_hex": "0a 0b ff ff eb ec ed ee ef f0 f1 f2 f3 f4 f5 f6 ... da db dc dd de df e0 e1 e2 e3 e4 e5 e6 e7 e8 e9"
+          },
+          {
+            "index": 3,
+            "proxy_data_len": 3414,
+            "frame_size": 3418,
+            "payload_size": 3414,
+            "has_ctp_header": false,
+            "frame_prefix_suffix_hex": "0a 0b 56 0d ea eb ec ed ee ef f0 f1 f2 f3 f4 f5 ... 30 31 32 33 34 35 36 37 38 39 3a 3b 3c 3d 3e 3f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid_and_single_message_limits",
+      "passed": true,
+      "details": {
+        "zero_size_fragment_count": 0,
+        "null_data_fragment_count": 0,
+        "single_message_max_payload": 65512,
+        "single_message_above_max_rejected": true,
+        "note": "single-message MAX_MSG_SIZE and fragmented first-segment capacity are different constants and must not be conflated"
+      }
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0
+  },
+  "provenance": {
+    "repositories": {
+      "ctp_agent": {
+        "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent",
+        "git_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+        "branch": "ctp-base",
+        "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+        "dirty": false
+      },
+      "ctp_common": {
+        "path": "D:\\prj\\item\\ctp\\ctp_common",
+        "git_root": "D:/prj/item/ctp/ctp_common",
+        "branch": "develop",
+        "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+        "dirty": true
+      }
+    },
+    "sources": [
+      {
+        "repository": "ctp_agent",
+        "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+        "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp",
+        "relative_path": "src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+        "sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_agent",
+        "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+        "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.h",
+        "relative_path": "src/services/main_service/framework/CCtpMsgOutBuffer.h",
+        "sha256": "8ec8ad6eeea3a9f0045635508296b3172fe23b06faf795836c0e7138aa410ee7",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_common",
+        "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+        "path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\protocol.h",
+        "relative_path": "protocol/ctp/protocol.h",
+        "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5",
+        "worktree_status": ""
+      },
+      {
+        "repository": "ctp_common",
+        "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+        "path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\enums.h",
+        "relative_path": "protocol/ctp/enums.h",
+        "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e",
+        "worktree_status": "M  protocol/ctp/enums.h"
+      }
+    ],
+    "adapter": [
+      {
+        "path": "D:\\prj\\explorable-software\\experiments\\protocol\\server_fragmentation_harness.cpp",
+        "relative_path": "server_fragmentation_harness.cpp",
+        "sha256": "abdf30d82106d164e6886dec6a9fbbe6fd801c136a10d3e75047886024c67f15"
+      },
+      {
+        "path": "D:\\prj\\explorable-software\\experiments\\protocol\\harness_common.h",
+        "relative_path": "harness_common.h",
+        "sha256": "3d69d6b9902b36191b22f50eecac9a05b6aa6d2812fe7f0f6be8b61efbc8e4d8"
+      },
+      {
+        "path": "D:\\prj\\explorable-software\\experiments\\protocol\\logging_stub.cpp",
+        "relative_path": "logging_stub.cpp",
+        "sha256": "129999e980a998e964f7614329ad23405aedbbdda3283e02a5229cb85f93ec81"
+      },
+      {
+        "path": "D:\\prj\\explorable-software\\experiments\\protocol\\stubs\\QObject",
+        "relative_path": "stubs/QObject",
+        "sha256": "9fb5878338abff091534c5864311c49e24609c98aca824b48aa324603b0e1fde"
+      },
+      {
+        "path": "D:\\prj\\explorable-software\\experiments\\protocol\\stubs\\middleware\\qt_type_register\\CtpQtTypeRegister.h",
+        "relative_path": "stubs/middleware/qt_type_register/CtpQtTypeRegister.h",
+        "sha256": "37b67e8b939673739f44ab01d59dde09e48e3ede890649bef001a570aa7565fd"
+      }
+    ]
+  },
+  "build": {
+    "generator": "Ninja",
+    "configuration": "Debug",
+    "cxx_standard": "C++17",
+    "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+    "toolchain": {
+      "initialization": "explicit_verified_paths_without_registry_or_vcvars",
+      "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+      "msvc_root": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207",
+      "windows_sdk_version": "10.0.26100.0",
+      "resource_compiler": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+      "manifest_tool": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe",
+      "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+      "ninja": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+      "include_directories": [
+        "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt"
+      ],
+      "library_directories": [
+        "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+        "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+      ]
+    },
+    "build_directory": "D:\\prj\\explorable-software\\experiments\\protocol\\build",
+    "executable": "D:\\prj\\explorable-software\\experiments\\protocol\\build\\server_fragmentation_harness.exe",
+    "executable_sha256": "a4ceb87dd872464a86fa3af702deca8078c985cfafbaf12d30b219cf8144b331",
+    "reference_sources_modified": false
+  },
+  "limitations": [
+    "真实分片算法源文件直接参与编译；QObject 与 Qt 类型注册仅为空依赖替身，未执行 Qt 信号或 MOC。",
+    "重组循环属于测试断言适配器，不是服务端业务重组实现。",
+    "未执行 CCtpTransport、Channel 交付、真实日志或完整 CTP 系统。"
+  ],
+  "process": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "binary_evidence": [
+    {
+      "file": "server_large_input.bin",
+      "size_bytes": 200000,
+      "sha256": "c7a7d73b68d21102bf7d6d9be27b4106497efc8119224bebfbd26b375541bde7"
+    },
+    {
+      "file": "server_large_reassembled.bin",
+      "size_bytes": 200000,
+      "sha256": "c7a7d73b68d21102bf7d6d9be27b4106497efc8119224bebfbd26b375541bde7"
+    },
+    {
+      "file": "server_large_segment_0.bin",
+      "size_bytes": 65539,
+      "sha256": "0760e91370287fb026e180f7685be5075aaeda53828022d29bb68e0bb3a29dbf"
+    },
+    {
+      "file": "server_large_segment_1.bin",
+      "size_bytes": 65539,
+      "sha256": "6f6f696747df256b12b7781ee67aea53aff1ec77d1675180148e50df8a84a05b"
+    },
+    {
+      "file": "server_large_segment_2.bin",
+      "size_bytes": 65539,
+      "sha256": "3cced8c0713728d0c4e0f81c230cd05bf1ac79345dc8adfafe0007004d66fc4e"
+    },
+    {
+      "file": "server_large_segment_3.bin",
+      "size_bytes": 3418,
+      "sha256": "9948a5d597dfa6bdb5efc444f0693ce7f77ec6fcde8ca8e57e119c699977ca61"
+    }
+  ]
+}

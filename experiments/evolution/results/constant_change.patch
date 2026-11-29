@@ -1,0 +1,11 @@
+--- isolated/v1/CCtpMsgOutBuffer.cpp
++++ isolated/v2/CCtpMsgOutBuffer.cpp
+@@ -3,7 +3,7 @@
+ #define MSG_OUT_BUFFER_TAG "MSG_OUT_BUFFER"
+ 
+ // 最大消息分片大小
+-const uint32_t MAX_MSG_BUFFER_SEGMENT_SIZE = 65535;
++const uint32_t MAX_MSG_BUFFER_SEGMENT_SIZE = 65534;
+ 
+ std::shared_ptr<CCtpMsgOutBuffer> CCtpMsgOutBuffer::CreateCtpMsgOutBuffer(uint16_t msgtype, uint32_t msgSize, const uint8_t *msgData)
+ {

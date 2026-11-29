@@ -1,0 +1,37 @@
+{
+  "schema_version": "genesis.world-version.v1",
+  "world_version": "world-v2-isolated-fragmentation-65534",
+  "captured_at": "2026-11-29T07:34:18.800434+00:00",
+  "source": {
+    "path": "D:\\prj\\explorable-software\\experiments\\evolution\\isolated\\v2\\CCtpMsgOutBuffer.cpp",
+    "sha256": "37ac4f67d22edc244e420241904a221d5e15f73ae6071d052137fc398d82aa38",
+    "proxy_body_max": 65534
+  },
+  "knowledge": {
+    "GEN-K-PROTO-FRAGMENT-001": {
+      "status": "verified",
+      "scope": "isolated modified copy only; not current reference CTP"
+    }
+  },
+  "models": {
+    "GEN-MODEL-SERVER-FRAGMENTATION": {
+      "status": "valid",
+      "result": "D:\\prj\\explorable-software\\experiments\\evolution\\results\\v2_result.json",
+      "result_sha256": "c3d8625663cc5781978258cb0cb1d3a3b85884721b3df71427df0b88bf54b87c"
+    }
+  },
+  "entity_links": [
+    "ctp.component.server-fragmentation",
+    "ctp.application-fragment-boundary"
+  ],
+  "history": {
+    "previous_world": "D:\\prj\\explorable-software\\experiments\\evolution\\results\\world_v1.json",
+    "previous_world_sha256": "582e425f119b07fabb73759b0d372c586f242ae8295b4801b889975c8b8628fc",
+    "invalidation_record": "D:\\prj\\explorable-software\\experiments\\evolution\\results\\invalidated_before_v2_revalidation.json"
+  },
+  "reference_baseline": {
+    "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp",
+    "sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+    "unchanged_and_separately_valid": true
+  }
+}

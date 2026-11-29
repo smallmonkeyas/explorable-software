@@ -1,0 +1,95 @@
+{
+  "schema_version": "genesis.protocol-run-summary.v1",
+  "generated_at": "2026-11-28T16:00:00.616778+00:00",
+  "workspace": "D:\\prj\\explorable-software",
+  "toolchain": {
+    "initialization": "explicit_verified_paths_without_registry_or_vcvars",
+    "compiler": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "msvc_root": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207",
+    "windows_sdk_version": "10.0.26100.0",
+    "resource_compiler": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+    "manifest_tool": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe",
+    "cmake": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+    "ninja": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+    "include_directories": [
+      "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt"
+    ],
+    "library_directories": [
+      "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64"
+    ]
+  },
+  "reference_roots_read_only": [
+    "D:\\prj\\item\\ctp"
+  ],
+  "commands": [
+    {
+      "command": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe --fresh -S D:\\prj\\explorable-software\\experiments\\protocol -B D:\\prj\\explorable-software\\experiments\\protocol\\build -G Ninja -DCMAKE_MAKE_PROGRAM=D:/VS2022BT/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe -DCMAKE_BUILD_TYPE=Debug -DCTP_ROOT=D:/prj/item/ctp \"-DCMAKE_RC_COMPILER=C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/rc.exe\" \"-DCMAKE_MT=C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/x64/mt.exe\"",
+      "started_at": "2026-11-28T15:59:40.793720+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-28T15:59:48.090046+00:00"
+    },
+    {
+      "command": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe --build D:\\prj\\explorable-software\\experiments\\protocol\\build --verbose",
+      "started_at": "2026-11-28T15:59:48.107389+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-28T15:59:55.479406+00:00"
+    },
+    {
+      "command": "D:\\prj\\explorable-software\\experiments\\protocol\\build\\client_protocol_harness.exe D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+      "started_at": "2026-11-28T15:59:55.481588+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-28T15:59:56.222544+00:00"
+    },
+    {
+      "command": "D:\\prj\\explorable-software\\experiments\\protocol\\build\\server_fragmentation_harness.exe D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json D:\\prj\\explorable-software\\experiments\\protocol\\results\\bytes",
+      "started_at": "2026-11-28T15:59:57.910435+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-11-28T15:59:58.410278+00:00"
+    }
+  ],
+  "results": [
+    {
+      "result": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\client_protocol_result.json",
+      "result_sha256": "8977e0e6553a55c793d2ccfe4ebf5d553678fc314ce42ccb1ba0cb58eac962b0",
+      "exit_code": 0,
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "execution_class": "real_component_with_test_orchestration_and_logging_stub"
+    },
+    {
+      "result": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\server_fragmentation_result.json",
+      "result_sha256": "85d6aabf26489e54ab8c443632108acf0f26e545e1f1f8ba7bda132b947d878b",
+      "exit_code": 0,
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "execution_class": "real_component_with_qt_and_logging_dependency_stubs"
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "build_log": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\build.log",
+  "execution_log": "D:\\prj\\explorable-software\\experiments\\protocol\\results\\execution.log",
+  "not_verified": [
+    "完整 CTP configure/build/CTest",
+    "CCtpTransport 的 Qt 信号交付和异常输入",
+    "CCtpProxyChannel/CAG/InputChannel 建链",
+    "业务消息按 serial 的真实重组",
+    "真实 CTP 系统轨迹"
+  ]
+}

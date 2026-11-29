@@ -1,0 +1,27 @@
+test_evolution_report_binds_each_variant_case (test_evidence_tools.EvidenceToolTests.test_evolution_report_binds_each_variant_case) ... ok
+test_failure_reports_overwrite_output_and_record_error (test_evidence_tools.EvidenceToolTests.test_failure_reports_overwrite_output_and_record_error) ... ok
+test_protocol_checks_are_scoped_and_unique (test_evidence_tools.EvidenceToolTests.test_protocol_checks_are_scoped_and_unique) ... ok
+test_relative_artifacts_resolve_from_workspace_not_cwd (test_evidence_tools.EvidenceToolTests.test_relative_artifacts_resolve_from_workspace_not_cwd) ... ok
+test_validation_has_real_schema_runtime_and_unique_names (test_evidence_tools.EvidenceToolTests.test_validation_has_real_schema_runtime_and_unique_names) ... ok
+test_cancel_requires_explicit_source_variant (test_protocol_service.HttpApiTests.test_cancel_requires_explicit_source_variant) ... ok
+test_loopback_http_roundtrip_uses_real_component (test_protocol_service.HttpApiTests.test_loopback_http_roundtrip_uses_real_component) ... ok
+test_component_process_failure_is_not_reported_as_success (test_protocol_service.ProcessControlTests.test_component_process_failure_is_not_reported_as_success) ... ok
+test_executable_change_during_execution_rejects_result (test_protocol_service.ProcessControlTests.test_executable_change_during_execution_rejects_result) ... ok
+test_executable_identity_is_refreshed_after_rebuild (test_protocol_service.ProcessControlTests.test_executable_identity_is_refreshed_after_rebuild) ... ok
+test_interrupted_request_is_recovered_as_failure_without_reexecution (test_protocol_service.ProcessControlTests.test_interrupted_request_is_recovered_as_failure_without_reexecution) ... ok
+test_running_duplicate_and_cancellation (test_protocol_service.ProcessControlTests.test_running_duplicate_and_cancellation) ... ok
+test_timeout_is_terminal_and_recorded (test_protocol_service.ProcessControlTests.test_timeout_is_terminal_and_recorded) ... ok
+test_duplicate_is_replayed_and_conflicting_id_is_rejected (test_protocol_service.RealProtocolServiceTests.test_duplicate_is_replayed_and_conflicting_id_is_rejected) ... ok
+test_invalid_player_inputs_fail_before_component_execution (test_protocol_service.RealProtocolServiceTests.test_invalid_player_inputs_fail_before_component_execution) ... ok
+test_isolated_65534_variant_is_real_and_not_current_reference (test_protocol_service.RealProtocolServiceTests.test_isolated_65534_variant_is_real_and_not_current_reference) ... ok
+test_real_boundaries_generate_distinct_protocol_objects (test_protocol_service.RealProtocolServiceTests.test_real_boundaries_generate_distinct_protocol_objects) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 7.612s
+
+OK
+127.0.0.1 - "POST /api/protocol/cancel HTTP/1.1" 400 -
+127.0.0.1 - "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - "POST /api/protocol/execute HTTP/1.1" 200 -
+127.0.0.1 - "GET /api/protocol/evidence?directory=C%3A%5CUsers%5CAdmin%5CAppData%5CLocal%5CTemp%5Ctmpbifpm7g1%5Chttp-real HTTP/1.1" 200 -
+127.0.0.1 - "GET /api/protocol/evidence?directory=C%3A%5CUsers%5CAdmin%5CAppData%5CLocal%5CTemp%5Ctmpoctveicl%5Chttp-real HTTP/1.1" 404 -

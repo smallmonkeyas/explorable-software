@@ -1,0 +1,528 @@
+{
+  "schema_version": "genesis.baseline.v1",
+  "generated_at": "2026-11-28T15:53:05.356129+00:00",
+  "workspace": "D:\\prj\\explorable-software",
+  "ctp_source_root": "D:\\prj\\item\\ctp",
+  "ctp_root_is_git_repository": false,
+  "governance_root": "D:/prj/item/ontology/ctp-engineering",
+  "host": {
+    "platform": "Windows-11-10.0.22631-SP0",
+    "machine": "AMD64"
+  },
+  "repositories": {
+    "ontology": {
+      "path": "D:\\prj\\item\\ontology",
+      "role": "唯一指定 Ontology 与治理权威",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/ontology",
+      "branch": "feature/ctp-agent-linkage-analysis",
+      "commit": "e6e6f7d434aa9e60a5c9f5f6fbffd2d47e5fffac",
+      "commit_time": "2026-11-23T17:44:32+08:00",
+      "status_porcelain": [
+        "M README.md",
+        " M ctp-engineering/AGENTS.md",
+        " M ctp-engineering/README.md",
+        " M ctp-engineering/ci/Jenkinsfile.report-only",
+        " M ctp-engineering/docs/CI_INTEGRATION.md",
+        " M ctp-engineering/docs/RULE_LIFECYCLE.md",
+        " M ctp-engineering/reports/acceptance-v2/03-violation-before.json",
+        " M ctp-engineering/reports/acceptance-v2/04-fixed-after.json",
+        " M ctp-engineering/reports/acceptance-v2/05-architecture-real-source.json",
+        " M ctp-engineering/reports/acceptance-v2/05-contract-unsupported.json",
+        " M ctp-engineering/reports/acceptance-v2/06-candidate-activate.json",
+        " M ctp-engineering/reports/acceptance-v2/06-candidate-duplicate.json",
+        " M ctp-engineering/reports/acceptance-v2/06-candidate-review.json",
+        " M ctp-engineering/reports/acceptance-v2/06-candidate-submit.json",
+        " M ctp-engineering/reports/acceptance-v2/07-history-baseline-v1.json",
+        " M ctp-engineering/reports/acceptance-v2/07-history-baseline-v2.json",
+        " M ctp-engineering/reports/acceptance-v2/07-history-v1-reproduced.json",
+        " M ctp-engineering/reports/acceptance-v2/07-history-v1.json",
+        " M ctp-engineering/reports/acceptance-v2/07-history-v2-old-baseline-after-fix.json",
+        " M ctp-engineering/reports/acceptance-v2/07-history-v2-resolved.json",
+        " M ctp-engineering/reports/acceptance-v2/07-history-v2-stale.json",
+        " M ctp-engineering/reports/acceptance-v2/07-history-v2-unclassified.json",
+        " M ctp-engineering/reports/acceptance-v2/commands.json",
+        " M ctp-engineering/reports/acceptance-v2/summary.json",
+        " M ctp-engineering/reports/acceptance-v2/work/candidate/activated-registry.json",
+        " M ctp-engineering/reports/acceptance-v2/work/candidate/candidates.json",
+        " M ctp-engineering/reports/environment-v2.json",
+        " M ctp-engineering/skills/ctp-engineering-governance/SKILL.md",
+        " M ctp-engineering/tests/acceptance_v2.py",
+        " M ctp-engineering/tests/contract/README.md",
+        " M ctp-engineering/tests/test_source_integrity.py",
+        " M ctp-engineering/tests/test_versioned_engine.py",
+        " M ctp-engineering/tools/ctp_governance/__init__.py",
+        " M ctp-engineering/tools/ctp_governance/cli.py",
+        " M ctp-engineering/tools/ctp_governance/engine.py",
+        " M ctp-engineering/tools/ctp_governance/report.py",
+        " D ctp/docs/ctp_agent架构与链路分析.md",
+        "?? .workbuddy/",
+        "?? ctp-engineering-2611231943.zip",
+        "?? ctp-engineering.zip",
+        "?? ctp-engineering/baselines/ctp-v2.1.0-checker-0.2.4-2026-11-23.json",
+        "?? ctp-engineering/reports/RELEASE_HARDENING_REPORT_V2.1.0.md",
+        "?? ctp-engineering/reports/RELEASE_HARDENING_REVIEW_ADJUDICATION_V2.1.0.md",
+        "?? ctp-engineering/reports/acceptance-v2.1.0-release-hardening/",
+        "?? ctp-engineering/reports/acceptance-v2/work/candidate/candidates.json.lock",
+        "?? ctp-engineering/reports/build-validation-v2.1.0/",
+        "?? ctp-engineering/reports/ctp-governance-skill-validation-2026-11-25/",
+        "?? ctp-engineering/reports/guest-tool-executor-pilot-2026-11-23/",
+        "?? ctp-engineering/reports/intermediate/release-hardening-checker-0.2.3-baseline.json",
+        "?? ctp-engineering/reports/release-hardening-acceptance.txt",
+        "?? ctp-engineering/reports/release-hardening-after-core.txt",
+        "?? ctp-engineering/reports/release-hardening-after-coverage.txt",
+        "?? ctp-engineering/reports/release-hardening-after-identity.txt",
+        "?? ctp-engineering/reports/release-hardening-after-rule-coverage.txt",
+        "?? ctp-engineering/reports/release-hardening-before-initial.txt",
+        "?? ctp-engineering/reports/release-hardening-before.txt",
+        "?? ctp-engineering/reports/release-hardening-concurrency/",
+        "?? ctp-engineering/reports/release-hardening-coverage-before.txt",
+        "?? ctp-engineering/reports/release-hardening-cpp-contract.log",
+        "?? ctp-engineering/reports/release-hardening-cpp-governance-console.log",
+        "?? ctp-engineering/reports/release-hardening-cpp-governance.json",
+        "?? ctp-engineering/reports/release-hardening-full-before-fixtures.txt",
+        "?? ctp-engineering/reports/release-hardening-full-unclassified.json",
+        "?? ctp-engineering/reports/release-hardening-identity-baseline.json",
+        "?? ctp-engineering/reports/release-hardening-identity-before.txt",
+        "?? ctp-engineering/reports/release-hardening-incremental-before.txt",
+        "?? ctp-engineering/reports/release-hardening-incremental-ctp-agent.json",
+        "?? ctp-engineering/reports/release-hardening-legacy-v2.1.0-baseline.json",
+        "?? ctp-engineering/reports/release-hardening-new-baseline.json",
+        "?? ctp-engineering/reports/release-hardening-old-patch1-baseline.json",
+        "?? ctp-engineering/reports/release-hardening-rule-coverage-before.txt",
+        "?? ctp-engineering/reports/release-hardening-unconsumed-before.txt",
+        "?? ctp-engineering/reports/release-hardening-unittest.txt",
+        "?? ctp-engineering/reports/release-hardening-verification.json",
+        "?? ctp-engineering/tests/contract/CMakeLists.txt",
+        "?? ctp-engineering/tests/test_release_hardening.py",
+        "?? ctp/docs/ctp_agent架构与链路分析-v1.md",
+        "?? ctp/docs/ctp_agent架构与链路分析-v2.md"
+      ],
+      "is_git_repository": true,
+      "dirty": true
+    },
+    "ctp_common": {
+      "path": "D:\\prj\\item\\ctp\\ctp_common",
+      "role": "CTP 公共协议与工具",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/ctp/ctp_common",
+      "branch": "develop",
+      "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+      "commit_time": "2026-09-23T14:45:37+08:00",
+      "status_porcelain": [
+        "M  protocol/ctp/enums.h",
+        "M  protocol/ctp/message.h"
+      ],
+      "is_git_repository": true,
+      "dirty": true
+    },
+    "ctp_build": {
+      "path": "D:\\prj\\item\\ctp\\ctp_build",
+      "role": "CTP 构建与调试资产",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/ctp/ctp_build",
+      "branch": "develop",
+      "commit": "4dfe48c0063d908fb679ca949375981c5f717c0b",
+      "commit_time": "2026-09-23T16:43:07+08:00",
+      "status_porcelain": [],
+      "is_git_repository": true,
+      "dirty": false
+    },
+    "ctp_sdk_core": {
+      "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core",
+      "role": "CTP 客户端核心",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+      "branch": "develop",
+      "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "commit_time": "2026-09-23T15:12:53+08:00",
+      "status_porcelain": [],
+      "is_git_repository": true,
+      "dirty": false
+    },
+    "ctp_sdk": {
+      "path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk",
+      "role": "CTP 客户端绑定与预编译测试",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/ctp/ctp_client/ctp_sdk",
+      "branch": "develop",
+      "commit": "70e8e6a5db4d8a0aea2cd5419c7c8edfa52e596e",
+      "commit_time": "2026-09-23T15:29:52+08:00",
+      "status_porcelain": [],
+      "is_git_repository": true,
+      "dirty": false
+    },
+    "ctp_agent": {
+      "path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent",
+      "role": "CTP Guest Agent",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+      "branch": "ctp-base",
+      "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+      "commit_time": "2026-11-28T23:15:34+08:00",
+      "status_porcelain": [],
+      "is_git_repository": true,
+      "dirty": false
+    },
+    "ctp_auto_test": {
+      "path": "D:\\prj\\item\\ctp\\ctp_auto_test",
+      "role": "CTP 自动化测试",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/ctp/ctp_auto_test",
+      "branch": "develop",
+      "commit": "0fb89058fb057e73c81f69a6f2c0c76417487270",
+      "commit_time": "2026-09-28T23:53:29+08:00",
+      "status_porcelain": [],
+      "is_git_repository": true,
+      "dirty": false
+    },
+    "ctp_thirdparty": {
+      "path": "D:\\prj\\item\\ctp\\ctp_thirdparty",
+      "role": "CTP 第三方依赖",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/ctp/ctp_thirdparty",
+      "branch": "develop",
+      "commit": "cef5306318dd714c79f178d2d61117dc1ceb3719",
+      "commit_time": "2026-10-08T13:47:58+08:00",
+      "status_porcelain": [],
+      "is_git_repository": true,
+      "dirty": false
+    },
+    "cutt_vdi": {
+      "path": "D:\\prj\\item\\cutt\\sdk_reform\\cutt_vdi",
+      "role": "上线 VDI SDK 补充来源",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/cutt/sdk_reform/cutt_vdi",
+      "branch": "dev_cutt_3.6.0",
+      "commit": "7f37ae991ac544e4d29e81e1c9835e8152ad7f0d",
+      "commit_time": "2026-11-08T20:58:13+08:00",
+      "status_porcelain": [
+        "M terminalLogin/source/spice-client-VDI/application.cpp",
+        " M terminalLogin/source/spice-client-VDI/asio_third_party_interaction.cpp",
+        "?? .agents/",
+        "?? c_disk_analysis_20261010.md",
+        "?? c_disk_baseline.md",
+        "?? c_disk_baseline_20261010.md",
+        "?? c_disk_deep2_20261010.md",
+        "?? c_disk_deep_20261010.md",
+        "?? d_disk_baseline.md",
+        "?? nul",
+        "?? nul2",
+        "?? openspec/",
+        "?? terminalLogin/source/spice-client-VDI/build.log",
+        "?? terminalLogin/source/spice-client-VDI/develop_refs.sh",
+        "?? terminalLogin/source/spice-client-VDI/tests/guest_agent_send_result_contract.test.js",
+        "?? watermark.png"
+      ],
+      "is_git_repository": true,
+      "dirty": true
+    },
+    "cutt_gtk": {
+      "path": "D:\\prj\\item\\cutt\\cutt_gtk",
+      "role": "上线 GTK SDK 补充来源",
+      "exists": true,
+      "read_only_required": true,
+      "git_root": "D:/prj/item/cutt/cutt_gtk",
+      "branch": "dev_cutt_3.6.0",
+      "commit": "27f812ef2a19621ee1af71f8edb9f2d7d06b4e70",
+      "commit_time": "2026-09-23T09:06:54+08:00",
+      "status_porcelain": [],
+      "is_git_repository": true,
+      "dirty": false
+    }
+  },
+  "source_anchors": [
+    {
+      "repository": "ctp_common",
+      "repository_commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+      "relative_path": "protocol/ctp/protocol.h",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\protocol.h",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5",
+      "size_bytes": 9983
+    },
+    {
+      "repository": "ctp_common",
+      "repository_commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+      "relative_path": "protocol/ctp/enums.h",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\enums.h",
+      "exists": true,
+      "worktree_status": "M  protocol/ctp/enums.h",
+      "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e",
+      "size_bytes": 26251
+    },
+    {
+      "repository": "ctp_common",
+      "repository_commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+      "relative_path": "protocol/ctp/message.h",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_common\\protocol\\ctp\\message.h",
+      "exists": true,
+      "worktree_status": "M  protocol/ctp/message.h",
+      "sha256": "30bf47fda20361a749c427c64a92b50d685b32b92f2476b1387ab8798317f588",
+      "size_bytes": 20879
+    },
+    {
+      "repository": "ctp_sdk_core",
+      "repository_commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "relative_path": "src/framework/CCtpMsgOutBuffer.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgOutBuffer.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246",
+      "size_bytes": 5669
+    },
+    {
+      "repository": "ctp_sdk_core",
+      "repository_commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "relative_path": "src/framework/CCtpMsgOutBuffer.h",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgOutBuffer.h",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "66c7d4584e71c367d1de0a786b183dd13c6fda6335c452727decd9598831ee45",
+      "size_bytes": 1515
+    },
+    {
+      "repository": "ctp_sdk_core",
+      "repository_commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "relative_path": "src/framework/CCtpMsgInBuffer.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgInBuffer.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "591c86cb6b779fa65e1ffb8688b7fb095cd70e41a03aeebcc826383442d390d0",
+      "size_bytes": 6690
+    },
+    {
+      "repository": "ctp_sdk_core",
+      "repository_commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "relative_path": "src/framework/CCtpMsgInBuffer.h",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpMsgInBuffer.h",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "8cee6d0005e88b33e65892fb59aa21ed079c064a26fbaa1902608366b6950e0a",
+      "size_bytes": 1558
+    },
+    {
+      "repository": "ctp_sdk_core",
+      "repository_commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "relative_path": "src/framework/CCtpProxyChannel.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpProxyChannel.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "fe86f040e8e4e016cbf3b28c74c2c33b0b502edfcd9c845a6696ba3b2a04c2d1",
+      "size_bytes": 36818
+    },
+    {
+      "repository": "ctp_sdk_core",
+      "repository_commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "relative_path": "src/framework/CCtpChannel.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\CCtpChannel.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b",
+      "size_bytes": 34099
+    },
+    {
+      "repository": "ctp_sdk_core",
+      "repository_commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "relative_path": "src/framework/os_depends/win/TCPSocket.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_client\\ctp_sdk_core\\src\\framework\\os_depends\\win\\TCPSocket.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "4cc71455910eac286fae5f1aa454a3a8ba5db84008c38e4737bb4ff9717f3ba6",
+      "size_bytes": 20845
+    },
+    {
+      "repository": "ctp_agent",
+      "repository_commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+      "relative_path": "src/services/main_service/framework/CCtpMsgOutBuffer.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+      "size_bytes": 14010
+    },
+    {
+      "repository": "ctp_agent",
+      "repository_commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+      "relative_path": "src/services/main_service/framework/CCtpMsgOutBuffer.h",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpMsgOutBuffer.h",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "8ec8ad6eeea3a9f0045635508296b3172fe23b06faf795836c0e7138aa410ee7",
+      "size_bytes": 4090
+    },
+    {
+      "repository": "ctp_agent",
+      "repository_commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+      "relative_path": "src/services/main_service/framework/CCtpTransport.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpTransport.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "f02c051f863ffca430430a215cd4c0cdc8ccce8445590429b95a60a1a350acb2",
+      "size_bytes": 13092
+    },
+    {
+      "repository": "ctp_agent",
+      "repository_commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+      "relative_path": "src/services/main_service/framework/CCtpTransport.h",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\src\\services\\main_service\\framework\\CCtpTransport.h",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "150dd482c5cc3577fc9d427f16390c87e677d967f8601ded10c5d42b5d298670",
+      "size_bytes": 10535
+    },
+    {
+      "repository": "ctp_agent",
+      "repository_commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+      "relative_path": "tests/debug_tests/test_cases/main_service/test_cases_mainservice.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\tests\\debug_tests\\test_cases\\main_service\\test_cases_mainservice.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "decac4df30e65460408002dbee19f99bcd97e4e2eda4093e8192e2a5b6e74f07",
+      "size_bytes": 45776
+    },
+    {
+      "repository": "ctp_agent",
+      "repository_commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+      "relative_path": "tests/debug_tests/test_cases/main_service/test_cases_mainservice_abnormal.cpp",
+      "absolute_path": "D:\\prj\\item\\ctp\\ctp_server\\ctp_agent\\tests\\debug_tests\\test_cases\\main_service\\test_cases_mainservice_abnormal.cpp",
+      "exists": true,
+      "worktree_status": "",
+      "sha256": "4fec2e58ede1d01e802af5c5adeff2250870eda68ca32ebb88f2386788680ea0",
+      "size_bytes": 5705
+    }
+  ],
+  "tools": {
+    "python": {
+      "path": "C:\\Users\\Admin\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe",
+      "version": "3.13.14"
+    },
+    "git": {
+      "command": [
+        "git",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "git version 2.55.0.windows.3",
+      "stderr": ""
+    },
+    "node": {
+      "command": [
+        "node",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "v22.22.2",
+      "stderr": ""
+    },
+    "npm": {
+      "command": [
+        "npm",
+        "--version"
+      ],
+      "exit_code": null,
+      "error": "[WinError 2] 系统找不到指定的文件。",
+      "stdout": "",
+      "stderr": ""
+    },
+    "msvc": {
+      "path": "D:\\VS2022BT\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+      "available": true
+    },
+    "cmake": {
+      "path": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+      "available": true,
+      "version": {
+        "command": [
+          "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "cmake version 3.31.6-msvc6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+        "stderr": ""
+      }
+    },
+    "ninja": {
+      "path": "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+      "available": true,
+      "version": {
+        "command": [
+          "D:\\VS2022BT\\BuildTools\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\Ninja\\ninja.exe",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stdout": "1.12.1",
+        "stderr": ""
+      }
+    },
+    "edge": {
+      "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "available": true
+    },
+    "qt_on_path": {
+      "command": [
+        "qmake",
+        "--version"
+      ],
+      "exit_code": null,
+      "error": "[WinError 2] 系统找不到指定的文件。",
+      "stdout": "",
+      "stderr": ""
+    },
+    "godot_on_path": {
+      "command": [
+        "godot",
+        "--version"
+      ],
+      "exit_code": null,
+      "error": "[WinError 2] 系统找不到指定的文件。",
+      "stdout": "",
+      "stderr": ""
+    },
+    "unity_on_path": {
+      "command": [
+        "Unity",
+        "-version"
+      ],
+      "exit_code": null,
+      "error": "[WinError 2] 系统找不到指定的文件。",
+      "stdout": "",
+      "stderr": ""
+    },
+    "docker_on_path": {
+      "command": [
+        "docker",
+        "--version"
+      ],
+      "exit_code": null,
+      "error": "[WinError 2] 系统找不到指定的文件。",
+      "stdout": "",
+      "stderr": ""
+    },
+    "wsl_on_path": {
+      "command": [
+        "wsl.exe",
+        "--status"
+      ],
+      "exit_code": null,
+      "error": "[WinError 5] 拒绝访问。",
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "limitations": [
+    "版本与哈希描述采集时的工作区；含未提交改动的仓库不能仅由 HEAD 复现。",
+    "PATH 未暴露的工具按已确认安装位置补充核查；未做全盘扫描或大规模安装。",
+    "此清单不是构建通过证明，也不证明不同仓库版本彼此兼容。"
+  ]
+}

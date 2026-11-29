@@ -1,0 +1,13 @@
+#ifndef GENESIS_QOBJECT_DEPENDENCY_STUB_H
+#define GENESIS_QOBJECT_DEPENDENCY_STUB_H
+
+#define Q_OBJECT
+
+class QObject
+{
+public:
+    QObject() = default;
+    virtual ~QObject() = default;
+};
+
+#endif

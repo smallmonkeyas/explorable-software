@@ -1,0 +1,85 @@
+{
+  "schema_version": "ctp_world.execution_response.v1",
+  "request_id": "bf2ceace-3df2-4b2d-98cc-70e601416145",
+  "status": "succeeded",
+  "source_variant": "reference",
+  "idempotent_replay": false,
+  "error": null,
+  "result": {
+    "schema_version": "ctp_world.protocol_execution.v1",
+    "request_id": "bf2ceace-3df2-4b2d-98cc-70e601416145",
+    "status": "succeeded",
+    "execution_class": "real_component",
+    "source_implementation": "current_reference_server",
+    "component": "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer",
+    "adapter_scope": "argument marshalling, real component invocation, byte capture and test-only reassembly check",
+    "input": {
+      "size": 14,
+      "message_type": 1001,
+      "proxy_cmd": 10,
+      "proxy_id": 11
+    },
+    "message": {
+      "serial": "1",
+      "serial_encoding": "decimal_u64_string",
+      "message_type": 1001,
+      "declared_size": 14
+    },
+    "segment_count": 1,
+    "segments": [
+      {
+        "index": 0,
+        "proxy_cmd": 10,
+        "proxy_id": 11,
+        "proxy_data_len": 33,
+        "frame_size": 37,
+        "payload_offset": 0,
+        "payload_size": 14,
+        "has_ctp_header": true,
+        "frame_file": "segment_0.bin",
+        "frame_hex": "0a0b21000100000000000000e9030e0000000000000000000102030405060708090a0b0c0d"
+      }
+    ],
+    "verification": {
+      "adapter_reassembly_matches_input": true,
+      "scope": "test adapter only; not production CCtpTransport or business reassembly verification"
+    }
+  },
+  "process": {
+    "exit_code": 0,
+    "duration_ms": 239.06,
+    "model": "fresh_component_process_per_request"
+  },
+  "provenance": {
+    "executable_sha256": "97901ac899eabdedcd10f790da4856312c5b35da9ba59b1a5b42fe82b9c9959a",
+    "executable_sha256_after": "97901ac899eabdedcd10f790da4856312c5b35da9ba59b1a5b42fe82b9c9959a",
+    "identity_stable_during_execution": true,
+    "build_report": "experiments/interactive/results/bridge_build.json",
+    "source_scope": "current read-only CTP server source; thin local adapter; Qt and logging stubs"
+  },
+  "evidence": {
+    "directory": "runtime/executions/reference/bf2ceace-3df2-4b2d-98cc-70e601416145",
+    "artifacts": {
+      "input.bin": {
+        "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
+        "size_bytes": 14
+      },
+      "result.json": {
+        "sha256": "07a1798d0098b7bfde1ae8cc4f1c72d78bc2e2fafe35432d7db41168c95f75ed",
+        "size_bytes": 1051
+      },
+      "segment_0.bin": {
+        "sha256": "489e77dc60382e3e1d3c9332bccd9da8a3544a0902d3fbcccc7c6adad04036e6",
+        "size_bytes": 37
+      },
+      "stderr.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "stdout.txt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      }
+    }
+  }
+}

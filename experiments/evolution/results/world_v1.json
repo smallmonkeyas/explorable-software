@@ -1,0 +1,27 @@
+{
+  "schema_version": "genesis.world-version.v1",
+  "world_version": "world-v1-reference-fragmentation",
+  "captured_at": "2026-11-29T07:34:02.617645+00:00",
+  "source": {
+    "path": "D:\\prj\\explorable-software\\experiments\\evolution\\isolated\\v1\\CCtpMsgOutBuffer.cpp",
+    "sha256": "ee0da219da853cba0e5dba10ec088fcfc8efe49dd44417c7e07b36838b940865",
+    "proxy_body_max": 65535
+  },
+  "knowledge": {
+    "GEN-K-PROTO-FRAGMENT-001": {
+      "status": "verified",
+      "scope": "unmodified isolated copy of current reference source"
+    }
+  },
+  "models": {
+    "GEN-MODEL-SERVER-FRAGMENTATION": {
+      "status": "valid",
+      "result": "D:\\prj\\explorable-software\\experiments\\evolution\\results\\v1_result.json",
+      "result_sha256": "d58c098d9b4f54bcd950f587707970108f0fc672766c821569ef80bc7dc49962"
+    }
+  },
+  "entity_links": [
+    "ctp.component.server-fragmentation",
+    "ctp.application-fragment-boundary"
+  ]
+}

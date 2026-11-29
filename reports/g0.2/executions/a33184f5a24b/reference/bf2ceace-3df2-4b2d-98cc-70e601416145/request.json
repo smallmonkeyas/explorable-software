@@ -1,0 +1,8 @@
+{
+  "request_id": "bf2ceace-3df2-4b2d-98cc-70e601416145",
+  "message_type": 1001,
+  "proxy_id": 11,
+  "timeout_ms": 3000,
+  "payload_sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
+  "payload_size": 14
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "ctp_world.protocol_execution.v1",
+  "request_id": "smoke-real-001",
+  "status": "succeeded",
+  "execution_class": "real_component",
+  "source_implementation": "current_reference_server",
+  "component": "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer",
+  "input": {"size": 14, "message_type": 1001, "proxy_cmd": 10, "proxy_id": 11},
+  "message": {"serial": "1", "serial_encoding": "decimal_u64_string", "message_type": 1001, "declared_size": 14},
+  "segment_count": 1,
+  "segments": [{"index": 0, "proxy_cmd": 10, "proxy_id": 11, "proxy_data_len": 33, "frame_size": 37, "payload_offset": 0, "payload_size": 14, "has_ctp_header": true, "frame_file": "segment_0.bin", "frame_hex": "0a0b21000100000000000000e9030e000000000000000068656c6c6f2d7265616c2d637470"}],
+  "verification": {"adapter_reassembly_matches_input": true, "scope": "test adapter only; not production CCtpTransport or business reassembly verification"}
+}

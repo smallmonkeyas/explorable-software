@@ -1,0 +1,24 @@
+{
+  "request_id": "66c86f7f-3b92-4b74-9990-477acbb8875d",
+  "fingerprint": "2c2048cb14c12f7a004b525eb044c53030ea5fe43dcae505070addb116c8317a",
+  "status": "succeeded",
+  "created_at": "2026-11-29T03:11:47.933345+00:00",
+  "updated_at": "2026-11-29T03:11:48.161790+00:00",
+  "evidence_dir": "D:\\prj\\explorable-software\\runtime\\executions\\reference\\66c86f7f-3b92-4b74-9990-477acbb8875d",
+  "command": [
+    "D:\\prj\\explorable-software\\experiments\\protocol\\build-bridge\\ctp_protocol_bridge_current.exe",
+    "--request-id",
+    "66c86f7f-3b92-4b74-9990-477acbb8875d",
+    "--input",
+    "D:\\prj\\explorable-software\\runtime\\executions\\reference\\66c86f7f-3b92-4b74-9990-477acbb8875d\\input.bin",
+    "--output-dir",
+    "D:\\prj\\explorable-software\\runtime\\executions\\reference\\66c86f7f-3b92-4b74-9990-477acbb8875d",
+    "--message-type",
+    "1001",
+    "--proxy-id",
+    "11"
+  ],
+  "started_at": "2026-11-29T03:11:47.960988+00:00",
+  "finished_at": "2026-11-29T03:11:48.161773+00:00",
+  "error": null
+}

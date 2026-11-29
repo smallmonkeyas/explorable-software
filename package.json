@@ -1,0 +1,23 @@
+{
+  "name": "ctp-world-genesis",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:unit": "python -m unittest discover -s tests -v",
+    "test:world": "node tools/test_g02_world.mjs",
+    "test:g03": "node tools/test_g03_world.mjs",
+    "start": "python backend/server.py"
+  },
+  "dependencies": {
+    "babylonjs": "8.0.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1",
+    "vite": "7.0.0"
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "schema_version": "ctp_world.g02-world-acceptance.v1",
+  "generated_at": "2026-11-29T01:58:06.685Z",
+  "url": "http://127.0.0.1:8765",
+  "result": "failed",
+  "checks": [
+    {
+      "name": "loopback_backend_and_static_world_ready",
+      "passed": true
+    },
+    {
+      "name": "reference_and_isolated_real_bridges_available",
+      "passed": true
+    },
+    {
+      "name": "world_starts_without_premade_protocol_entities",
+      "passed": true
+    },
+    {
+      "name": "nearby_device_opens_real_operation_panel",
+      "passed": true
+    },
+    {
+      "name": "first_game_operation_executes_real_cpp",
+      "passed": true,
+      "details": "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer"
+    },
+    {
+      "name": "first_real_result_creates_one_world_entity",
+      "passed": true
+    },
+    {
+      "name": "serial_is_lossless_decimal_string",
+      "passed": true
+    },
+    {
+      "name": "real_experiment_has_resource_cost_and_yield",
+      "passed": true,
+      "details": {
+        "initialResources": {
+          "energy": 100,
+          "max_energy": 100,
+          "materials": 40,
+          "research": 0
+        },
+        "afterFirst": {
+          "energy": 95.22500000000005,
+          "max_energy": 100,
+          "materials": 42,
+          "research": 1
+        }
+      }
+    },
+    {
+      "name": "duplicate_request_replays_without_new_world_entity_or_reward",
+      "passed": true
+    },
+    {
+      "name": "current_real_boundary_65516_is_one_segment",
+      "passed": true
+    },
+    {
+      "name": "current_real_boundary_65517_is_two_segments",
+      "passed": true
+    },
+    {
+      "name": "each_new_operation_has_unique_request_id",
+      "passed": true
+    },
+    {
+      "name": "isolated_real_variant_shifts_same_input_to_two_segments",
+      "passed": true
+    },
+    {
+      "name": "isolated_variant_never_claims_current_reference",
+      "passed": true
+    },
+    {
+      "name": "current_and_isolated_outputs_are_independently_traceable",
+      "passed": true
+    },
+    {
+      "name": "real_protocol_data_can_be_followed_in_world",
+      "passed": true
+    },
+    {
+      "name": "nine_knowledge_nodes_are_available",
+      "passed": true
+    },
+    {
+      "name": "personal_cognition_is_not_ai_assessed",
+      "passed": true
+    },
+    {
+      "name": "pause_stops_shared_world",
+      "passed": true
+    },
+    {
+      "name": "resume_restarts_shared_world",
+      "passed": true
+    },
+    {
+      "name": "unexpected_world_acceptance_error",
+      "passed": false,
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-close=\"device-panel\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"close\" data-close=\"device-panel\">关闭</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    51 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+    }
+  ],
+  "executions": [
+    {
+      "request_id": "b7da4d2c-6356-4562-8d92-5f9e23becbc0",
+      "status": "succeeded",
+      "source_variant": "reference",
+      "execution_class": "real_component",
+      "source_implementation": "current_reference_server",
+      "input_size": 14,
+      "segment_count": 1,
+      "serial": "1",
+      "serial_type": "string",
+      "evidence_directory": "runtime/executions/reference/b7da4d2c-6356-4562-8d92-5f9e23becbc0",
+      "artifacts": {
+        "input.bin": {
+          "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
+          "size_bytes": 14
+        },
+        "result.json": {
+          "sha256": "4d4f5279a0c1da345899b685413547d5a4bf90ecdb9cf1f8a9616493b13c66e9",
+          "size_bytes": 1051
+        },
+        "stdout.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "stderr.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "segment_0.bin": {
+          "sha256": "489e77dc60382e3e1d3c9332bccd9da8a3544a0902d3fbcccc7c6adad04036e6",
+          "size_bytes": 37
+        }
+      }
+    },
+    {
+      "request_id": "1fd433af-e02a-4101-bb03-9d04837ebef7",
+      "status": "succeeded",
+      "source_variant": "reference",
+      "execution_class": "real_component",
+      "source_implementation": "current_reference_server",
+      "input_size": 65516,
+      "segment_count": 1,
+      "serial": "1",
+      "serial_type": "string",
+      "evidence_directory": "runtime/executions/reference/1fd433af-e02a-4101-bb03-9d04837ebef7",
+      "artifacts": {
+        "input.bin": {
+          "sha256": "06eed345e8220d371361b5e518981e0d2b08f88ca2aab9d288deea752b40cdeb",
+          "size_bytes": 65516
+        },
+        "result.json": {
+          "sha256": "279f31747c0a07a444c9d3963d25380609488f14e0aa01b5f7cae8126b61ec73",
+          "size_bytes": 132070
+        },
+        "stdout.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "stderr.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "segment_0.bin": {
+          "sha256": "2d86939c05e668b0f683e73841fc71aa2bac714f404dfceb76436eb7ab8f1252",
+          "size_bytes": 65539
+        }
+      }
+    },
+    {
+      "request_id": "1e6ab284-9bb8-4b9d-beb9-7de64294cebc",
+      "status": "succeeded",
+      "source_variant": "reference",
+      "execution_class": "real_component",
+      "source_implementation": "current_reference_server",
+      "input_size": 65517,
+      "segment_count": 2,
+      "serial": "1",
+      "serial_type": "string",
+      "evidence_directory": "runtime/executions/reference/1e6ab284-9bb8-4b9d-beb9-7de64294cebc",
+      "artifacts": {
+        "input.bin": {
+          "sha256": "9a3b07231a85767af7670059bc2b02f5dac4bf19b19f48117ca932ee11aa3c21",
+          "size_bytes": 65517
+        },
+        "result.json": {
+          "sha256": "0ec4b22074a9b32cf472cc04fc515c5239cd5194abc0b10b457688063b34181a",
+          "size_bytes": 132262
+        },
+        "stdout.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "stderr.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "segment_0.bin": {
+          "sha256": "20a6bf5ac8949692353239c7f89931ba2e6c8acb2d79469ed9830ce6f3bc26a6",
+          "size_bytes": 65539
+        },
+        "segment_1.bin": {
+          "sha256": "c71b46980e70664afb2fa97270d2ae1f374603233a8ff6a12fb9d36b527bfa85",
+          "size_bytes": 5
+        }
+      }
+    },
+    {
+      "request_id": "0ec5e360-09a2-407f-acb1-86df8c9b8e1e",
+      "status": "succeeded",
+      "source_variant": "isolated_65534",
+      "execution_class": "real_component",
+      "source_implementation": "isolated_65534_not_current_ctp",
+      "input_size": 65516,
+      "segment_count": 2,
+      "serial": "1",
+      "serial_type": "string",
+      "evidence_directory": "runtime/executions/isolated_65534/0ec5e360-09a2-407f-acb1-86df8c9b8e1e",
+      "artifacts": {
+        "input.bin": {
+          "sha256": "06eed345e8220d371361b5e518981e0d2b08f88ca2aab9d288deea752b40cdeb",
+          "size_bytes": 65516
+        },
+        "result.json": {
+          "sha256": "2305d231a5e695bc5d73b4bf8aa3a866ed5ec18eaca4032fda16bcf2fd92e8c6",
+          "size_bytes": 132266
+        },
+        "stdout.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "stderr.txt": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size_bytes": 0
+        },
+        "segment_0.bin": {
+          "sha256": "a3a0477eb784b6c9b7b9f50f8203a4f2d11b4445cbad994bf058b925e6051bb7",
+          "size_bytes": 65538
+        },
+        "segment_1.bin": {
+          "sha256": "a7d25f72a7c6a00869d719851066a2d4f2263b225978095d785fcb022e4c3f40",
+          "size_bytes": 5
+        }
+      }
+    }
+  ],
+  "console_errors": [],
+  "screenshots": {
+    "first-real-execution": "reports/g0.2/first-real-execution.png",
+    "failed-world-acceptance": "reports/g0.2/failed-world-acceptance.png"
+  },
+  "human_playtest": "not_performed_automation_cannot_judge_fun_or_return_intent",
+  "summary": {
+    "total": 21,
+    "passed": 20,
+    "failed": 1
+  },
+  "unique_check_names": true
+}

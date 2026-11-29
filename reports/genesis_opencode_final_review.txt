@@ -1,0 +1,57 @@
+[0m
+> reviewer · zhanlu/glm-5.3-flash
+[0m
+[0m→ [0mRead docs/GENESIS_FEASIBILITY_REPORT.md
+[0m→ [0mRead tools/validate_genesis_artifacts.py
+[0m→ [0mRead reports/validation_report.json
+[0m→ [0mRead experiments/protocol/results/verification_report.json
+[0m→ [0mRead experiments/evolution/results/evolution_report.json
+# 最终版只读旁路审查报告
+
+## 逐项核对结果（用户指定清单）
+
+| # | 核对项 | 结论 | 证据位置 |
+|---|---|---|---|
+| 1 | 真实组件 8/8 | ✅ 成立 | 报告 L139（8 PASS/0 FAIL，client 4 + server 4 用例）；verification_report.json L6-9 `aggregate_8_of_8_passed` |
+| 2 | 协议复核 84/84 | ✅ 成立 | verification_report.json L343-347 summary 84/84；我逐项清点 checks 恰为 84（30 项 repo = 10 仓×3，54 项字节/分片/哈希），与报告 L75「30+54」自洽 |
+| 3 | 演进 6/6 | ✅ 成立，但分母明细缺失（见 minor-3） | evolution_report.json L5-9；6 条命令 exit 0（L35-72）；报告 L302/L552 |
+| 4 | 交付校验 65/65 且 65 名唯一 | ✅ 成立 | validation_report.json L10-14；我逐项清点 65 项检查名无重复；但脚本无自动唯一性断言（见 minor-1） |
+| 5 | validation 绑定当前 verification SHA-256 且生成更晚 | ✅ 时间序成立；哈希值本身未复算（见未覆盖项） | validation L3 `21:57:32Z` > verification L3 `21:53:29Z`（晚约 4 分钟）；validation L4-8 绑定 path/sha256/generated_at，其中 generated_at 与 verification L3 **逐字符一致**，且脚本 L69-82 为先读后算，绑定逻辑正确 |
+| 6 | Ontology 6/6 只保留 UNKNOWN/未复验 | ✅ 成立 | 报告 L328 明确「降级为 UNKNOWN/当前未复验，不再作为 REAL 通过证据」；validation_report 中不存在任何 ontology 6/6 通过检查；registry 对 ontology 仅做 M1/M2/M4 文件哈希锚定，未冒充运行时校验 |
+| 7 | InBuffer CTP 根相对路径完整 | ✅ 成立 | 报告 L200：`ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgInBuffer.cpp`（相对 CTP 根 `D:/prj/item/ctp`）+ L201 SHA-256；与 verification 中 source_unchanged 绝对路径、3.1 节「各仓库根」约定拼合一致 |
+| 8 | 治理原快照与当前 Registry 哈希差异披露 | ✅ 成立 | 报告 L423-424：快照 `b21d1107…` vs 当前 `6a17997b…`，并声明「不宣称已按当前中央 Registry 再复审，需重跑 CLI」 |
+| 9 | 未完成项保留 | ✅ 全部保留 | A 未试玩 L35/L531；B02 未通过 L540；B05 未验证 L543；C04/C05 未完整验证、C06 部分满足 L553-555；引擎不作选型 L473；Schema not_run L590 + validation L277-281 |
+
+## 问题清单
+
+### blocker
+无。
+
+### major
+无。
+
+### minor
+
+1. **tools/validate_genesis_artifacts.py:23-26,103-114** — `check()` 失败即 `raise AssertionError`，直接中断且不写任何报告。为什么是问题：重跑失败时磁盘上保留的是上一次的 `passed` 快照，读者无法从 `validation_report.json` 区分「本次通过」与「陈旧通过」；报告 L588 的顺序约束仅靠流程纪律。建议：失败路径改为写入 `result=failed` 的报告后再以非零码退出。
+
+2. **tools/validate_genesis_artifacts.py:98-101 vs 报告 L586** — 报告声称「65 个检查名称唯一」，但脚本没有任何唯一性自检，该声明是外部观察而非机器强制。建议：写报告前加 `assert len({c["name"] for c in checks}) == len(checks)`（用 assert 而非 `check()`，避免把总数变成 66 与报告声明脱节）。
+
+3. **experiments/evolution/results/evolution_report.json:5-9 + tools/validate_genesis_artifacts.py:84** — 「6/6」在机器可读报告中只有自报 summary，无逐项 checks 数组；validation 仅核对 `summary == {6,6,0}` 字面值。为什么是问题：分母到底是 6 条命令、closed_loop 6 阶段还是 6 个用例，无法从证据文件确认，validation 对自报值无独立复核。**需人工确认 6/6 的分母定义**。建议：evolution_report 补 checks 明细，validation 逐项核对。
+
+4. **tools/validate_genesis_artifacts.py:48,62,94-95** — `Path(run["result_file"])`、`Path(world_v1[...]["result"])` 等相对路径未与 `ROOT` 拼接，脚本对 CWD 敏感；文件缺失时抛 `FileNotFoundError` 而非生成失败报告。建议：统一 `ROOT / p if not Path(p).is_absolute() else Path(p)`。
+
+5. **tools/validate_genesis_artifacts.py:78-82** — provenance 记录了 `generated_at` 但未断言 verification 的生成时间早于 validation 自身，报告 L588「不得并行生成」无机器强制。建议：写报告前加一条时序断言（与 minor-2 同样用 assert，不占 check 计数）。
+
+6. **experiments/protocol/results/verification_report.json:179-189,203-213（观察项）** — `adapter_hash:harness_common.h` 与 `adapter_hash:logging_stub.cpp` 各出现两次（client/server 各一份），84 项名称不唯一。报告未声明 84 唯一，不构成矛盾；但未来若有人对 verification 加唯一性断言会失败。建议：名称加 `client_/server_` 作用域前缀。
+
+## 未覆盖项（只读旁路限制，需人工或工具补核）
+
+1. **`aa798be3…` 是否等于当前 verification_report.json 实际 SHA-256 未复算**——旁路不执行命令。间接证据（generated_at 逐字符一致 + 脚本先读后算 + L588 顺序声明）支持绑定成立，建议用 `certutil -hashfile` 复算一次闭环。
+2. validation 所引用的其余输入（observation、registry、baseline、evolution 产物）的文件哈希未独立复算，依赖「脚本 65/65 通过」这一事实本身。
+3. `knowledge/coverage_registry.json`、`observations/protocol_world.json`、`baseline/baseline.json`、`reports/governance/protocol_sources_check.json` 原文未读（指派范围外）；TID 43880/33216、24 实体/27 事件等仅经报告与检查名间接核对。
+4. 10 个参考仓库的**当前** git 状态未核对（84 项 repo 检查只证明 21:53 时点前后一致）。
+5. JSON Schema 运行时校验 `not_run`（已如实声明，非缺口，但确属未覆盖）。
+
+## 总体结论
+
+**无 blocker、无 major；可直接上线**（作为技术探索证据快照归档）。上述 6 条 minor 均不影响本次 65/65 与 84/84 的事实成立，建议在下次重跑生成证据前集中修复（尤其 minor-1 的失败留痕与 minor-3 的演进分母明细）。

@@ -1,0 +1,525 @@
+{
+  "schema_version": "ctp_world.g03-world-acceptance.v1",
+  "generated_at": "2026-11-29T09:43:28.011Z",
+  "result": "passed",
+  "url": "http://127.0.0.1:8765",
+  "checks": [
+    {
+      "name": "starts_without_real_cargo",
+      "passed": true
+    },
+    {
+      "name": "crosshair_and_distance_have_no_initial_target",
+      "passed": true
+    },
+    {
+      "name": "local_e_feedback_is_under_100ms",
+      "passed": true,
+      "details": {
+        "rendered_frames": 49,
+        "world_ticks": 66,
+        "average_frame_ms": 74.23795917978093,
+        "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "last_interaction_feedback_ms": 1.0999999046325684,
+        "request_attempts": 0,
+        "recovered_responses": 0,
+        "quality": "balanced",
+        "pixel_ratio": 1,
+        "drawing_buffer": {
+          "width": 1440,
+          "height": 900
+        },
+        "last_interaction_complete_ms": 3.5999999046325684
+      }
+    },
+    {
+      "name": "advanced_engineering_parameters_are_folded",
+      "passed": true
+    },
+    {
+      "name": "typing_p_does_not_pause_world",
+      "passed": true
+    },
+    {
+      "name": "typing_k_does_not_open_knowledge_panel",
+      "passed": true
+    },
+    {
+      "name": "real_65516_execution_has_one_segment",
+      "passed": true
+    },
+    {
+      "name": "real_65517_execution_has_two_segments",
+      "passed": true
+    },
+    {
+      "name": "segment_count_does_not_create_material_reward",
+      "passed": true
+    },
+    {
+      "name": "new_real_cargo_has_visible_capture_beacon",
+      "passed": true
+    },
+    {
+      "name": "machine_states_follow_request_not_fake_completion",
+      "passed": true,
+      "details": [
+        "receiving",
+        "waiting",
+        "succeeded",
+        "receiving",
+        "waiting",
+        "succeeded"
+      ]
+    },
+    {
+      "name": "cargo_structure_exactly_matches_real_result",
+      "passed": true,
+      "details": {
+        "structure": [
+          {
+            "segment_index": 0,
+            "proxy_header_size": 4,
+            "ctp_header_size": 19,
+            "payload_frame_offset": 23,
+            "payload_offset": 0,
+            "payload_size": 65516,
+            "frame_size": 65539,
+            "has_ctp_header": true
+          },
+          {
+            "segment_index": 1,
+            "proxy_header_size": 4,
+            "ctp_header_size": 0,
+            "payload_frame_offset": 4,
+            "payload_offset": 65516,
+            "payload_size": 1,
+            "frame_size": 5,
+            "has_ctp_header": false
+          }
+        ],
+        "expected": [
+          {
+            "segment_index": 0,
+            "proxy_header_size": 4,
+            "ctp_header_size": 19,
+            "payload_frame_offset": 23,
+            "payload_offset": 0,
+            "payload_size": 65516,
+            "frame_size": 65539,
+            "has_ctp_header": true
+          },
+          {
+            "segment_index": 1,
+            "proxy_header_size": 4,
+            "ctp_header_size": 0,
+            "payload_frame_offset": 4,
+            "payload_offset": 65516,
+            "payload_size": 1,
+            "frame_size": 5,
+            "has_ctp_header": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "continuation_has_no_repeated_ctp_header",
+      "passed": true,
+      "details": {
+        "segment_index": 1,
+        "proxy_header_size": 4,
+        "ctp_header_size": 0,
+        "payload_frame_offset": 4,
+        "payload_offset": 65516,
+        "payload_size": 1,
+        "frame_size": 5,
+        "has_ctp_header": false
+      }
+    },
+    {
+      "name": "distant_overhead_cargo_click_requires_approach_with_visible_feedback",
+      "passed": true,
+      "details": {
+        "distantCargoRange": 6.682496160687263
+      }
+    },
+    {
+      "name": "real_cargo_can_be_captured_from_scene",
+      "passed": true
+    },
+    {
+      "name": "capture_beacon_disappears_after_capture",
+      "passed": true
+    },
+    {
+      "name": "cargo_panel_has_two_real_segment_structures",
+      "passed": true
+    },
+    {
+      "name": "cargo_can_be_exploded_into_real_sections",
+      "passed": true
+    },
+    {
+      "name": "captured_cargo_can_be_followed",
+      "passed": true
+    },
+    {
+      "name": "cargo_follow_can_be_stopped",
+      "passed": true
+    },
+    {
+      "name": "scene_cargo_opens_linked_knowledge_entry",
+      "passed": true
+    },
+    {
+      "name": "knowledge_link_does_not_assess_personal_cognition",
+      "passed": true
+    },
+    {
+      "name": "research_partner_has_spatial_orientation",
+      "passed": true,
+      "details": {
+        "position": [
+          0.11697256250228441,
+          0,
+          0.9229964793451781
+        ],
+        "yaw": 0.2982768907676473,
+        "behavior": "walking_to_next_station"
+      }
+    },
+    {
+      "name": "steady_transport_delivers_without_random_failures",
+      "passed": true
+    },
+    {
+      "name": "queue_is_physical_state_not_tick_modulo",
+      "passed": true,
+      "details": {
+        "queue": 6,
+        "tick_modulo": 3,
+        "in_transit": 0,
+        "stock": 8
+      }
+    },
+    {
+      "name": "overhead_workshop_supports_pointer_hover",
+      "passed": true
+    },
+    {
+      "name": "overhead_facility_labels_scale_for_legibility",
+      "passed": true,
+      "details": [
+        {
+          "text": "创造工作间",
+          "base_scale": 2.5,
+          "view_scale": 2.454332903254976,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "name": "overhead_workshop_double_click_opens_same_panel",
+      "passed": true
+    },
+    {
+      "name": "overhead_e_uses_hovered_facility_with_same_distance_rules",
+      "passed": true
+    },
+    {
+      "name": "transport_switch_preserves_real_inventory",
+      "passed": true,
+      "details": {
+        "beforeModeSwitch": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 6,
+          "in_transit": 0,
+          "processed": 7,
+          "stock": 8,
+          "producer_progress_s": 2.4,
+          "transport_progress_s": 0,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "output_full",
+          "real_shipments": 2
+        },
+        "afterModeSwitch": {
+          "health": "MODEL_ONLY",
+          "mode": "burst",
+          "queue": 6,
+          "in_transit": 0,
+          "processed": 7,
+          "stock": 8,
+          "producer_progress_s": 1.2,
+          "transport_progress_s": 0,
+          "travel_time_s": 3.2,
+          "queue_capacity": 12,
+          "stock_capacity": 12,
+          "vehicle_capacity": 4,
+          "blocked": "output_full",
+          "real_shipments": 2
+        }
+      }
+    },
+    {
+      "name": "burst_mode_has_documented_capacity_and_travel_tradeoff",
+      "passed": true,
+      "details": {
+        "health": "MODEL_ONLY",
+        "mode": "burst",
+        "queue": 6,
+        "in_transit": 0,
+        "processed": 7,
+        "stock": 8,
+        "producer_progress_s": 1.2,
+        "transport_progress_s": 0,
+        "travel_time_s": 3.2,
+        "queue_capacity": 12,
+        "stock_capacity": 12,
+        "vehicle_capacity": 4,
+        "blocked": "output_full",
+        "real_shipments": 2
+      }
+    },
+    {
+      "name": "transport_energy_tradeoff_is_visible_to_player",
+      "passed": true
+    },
+    {
+      "name": "burst_transport_produces_actual_new_delivery",
+      "passed": true
+    },
+    {
+      "name": "player_actually_moves_from_workshop_to_remote",
+      "passed": true,
+      "details": {
+        "beforeRemoteMovement": [
+          -4.2517197634461565,
+          1.7,
+          2.292100926076854
+        ],
+        "afterRemoteMovement": [
+          0.8600008456475463,
+          1.7,
+          -0.36130066888895246
+        ]
+      }
+    },
+    {
+      "name": "material_yield_comes_from_actual_burst_delivery",
+      "passed": true,
+      "details": {
+        "beforeCollection": {
+          "remote": {
+            "health": "MODEL_ONLY",
+            "mode": "burst",
+            "queue": 9,
+            "in_transit": 0,
+            "processed": 11,
+            "stock": 12,
+            "producer_progress_s": 0.9500000000000044,
+            "transport_progress_s": 0,
+            "travel_time_s": 3.2,
+            "queue_capacity": 12,
+            "stock_capacity": 12,
+            "vehicle_capacity": 4,
+            "blocked": "output_full",
+            "real_shipments": 2
+          },
+          "materials": 40
+        },
+        "afterCollection": {
+          "remote": {
+            "health": "MODEL_ONLY",
+            "mode": "burst",
+            "queue": 9,
+            "in_transit": 0,
+            "processed": 11,
+            "stock": 0,
+            "producer_progress_s": 0.9500000000000044,
+            "transport_progress_s": 0,
+            "travel_time_s": 3.2,
+            "queue_capacity": 12,
+            "stock_capacity": 12,
+            "vehicle_capacity": 4,
+            "blocked": "output_full",
+            "real_shipments": 2
+          },
+          "materials": 88
+        }
+      }
+    },
+    {
+      "name": "full_delivery_buffer_creates_real_backpressure",
+      "passed": true,
+      "details": {
+        "health": "MODEL_ONLY",
+        "mode": "burst",
+        "queue": 5,
+        "in_transit": 0,
+        "processed": 23,
+        "stock": 12,
+        "producer_progress_s": 1.15000000000001,
+        "transport_progress_s": 0,
+        "travel_time_s": 3.2,
+        "queue_capacity": 12,
+        "stock_capacity": 12,
+        "vehicle_capacity": 4,
+        "blocked": "output_full",
+        "real_shipments": 2
+      }
+    },
+    {
+      "name": "running_world_remote_collection_clears_delivery_and_pays",
+      "passed": true,
+      "details": {
+        "beforeRunningCollection": {
+          "materials": 88,
+          "paused": false
+        },
+        "afterRunningCollection": {
+          "materials": 136,
+          "remote": {
+            "health": "MODEL_ONLY",
+            "mode": "burst",
+            "queue": 3,
+            "in_transit": 4,
+            "processed": 23,
+            "stock": 0,
+            "producer_progress_s": 0.5500000000000107,
+            "transport_progress_s": 0.1,
+            "travel_time_s": 3.2,
+            "queue_capacity": 12,
+            "stock_capacity": 12,
+            "vehicle_capacity": 4,
+            "blocked": "none",
+            "real_shipments": 2
+          },
+          "paused": false
+        }
+      }
+    },
+    {
+      "name": "automatic_saves_never_overwrite_player_notices",
+      "passed": true,
+      "details": [
+        "已选择当前参考世界：65,535。",
+        "真实货物已生成（1 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +1，能量 -5；材料需通过实际运输回收。",
+        "真实货物已生成（2 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +1，能量 -5；材料需通过实际运输回收。",
+        "已选中真实协议货物 · 2 片；还需靠近到 4.5 米内，当前约 6.7 米。",
+        "已捕获真实货物 8bcf5564；运输位置已固定，可拆解或跟随。",
+        "已切换为批量运输。现有队列、在途货物与库存保持不变。",
+        "交付区已满，运输出现背压：靠近 MODEL 运输站按 E 回收，或在俯视下双击。",
+        "完成 12 单元 MODEL 交付，材料 +48；当前方案 批量运输。",
+        "交付区已满，运输出现背压：靠近 MODEL 运输站按 E 回收，或在俯视下双击。",
+        "完成 12 单元 MODEL 交付，材料 +48；当前方案 批量运输。"
+      ]
+    },
+    {
+      "name": "capture_and_backpressure_guidance_are_actually_present",
+      "passed": true,
+      "details": [
+        "已选择当前参考世界：65,535。",
+        "真实货物已生成（1 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +1，能量 -5；材料需通过实际运输回收。",
+        "真实货物已生成（2 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +1，能量 -5；材料需通过实际运输回收。",
+        "已选中真实协议货物 · 2 片；还需靠近到 4.5 米内，当前约 6.7 米。",
+        "已捕获真实货物 8bcf5564；运输位置已固定，可拆解或跟随。",
+        "已切换为批量运输。现有队列、在途货物与库存保持不变。",
+        "交付区已满，运输出现背压：靠近 MODEL 运输站按 E 回收，或在俯视下双击。",
+        "完成 12 单元 MODEL 交付，材料 +48；当前方案 批量运输。",
+        "交付区已满，运输出现背压：靠近 MODEL 运输站按 E 回收，或在俯视下双击。",
+        "完成 12 单元 MODEL 交付，材料 +48；当前方案 批量运输。"
+      ]
+    },
+    {
+      "name": "no_browser_runtime_errors",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "operation_video_decodes_and_reaches_end_in_browser",
+      "passed": true,
+      "details": {
+        "path": "reports/g0.3/g03-complete-operation.webm",
+        "size_bytes": 28529379,
+        "sha256": "47cdb37a5fc8f8f0d8c35c4e86a6d7a1645592b6acad53bdb8d1d1ff8325c25c",
+        "browser_decode": {
+          "browser_reached_ended": true,
+          "duration_s": 81.84,
+          "current_time_s": 81.84,
+          "presented_frames": 626,
+          "total_video_frames": 2046,
+          "dropped_video_frames": 1468,
+          "media_error": null
+        }
+      }
+    }
+  ],
+  "executions": [
+    {
+      "request_id": "1384b982-d644-45eb-8f88-d705600e0246",
+      "status": "succeeded",
+      "execution_class": "real_component",
+      "input_size": 65516,
+      "segment_count": 1,
+      "serial": "1",
+      "evidence_directory": "runtime/executions/reference/1384b982-d644-45eb-8f88-d705600e0246",
+      "executable_sha256": "97901ac899eabdedcd10f790da4856312c5b35da9ba59b1a5b42fe82b9c9959a"
+    },
+    {
+      "request_id": "8bcf5564-d40f-4eaa-8016-7ae2d399298d",
+      "status": "succeeded",
+      "execution_class": "real_component",
+      "input_size": 65517,
+      "segment_count": 2,
+      "serial": "1",
+      "evidence_directory": "runtime/executions/reference/8bcf5564-d40f-4eaa-8016-7ae2d399298d",
+      "executable_sha256": "97901ac899eabdedcd10f790da4856312c5b35da9ba59b1a5b42fe82b9c9959a"
+    }
+  ],
+  "console_errors": [],
+  "screenshots": {
+    "real-cargo-output-overhead": "reports/g0.3/real-cargo-output-overhead.png",
+    "real-cargo-exploded": "reports/g0.3/real-cargo-exploded.png",
+    "transport-backpressure": "reports/g0.3/transport-backpressure.png"
+  },
+  "video": {
+    "path": "reports/g0.3/g03-complete-operation.webm",
+    "size_bytes": 28529379,
+    "sha256": "47cdb37a5fc8f8f0d8c35c4e86a6d7a1645592b6acad53bdb8d1d1ff8325c25c",
+    "browser_decode": {
+      "browser_reached_ended": true,
+      "duration_s": 81.84,
+      "current_time_s": 81.84,
+      "presented_frames": 626,
+      "total_video_frames": 2046,
+      "dropped_video_frames": 1468,
+      "media_error": null
+    }
+  },
+  "human_playtest": "not_judged_by_automation",
+  "metrics": {
+    "rendered_frames": 1210,
+    "world_ticks": 1184,
+    "average_frame_ms": 60.96958333333332,
+    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "last_interaction_feedback_ms": 0.09999990463256836,
+    "request_attempts": 2,
+    "recovered_responses": 0,
+    "quality": "balanced",
+    "pixel_ratio": 1,
+    "drawing_buffer": {
+      "width": 1440,
+      "height": 900
+    },
+    "last_interaction_complete_ms": 0.2999997138977051
+  },
+  "summary": {
+    "total": 41,
+    "passed": 41,
+    "failed": 0
+  }
+}

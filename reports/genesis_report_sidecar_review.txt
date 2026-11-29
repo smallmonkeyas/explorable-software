@@ -1,0 +1,53 @@
+[0m
+> reviewer · zhanlu/glm-5.3-flash
+[0m
+[0m✱ [0mGlob "docs/GENESIS_FEASIBILITY_REPORT.md"[90m 1 match[0m
+[0m✱ [0mGlob "reports/validation_report.json"[90m 1 match[0m
+[0m✱ [0mGlob "experiments/protocol/results/verification_report.json"[90m 1 match[0m
+[0m→ [0mRead docs/GENESIS_FEASIBILITY_REPORT.md
+[0m→ [0mRead reports/validation_report.json
+[0m→ [0mRead reports/governance/protocol_sources_check.json
+[0m→ [0mRead experiments/protocol/results/verification_report.json[90m [limit=120][0m
+[0m✱ [0mGrep "aa798be36d7dd76f51d956f41a2cb958f6b43a8e1a134b22da2c46cfcf59ea25"[90m in . · 1 match[0m
+[0m✱ [0mGrep "6a17997b09bc882285ebc71193a8d23940d9d55bc0bfa8b24101cd98da7b009c"[90m in . · 1 match[0m
+[0m→ [0mRead experiments/protocol/results/verification_report.json[90m [offset=121][0m
+[0m✗ [0mGlob "tools/validate.py" failed[90m in D:/prj/item/ontology[0m
+[91m[1mError: [0mThe user has specified a rule which prevents you from using this specific tool call. Here are some of the relevant rules [{"permission":"*","action":"allow","pattern":"*"},{"permission":"external_directory","pattern":"*","action":"ask"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.local\\share\\opencode\\tool-output\\*","action":"allow"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\AppData\\Local\\Temp\\opencode\\*","action":"allow"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.agents\\skills\\wuying-browser-use\\*","action":"allow"},{"permission":"*","action":"allow","pattern":"*"},{"permission":"*","action":"deny","pattern":"*"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.local\\share\\opencode\\tool-output\\*","action":"allow"}]
+[0m✗ [0mGlob "tools/*" failed[90m in D:/prj/item/ontology[0m
+[91m[1mError: [0mThe user has specified a rule which prevents you from using this specific tool call. Here are some of the relevant rules [{"permission":"*","action":"allow","pattern":"*"},{"permission":"external_directory","pattern":"*","action":"ask"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.local\\share\\opencode\\tool-output\\*","action":"allow"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\AppData\\Local\\Temp\\opencode\\*","action":"allow"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.agents\\skills\\wuying-browser-use\\*","action":"allow"},{"permission":"*","action":"allow","pattern":"*"},{"permission":"*","action":"deny","pattern":"*"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.local\\share\\opencode\\tool-output\\*","action":"allow"}]
+[0m✗ [0mGlob "ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgInBuffer.cpp" failed[90m in D:/prj/item/ctp[0m
+[91m[1mError: [0mThe user has specified a rule which prevents you from using this specific tool call. Here are some of the relevant rules [{"permission":"*","action":"allow","pattern":"*"},{"permission":"external_directory","pattern":"*","action":"ask"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.local\\share\\opencode\\tool-output\\*","action":"allow"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\AppData\\Local\\Temp\\opencode\\*","action":"allow"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.agents\\skills\\wuying-browser-use\\*","action":"allow"},{"permission":"*","action":"allow","pattern":"*"},{"permission":"*","action":"deny","pattern":"*"},{"permission":"external_directory","pattern":"C:\\Users\\Admin\\.local\\share\\opencode\\tool-output\\*","action":"allow"}]
+[0m→ [0mRead experiments/evolution/results/evolution_report.json[90m [limit=80][0m
+[0m✱ [0mGrep "6/6|validate\.py|checks=ok"[90m in docs/GENESIS_FEASIBILITY_REPORT.md · 6 matches[0m
+工作区外目录（`D:/prj/item/...`）被权限规则拦截，无法直接核验 Ontology/CTP 参考仓的文件存在性与当前哈希，相关项将标注「需人工确认」。继续核对工作区内证据：
+[0m✱ [0mGrep ""knowledge_id"|"source_files"|"sha256""[90m in knowledge/coverage_registry.json · 16 matches[0m
+复核完成。逐项核对了报告与 `reports/validation_report.json`、`experiments/protocol/results/verification_report.json`、`reports/governance/protocol_sources_check.json`、`experiments/evolution/results/evolution_report.json`、`knowledge/coverage_registry.json`。注意：`D:/prj/item/...` 外部目录被会话权限拦截，涉及参考仓的文件存在性与当前哈希无法独立重算，已标注。
+
+## 六项关闭确认
+
+1. **SHA-256 记录与生成顺序 — 已关闭**。`reports/validation_report.json:4-8` 记录了 `verification_report.json` 的路径、SHA-256 `aa798be…` 和生成时间 `21:53:29.280929Z`，与 `verification_report.json:3` 自身 `generated_at` 逐毫秒一致；84/84（05:53:29 +0800）早于 65/65（05:53:30 +0800）约 0.72 秒，符合报告 588 行声称的固定顺序。哈希与文件字节的最终匹配需人工 `sha256sum` 复核（本会话禁执行）。
+2. **Ontology 6/6 降级 — 已关闭**。报告 328 行明确降级为 UNKNOWN/未复验、声明 `tools/validate.py` 与 `tools` 目录不存在、不再作为 REAL 证据；全文其余 "6/6"（37/302/552/581 行）均明确指演进实验，无残留冒用。文件系统层面的"不存在"断言需人工确认（权限拦截）。
+3. **CCtpMsgInBuffer 路径 — 已关闭**。报告 200 行给出相对 CTP 根 `D:/prj/item/ctp` 的完整路径 `ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgInBuffer.cpp`，与 3.1 节 `ctp_agent` 仓库根定义自洽，且与 `knowledge/coverage_registry.json:146` 登记的 SHA-256 `0fa253d9…` 一致。文件实际存在性需人工确认。
+4. **84 = 30 + 54 — 已关闭**。`verification_report.json` 实数 84 项（summary total=84, passed=84），其中 10 仓库 × commit/branch/status = 30 项（223-341 行），其余 54 项为字节/TCP/分片/二进制/哈希复核，与报告 75 行表述一致。
+5. **Registry 双哈希披露 — 已关闭**。报告 423-424 行同时给出扫描快照 `b21d1107…`（与 `protocol_sources_check.json:6` 的 `registry_sha256` 逐字一致）和当前中央 `6a17997b…`，并明确"不宣称已按当前中央 Registry 再复审"。`6a17` 当前值本身需人工重算确认。
+6. **时间顺序 — 已关闭**。报告最终修订 05:53 +0800 不晚于 65/65 生成时刻 05:53:30 +0800（按记录精度满足；报告时间戳为分钟精度，存在秒级窗口属固有局限）。
+
+## 顺带核对
+
+- 8/8：`verification_report.json` 含 `aggregate_8_of_8_passed`，报告 3.3 表与 0.2 节 B01 一致。✓
+- 6/6：`evolution_report.json:5-9` total=6/passed=6，`reference_source_unchanged: true`，与报告 7.2/C03 一致。✓
+- A/B/C 门禁：0.2 节与 12.1-12.3 逐项一致（A 全未评估、B01 通过/B02 未通过/B03 部分/B04 通过/B05 未验证/B06 通过、C01-C03 通过/C04-C05 未完整/C06 部分）。✓
+- Schema `not_run`：`validation_report.json:277-281` status=`not_run` 及原因，与报告 590 行一致。✓
+- 治理数字（16/15/14/1/0、1/3/41、32 条 CTP-STYLE-009 warning、input_manifest 3 文件、compile_verified=false）与 JSON 逐项吻合。✓
+
+## 问题清单
+
+- **[轻]** `reports/validation_report.json:140-147`：检查项 `coverage_result_exists:GEN-K-PROTO-FRAGMENT-001` 重复登记两次，65/65 分母含 1 条重复项（唯一检查名实为 64）。不影响通过结论，但属 `validate_genesis_artifacts.py` 注册去重缺陷，且"65 项"表述被轻微注水。建议修复脚本去重后重跑，或在报告中注明。
+- **[需人工确认]** `validation_report.json:6`：`aa798be…` 与 `verification_report.json` 的字节级匹配（只读约束下无法重算哈希）。
+- **[需人工确认]** `GENESIS_FEASIBILITY_REPORT.md:328`：`tools/validate.py` 及 `tools` 目录不存在（外部目录权限拦截）。
+- **[需人工确认]** `GENESIS_FEASIBILITY_REPORT.md:200`：`CCtpMsgInBuffer.cpp` 在所述路径实际存在（同上）。
+- **[需人工确认]** `GENESIS_FEASIBILITY_REPORT.md:424`：当前中央 `registry/rules.json` 哈希确为 `6a17997b…`（同上）。
+
+无 blocker、无 major。
+
+**总体结论：可直接上线**（唯一 minor 为 65/65 分母含重复检查项，不阻塞交付；建议下一轮修订时顺手修复，4 项需人工确认项均为权限所限的哈希/存在性复核，非报告缺陷）。

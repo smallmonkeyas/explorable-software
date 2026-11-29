@@ -1,0 +1,135 @@
+{
+  "schema_version": "ctp_world.engine-spike-results.v1",
+  "generated_at": "2026-11-29T01:35:37.723Z",
+  "base_url": "http://127.0.0.1:5173",
+  "scene_spec_sha256": null,
+  "shared_protocol_request_id": "smoke-real-001",
+  "human_playtest": "not_performed_automation_is_not_fun_validation",
+  "engines": [
+    {
+      "engine": "three",
+      "version": "^0.180.0",
+      "result": "failed",
+      "summary": {
+        "total": 11,
+        "passed": 9,
+        "failed": 2
+      },
+      "checks": [
+        {
+          "name": "world_worker_progresses_without_render_dependency",
+          "passed": true
+        },
+        {
+          "name": "keyboard_movement_changes_player_position",
+          "passed": true
+        },
+        {
+          "name": "overhead_view_switch",
+          "passed": true
+        },
+        {
+          "name": "first_person_view_switch",
+          "passed": true
+        },
+        {
+          "name": "companion_follow_mode",
+          "passed": true
+        },
+        {
+          "name": "real_protocol_result_visible",
+          "passed": true
+        },
+        {
+          "name": "u64_serial_remains_string",
+          "passed": true
+        },
+        {
+          "name": "actual_frame_bytes_visible",
+          "passed": true
+        },
+        {
+          "name": "test_adapter_scope_visible",
+          "passed": true
+        },
+        {
+          "name": "unexpected_spike_error",
+          "passed": false,
+          "error": "Error: page.evaluate: ReferenceError: pausedTick is not defined\n    at eval (eval at evaluate (:370:30), <anonymous>:1:46)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        },
+        {
+          "name": "no_browser_runtime_errors",
+          "passed": false
+        }
+      ],
+      "console_errors": [
+        "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "metrics": null,
+      "initial_bundle_bytes": 498399,
+      "screenshot": "reports/spikes/three.png"
+    },
+    {
+      "engine": "babylon",
+      "version": "^8.0.0",
+      "result": "failed",
+      "summary": {
+        "total": 11,
+        "passed": 10,
+        "failed": 1
+      },
+      "checks": [
+        {
+          "name": "world_worker_progresses_without_render_dependency",
+          "passed": true
+        },
+        {
+          "name": "keyboard_movement_changes_player_position",
+          "passed": true
+        },
+        {
+          "name": "overhead_view_switch",
+          "passed": true
+        },
+        {
+          "name": "first_person_view_switch",
+          "passed": true
+        },
+        {
+          "name": "companion_follow_mode",
+          "passed": true
+        },
+        {
+          "name": "real_protocol_result_visible",
+          "passed": true
+        },
+        {
+          "name": "u64_serial_remains_string",
+          "passed": true
+        },
+        {
+          "name": "actual_frame_bytes_visible",
+          "passed": true
+        },
+        {
+          "name": "test_adapter_scope_visible",
+          "passed": true
+        },
+        {
+          "name": "unexpected_spike_error",
+          "passed": false,
+          "error": "Error: page.evaluate: ReferenceError: pausedTick is not defined\n    at eval (eval at evaluate (:370:30), <anonymous>:1:46)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        },
+        {
+          "name": "no_browser_runtime_errors",
+          "passed": true
+        }
+      ],
+      "console_errors": [],
+      "metrics": null,
+      "initial_bundle_bytes": 6765441,
+      "screenshot": "reports/spikes/babylon.png"
+    }
+  ],
+  "result": "failed"
+}

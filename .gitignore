@@ -1,0 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# JavaScript
+node_modules/
+dist/
+.vite/
+
+# Native builds
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+
+# Local runtime state and logs
+runtime/
+outside-evidence/
+*.log
+*.tmp
+
+# WorkBuddy local project state (never delete; just keep out of Git)
+.workbuddy/
+
+# Raw browser-run videos; curated recordings remain under reports/g0.3/
+reports/g0.3/videos/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Sensitive local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Evidence is source-controlled when intentionally generated; never ignore reports wholesale.

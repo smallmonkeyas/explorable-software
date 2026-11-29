@@ -1,0 +1,107 @@
+{
+  "schema_version": "ctp_world.g03-experience-diagnostic.v2",
+  "generated_at": "2026-11-29T09:13:15.021Z",
+  "result": "observed_not_product_pass",
+  "url": "http://127.0.0.1:8765",
+  "environments": [
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "device_pixel_ratio": 1,
+      "visual_viewport_scale": 1,
+      "canvas_css": {
+        "width": 1920,
+        "height": 1080
+      },
+      "drawing_buffer": {
+        "width": 1920,
+        "height": 1080
+      },
+      "effective_pixel_ratio_x": 1,
+      "effective_pixel_ratio_y": 1,
+      "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "average_frame_ms": 92.5932499880791,
+      "mission_font_px": "14px",
+      "drawer_font_px": "14px",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "name": "1920x1080-dpr1",
+      "screenshot": "reports/g0.3/diagnostics/2026-11-29T09-13-14.281Z/baseline-1920x1080-dpr1.png"
+    },
+    {
+      "viewport": {
+        "width": 1600,
+        "height": 900
+      },
+      "device_pixel_ratio": 2,
+      "visual_viewport_scale": 1,
+      "canvas_css": {
+        "width": 1600,
+        "height": 900
+      },
+      "drawing_buffer": {
+        "width": 2400,
+        "height": 1350
+      },
+      "effective_pixel_ratio_x": 1.5,
+      "effective_pixel_ratio_y": 1.5,
+      "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "average_frame_ms": 90.88549997615814,
+      "mission_font_px": "14px",
+      "drawer_font_px": "14px",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+      "name": "1600x900-dpr2",
+      "screenshot": "reports/g0.3/diagnostics/2026-11-29T09-13-14.281Z/baseline-1600x900-dpr2.png"
+    }
+  ],
+  "interaction": {
+    "before": {
+      "panel_visible": false,
+      "latest_response": null,
+      "protocol_objects": 0,
+      "nearest": "device",
+      "metrics": {
+        "rendered_frames": 59,
+        "world_ticks": 108,
+        "average_frame_ms": 97.41511864083499,
+        "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "last_interaction_feedback_ms": null,
+        "request_attempts": 0,
+        "recovered_responses": 0,
+        "quality": "balanced",
+        "pixel_ratio": 1,
+        "drawing_buffer": {
+          "width": 1920,
+          "height": 1080
+        }
+      }
+    },
+    "after": {
+      "panel_visible": true,
+      "latest_response": null,
+      "protocol_objects": 0,
+      "nearest": "device",
+      "metrics": {
+        "rendered_frames": 72,
+        "world_ticks": 141,
+        "average_frame_ms": 97.88183333068423,
+        "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "last_interaction_feedback_ms": 0.6999998092651367,
+        "request_attempts": 0,
+        "recovered_responses": 0,
+        "quality": "balanced",
+        "pixel_ratio": 1,
+        "drawing_buffer": {
+          "width": 1920,
+          "height": 1080
+        },
+        "last_interaction_complete_ms": 2.4000000953674316
+      }
+    },
+    "panel_feedback_ms": 501.3176999999996,
+    "observation": "E uses a center-screen ray and distance to open the operation deck. Local visual feedback is immediate; no real completion or cargo is claimed until the C++ result returns."
+  },
+  "console_errors": [],
+  "human_playtest": "g03_human_playtest_not_performed_automation_cannot_judge_fun_or_return_intent"
+}

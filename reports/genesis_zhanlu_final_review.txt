@@ -1,0 +1,89 @@
+湛卢有新版本 1.8.1（当前 1.7.1），可运行 zl upgrade 升级。
+[0m
+> reviewer · moma/deepseek-v4-pro
+[0m
+[0m✱ [0mGlob "**/*GENESIS_FEASIBILITY_REPORT*"[90m in . · 1 match[0m
+[0m✱ [0mGlob "**/validate_genesis_artifacts*"[90m in . · 2 matches[0m
+[0m✱ [0mGlob "**/validation_report.json"[90m in . · 1 match[0m
+[0m✱ [0mGlob "**/verification_report.json"[90m in . · 1 match[0m
+[0m✱ [0mGlob "**/evolution_report.json"[90m in . · 1 match[0m
+[0m→ [0mRead docs/GENESIS_FEASIBILITY_REPORT.md
+[0m→ [0mRead tools/validate_genesis_artifacts.py
+[0m→ [0mRead reports/validation_report.json
+[0m→ [0mRead experiments/protocol/results/verification_report.json
+所有文件已定位，开始并行读取。
+[0m→ [0mRead experiments/evolution/results/evolution_report.json
+---
+
+# 最终只读旁路审查报告
+
+**审查范围**：`docs/GENESIS_FEASIBILITY_REPORT.md`、`tools/validate_genesis_artifacts.py`、`reports/validation_report.json`、`experiments/protocol/results/verification_report.json`、`experiments/evolution/results/evolution_report.json`
+
+---
+
+## 逐项核对结果
+
+| # | 检查项 | 结果 | 位置/说明 |
+|---|--------|------|-----------|
+| 1 | 真实组件 8/8 | ✅ | `GENESIS_FEASIBILITY_REPORT.md:139`、`verification_report.json` checks[0] `aggregate_8_of_8_passed=true` |
+| 2 | 协议复核 84/84 | ✅ | `verification_report.json:343-347` `summary={total:84,passed:84,failed:0}`，checks 数组含84条，全 `passed:true` |
+| 3 | 演进 6/6 | ✅ | `evolution_report.json:5-9` `summary={total:6,passed:6,failed:0}`，`closed_loop` 6步；`GENESIS_FEASIBILITY_REPORT.md:302` |
+| 4 | 交付校验 65/65 且检查名唯一 | ✅ | `validation_report.json:10-13`；65条 checks name 逐一比对无重复 |
+| 5 | validation 绑定 verification SHA-256 且生成更晚 | ✅ | `validation_report.json:3-7` 绑定 `sha256=aa798be3...`、`generated_at=21:57:32` > `verification_report.json` 的 `21:53:29`，晚约4分钟 |
+| 6 | Ontology 6/6 只保留 UNKNOWN/未复验 | ✅ | `GENESIS_FEASIBILITY_REPORT.md:328-329` 明确降级为 UNKNOWN/当前未复验，不冒充 REAL |
+| 7 | InBuffer CTP 根相对路径完整 | ✅ | `GENESIS_FEASIBILITY_REPORT.md:200-201`：`ctp_server/ctp_agent/src/services/main_service/framework/CCtpMsgInBuffer.cpp`（相对 CTP 根 `D:/prj/item/ctp`） |
+| 8 | 治理原快照与当前 Registry 哈希差异已披露 | ✅ | `GENESIS_FEASIBILITY_REPORT.md:423-424` 明确记录两版 SHA-256 差异，声明"不宣称已按当前中央 Registry 再复审" |
+| 9 | A 未试玩保留 | ✅ | `GENESIS_FEASIBILITY_REPORT.md:531`：A01～A09 全部 `not_assessed_by_playtest` |
+| 10 | B02/B05 未完成保留 | ✅ | `GENESIS_FEASIBILITY_REPORT.md:540,544`：B02 未通过、B05 未验证 |
+| 11 | C04-C06 未完整验证保留 | ✅ | `GENESIS_FEASIBILITY_REPORT.md:553-555`：C04/C05 未完整验证、C06 部分满足 |
+| 12 | 引擎未选型保留 | ✅ | `GENESIS_FEASIBILITY_REPORT.md:471-472` 明确"本机没有完成引擎 Demo" |
+| 13 | Schema not_run 保留 | ✅ | `validation_report.json:277-281` `status=not_run`；`GENESIS_FEASIBILITY_REPORT.md:590` |
+
+---
+
+## 发现的问题
+
+### [轻] verification_report.json 检查名不唯一 — `experiments/protocol/results/verification_report.json:183,207`
+
+`adapter_hash:harness_common.h` 在 checks 数组中出现了两次（第183行和第207行），`adapter_hash:logging_stub.cpp` 同样两次（第187行和第211行），分别对应客户端与服务端 harness 的适配器哈希验证。两个实例功能语义不同（服务于不同 harness），但使用了完全相同的检查名称。
+
+**为什么是问题**：84 条检查中实际存在名称冲突；如果后续工具按检查名去重或索引，这两个检查会互相覆盖，导致其中一组适配器哈希事实不可定位。
+
+**建议修法**：`verify_protocol_results.py` 为客户端和服务端的同名 stub 文件生成区分前缀（如 `client_adapter_hash:harness_common.h` / `server_adapter_hash:harness_common.h`）。
+
+---
+
+### [轻] validation 未校验 verification 内部检查名唯一性 — `tools/validate_genesis_artifacts.py:76`
+
+`independent_protocol_verification_passed` 检查只验证了 `len(checks)==84` 和全部 `passed==true`，没有验证这 84 条检查的名称是否唯一。结合上一条问题，validation 跨越文件一致性检查存在一个盲区。
+
+**为什么是问题**：如果 verification_report.json 内部检查名冲突，当前 validation 无法发现。虽然不影响 65/65 的自身结论，但"交付校验完整性"中的一个隐式承诺未完全覆盖。
+
+**建议修法**：在 `validate_genesis_artifacts.py` 第76行后增加一条 `len({c['name'] for c in protocol_verification['checks']}) == 84` 断言。
+
+---
+
+## 未覆盖项清单
+
+以下均为已知缺口，已在报告中显式声明，不做额外标记：
+
+| 项目 | 状态 | 记录位置 |
+|------|------|----------|
+| A01～A09 试玩 | 未执行 | `GENESIS_FEASIBILITY_REPORT.md:531` |
+| B02 游戏设备消费 | 未通过 | `GENESIS_FEASIBILITY_REPORT.md:540` |
+| B05 完整纵切片闭环 | 未验证 | `GENESIS_FEASIBILITY_REPORT.md:544` |
+| C04 持续/暂停恢复 | 未完整验证 | `GENESIS_FEASIBILITY_REPORT.md:553` |
+| C05 通用确定性/资源有界 | 未完整验证 | `GENESIS_FEASIBILITY_REPORT.md:554` |
+| C06 完整共享权限体系 | 部分满足 | `GENESIS_FEASIBILITY_REPORT.md:555` |
+| 引擎选型 | 未做 | `GENESIS_FEASIBILITY_REPORT.md:471-472` |
+| JSON Schema 运行时校验 | not_run | `validation_report.json:277-281` |
+| Ontology 18 类冲突裁决 | 待负责人 | `GENESIS_FEASIBILITY_REPORT.md:341-364` |
+| 通用 CTP 应用重组责任 | 未确定 | `GENESIS_FEASIBILITY_REPORT.md:561` |
+| 服务端 InBuffer 风险复现 | 未运行 | `GENESIS_FEASIBILITY_REPORT.md:562` |
+| 治理按当前 Registry 再复审 | 未执行 | `GENESIS_FEASIBILITY_REPORT.md:424` |
+
+---
+
+## 总体结论
+
+**可直接上线。** 未发现 blocker 或 major 级别问题。全部 13 项重点检查均通过，2 个 minor 问题（verification_report.json 检查名重复及对应的跨文件校验盲区）不影响核心事实正确性与文档一致性，建议在下一轮迭代中修正即可。
