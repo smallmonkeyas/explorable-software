@@ -229,7 +229,8 @@ try:
         leaked = any(marker in lowered for marker in (b'"repo_root"', b'"source_id"', b'"executable_sha256"', b'"variants"'))
         check(f"security:{name}", status == 404 and not leaked, {"status": status, "content_type": content_type, "sensitive_content_detected": leaked})
 
-    shutil.rmtree(Path(publish["source_dir"]), ignore_errors=True)
+    if all(item["passed"] for item in CHECKS):
+        shutil.rmtree(Path(publish["source_dir"]), ignore_errors=True)
 except Exception as error:
     check("http-verification:exception", False, repr(error))
 

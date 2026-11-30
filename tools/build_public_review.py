@@ -526,7 +526,7 @@ def main() -> None:
         shutil.copytree(args.game_dist.resolve(), game_public)
         if not (game_public / "index.html").is_file():
             raise ValueError("game dist has no index.html")
-        (game_public / "VERSION.txt").write_bytes(version_text)
+        (game_public / "VERSION.txt").write_bytes(legacy_text_alias(version_text))
         (game_public / "public-sources.json").write_bytes(coverage_data)
 
     print(json.dumps({
