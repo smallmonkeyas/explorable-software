@@ -7,6 +7,18 @@
 - **历史基线：**[G0.2 交付报告](reports/g0.2/DELIVERY_REPORT.md)与 [G0.3 交付报告](reports/g0.3/DELIVERY_REPORT.md)。G0.2 自动化技术证据继续有效，但 G0.2、G0.3 产品体验均由用户明确判定不通过。
 - **真人门禁：**G0.4 第一批技术功能验证已通过，真人产品体验尚未执行、尚未判定。自动化测试和录像不能代替这项结论。
 
+## 公开评审镜像
+
+GitHub Pages 镜像供外部评审方和智能体直接读取，不需要预开标签页或本地服务：
+
+- **静态评审索引**（无 JavaScript，含全部原生链接）：https://smallmonkeyas.github.io/explorable-software/review/INDEX.html
+- **白名单清单**（32 个文件的路径、大小、SHA-256 与 URL）：https://smallmonkeyas.github.io/explorable-software/manifest.json
+- **版本标识**：https://smallmonkeyas.github.io/explorable-software/VERSION.txt
+- **发布完整性审计**（Git 跟踪但未发布的候选文件及排除原因）：https://smallmonkeyas.github.io/explorable-software/PUBLIC_AUDIT.json
+- **在线游戏**：https://smallmonkeyas.github.io/explorable-software/play/
+
+镜像与本地证据使用同一发布 ID（每次发布生成唯一 ID，见 VERSION.txt），只包含脱敏白名单快照，不公开内部 CTP、VDI、GTK 或 Ontology 内容。外部可复核自动化证据本身；真人试玩与生产运行结论仍以本工作区记录为准。镜像由 `tools/build_public_review.py` 生成，经非 JavaScript HTTP 验收全数通过后发布。
+
 ## 环境与依赖
 
 - Windows；Python 3.13+；Node.js 22+；支持 WebGL2 的浏览器。
