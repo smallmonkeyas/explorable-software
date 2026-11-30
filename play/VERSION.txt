@@ -1,11 +1,11 @@
 ﻿product=CTP World
 version=G0.4
 package_version=0.4.0
-release_id=g04-20261130T080817556Z-3daa35e245
-published_at=2026-11-30T08:08:17.556Z
+release_id=g04-20261130T082109111Z-3daa35e245
+published_at=2026-11-30T08:21:09.111Z
 git_commit=3daa35e245d5be69c30ae8bee624b1daef9d00bf
 git_worktree_dirty=true
-source_snapshot_sha256=843e3ac1b1babfa1993bedf76881e09288ef56bdfb1790eec35e25fd9f038117
+source_snapshot_sha256=4f41f78597c679fdad5b26e4aa380baf62b80cfe220fdbf3e75c3907297a5a09
 static_index_url=https://smallmonkeyas.github.io/explorable-software/review/INDEX.html
 manifest_url=https://smallmonkeyas.github.io/explorable-software/manifest.json
 review_url=https://smallmonkeyas.github.io/explorable-software/REVIEW.md
