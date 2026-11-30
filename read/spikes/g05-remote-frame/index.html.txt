@@ -1,0 +1,7 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>G0.5 Remote Frame Spike</title>
+<style>
+html,body{margin:0;background:#09171c;color:#e5f3ed;font:16px system-ui,sans-serif}main{max-width:900px;margin:24px auto;padding:20px}canvas{display:block;width:100%;max-width:800px;aspect-ratio:16/9;background:#050b0e;border:1px solid #4b7775;border-radius:10px}button{margin:12px 8px 12px 0;padding:10px 16px}code{color:#9ce6c7}.status{color:#bad0ca;line-height:1.7}
+</style></head>
+<body><main><h1>雾溪谷 · 远程图像 Spike</h1><p>这是模型图像交付，不是 H.264 或真实 CTP 视频链路。</p><canvas id="client" width="480" height="270">等待已交付 Frame</canvas><div><button id="view">切换观察视图（不暂停）</button><span id="signal">等待 Guest Frame</span></div><p class="status">按住 W 前进，松开停止。Client 只绘制 Display 交付的 ImageBitmap。<br><code id="identity">no frame</code></p></main><script type="module" src="./spike.js"></script></body></html>

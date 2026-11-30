@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05_spike.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05_spike.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {createServer} from &#x27;node:http&#x27;;
+import {readFileSync, mkdirSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve, extname} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const spikeRoot = resolve(root, &#x27;spikes/g05-remote-frame&#x27;);
+const output = resolve(root, &#x27;reports/g0.5/spike&#x27;);
+mkdirSync(output, {recursive: true});
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+function bindEvidence(sourcePaths) {
+  const snapshot = createHash(&#x27;sha256&#x27;);
+  const files = sourcePaths.map(path =&gt; {
+    const sha256 = createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;);
+    snapshot.update(`${path}\0${sha256}\n`);
+    return {path, sha256};
+  });
+  return {
+    git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+    git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+    source_snapshot_sha256: snapshot.digest(&#x27;hex&#x27;),
+    source_files: files
+  };
+}
+const mime = {&#x27;.html&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;.js&#x27;: &#x27;text/javascript; charset=utf-8&#x27;};
+const server = createServer((request, response) =&gt; {
+  const name = new URL(request.url, &#x27;http://127.0.0.1&#x27;).pathname;
+  const relative = name === &#x27;/&#x27; ? &#x27;index.html&#x27; : name.slice(1);
+  if (![&#x27;index.html&#x27;, &#x27;spike.js&#x27;, &#x27;worker.js&#x27;].includes(relative)) {response.writeHead(404); response.end(&#x27;not found&#x27;); return;}
+  response.writeHead(200, {&#x27;Content-Type&#x27;: mime[extname(relative)] || &#x27;application/octet-stream&#x27;});
+  response.end(readFileSync(resolve(spikeRoot, relative)));
+});
+await new Promise(resolveListen =&gt; server.listen(0, &#x27;127.0.0.1&#x27;, resolveListen));
+const address = server.address();
+const url = `http://127.0.0.1:${address.port}`;
+const report = {
+  schema_version: &#x27;ctp_world.g05-remote-frame-spike.v1&#x27;,
+  generated_at: new Date().toISOString(), result: &#x27;failed&#x27;, execution_class: &#x27;simulation_model&#x27;,
+  implementation: &#x27;OffscreenCanvas in Worker -&gt; bounded Display queue -&gt; transferred ImageBitmap -&gt; Client canvas&#x27;,
+  production_ctp_video_verified: false, h264_verified: false,
+  checks: [], console_errors: [], human_playtest: &#x27;not_performed_automation_cannot_judge_fun&#x27;
+};
+function check(id, condition, details) {
+  report.checks.push({id, passed: Boolean(condition), ...(details === undefined ? {} : {details})});
+  assert.ok(condition, `${id}: ${JSON.stringify(details)}`);
+}
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+const page = await browser.newPage({viewport: {width: 1024, height: 700}});
+page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(error.message));
+page.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#x27;) report.console_errors.push(message.text());});
+const state = () =&gt; page.evaluate(() =&gt; window.__spikeState);
+try {
+  await page.goto(url, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await page.waitForFunction(() =&gt; window.__spike?.getDeliveredCount() &gt; 0, null, {timeout: 10000});
+  const initial = await page.evaluate(() =&gt; ({frame: window.__spike.getClientFrame(), pixels: window.__spike.getPixelSignature()}));
+  check(&#x27;G05-SPIKE-001 Guest creates identified image frame&#x27;, initial.frame?.frame_id === &#x27;spike-session:frame:1&#x27; &amp;&amp; initial.frame.width === 480 &amp;&amp; initial.frame.height === 270, initial);
+  const before = await state();
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.waitForTimeout(650);
+  await page.waitForFunction(count =&gt; window.__spike.getDeliveredCount() &gt; count + 2, await page.evaluate(() =&gt; window.__spike.getDeliveredCount()), {timeout: 10000});
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  const after = await state();
+  const moved = await page.evaluate(() =&gt; ({frame: window.__spike.getClientFrame(), pixels: window.__spike.getPixelSignature()}));
+  check(&#x27;G05-SPIKE-002 W down produces continuous Guest movement&#x27;, after.guest.x &gt; before.guest.x + 5, {before: before.guest, after: after.guest});
+  check(&#x27;G05-SPIKE-003 delivered pixels change with Guest movement&#x27;, moved.pixels !== initial.pixels &amp;&amp; moved.frame.frame_id !== initial.frame.frame_id, {initial, moved});
+  await page.waitForTimeout(350);
+  const stopped = await state();
+  await page.waitForTimeout(250);
+  const stoppedLater = await state();
+  check(&#x27;G05-SPIKE-004 W up stops movement after queued release&#x27;, stopped.guest.held === false &amp;&amp; Math.abs(stoppedLater.guest.x - stopped.guest.x) &lt; 0.001, {stopped: stopped.guest, later: stoppedLater.guest});
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.waitForTimeout(150);
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  const repeated = await state();
+  check(&#x27;G05-SPIKE-005 browser repeat keydown is suppressed&#x27;, repeated.ignored_repeat &gt;= 1 &amp;&amp; repeated.accepted_key_down === 2, {accepted: repeated.accepted_key_down, ignored: repeated.ignored_repeat});
+  await page.waitForTimeout(250);
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.waitForTimeout(180);
+  await page.evaluate(() =&gt; window.dispatchEvent(new Event(&#x27;blur&#x27;)));
+  await page.waitForFunction(() =&gt; window.__spikeState.guest.held === false &amp;&amp; window.__spikeState.input_queue.length === 0, null, {timeout: 5000});
+  const blurred = await state();
+  check(&#x27;G05-SPIKE-006 blur injects key release and clears held input&#x27;, blurred.released &gt;= 2 &amp;&amp; blurred.guest.held === false, {released: blurred.released, guest: blurred.guest});
+  // Playwright tracks physical key state separately from the synthetic blur;
+  // release it so the next navigation starts with a genuinely new keydown.
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+
+  await page.goto(`${url}/?slow=1`, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await page.waitForFunction(() =&gt; window.__spike?.getDeliveredCount() &gt; 0, null, {timeout: 10000});
+  const slowBefore = await state();
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.locator(&#x27;#view&#x27;).click();
+  await page.waitForFunction(tick =&gt; window.__spikeState.tick &gt; tick + 8 &amp;&amp; window.__spikeState.guest.x &gt; 90 &amp;&amp; window.__spike.getDeliveredCount() &gt; 1, slowBefore.tick, {timeout: 10000});
+  const slowAfter = await state();
+  const lag = await page.evaluate(() =&gt; ({client: window.__spike.getClientFrame(), guestRevision: window.__spikeState.revision, view: window.__spike.getView()}));
+  check(&#x27;G05-SPIKE-007 view switch does not freeze input Guest or Display&#x27;, lag.view === &#x27;software&#x27; &amp;&amp; slowAfter.tick &gt; slowBefore.tick &amp;&amp; slowAfter.delivered &gt; slowBefore.delivered, {before: {tick: slowBefore.tick, delivered: slowBefore.delivered}, after: {tick: slowAfter.tick, delivered: slowAfter.delivered}, view: lag.view});
+  check(&#x27;G05-SPIKE-008 Client presents delivered frame rather than live Guest revision&#x27;, lag.client.revision &lt; lag.guestRevision, lag);
+  check(&#x27;G05-SPIKE-009 Display capacity and backpressure are explicit&#x27;, slowAfter.display_queue.length &lt;= 4 &amp;&amp; slowAfter.backpressure_skipped &gt; 0, {depth: slowAfter.display_queue.length, skipped: slowAfter.backpressure_skipped});
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  await page.setViewportSize({width: 1024, height: 700});
+  const box = await page.locator(&#x27;#client&#x27;).boundingBox();
+  check(&#x27;G05-SPIKE-010 compact viewport keeps remote image visible&#x27;, box &amp;&amp; box.width &gt;= 700 &amp;&amp; box.height &gt;= 390, box);
+  await page.screenshot({path: resolve(output, &#x27;remote-frame-spike.png&#x27;), fullPage: true});
+  check(&#x27;G05-SPIKE-011 browser runtime has no errors&#x27;, report.console_errors.length === 0, report.console_errors);
+  report.result = &#x27;passed&#x27;;
+} catch (error) {
+  report.failure = String(error.stack || error);
+  try {report.failure_state = await state(); report.failure_client = await page.evaluate(() =&gt; ({frame: window.__spike?.getClientFrame(), delivered: window.__spike?.getDeliveredCount()}));} catch { /* retain original failure */ }
+  try {await page.screenshot({path: resolve(output, &#x27;failed-spike.png&#x27;), fullPage: true});} catch { /* retain original failure */ }
+} finally {
+  report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
+  Object.assign(report, bindEvidence([
+    &#x27;spikes/g05-remote-frame/index.html&#x27;,
+    &#x27;spikes/g05-remote-frame/spike.js&#x27;,
+    &#x27;spikes/g05-remote-frame/worker.js&#x27;,
+    &#x27;tools/test_g05_spike.mjs&#x27;
+  ]));
+  report.generated_at = new Date().toISOString();
+  writeFileSync(resolve(output, &#x27;spike_acceptance.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+  await browser.close();
+  await new Promise(resolveClose =&gt; server.close(resolveClose));
+}
+console.log(JSON.stringify({result: report.result, summary: report.summary, failure: report.failure, report: &#x27;reports/g0.5/spike/spike_acceptance.json&#x27;}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

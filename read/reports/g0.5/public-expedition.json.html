@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5/public-expedition.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5/public-expedition.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema&quot;: &quot;ctp_world.g05a-public-expedition.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-11-30T17:39:32.328Z&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_fun&quot;,
+  &quot;mode&quot;: &quot;public_static&quot;,
+  &quot;purpose&quot;: &quot;Public static Rover expedition and redacted knowledge evidence without internal source footage.&quot;,
+  &quot;base_url&quot;: &quot;http://127.0.0.1:8766/explorable-software/play/&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;public_capture:static-url&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: &quot;http://127.0.0.1:8766/explorable-software/play/&quot;
+    },
+    {
+      &quot;name&quot;: &quot;game:default-rover&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;game:honest-no-signal&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;frame:identified-delivered-image&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: {
+        &quot;frame_id&quot;: &quot;rover-session-3289c965-d36a-4e7c-8f5c-79262c58d814:frame:1&quot;,
+        &quot;sequence&quot;: 1,
+        &quot;revision&quot;: 0,
+        &quot;created_tick&quot;: 25,
+        &quot;operation_id&quot;: &quot;rover-connect-ed0f76dd-fcb3-43cf-b5f0-4d450cc91907&quot;,
+        &quot;width&quot;: 640,
+        &quot;height&quot;: 360,
+        &quot;format&quot;: &quot;ImageBitmap&quot;,
+        &quot;pixel_format&quot;: &quot;RGBA8&quot;,
+        &quot;encoding&quot;: &quot;uncompressed_model_image&quot;,
+        &quot;production_ctp_video&quot;: false,
+        &quot;h264&quot;: false,
+        &quot;reason&quot;: &quot;initial_guest_frame&quot;,
+        &quot;remaining_ticks&quot;: 0,
+        &quot;metadata&quot;: {
+          &quot;nearby_site_id&quot;: null,
+          &quot;scan_progress&quot;: 0,
+          &quot;findings&quot;: [],
+          &quot;rover_revision&quot;: 0
+        },
+        &quot;payload_registered&quot;: true,
+        &quot;renderer&quot;: &quot;OffscreenCanvas2D&quot;,
+        &quot;produced_event_id&quot;: &quot;rover-event-9&quot;,
+        &quot;delivered_tick&quot;: 26,
+        &quot;bitmap&quot;: null
+      }
+    },
+    {
+      &quot;name&quot;: &quot;frame:delivery-precedes-presentation&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;finding:guest-frame-delivery-client-order&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: {
+        &quot;operation_id&quot;: &quot;rover-input-1bba7c3a-4e31-45d8-b93e-7f100e990bf8&quot;,
+        &quot;frame_id&quot;: &quot;rover-session-3289c965-d36a-4e7c-8f5c-79262c58d814:frame:36&quot;,
+        &quot;discovered_tick&quot;: 119,
+        &quot;produced_tick&quot;: 119,
+        &quot;delivered_tick&quot;: 120,
+        &quot;presented_tick&quot;: 121,
+        &quot;ordered_before_delivery&quot;: true
+      }
+    },
+    {
+      &quot;name&quot;: &quot;finding:delivered-outcome-visible&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;knowledge:public-static-redaction&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;knowledge:no-local-source-controls&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;knowledge:static-file-loaded&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: [
+        {
+          &quot;url&quot;: &quot;http://127.0.0.1:8766/explorable-software/play/public-sources.json&quot;,
+          &quot;status&quot;: 200
+        }
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;knowledge:no-internal-api&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: []
+    },
+    {
+      &quot;name&quot;: &quot;knowledge:observation-does-not-pause&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;knowledge:close-preserves-session&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;browser:no-runtime-errors&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: []
+    },
+    {
+      &quot;name&quot;: &quot;public_capture:video-decodes&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: {
+        &quot;browser_reached_ended&quot;: true,
+        &quot;duration_s&quot;: 19.88,
+        &quot;presented_frames&quot;: 497,
+        &quot;dropped_frames&quot;: 15,
+        &quot;media_error&quot;: null
+      }
+    }
+  ],
+  &quot;operations&quot;: {
+    &quot;session_id&quot;: &quot;rover-session-3289c965-d36a-4e7c-8f5c-79262c58d814&quot;,
+    &quot;first_finding&quot;: {
+      &quot;operation_id&quot;: &quot;rover-input-1bba7c3a-4e31-45d8-b93e-7f100e990bf8&quot;,
+      &quot;frame_id&quot;: &quot;rover-session-3289c965-d36a-4e7c-8f5c-79262c58d814:frame:36&quot;,
+      &quot;discovered_tick&quot;: 119,
+      &quot;produced_tick&quot;: 119,
+      &quot;delivered_tick&quot;: 120,
+      &quot;presented_tick&quot;: 121,
+      &quot;ordered_before_delivery&quot;: true
+    }
+  },
+  &quot;artifacts&quot;: {
+    &quot;entry_screenshot&quot;: {
+      &quot;path&quot;: &quot;reports/g0.5/public-expedition-entry.png&quot;,
+      &quot;sha256&quot;: &quot;40009b98be80c3af9e0e707c7458da997bc78021ebd54efc00c1b0606c8fd441&quot;,
+      &quot;size_bytes&quot;: &quot;330834&quot;,
+      &quot;content_type&quot;: &quot;image/png&quot;
+    },
+    &quot;finding_screenshot&quot;: {
+      &quot;path&quot;: &quot;reports/g0.5/public-expedition-finding.png&quot;,
+      &quot;sha256&quot;: &quot;4db7a4b219579cdb792c68a8f33b50790e91d0c480fab050f9f93096b87d1970&quot;,
+      &quot;size_bytes&quot;: &quot;415770&quot;,
+      &quot;content_type&quot;: &quot;image/png&quot;
+    },
+    &quot;public_source_screenshot&quot;: {
+      &quot;path&quot;: &quot;reports/g0.5/public-static-source.png&quot;,
+      &quot;sha256&quot;: &quot;fc0c7d6141f784282864862c487947a1e10fb518a23780873d57dfbf8d8706cc&quot;,
+      &quot;size_bytes&quot;: &quot;214175&quot;,
+      &quot;content_type&quot;: &quot;image/png&quot;
+    },
+    &quot;operation_video&quot;: {
+      &quot;path&quot;: &quot;reports/g0.5/public-expedition.webm&quot;,
+      &quot;sha256&quot;: &quot;7fa8365503abe872e440dcd03ae2fb7cf55ef7d9c7d785cd5cdbf1cb4ab25309&quot;,
+      &quot;size_bytes&quot;: &quot;4122618&quot;,
+      &quot;content_type&quot;: &quot;video/webm&quot;,
+      &quot;playback&quot;: {
+        &quot;browser_reached_ended&quot;: true,
+        &quot;duration_s&quot;: 19.88,
+        &quot;presented_frames&quot;: 497,
+        &quot;dropped_frames&quot;: 15,
+        &quot;media_error&quot;: null
+      }
+    }
+  },
+  &quot;internal_api_requests&quot;: [],
+  &quot;public_sources_responses&quot;: [
+    {
+      &quot;url&quot;: &quot;http://127.0.0.1:8766/explorable-software/play/public-sources.json&quot;,
+      &quot;status&quot;: 200
+    }
+  ],
+  &quot;console_errors&quot;: [],
+  &quot;production_ctp_video_verified&quot;: false,
+  &quot;h264_verified&quot;: false,
+  &quot;check_count&quot;: 15,
+  &quot;passed_checks&quot;: 15
+}
+</pre></main></body></html>

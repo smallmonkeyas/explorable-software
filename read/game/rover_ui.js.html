@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/rover_ui.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/rover_ui.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {ROVER_SITES} from &#x27;./rover_model.js&#x27;;
+
+const SITE_LIST = Array.isArray(ROVER_SITES) ? ROVER_SITES : Object.values(ROVER_SITES);
+const KEY_LABELS = {KeyW: &#x27;W 前进&#x27;, KeyS: &#x27;S 后退&#x27;, KeyA: &#x27;A 左转&#x27;, KeyD: &#x27;D 右转&#x27;, Space: &#x27;Space 调查&#x27;};
+const EVENT_LABELS = {
+  session_requested: &#x27;发起连接&#x27;, main_channel_connecting: &#x27;Main 建链&#x27;, main_channel_ready: &#x27;Main 就绪&#x27;,
+  input_channel_creating: &#x27;创建 Input&#x27;, display_channel_creating: &#x27;创建 Display&#x27;, input_channel_ready: &#x27;Input 就绪&#x27;,
+  display_channel_ready: &#x27;Display 就绪&#x27;, rover_session_ready: &#x27;会话就绪&#x27;, client_input_accepted: &#x27;接受按键意图&#x27;,
+  input_message_enqueued: &#x27;输入消息排队&#x27;, guest_input_consumed: &#x27;Guest 消费输入&#x27;, guest_application_changed: &#x27;Guest 应用变化&#x27;,
+  display_frame_produced: &#x27;Guest 生成图像&#x27;, display_frame_backpressure: &#x27;显示生产受背压&#x27;, display_frame_delivered: &#x27;Frame 已交付&#x27;,
+  client_view_presented: &#x27;Client 上屏&#x27;, rover_finding_discovered: &#x27;Guest 形成发现&#x27;, rover_finding_presented: &#x27;发现已回到工作室&#x27;,
+  business_goal_achieved: &#x27;首个勘察成果完成&#x27;, session_disconnected: &#x27;会话断开&#x27;, operation_terminated: &#x27;未完成操作已终止&#x27;
+};
+function siteName(id) {return SITE_LIST.find(site =&gt; site.id === id)?.label || &#x27;继续观察谷地&#x27;;}
+function operationName(operation) {
+  if (operation.kind === &#x27;connect&#x27;) return &#x27;连接云电脑&#x27;;
+  if (operation.kind === &#x27;disconnect&#x27;) return &#x27;断开连接&#x27;;
+  const action = operation.action || {};
+  const code = action.code || action.value?.code;
+  const phase = action.phase || action.value?.phase;
+  return `${KEY_LABELS[code] || code || &#x27;操作&#x27;} · ${phase === &#x27;up&#x27; ? &#x27;释放&#x27; : &#x27;按下&#x27;}`;
+}
+
+export function createRoverUi(callbacks) {
+  const panel = document.createElement(&#x27;aside&#x27;);
+  panel.id = &#x27;rover-panel&#x27;; panel.className = &#x27;rover-panel&#x27;; panel.dataset.driving = &#x27;false&#x27;;
+  panel.innerHTML = `
+    &lt;header class=&quot;rover-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;YOUR FIELD STATION · G0.5a&lt;/span&gt;&lt;h2&gt;雾溪谷远程勘察&lt;/h2&gt;&lt;p&gt;从自己的工作室，去看看谷地里尚未记录的地方。&lt;/p&gt;&lt;/div&gt;&lt;span class=&quot;model-badge&quot;&gt;模型世界&lt;/span&gt;&lt;/header&gt;
+    &lt;div class=&quot;rover-layout&quot;&gt;
+      &lt;section class=&quot;rover-screen-column&quot;&gt;
+        &lt;div class=&quot;rover-screen-shell&quot;&gt;
+          &lt;canvas id=&quot;rover-display&quot; width=&quot;640&quot; height=&quot;360&quot; tabindex=&quot;0&quot; aria-label=&quot;客户端已交付的雾溪谷画面&quot;&gt;&lt;/canvas&gt;
+          &lt;div class=&quot;rover-no-signal&quot; id=&quot;rover-no-signal&quot;&gt;&lt;span&gt;REMOTE DISPLAY · NO SIGNAL&lt;/span&gt;&lt;b&gt;谷地还在等待你的到来&lt;/b&gt;&lt;p&gt;启动后，这里只显示 Guest 生成并交付的图像。&lt;/p&gt;&lt;button class=&quot;primary&quot; id=&quot;rover-connect&quot;&gt;启动云电脑并上车&lt;/button&gt;&lt;/div&gt;
+          &lt;div class=&quot;rover-connecting&quot; id=&quot;rover-connecting&quot; hidden&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;正在建立会话与显示通道…&lt;/span&gt;&lt;/div&gt;
+          &lt;div class=&quot;rover-screen-status&quot;&gt;&lt;span id=&quot;rover-signal&quot;&gt;无信号&lt;/span&gt;&lt;code id=&quot;rover-frame-id&quot;&gt;frame: —&lt;/code&gt;&lt;/div&gt;
+          &lt;div class=&quot;rover-drive-prompt&quot; id=&quot;rover-drive-prompt&quot; hidden&gt;&lt;kbd&gt;W&lt;/kbd&gt; 按住前进，松开停止；不用填写任何协议参数。&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;rover-controls&quot; aria-label=&quot;探索车操作&quot;&gt;
+          &lt;button data-drive-key=&quot;KeyW&quot;&gt;按住 W&lt;br&gt;&lt;small&gt;前进&lt;/small&gt;&lt;/button&gt;&lt;button data-drive-key=&quot;KeyA&quot;&gt;A&lt;br&gt;&lt;small&gt;左转&lt;/small&gt;&lt;/button&gt;&lt;button data-drive-key=&quot;KeyD&quot;&gt;D&lt;br&gt;&lt;small&gt;右转&lt;/small&gt;&lt;/button&gt;&lt;button data-drive-key=&quot;KeyS&quot;&gt;S&lt;br&gt;&lt;small&gt;后退&lt;/small&gt;&lt;/button&gt;&lt;button class=&quot;scan-button&quot; data-drive-key=&quot;Space&quot;&gt;按住 Space&lt;br&gt;&lt;small&gt;调查近处地点&lt;/small&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;rover-action-row&quot;&gt;&lt;button id=&quot;rover-leave&quot; disabled&gt;离开终端 &lt;kbd&gt;Esc&lt;/kbd&gt;&lt;/button&gt;&lt;button id=&quot;rover-disconnect&quot; class=&quot;danger&quot; hidden&gt;断开&lt;/button&gt;&lt;button id=&quot;rover-companion&quot;&gt;和林博士聊聊&lt;/button&gt;&lt;button id=&quot;rover-legacy&quot; title=&quot;打开 G0.4 历史回归界面&quot;&gt;历史：远程观测&lt;/button&gt;&lt;/div&gt;
+        &lt;p class=&quot;rover-status&quot; id=&quot;rover-action-status&quot; role=&quot;status&quot;&gt;你可以直接开始，不必先读研发文档。&lt;/p&gt;
+      &lt;/section&gt;
+      &lt;section class=&quot;rover-field-notes&quot;&gt;
+        &lt;div class=&quot;field-note-heading&quot;&gt;&lt;span class=&quot;eyebrow&quot;&gt;FIELD NOTES&lt;/span&gt;&lt;h3&gt;今天想去哪里？&lt;/h3&gt;&lt;p&gt;没有指定路线，也不必一次完成。&lt;/p&gt;&lt;/div&gt;
+        ${SITE_LIST.map(site =&gt; `&lt;article class=&quot;field-site&quot; id=&quot;field-${site.id}&quot; data-site=&quot;${site.id}&quot;&gt;&lt;div&gt;&lt;span class=&quot;site-marker&quot;&gt;&lt;/span&gt;&lt;b&gt;${site.label}&lt;/b&gt;&lt;/div&gt;&lt;p&gt;${site.id === &#x27;moss_hollow&#x27; ? &#x27;河湾旁的微光苔群，适合记录一份光谱。&#x27; : &#x27;高处立着一块旧碑，也许留着早期勘察路线。&#x27;}&lt;/p&gt;&lt;small&gt;${site.sample_label || &#x27;可调查地点&#x27;}&lt;/small&gt;&lt;strong&gt;尚未记录&lt;/strong&gt;&lt;/article&gt;`).join(&#x27;&#x27;)}
+        &lt;article class=&quot;field-discovery&quot; id=&quot;field-route&quot;&gt;&lt;b&gt;旧勘察路线&lt;/b&gt;&lt;p&gt;收集两处的记录，或许能拼出它。&lt;/p&gt;&lt;strong&gt;线索不完整&lt;/strong&gt;&lt;/article&gt;
+        &lt;div class=&quot;field-delivered&quot;&gt;&lt;span&gt;工作室样本架&lt;/span&gt;&lt;b id=&quot;rover-sample-count&quot;&gt;0 件已交付成果&lt;/b&gt;&lt;/div&gt;
+        &lt;button id=&quot;rover-journal&quot; class=&quot;journal-button&quot;&gt;野外笔记：等待第一次发现&lt;/button&gt;
+      &lt;/section&gt;
+    &lt;/div&gt;
+    &lt;details class=&quot;rover-trace&quot; id=&quot;rover-trace&quot;&gt;&lt;summary&gt;&lt;span&gt;运行透视 · 追踪一次实际操作&lt;/span&gt;&lt;small&gt;观察不会暂停业务&lt;/small&gt;&lt;/summary&gt;
+      &lt;div class=&quot;rover-trace-actions&quot;&gt;&lt;button id=&quot;rover-open-source&quot;&gt;相关源码与证据&lt;/button&gt;&lt;button id=&quot;enter-software-world&quot;&gt;进入里世界（独立实验）&lt;/button&gt;&lt;/div&gt;
+      &lt;p class=&quot;trace-boundary&quot;&gt;当前链条是 simulation_model；真实 C++ 协议实验仍在隔离空间，二者不会互相冒充。&lt;/p&gt;
+      &lt;div class=&quot;rover-operation-tabs&quot; id=&quot;rover-operation-tabs&quot;&gt;&lt;span&gt;连接后可选择实际操作。&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;rover-timeline&quot; id=&quot;rover-timeline&quot;&gt;&lt;p&gt;每次按键、Guest 变化和 Frame 交付都在这里留下记录。&lt;/p&gt;&lt;/div&gt;
+    &lt;/details&gt;
+    &lt;footer class=&quot;rover-footer&quot;&gt;&lt;span id=&quot;rover-session-id&quot;&gt;Session: —&lt;/span&gt;&lt;span&gt;模型延迟 ≠ CTP 实测 · 模型图像 ≠ H.264&lt;/span&gt;&lt;/footer&gt;`;
+  document.querySelector(&#x27;.hud&#x27;).append(panel);
+  const byId = id =&gt; panel.querySelector(`#${id}`);
+  const canvas = byId(&#x27;rover-display&#x27;);
+  const context = canvas.getContext(&#x27;2d&#x27;);
+  context.fillStyle = &#x27;#050d11&#x27;; context.fillRect(0, 0, canvas.width, canvas.height);
+  let latestState = null;
+  let latestFrame = null;
+  let driving = false;
+  let driveRequested = false;
+  let selectedOperationId = null;
+  let manualSelection = false;
+  let traceSignature = &#x27;&#x27;;
+  const desiredKeys = new Set();
+  const gestures = new Map();
+  const presentedFindings = new Set();
+
+  function setDriving(value) {
+    driving = Boolean(value &amp;&amp; latestState?.rover.session.state === &#x27;ready&#x27;);
+    panel.dataset.driving = String(driving);
+    byId(&#x27;rover-leave&#x27;).disabled = !driving;
+    byId(&#x27;rover-drive-prompt&#x27;).hidden = !driving;
+    canvas.classList.toggle(&#x27;driving&#x27;, driving);
+    if (driving) canvas.focus({preventScroll: true});
+    else if (document.activeElement === canvas) canvas.blur();
+  }
+  function sendKey(code, phase, reason = null) {
+    if (!latestState || latestState.rover.session.state !== &#x27;ready&#x27;) return;
+    let gestureId = gestures.get(code);
+    if (phase === &#x27;down&#x27;) {
+      if (desiredKeys.has(code)) return;
+      desiredKeys.add(code);
+      gestureId = `gesture-${crypto.randomUUID()}`;
+      gestures.set(code, gestureId);
+    } else {
+      if (!desiredKeys.has(code) &amp;&amp; !gestures.has(code)) return;
+      desiredKeys.delete(code); gestures.delete(code);
+    }
+    callbacks.onInput({
+      code, phase, gesture_id: gestureId || `gesture-${crypto.randomUUID()}`, reason,
+      source: &#x27;studio.cloud_terminal&#x27;
+    });
+    panel.dataset[code.toLowerCase()] = String(phase === &#x27;down&#x27;);
+  }
+  function releaseAll(reason = &#x27;client_focus_lost&#x27;) {
+    for (const code of [...new Set([...desiredKeys, ...gestures.keys()])]) sendKey(code, &#x27;up&#x27;, reason);
+    desiredKeys.clear(); gestures.clear();
+  }
+  function leave(reason = &#x27;leave_terminal&#x27;) {
+    releaseAll(reason);
+    setDriving(false);
+    driveRequested = false;
+    canvas.blur();
+  }
+  function onKeyDown(event) {
+    if (!driving) return;
+    if (event.code === &#x27;Escape&#x27;) {
+      event.preventDefault(); event.stopImmediatePropagation(); leave(&#x27;leave_terminal&#x27;); return;
+    }
+    if (!(event.code in KEY_LABELS)) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (!event.repeat) sendKey(event.code, &#x27;down&#x27;);
+  }
+  function onKeyUp(event) {
+    if (!driving || !(event.code in KEY_LABELS)) return;
+    event.preventDefault(); event.stopImmediatePropagation(); sendKey(event.code, &#x27;up&#x27;);
+  }
+  document.addEventListener(&#x27;keydown&#x27;, onKeyDown, true);
+  document.addEventListener(&#x27;keyup&#x27;, onKeyUp, true);
+  addEventListener(&#x27;blur&#x27;, () =&gt; {if (driving) releaseAll(&#x27;window_blur&#x27;);});
+  document.addEventListener(&#x27;visibilitychange&#x27;, () =&gt; {if (document.hidden &amp;&amp; driving) releaseAll(&#x27;document_hidden&#x27;);});
+  for (const button of panel.querySelectorAll(&#x27;[data-drive-key]&#x27;)) {
+    const code = button.dataset.driveKey;
+    button.addEventListener(&#x27;pointerdown&#x27;, event =&gt; {event.preventDefault(); button.setPointerCapture(event.pointerId); if (!driving) setDriving(true); sendKey(code, &#x27;down&#x27;, &#x27;pointer&#x27;);});
+    const release = event =&gt; {event.preventDefault(); sendKey(code, &#x27;up&#x27;, &#x27;pointer_release&#x27;);};
+    button.addEventListener(&#x27;pointerup&#x27;, release); button.addEventListener(&#x27;pointercancel&#x27;, release); button.addEventListener(&#x27;lostpointercapture&#x27;, release);
+  }
+
+  function presentFrame(frame) {
+    if (!frame?.bitmap || !frame.frame_id) return false;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(frame.bitmap, 0, 0, canvas.width, canvas.height);
+    frame.bitmap.close();
+    latestFrame = {...frame, bitmap: null};
+    panel.dataset.clientFrameId = frame.frame_id;
+    byId(&#x27;rover-frame-id&#x27;).textContent = `${frame.frame_id} · tick ${frame.created_tick}`;
+    byId(&#x27;rover-signal&#x27;).textContent = `已交付图像 · revision ${frame.revision}`;
+    byId(&#x27;rover-no-signal&#x27;).hidden = true;
+    if (driveRequested &amp;&amp; latestState?.rover.session.state === &#x27;ready&#x27;) {driveRequested = false; setDriving(true);}
+    return true;
+  }
+
+  function updateFindings(rover) {
+    const findings = Array.isArray(rover.client.findings) ? rover.client.findings : [];
+    for (const site of SITE_LIST) {
+      const found = findings.includes(site.id);
+      const card = byId(`field-${site.id}`); card.dataset.found = String(found);
+      card.querySelector(&#x27;strong&#x27;).textContent = found ? &#x27;✓ 已随显示交付回到工作室&#x27; : &#x27;尚未记录&#x27;;
+      if (found &amp;&amp; !presentedFindings.has(site.id)) {
+        presentedFindings.add(site.id);
+        callbacks.onNotice(`新成果已入架：${site.sample_label || site.label}。野外笔记与地图已更新。`, &#x27;discovery&#x27;);
+      }
+    }
+    const complete = SITE_LIST.every(site =&gt; findings.includes(site.id));
+    byId(&#x27;field-route&#x27;).dataset.found = String(complete);
+    byId(&#x27;field-route&#x27;).querySelector(&#x27;p&#x27;).textContent = complete ? &#x27;两处记录拼出了沿河与穿岩两条路线，可以自由重走。&#x27; : &#x27;收集两处的记录，或许能拼出它。&#x27;;
+    byId(&#x27;field-route&#x27;).querySelector(&#x27;strong&#x27;).textContent = complete ? &#x27;✓ 谷地地图已补全&#x27; : &#x27;线索不完整&#x27;;
+    byId(&#x27;rover-sample-count&#x27;).textContent = `${findings.length} 件已交付成果`;
+    byId(&#x27;rover-journal&#x27;).textContent = findings.length ? `野外笔记：${findings.map(siteName).join(&#x27;、&#x27;)}` : &#x27;野外笔记：等待第一次发现&#x27;;
+  }
+
+  function selectOperation(operationId, manual = true) {selectedOperationId = operationId; manualSelection = manual; traceSignature = &#x27;&#x27;;}
+  function updateTrace(rover) {
+    const operations = (rover.operations || []).slice(-10).reverse();
+    const goalOperationId = rover.goal?.operation_id;
+    if (!selectedOperationId || !rover.operations.some(operation =&gt; operation.operation_id === selectedOperationId) || (!manualSelection &amp;&amp; goalOperationId)) {
+      selectedOperationId = goalOperationId || selectedOperationId || operations[0]?.operation_id || null;
+    }
+    const selected = rover.operations.find(operation =&gt; operation.operation_id === selectedOperationId);
+    const events = rover.events.filter(event =&gt; event.operation_id === selectedOperationId);
+    const signature = `${selectedOperationId}|${operations.map(operation =&gt; `${operation.operation_id}:${operation.status}`).join(&#x27;|&#x27;)}|${events.map(event =&gt; event.event_id).join(&#x27;|&#x27;)}`;
+    if (signature === traceSignature) return;
+    traceSignature = signature;
+    const tabs = byId(&#x27;rover-operation-tabs&#x27;); tabs.replaceChildren();
+    for (const operation of operations) {
+      const button = document.createElement(&#x27;button&#x27;); button.textContent = `${operationName(operation)} · ${operation.status}`;
+      button.dataset.operationId = operation.operation_id; button.dataset.active = String(operation.operation_id === selectedOperationId);
+      button.title = operation.operation_id; button.onclick = () =&gt; selectOperation(operation.operation_id); tabs.append(button);
+    }
+    if (!operations.length) {const empty = document.createElement(&#x27;span&#x27;); empty.textContent = &#x27;连接后可选择实际操作。&#x27;; tabs.append(empty);}
+    const timeline = byId(&#x27;rover-timeline&#x27;); timeline.replaceChildren();
+    if (selected) {
+      const identity = document.createElement(&#x27;code&#x27;); identity.textContent = `${selected.operation_id} · gesture ${selected.gesture_id || &#x27;—&#x27;}`; timeline.append(identity);
+    }
+    for (const event of events.slice(-40)) {
+      const row = document.createElement(&#x27;article&#x27;); row.dataset.eventId = event.event_id; row.dataset.eventType = event.type;
+      const marker = document.createElement(&#x27;i&#x27;); const content = document.createElement(&#x27;div&#x27;);
+      const title = document.createElement(&#x27;b&#x27;); title.textContent = EVENT_LABELS[event.type] || event.type;
+      const summary = document.createElement(&#x27;p&#x27;); summary.textContent = event.summary;
+      const route = document.createElement(&#x27;small&#x27;); route.textContent = `tick ${event.tick} · ${event.source || &#x27;model&#x27;} → ${event.target || &#x27;model&#x27;}${event.frame_id ? ` · ${event.frame_id}` : &#x27;&#x27;}`;
+      content.append(title, summary, route); row.append(marker, content); timeline.append(row);
+    }
+    if (!events.length) {const empty = document.createElement(&#x27;p&#x27;); empty.textContent = &#x27;每次按键、Guest 变化和 Frame 交付都在这里留下记录。&#x27;; timeline.append(empty);}
+  }
+
+  function update(state, active = true) {
+    latestState = state;
+    panel.hidden = !active || state.mode !== &#x27;business&#x27;;
+    if (panel.hidden) return;
+    const rover = state.rover;
+    const connected = rover.session.state !== &#x27;disconnected&#x27;;
+    const ready = rover.session.state === &#x27;ready&#x27;;
+    byId(&#x27;rover-connect&#x27;).hidden = connected;
+    byId(&#x27;rover-connecting&#x27;).hidden = rover.session.state !== &#x27;connecting&#x27; &amp;&amp; rover.session.state !== &#x27;main_ready&#x27;;
+    byId(&#x27;rover-disconnect&#x27;).hidden = !connected;
+    byId(&#x27;rover-session-id&#x27;).textContent = `Session: ${rover.session.session_id || &#x27;—&#x27;} · ${rover.session.state}`;
+    if (!ready) {setDriving(false); if (!connected) {byId(&#x27;rover-no-signal&#x27;).hidden = false; byId(&#x27;rover-signal&#x27;).textContent = &#x27;无信号&#x27;;}}
+    if (!connected) {latestFrame = null; context.fillStyle = &#x27;#050d11&#x27;; context.fillRect(0, 0, canvas.width, canvas.height); byId(&#x27;rover-frame-id&#x27;).textContent = &#x27;frame: —&#x27;;}
+    updateFindings(rover); updateTrace(rover);
+    const nearby = latestFrame?.metadata?.nearby_site_id;
+    const scanProgress = Number(latestFrame?.metadata?.scan_progress || 0);
+    byId(&#x27;rover-action-status&#x27;).textContent = driving
+      ? nearby ? `${siteName(nearby)}在调查范围内${scanProgress &gt; 0 ? ` · ${Math.floor(scanProgress * 100)}%` : &#x27; · 按住 Space 或下方调查键&#x27;}` : &#x27;自由驾驶中。你可以去任一地点，也可以只沿河谷看看。&#x27;
+      : ready ? &#x27;点击画面或任一方向键继续驾驶；切换观察不会断开会话。&#x27; : connected ? &#x27;正在等待已交付的远程图像…&#x27; : &#x27;你可以直接开始，不必先读研发文档。&#x27;;
+    for (const button of panel.querySelectorAll(&#x27;[data-drive-key]&#x27;)) button.disabled = !ready;
+  }
+
+  byId(&#x27;rover-connect&#x27;).onclick = () =&gt; {driveRequested = true; callbacks.onConnect();};
+  byId(&#x27;rover-disconnect&#x27;).onclick = () =&gt; {leave(&#x27;disconnect&#x27;); callbacks.onDisconnect();};
+  byId(&#x27;rover-leave&#x27;).onclick = () =&gt; leave(&#x27;leave_terminal&#x27;);
+  byId(&#x27;rover-legacy&#x27;).onclick = () =&gt; {leave(&#x27;legacy_view&#x27;); callbacks.onShowLegacy?.();};
+  canvas.addEventListener(&#x27;pointerdown&#x27;, () =&gt; {if (latestState?.rover.session.state === &#x27;ready&#x27;) setDriving(true);});
+  byId(&#x27;rover-companion&#x27;).onclick = () =&gt; callbacks.onCompanion?.();
+  byId(&#x27;rover-open-source&#x27;).onclick = () =&gt; callbacks.onOpenSource(&#x27;G04-K-INPUT-001&#x27;);
+  byId(&#x27;enter-software-world&#x27;).onclick = () =&gt; {leave(&#x27;view_change&#x27;); callbacks.onShowTechnical();};
+  byId(&#x27;rover-journal&#x27;).onclick = () =&gt; {
+    const findings = latestState?.rover.client.findings || [];
+    callbacks.onNotice(findings.length ? `笔记已记录：${findings.map(siteName).join(&#x27;、&#x27;)}。这些成果已在工作室样本架和谷地地图中生效。` : &#x27;还没有发现。最近的微光苔群就在出发地东北方向。&#x27;, &#x27;research&#x27;);
+  };
+
+  return {
+    update, presentFrame, leave,
+    toggleTrace() {byId(&#x27;rover-trace&#x27;).open = !byId(&#x27;rover-trace&#x27;).open;},
+    show() {if (latestState?.mode === &#x27;business&#x27;) panel.hidden = false;},
+    hide() {panel.hidden = true;},
+    onAction(message) {
+      byId(&#x27;rover-action-status&#x27;).textContent = message.accepted ? `已接受 ${message.action || &#x27;操作&#x27;}：${message.operation_id}` : message.reason || &#x27;操作未接受&#x27;;
+      byId(&#x27;rover-action-status&#x27;).dataset.accepted = String(message.accepted);
+      if (message.accepted &amp;&amp; (!latestState?.rover.goal?.achieved || !selectedOperationId)) selectOperation(message.operation_id, false);
+      if (message.accepted &amp;&amp; message.action === &#x27;connect&#x27;) driveRequested = true;
+    },
+    isDriving: () =&gt; driving,
+    releaseAll,
+    getSelectedOperation: () =&gt; selectedOperationId,
+    getPresentedFrame: () =&gt; latestFrame ? {...latestFrame} : null,
+    getPixelSignature: () =&gt; {
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let hash = 2166136261; for (let index = 0; index &lt; pixels.length; index += 113) hash = Math.imul(hash ^ pixels[index], 16777619);
+      return (hash &gt;&gt;&gt; 0).toString(16);
+    },
+    get element() {return panel;},
+    get canvas() {return canvas;}
+  };
+}
+</pre></main></body></html>

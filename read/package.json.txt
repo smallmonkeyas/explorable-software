@@ -1,17 +1,22 @@
 ﻿{
   "name": "ctp-world-genesis",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "vite build && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
+    "build:public": "vite build --base=/explorable-software/play/ && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
     "preview": "vite preview --host 127.0.0.1",
     "test:unit": "python -m unittest discover -s tests -v",
     "test:world": "node tools/test_g02_world.mjs",
     "test:g03": "node tools/test_g03_world.mjs",
     "test:business": "node tools/test_business_model.mjs",
     "test:g04": "node tools/test_g04_world.mjs",
+    "test:g05spike": "node tools/test_g05_spike.mjs",
+    "test:rover": "node tools/test_rover_model.mjs",
+    "test:g05": "node tools/test_g05_world.mjs",
+    "capture:public": "node tools/capture_public_review.mjs",
     "start": "python backend/server.py"
   },
   "dependencies": {

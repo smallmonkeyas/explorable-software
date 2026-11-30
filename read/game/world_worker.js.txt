@@ -1,4 +1,6 @@
 ﻿import {advanceBusiness, connectBusiness, createBusinessState, disconnectBusiness, restoreBusinessState, submitBusinessInput} from './business_model.js';
+import {advanceRover, connectRover, createRoverState, disconnectRover, presentRoverFrame, restoreRoverState, submitRoverInput} from './rover_model.js';
+import {createRoverFrameRenderer} from './rover_frame_renderer.js';
 
 const BUILDING_SPECS = {
   relay: {label: "中继塔", cost: 20, pads: [[-6, 3]], effect: "运输队列容量 +4，车辆容量 +1，运输时间 -0.4s"},
@@ -29,6 +31,7 @@ function initialState() {
     selected_variant: "reference",
     mode: "business",
     business: createBusinessState(),
+    rover: createRoverState(),
     buildings: [],
     protocol_objects: [],
     notices: []
@@ -37,6 +40,12 @@ function initialState() {
 
 let state = initialState();
 const pendingRequests = new Map();
+let roverFrames = null;
+
+function renderRoverFrame(input) {
+  roverFrames ??= createRoverFrameRenderer({width: 640, height: 360});
+  return roverFrames.render(input);
+}
 
 function notice(text, kind = "info") {
   postMessage({type: "notice", text, kind, tick: state.tick});
@@ -50,7 +59,20 @@ function emit() {
 function emitBusinessEvent(event) {
   postMessage({type: "business_event", event});
 }
-function businessOperationId(prefix, supplied) {
+function emitRoverEvent(event) {
+  postMessage({type: "rover_event", event});
+  if (event.type !== "display_frame_delivered") return;
+  const bitmap = roverFrames?.take(event.frame_id) || null;
+  if (!bitmap) {
+    notice(`Frame ${event.frame_id} 缺少可交付位图；Client 不会伪造上屏。`, "error");
+    return;
+  }
+  postMessage({
+    type: "rover_frame",
+    frame: {...event.frame, delivered_tick: event.tick, bitmap}
+  }, [bitmap]);
+}
+function modelOperationId(prefix, supplied) {
   if (typeof supplied === "string" && /^[A-Za-z0-9._:-]{8,96}$/.test(supplied)) return supplied;
   return `${prefix}-${crypto.randomUUID()}`;
 }
@@ -88,9 +110,10 @@ function advance() {
   if (!state.paused) {
     state.tick += 1;
     state.simulation_time_ms += 50;
-    if (state.mode === "business") {
-      advanceBusiness(state.business, state.tick, emitBusinessEvent);
-    } else {
+    // Views never own scheduling. Both business models continue while the
+    // player inspects source, enters the technical view or follows an object.
+    advanceBusiness(state.business, state.tick, emitBusinessEvent);
+    advanceRover(state.rover, state.tick, emitRoverEvent, renderRoverFrame);
     const resources = state.resources;
     const remote = state.remote;
     const spec = transportSpec();
@@ -158,13 +181,13 @@ function advance() {
         moveToward(npc, target, 0.04);
       }
     }
-    }
   }
   emit();
 }
 
 function restore(saved) {
   if (!saved || saved.schema_version !== "ctp_world.save.v1") return;
+  roverFrames?.clear();
   const fresh = initialState();
   state = {
     ...fresh,
@@ -174,6 +197,7 @@ function restore(saved) {
     resources: {...fresh.resources, ...saved.resources},
     remote: {...fresh.remote, ...saved.remote, health: "MODEL_ONLY"},
     business: restoreBusinessState(saved.business),
+    rover: restoreRoverState(saved.rover),
     npc: {...fresh.npc, ...saved.npc, follow: false},
     buildings: Array.isArray(saved.buildings) ? saved.buildings.slice(0, 3) : [],
     protocol_objects: Array.isArray(saved.protocol_objects) ? saved.protocol_objects.slice(-12).map(object => ({...object, presence: "historical_restored", live_real_component: false})) : [],
@@ -189,8 +213,8 @@ function restore(saved) {
   state.remote.stock = Math.min(spec.stock_capacity, Math.floor(state.remote.stock));
   state.remote.in_transit = Math.min(spec.vehicle_capacity, Math.floor(state.remote.in_transit));
   notice(state.mode === "business"
-    ? "已恢复远程观测模型与操作历史；真实组件执行仍属于独立技术实验。"
-    : "已恢复独立技术实验存档；历史协议实体与本次实时执行分开显示。", "save");
+    ? "已恢复工作室、探索车位置与已交付成果；旧位图不保留，恢复后的图像必须由 Guest 重新生成。"
+    : "已恢复独立技术实验存档；Rover 业务仍在自己的状态中持续推进，历史协议实体与实时执行分开显示。", "save");
 }
 
 onmessage = event => {
@@ -211,11 +235,9 @@ onmessage = event => {
   }
   if (message.type === "set_mode") {
     const mode = message.value === "technical_lab" ? "technical_lab" : "business";
-    if (pendingRequests.size > 0 && mode !== state.mode) {
-      notice("真实组件请求尚未结算，暂时不能切换世界模式。", "hint");
-    } else if (state.mode !== mode) {
+    if (state.mode !== mode) {
       state.mode = mode;
-      notice(mode === "business" ? "已返回远程观测业务；旧经营与真实实验状态保持隔离。" : "已进入独立技术实验；这里的协议加工不属于当前远程观测业务链。", "research");
+      notice(mode === "business" ? "已返回工作室；Rover 会话、输入和显示在观察期间持续运行。" : "已进入独立技术实验视图；正常业务不会暂停，协议结果也不会写入 Rover。", "research");
       emit();
     }
   }
@@ -225,23 +247,61 @@ onmessage = event => {
     return;
   }
   if (message.type === "business_connect") {
-    const operationId = businessOperationId("connect", message.operation_id);
+    const operationId = modelOperationId("connect", message.operation_id);
     const sessionId = `session-${crypto.randomUUID()}`;
-    const accepted = state.mode === "business" && connectBusiness(state.business, state.tick, operationId, sessionId, emitBusinessEvent);
+    const accepted = connectBusiness(state.business, state.tick, operationId, sessionId, emitBusinessEvent);
     postMessage({type: "business_action", action: "connect", operation_id: operationId, accepted, reason: accepted ? null : "会话已连接或操作身份无效"});
     if (accepted) emit();
   }
   if (message.type === "business_input") {
-    const operationId = businessOperationId("input", message.operation_id);
-    const accepted = state.mode === "business" && submitBusinessInput(state.business, state.tick, operationId, message.action, message.value, emitBusinessEvent);
+    const operationId = modelOperationId("input", message.operation_id);
+    const accepted = submitBusinessInput(state.business, state.tick, operationId, message.action, message.value, emitBusinessEvent);
     postMessage({type: "business_action", action: "input", operation_id: operationId, accepted, reason: accepted ? null : "会话未就绪、队列已满、操作重复或输入值无效"});
     if (accepted) emit();
   }
   if (message.type === "business_disconnect") {
-    const operationId = businessOperationId("disconnect", message.operation_id);
-    const accepted = state.mode === "business" && disconnectBusiness(state.business, state.tick, operationId, emitBusinessEvent);
+    const operationId = modelOperationId("disconnect", message.operation_id);
+    const accepted = disconnectBusiness(state.business, state.tick, operationId, emitBusinessEvent);
     postMessage({type: "business_action", action: "disconnect", operation_id: operationId, accepted, reason: accepted ? null : "会话已断开或操作身份无效"});
     if (accepted) emit();
+  }
+  if (message.type === "rover_connect") {
+    const operationId = modelOperationId("rover-connect", message.operation_id);
+    const sessionId = `rover-session-${crypto.randomUUID()}`;
+    const accepted = connectRover(state.rover, state.tick, operationId, sessionId, emitRoverEvent);
+    postMessage({type: "rover_action", action: "connect", operation_id: operationId, accepted, reason: accepted ? null : "会话已连接或操作身份无效"});
+    if (accepted) emit();
+  }
+  if (message.type === "rover_input") {
+    const operationId = modelOperationId("rover-input", message.operation_id);
+    const accepted = submitRoverInput(state.rover, state.tick, operationId, message.action, emitRoverEvent);
+    postMessage({type: "rover_action", action: "input", operation_id: operationId, accepted, reason: accepted ? null : "会话未就绪、重复按键、手势不匹配、队列已满或操作身份无效"});
+    if (accepted) emit();
+  }
+  if (message.type === "rover_disconnect") {
+    const operationId = modelOperationId("rover-disconnect", message.operation_id);
+    const accepted = disconnectRover(state.rover, state.tick, operationId, emitRoverEvent);
+    if (accepted) roverFrames?.clear();
+    postMessage({type: "rover_action", action: "disconnect", operation_id: operationId, accepted, reason: accepted ? null : "会话已断开或操作身份无效"});
+    if (accepted) emit();
+  }
+  if (message.type === "rover_presented") {
+    const accepted = presentRoverFrame(state.rover, state.tick, message.frame_id, emitRoverEvent);
+    if (accepted) emit();
+  }
+  if (message.type === "rover_companion") {
+    const rover = state.rover;
+    const findings = rover.client.findings || [];
+    const text = rover.session.state !== "ready"
+      ? "先启动云电脑。你只能依据已经交付的图像驾驶；如果证据不足，我会直说。"
+      : findings.length === 0
+        ? "不用按固定路线。光苔洼较近，风蚀碑更远；你也可以先沿河随意看看。W/S 移动，A/D 转向。"
+        : findings.length === 1
+          ? `这份${findings[0] === "moss_hollow" ? "光苔光谱" : "碑文拓片"}已经入架。另一处记录会补全旧路线，但是否现在出发由你决定。`
+          : "两处记录已拼出旧勘察路线。你可以重走路线，或选择一次真实按键，继续追踪它的软件生命周期。";
+    state.npc.dialogue = text;
+    postMessage({type: "companion_dialogue", text});
+    emit();
   }
   if (message.type === "select_variant") {
     if (["reference", "isolated_65534"].includes(message.value)) {

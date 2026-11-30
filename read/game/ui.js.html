@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>game/ui.js · CTP World</title>
 <style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
-</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
 <main><h1>game/ui.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>const MACHINE_STATES = {
   idle: [&#x27;待机&#x27;, &#x27;输送带待命，装入货物后启动真实加工。&#x27;],
@@ -21,7 +21,7 @@ export function createGameUi(registry) {
     &lt;canvas id=&quot;world&quot; tabindex=&quot;0&quot; aria-label=&quot;CTP World 远程观测与软件探索三维场景&quot;&gt;&lt;/canvas&gt;
     &lt;div class=&quot;hud&quot;&gt;
       &lt;header class=&quot;topbar&quot;&gt;
-        &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;brand-kicker&quot;&gt;CTP WORLD / GENESIS&lt;/span&gt;&lt;h1&gt;远程观测研究室 &lt;b&gt;07&lt;/b&gt;&lt;/h1&gt;&lt;p id=&quot;mode-description&quot;&gt;G0.4 · 从一次云电脑操作理解真实软件&lt;/p&gt;&lt;/div&gt;
+        &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;brand-kicker&quot;&gt;CTP WORLD / GENESIS&lt;/span&gt;&lt;h1 id=&quot;brand-title&quot;&gt;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&lt;/h1&gt;&lt;p id=&quot;mode-description&quot;&gt;G0.5a · 从一次自主勘察进入软件内部&lt;/p&gt;&lt;/div&gt;
         &lt;div class=&quot;top-actions&quot;&gt;
           &lt;label class=&quot;quality-control&quot; for=&quot;quality&quot;&gt;画质&lt;select id=&quot;quality&quot; aria-label=&quot;画质档位&quot;&gt;&lt;option value=&quot;performance&quot;&gt;流畅 · 1×&lt;/option&gt;&lt;option value=&quot;balanced&quot;&gt;均衡 · 1.5×&lt;/option&gt;&lt;option value=&quot;high&quot;&gt;清晰 · 2×&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
           &lt;button class=&quot;return-business technical-only&quot; id=&quot;return-business&quot;&gt;← 返回远程观测&lt;/button&gt;
@@ -84,7 +84,7 @@ export function createGameUi(registry) {
     &lt;/div&gt;`;
 
   const elements = {};
-  for (const id of [&#x27;world&#x27;,&#x27;energy&#x27;,&#x27;materials&#x27;,&#x27;research&#x27;,&#x27;tick&#x27;,&#x27;quality&#x27;,&#x27;proximity&#x27;,&#x27;device-panel&#x27;,&#x27;cargo-panel&#x27;,&#x27;workshop-panel&#x27;,&#x27;knowledge-panel&#x27;,&#x27;history-panel&#x27;,&#x27;preset&#x27;,&#x27;payload&#x27;,&#x27;message-type&#x27;,&#x27;proxy-id&#x27;,&#x27;timeout&#x27;,&#x27;variant&#x27;,&#x27;device-availability&#x27;,&#x27;execute&#x27;,&#x27;cancel&#x27;,&#x27;retry&#x27;,&#x27;protocol-output&#x27;,&#x27;build-cards&#x27;,&#x27;knowledge-list&#x27;,&#x27;world-log&#x27;,&#x27;notice&#x27;,&#x27;npc-dialogue&#x27;,&#x27;stats&#x27;,&#x27;view&#x27;,&#x27;follow&#x27;,&#x27;interact&#x27;,&#x27;map&#x27;,&#x27;history&#x27;,&#x27;pause&#x27;,&#x27;save&#x27;,&#x27;data-follow&#x27;,&#x27;machine-status&#x27;,&#x27;machine-state-label&#x27;,&#x27;machine-state-detail&#x27;,&#x27;interaction-prompt&#x27;,&#x27;interaction-name&#x27;,&#x27;interaction-action&#x27;,&#x27;interaction-key&#x27;,&#x27;cargo-capture-meta&#x27;,&#x27;cargo-content&#x27;,&#x27;cargo-follow&#x27;,&#x27;cargo-explode&#x27;,&#x27;cargo-knowledge&#x27;,&#x27;mode-steady&#x27;,&#x27;mode-burst&#x27;,&#x27;transport-live&#x27;,&#x27;mission-cargo-step&#x27;,&#x27;return-business&#x27;,&#x27;mode-description&#x27;,&#x27;open-business&#x27;]) {
+  for (const id of [&#x27;world&#x27;,&#x27;energy&#x27;,&#x27;materials&#x27;,&#x27;research&#x27;,&#x27;tick&#x27;,&#x27;quality&#x27;,&#x27;proximity&#x27;,&#x27;device-panel&#x27;,&#x27;cargo-panel&#x27;,&#x27;workshop-panel&#x27;,&#x27;knowledge-panel&#x27;,&#x27;history-panel&#x27;,&#x27;preset&#x27;,&#x27;payload&#x27;,&#x27;message-type&#x27;,&#x27;proxy-id&#x27;,&#x27;timeout&#x27;,&#x27;variant&#x27;,&#x27;device-availability&#x27;,&#x27;execute&#x27;,&#x27;cancel&#x27;,&#x27;retry&#x27;,&#x27;protocol-output&#x27;,&#x27;build-cards&#x27;,&#x27;knowledge-list&#x27;,&#x27;world-log&#x27;,&#x27;notice&#x27;,&#x27;npc-dialogue&#x27;,&#x27;stats&#x27;,&#x27;view&#x27;,&#x27;follow&#x27;,&#x27;interact&#x27;,&#x27;map&#x27;,&#x27;history&#x27;,&#x27;pause&#x27;,&#x27;save&#x27;,&#x27;data-follow&#x27;,&#x27;machine-status&#x27;,&#x27;machine-state-label&#x27;,&#x27;machine-state-detail&#x27;,&#x27;interaction-prompt&#x27;,&#x27;interaction-name&#x27;,&#x27;interaction-action&#x27;,&#x27;interaction-key&#x27;,&#x27;cargo-capture-meta&#x27;,&#x27;cargo-content&#x27;,&#x27;cargo-follow&#x27;,&#x27;cargo-explode&#x27;,&#x27;cargo-knowledge&#x27;,&#x27;mode-steady&#x27;,&#x27;mode-burst&#x27;,&#x27;transport-live&#x27;,&#x27;mission-cargo-step&#x27;,&#x27;return-business&#x27;,&#x27;mode-description&#x27;,&#x27;open-business&#x27;,&#x27;brand-title&#x27;]) {
     elements[id] = document.getElementById(id);
   }
   let noticeTimer = null;
@@ -95,6 +95,7 @@ export function createGameUi(registry) {
   let deviceAvailable = false;
   let machineMode = &#x27;idle&#x27;;
   let viewMode = &#x27;first&#x27;;
+  let experience = &#x27;rover&#x27;;
   let interactionSignature = &#x27;&#x27;;
   const panels = [&#x27;device-panel&#x27;,&#x27;cargo-panel&#x27;,&#x27;workshop-panel&#x27;,&#x27;knowledge-panel&#x27;,&#x27;history-panel&#x27;];
 
@@ -171,8 +172,8 @@ export function createGameUi(registry) {
     const businessMode = state.mode !== &#x27;technical_lab&#x27;;
     document.body.dataset.mode = businessMode ? &#x27;business&#x27; : &#x27;technical_lab&#x27;;
     elements[&#x27;mode-description&#x27;].textContent = businessMode
-      ? &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;
-      : &#x27;独立技术实验 · 与远程观测业务状态隔离&#x27;;
+      ? experience === &#x27;rover&#x27; ? &#x27;G0.5a · 从一次自主勘察进入软件内部&#x27; : &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;
+      : &#x27;独立技术实验 · 与正常业务状态隔离&#x27;;
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);
     elements.research.textContent = state.resources.research;
@@ -310,6 +311,11 @@ export function createGameUi(registry) {
     update,
     showCargo,
     showResponse,
+    setBusinessExperience(value) {
+      experience = value === &#x27;g04&#x27; ? &#x27;g04&#x27; : &#x27;rover&#x27;;
+      elements[&#x27;brand-title&#x27;].innerHTML = experience === &#x27;rover&#x27; ? &#x27;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&#x27; : &#x27;远程观测研究室 &lt;b&gt;07&lt;/b&gt;&#x27;;
+      elements[&#x27;return-business&#x27;].textContent = experience === &#x27;rover&#x27; ? &#x27;← 返回雾溪谷研究站&#x27; : &#x27;← 返回远程观测&#x27;;
+    },
     setBusy(busy, cancellable = false) {
       elements.execute.disabled = busy || !deviceAvailable;
       elements.cancel.disabled = !busy || !cancellable;

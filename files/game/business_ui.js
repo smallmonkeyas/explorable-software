@@ -168,9 +168,9 @@ export function createBusinessUi(callbacks) {
     }
   }
 
-  function update(state) {
+  function update(state, active = true) {
     latestState = state;
-    panel.hidden = state.mode !== 'business';
+    panel.hidden = !active || state.mode !== 'business';
     if (panel.hidden) return;
     setConnectionState(state);
     setObservation('client', state.business.client, state.business.client.display_state);

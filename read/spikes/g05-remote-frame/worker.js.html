@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spikes/g05-remote-frame/worker.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>spikes/g05-remote-frame/worker.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>const canvas = new OffscreenCanvas(480, 270);
+const context = canvas.getContext(&#x27;2d&#x27;);
+const state = {
+  tick: 0, revision: 0, guest: {x: 70, y: 180, heading: 0, held: false},
+  client_frame_id: null, view: &#x27;studio&#x27;, input_queue: [], display_queue: [],
+  next_frame: 1, accepted_key_down: 0, ignored_repeat: 0, released: 0,
+  produced: 0, delivered: 0, backpressure_skipped: 0, slow: false
+};
+const payloads = new Map();
+let operationSequence = 1;
+function snapshot() {
+  return {...state, guest: {...state.guest}, input_queue: state.input_queue.map(item =&gt; ({...item})), display_queue: state.display_queue.map(({bitmap, ...item}) =&gt; item)};
+}
+function produce(operationId = null) {
+  if (state.display_queue.length &gt;= 4) {
+    state.backpressure_skipped += 1;
+    return;
+  }
+  const sequence = state.next_frame++;
+  const frameId = `spike-session:frame:${sequence}`;
+  context.fillStyle = &#x27;#143c42&#x27;; context.fillRect(0, 0, 480, 270);
+  context.fillStyle = &#x27;#245c52&#x27;;
+  for (let index = 0; index &lt; 12; index++) {
+    context.beginPath(); context.arc(30 + index * 43, 50 + (index % 3) * 58, 15 + index % 4 * 3, 0, Math.PI * 2); context.fill();
+  }
+  context.strokeStyle = &#x27;#b5d6a0&#x27;; context.lineWidth = 3; context.setLineDash([8, 8]);
+  context.beginPath(); context.moveTo(30, 220); context.lineTo(440, 40); context.stroke(); context.setLineDash([]);
+  const rover = state.guest;
+  context.save(); context.translate(rover.x, rover.y); context.rotate(rover.heading);
+  context.fillStyle = &#x27;#efbd64&#x27;; context.fillRect(-18, -12, 36, 24);
+  context.fillStyle = &#x27;#12262c&#x27;; context.fillRect(-15, -17, 10, 5); context.fillRect(5, -17, 10, 5); context.fillRect(-15, 12, 10, 5); context.fillRect(5, 12, 10, 5);
+  context.fillStyle = &#x27;#8ce8d0&#x27;; context.beginPath(); context.moveTo(24, 0); context.lineTo(10, -7); context.lineTo(10, 7); context.closePath(); context.fill(); context.restore();
+  context.fillStyle = &#x27;#e8f4ed&#x27;; context.font = &#x27;14px monospace&#x27;; context.fillText(`${frameId} · MODEL`, 12, 20);
+  const frame = {frame_id: frameId, sequence, revision: state.revision, created_tick: state.tick, operation_id: operationId, width: 480, height: 270, format: &#x27;ImageBitmap&#x27;, remaining_ticks: state.slow ? 12 : 2};
+  const bitmap = canvas.transferToImageBitmap();
+  payloads.set(frameId, bitmap);
+  state.display_queue.push({...frame, bitmap});
+  state.produced += 1;
+}
+function advance() {
+  state.tick += 1;
+  const input = state.input_queue[0];
+  if (input &amp;&amp; --input.remaining_ticks &lt;= 0) {
+    state.input_queue.shift();
+    state.guest.held = input.phase === &#x27;down&#x27;;
+    if (input.phase === &#x27;up&#x27;) state.released += 1;
+    state.revision += 1;
+    produce(input.operation_id);
+  }
+  if (state.guest.held) {
+    state.guest.x = Math.min(440, state.guest.x + Math.cos(state.guest.heading) * 3);
+    state.guest.y = Math.max(35, Math.min(240, state.guest.y - Math.sin(state.guest.heading) * 3));
+    state.revision += 1;
+    if (state.tick % (state.slow ? 1 : 2) === 0) produce();
+  }
+  const delivery = state.display_queue[0];
+  if (delivery &amp;&amp; --delivery.remaining_ticks &lt;= 0) {
+    state.display_queue.shift();
+    payloads.delete(delivery.frame_id);
+    state.client_frame_id = delivery.frame_id;
+    state.delivered += 1;
+    const {bitmap, ...metadata} = delivery;
+    postMessage({type: &#x27;frame&#x27;, frame: {...metadata, delivered_tick: state.tick, bitmap}}, [bitmap]);
+  }
+  postMessage({type: &#x27;snapshot&#x27;, state: snapshot()});
+}
+onmessage = event =&gt; {
+  const message = event.data;
+  if (message.type === &#x27;init&#x27;) {
+    state.slow = message.slow === true;
+    state.revision += 1; produce(&#x27;spike-connect&#x27;);
+  }
+  if (message.type === &#x27;view&#x27;) state.view = message.value === &#x27;software&#x27; ? &#x27;software&#x27; : &#x27;studio&#x27;;
+  if (message.type === &#x27;key&#x27;) {
+    if (message.phase === &#x27;down&#x27; &amp;&amp; (message.repeat || state.guest.held || state.input_queue.some(item =&gt; item.phase === &#x27;down&#x27;))) {
+      state.ignored_repeat += 1;
+    } else {
+      if (message.phase === &#x27;down&#x27;) state.accepted_key_down += 1;
+      state.input_queue.push({message_id: `input-${operationSequence}`, operation_id: `spike-input-${operationSequence++}`, phase: message.phase, remaining_ticks: 2, reason: message.reason || null});
+    }
+  }
+  postMessage({type: &#x27;snapshot&#x27;, state: snapshot()});
+};
+setInterval(advance, 50);
+</pre></main></body></html>

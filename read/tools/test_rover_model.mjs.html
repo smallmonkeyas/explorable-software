@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_rover_model.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_rover_model.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {
+  ROVER_LIMITS,
+  ROVER_SITES,
+  advanceRover,
+  connectRover,
+  createRoverState,
+  disconnectRover,
+  presentRoverFrame,
+  restoreRoverState,
+  submitRoverInput
+} from &#x27;../game/rover_model.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5&#x27;);
+mkdirSync(output, {recursive: true});
+function bindEvidence(sourcePaths) {
+  const snapshot = createHash(&#x27;sha256&#x27;);
+  const files = sourcePaths.map(path =&gt; {
+    const sha256 = createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;);
+    snapshot.update(`${path}\0${sha256}\n`);
+    return {path, sha256};
+  });
+  return {
+    git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+    git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+    source_snapshot_sha256: snapshot.digest(&#x27;hex&#x27;),
+    source_files: files
+  };
+}
+const report = {
+  schema_version: &#x27;ctp_world.g05-rover-model.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  production_ctp_video_verified: false,
+  h264_verified: false,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_fun&#x27;,
+  checks: []
+};
+const checks = [
+  [&#x27;G05-MODEL-001&#x27;, &#x27;connection joins Input and Display with explicit multi-parent causality&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    const ready = fixture.events.find(event =&gt; event.type === &#x27;rover_session_ready&#x27;);
+    const inputReady = fixture.events.find(event =&gt; event.type === &#x27;input_channel_ready&#x27;);
+    const displayReady = fixture.events.find(event =&gt; event.type === &#x27;display_channel_ready&#x27;);
+    assert.equal(ready.causal_event_ids.length, 2);
+    assert.deepEqual(new Set(ready.causal_event_ids), new Set([inputReady.event_id, displayReady.event_id]));
+    assert.equal(ready.evidence_class, &#x27;simulation_model&#x27;);
+  }],
+  [&#x27;G05-MODEL-002&#x27;, &#x27;initial Client image requires delivery and explicit presentation acknowledgement&#x27;, () =&gt; {
+    const state = createRoverState();
+    const events = [];
+    const payloads = new Map();
+    let tick = 0;
+    assert.ok(connectRover(state, tick, &#x27;connect-initial&#x27;, &#x27;session-initial&#x27;, event =&gt; events.push(event)));
+    while (state.client.display_state !== &#x27;delivered&#x27; &amp;&amp; tick &lt; 20) tickFixture(state, ++tick, events, payloads, false);
+    const frameId = state.client.frame_id;
+    assert.ok(frameId);
+    assert.equal(state.client.bitmap_resident, false);
+    assert.ok(!events.some(event =&gt; event.type === &#x27;client_view_presented&#x27;));
+    assert.ok(presentRoverFrame(state, tick, frameId, event =&gt; events.push(event)));
+    assert.equal(state.client.presented_frame_id, frameId);
+    assert.equal(state.client.bitmap_resident, true);
+    assert.ok(events.some(event =&gt; event.type === &#x27;client_view_presented&#x27; &amp;&amp; event.frame_id === frameId));
+  }],
+  [&#x27;G05-MODEL-003&#x27;, &#x27;key acceptance causes neither local Client echo nor immediate Guest mutation&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    const before = structuredClone(fixture.state.guest);
+    const clientFrame = fixture.state.client.frame_id;
+    assert.ok(submitRoverInput(fixture.state, fixture.tick, &#x27;input-no-echo&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-no-echo&#x27;), event =&gt; fixture.events.push(event)));
+    assert.deepEqual(fixture.state.guest, before);
+    assert.equal(fixture.state.client.frame_id, clientFrame);
+    tickFixture(fixture.state, ++fixture.tick, fixture.events, fixture.payloads);
+    assert.equal(fixture.state.guest.held_controls.KeyW, false);
+    tickFixture(fixture.state, ++fixture.tick, fixture.events, fixture.payloads);
+    assert.equal(fixture.state.guest.held_controls.KeyW, true);
+  }],
+  [&#x27;G05-MODEL-004&#x27;, &#x27;held W produces fixed-tick continuous motion and key up stops it&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-move&#x27;);
+    const start = {...fixture.state.guest.rover};
+    run(fixture, 6);
+    const moved = {...fixture.state.guest.rover};
+    assert.ok(Math.hypot(moved.x - start.x, moved.y - start.y) &gt; 0.5);
+    release(fixture, &#x27;KeyW&#x27;, &#x27;gesture-move&#x27;);
+    const stopped = {...fixture.state.guest.rover};
+    run(fixture, 5);
+    assert.equal(fixture.state.guest.rover.x, stopped.x);
+    assert.equal(fixture.state.guest.rover.y, stopped.y);
+    assert.equal(fixture.state.guest.rover.speed, 0);
+  }],
+  [&#x27;G05-MODEL-005&#x27;, &#x27;duplicate down and unmatched up are rejected without corrupting gesture identity&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    const action = keyAction(&#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-unique&#x27;);
+    assert.ok(submitRoverInput(fixture.state, fixture.tick, &#x27;input-unique-down&#x27;, action));
+    assert.equal(submitRoverInput(fixture.state, fixture.tick, &#x27;input-repeat-down&#x27;, action), false);
+    assert.equal(submitRoverInput(fixture.state, fixture.tick, &#x27;input-wrong-up&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;up&#x27;, &#x27;gesture-wrong&#x27;)), false);
+    assert.equal(fixture.state.operations.length, 2);
+    assert.ok(submitRoverInput(fixture.state, fixture.tick, &#x27;input-unique-up&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;up&#x27;, &#x27;gesture-unique&#x27;)));
+  }],
+  [&#x27;G05-MODEL-006&#x27;, &#x27;simultaneous steering and throttle remain independent model inputs&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-w&#x27;);
+    press(fixture, &#x27;KeyA&#x27;, &#x27;gesture-a&#x27;);
+    const heading = fixture.state.guest.rover.heading;
+    const x = fixture.state.guest.rover.x;
+    run(fixture, 4);
+    assert.notEqual(fixture.state.guest.rover.heading, heading);
+    assert.notEqual(fixture.state.guest.rover.x, x);
+    release(fixture, &#x27;KeyW&#x27;, &#x27;gesture-w&#x27;);
+    release(fixture, &#x27;KeyA&#x27;, &#x27;gesture-a&#x27;);
+  }],
+  [&#x27;G05-MODEL-007&#x27;, &#x27;Client revision can genuinely lag behind the independently advancing Guest&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    fixture.state.model_policy.display_delivery_ticks = 10;
+    fixture.state.model_policy.frame_interval_ticks = 1;
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-lag&#x27;);
+    const originalClientFrame = fixture.state.client.frame_id;
+    run(fixture, 4);
+    assert.ok(fixture.state.guest.revision &gt; fixture.state.client.revision);
+    assert.equal(fixture.state.client.frame_id, originalClientFrame);
+    assert.ok(fixture.state.queues.display.length &gt; 0);
+    release(fixture, &#x27;KeyW&#x27;, &#x27;gesture-lag&#x27;);
+  }],
+  [&#x27;G05-MODEL-008&#x27;, &#x27;Display queue enforces capacity and records backpressure instead of growing forever&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    fixture.state.model_policy.display_delivery_ticks = 12;
+    fixture.state.model_policy.frame_interval_ticks = 1;
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-pressure&#x27;);
+    run(fixture, 30);
+    assert.ok(fixture.state.queues.display.length &lt;= ROVER_LIMITS.display_queue);
+    assert.ok(fixture.state.metrics.backpressure_skipped &gt; 0);
+    assert.ok(fixture.events.some(event =&gt; event.type === &#x27;display_frame_backpressure&#x27; &amp;&amp; event.queue_depth === ROVER_LIMITS.display_queue));
+    release(fixture, &#x27;KeyW&#x27;, &#x27;gesture-pressure&#x27;);
+  }],
+  [&#x27;G05-MODEL-009&#x27;, &#x27;Guest discovery does not enter Client findings before its Frame is delivered&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    placeAtSite(fixture.state, &#x27;moss_hollow&#x27;);
+    submitRoverInput(fixture.state, fixture.tick, &#x27;input-scan-first&#x27;, keyAction(&#x27;Space&#x27;, &#x27;down&#x27;, &#x27;gesture-scan-first&#x27;), event =&gt; fixture.events.push(event));
+    let observedGuestOnly = false;
+    for (let count = 0; count &lt; 40 &amp;&amp; !fixture.state.guest.discoveries.includes(&#x27;moss_hollow&#x27;); count += 1) {
+      tickFixture(fixture.state, ++fixture.tick, fixture.events, fixture.payloads, false);
+      if (fixture.state.guest.discoveries.includes(&#x27;moss_hollow&#x27;) &amp;&amp; !fixture.state.client.findings.includes(&#x27;moss_hollow&#x27;)) observedGuestOnly = true;
+    }
+    assert.ok(observedGuestOnly);
+    while (!fixture.state.client.presented_findings.includes(&#x27;moss_hollow&#x27;) &amp;&amp; fixture.tick &lt; 60) tickFixture(fixture.state, ++fixture.tick, fixture.events, fixture.payloads);
+    assert.ok(fixture.state.client.presented_findings.includes(&#x27;moss_hollow&#x27;));
+    assert.equal(fixture.state.goal.site_id, &#x27;moss_hollow&#x27;);
+    assert.ok(fixture.events.some(event =&gt; event.type === &#x27;business_goal_achieved&#x27;));
+  }],
+  [&#x27;G05-MODEL-010&#x27;, &#x27;both exploration sites can be completed in reverse order with persistent useful outcomes&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    scanSite(fixture, &#x27;wind_tablet&#x27;, &#x27;wind-first&#x27;);
+    scanSite(fixture, &#x27;moss_hollow&#x27;, &#x27;moss-second&#x27;);
+    assert.deepEqual(new Set(fixture.state.client.presented_findings), new Set([&#x27;wind_tablet&#x27;, &#x27;moss_hollow&#x27;]));
+    assert.equal(fixture.state.goal.site_id, &#x27;wind_tablet&#x27;);
+    assert.ok(fixture.state.guest.discoveries.includes(&#x27;wind_tablet&#x27;));
+    assert.ok(fixture.state.guest.discoveries.includes(&#x27;moss_hollow&#x27;));
+  }],
+  [&#x27;G05-MODEL-011&#x27;, &#x27;scan interruption releases progress without granting a discovery&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    placeAtSite(fixture.state, &#x27;moss_hollow&#x27;);
+    press(fixture, &#x27;Space&#x27;, &#x27;gesture-short-scan&#x27;);
+    run(fixture, 5);
+    assert.ok(fixture.state.guest.scan.progress &gt; 0);
+    release(fixture, &#x27;Space&#x27;, &#x27;gesture-short-scan&#x27;);
+    run(fixture, 1);
+    assert.equal(fixture.state.guest.scan.progress, 0);
+    assert.ok(!fixture.state.guest.discoveries.includes(&#x27;moss_hollow&#x27;));
+  }],
+  [&#x27;G05-MODEL-012&#x27;, &#x27;disconnect clears held input and terminates every unfinished operation independently&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    submitRoverInput(fixture.state, fixture.tick, &#x27;input-pending-disconnect&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-pending-disconnect&#x27;), event =&gt; fixture.events.push(event));
+    const pendingId = &#x27;input-pending-disconnect&#x27;;
+    assert.ok(disconnectRover(fixture.state, ++fixture.tick, &#x27;disconnect-test&#x27;, event =&gt; fixture.events.push(event)));
+    const pending = fixture.state.operations.find(operation =&gt; operation.operation_id === pendingId);
+    assert.equal(pending.status, &#x27;terminated&#x27;);
+    assert.equal(pending.terminal_reason, &#x27;session_disconnected&#x27;);
+    assert.equal(fixture.state.guest.held_controls.KeyW, false);
+    assert.equal(fixture.state.queues.input.length, 0);
+    assert.equal(fixture.state.queues.display.length, 0);
+    assert.ok(fixture.events.some(event =&gt; event.type === &#x27;operation_terminated&#x27; &amp;&amp; event.operation_id === pendingId));
+  }],
+  [&#x27;G05-MODEL-013&#x27;, &#x27;restore clears transient input and bitmap residency, then generates a new Frame and accepts new input&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-before-save&#x27;);
+    run(fixture, 3);
+    const saved = JSON.parse(JSON.stringify(fixture.state));
+    const oldFrame = saved.client.frame_id;
+    const restored = restoreRoverState(saved);
+    const events = [];
+    const payloads = new Map();
+    assert.ok(Object.values(restored.guest.held_controls).every(value =&gt; value === false));
+    assert.equal(restored.queues.input.length, 0);
+    assert.equal(restored.queues.display.length, 0);
+    assert.equal(restored.client.bitmap_resident, false);
+    assert.equal(restored.recovery.restored, true);
+    assert.equal(presentRoverFrame(restored, fixture.tick, oldFrame), false);
+    let tick = fixture.tick;
+    while (restored.client.display_state !== &#x27;delivered&#x27; &amp;&amp; tick &lt; fixture.tick + 10) tickFixture(restored, ++tick, events, payloads, false);
+    assert.notEqual(restored.client.frame_id, oldFrame);
+    assert.ok(presentRoverFrame(restored, tick, restored.client.frame_id, event =&gt; events.push(event)));
+    assert.ok(submitRoverInput(restored, tick, &#x27;input-after-restore&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-after-restore&#x27;), event =&gt; events.push(event)));
+    assert.ok(!JSON.stringify(saved).includes(&#x27;&quot;bitmap&quot;:&#x27;));
+  }],
+  [&#x27;G05-MODEL-014&#x27;, &#x27;bounded history preserves the causal ancestry of every retained operation&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-history-w&#x27;);
+    press(fixture, &#x27;KeyA&#x27;, &#x27;gesture-history-a&#x27;);
+    run(fixture, 600);
+    assert.ok(fixture.state.events.length &lt;= ROVER_LIMITS.events);
+    assert.ok(fixture.state.operations.length &lt;= ROVER_LIMITS.operations);
+    const byId = new Map(fixture.state.events.map(event =&gt; [event.event_id, event]));
+    const visited = new Set();
+    function assertAncestry(id) {
+      if (!id || visited.has(id)) return;
+      visited.add(id);
+      const event = byId.get(id);
+      assert.ok(event, `missing causal event ${id}`);
+      for (const parent of event.causal_event_ids) assertAncestry(parent);
+    }
+    for (const operation of fixture.state.operations) assertAncestry(operation.last_event_id);
+  }],
+  [&#x27;G05-MODEL-015&#x27;, &#x27;malformed identities, unsupported keys and invalid phases are rejected&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    const count = fixture.state.operations.length;
+    assert.equal(submitRoverInput(fixture.state, fixture.tick, &#x27;&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-invalid&#x27;)), false);
+    assert.equal(submitRoverInput(fixture.state, fixture.tick, &#x27;input-invalid-code&#x27;, keyAction(&#x27;KeyX&#x27;, &#x27;down&#x27;, &#x27;gesture-invalid&#x27;)), false);
+    assert.equal(submitRoverInput(fixture.state, fixture.tick, &#x27;input-invalid-phase&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;hold&#x27;, &#x27;gesture-invalid&#x27;)), false);
+    assert.equal(fixture.state.operations.length, count);
+  }]
+];
+
+function keyAction(code, phase, gestureId) {
+  return {code, phase, gesture_id: gestureId, reason: &#x27;model_test&#x27;};
+}
+
+function producer(payloads) {
+  return ({frame}) =&gt; {
+    payloads.set(frame.frame_id, {synthetic_test_payload: true, frame_id: frame.frame_id});
+    return {renderer: &#x27;metadata_only_test&#x27;, payload_registered: true};
+  };
+}
+
+function tickFixture(state, tick, events, payloads, autoPresent = true) {
+  advanceRover(state, tick, event =&gt; events.push(event), producer(payloads));
+  if (!autoPresent) return;
+  const delivered = events.filter(event =&gt; event.tick === tick &amp;&amp; event.type === &#x27;display_frame_delivered&#x27; &amp;&amp; !event.presentation_acknowledged);
+  for (const event of delivered) {
+    if (state.client.frame_id !== event.frame_id || state.client.presented_frame_id === event.frame_id) continue;
+    if (presentRoverFrame(state, tick, event.frame_id, presented =&gt; events.push(presented))) event.presentation_acknowledged = true;
+  }
+}
+
+function readyFixture() {
+  const state = createRoverState();
+  const events = [];
+  const payloads = new Map();
+  let tick = 0;
+  assert.ok(connectRover(state, tick, &#x27;connect-fixture&#x27;, &#x27;session-fixture&#x27;, event =&gt; events.push(event)));
+  while (!state.client.presented_frame_id &amp;&amp; tick &lt; 20) tickFixture(state, ++tick, events, payloads);
+  assert.equal(state.session.state, &#x27;ready&#x27;);
+  assert.ok(state.client.presented_frame_id);
+  return {state, events, payloads, tick};
+}
+
+function run(fixture, count) {
+  for (let index = 0; index &lt; count; index += 1) tickFixture(fixture.state, ++fixture.tick, fixture.events, fixture.payloads);
+}
+
+function press(fixture, code, gesture) {
+  assert.ok(submitRoverInput(fixture.state, fixture.tick, `input-${gesture}-down`, keyAction(code, &#x27;down&#x27;, gesture), event =&gt; fixture.events.push(event)));
+  run(fixture, 2);
+}
+
+function release(fixture, code, gesture) {
+  assert.ok(submitRoverInput(fixture.state, fixture.tick, `input-${gesture}-up`, keyAction(code, &#x27;up&#x27;, gesture), event =&gt; fixture.events.push(event)));
+  run(fixture, 2);
+}
+
+function placeAtSite(state, siteId) {
+  const site = ROVER_SITES.find(item =&gt; item.id === siteId);
+  assert.ok(site);
+  state.guest.rover.x = site.x;
+  state.guest.rover.y = site.y;
+  state.guest.rover.speed = 0;
+}
+
+function scanSite(fixture, siteId, stem) {
+  placeAtSite(fixture.state, siteId);
+  press(fixture, &#x27;Space&#x27;, `gesture-${stem}`);
+  for (let count = 0; count &lt; 45 &amp;&amp; !fixture.state.client.presented_findings.includes(siteId); count += 1) run(fixture, 1);
+  assert.ok(fixture.state.client.presented_findings.includes(siteId), `${siteId} was not presented`);
+  release(fixture, &#x27;Space&#x27;, `gesture-${stem}`);
+}
+
+for (const [id, name, test] of checks) {
+  try {
+    test();
+    report.checks.push({id, name, passed: true});
+  } catch (error) {
+    report.checks.push({id, name, passed: false, error: String(error.stack || error)});
+  }
+}
+report.summary = {
+  total: report.checks.length,
+  passed: report.checks.filter(check =&gt; check.passed).length,
+  failed: report.checks.filter(check =&gt; !check.passed).length
+};
+report.result = report.summary.failed === 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+Object.assign(report, bindEvidence([
+  &#x27;game/rover_model.js&#x27;,
+  &#x27;tools/test_rover_model.mjs&#x27;
+]));
+report.generated_at = new Date().toISOString();
+writeFileSync(resolve(output, &#x27;rover_model.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+console.log(JSON.stringify({result: report.result, summary: report.summary, failures: report.checks.filter(check =&gt; !check.passed), report: &#x27;reports/g0.5/rover_model.json&#x27;}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

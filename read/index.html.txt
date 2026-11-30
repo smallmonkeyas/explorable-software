@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="data:,">
-  <meta name="description" content="通过远程观测业务探索真实 CTP 软件实现">
-  <title>CTP World · G0.4 远程观测研究室</title>
+  <meta name="description" content="在个人工作室驾驶云电脑中的远程探索车，并按需追踪真实软件实现">
+  <title>CTP World · G0.5a 雾溪谷远程勘察</title>
   <link rel="stylesheet" href="/game/styles.css">
 </head>
 <body>

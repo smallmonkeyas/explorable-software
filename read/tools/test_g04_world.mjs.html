@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>tools/test_g04_world.mjs · CTP World</title>
 <style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
-</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
 <main><h1>tools/test_g04_world.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>import assert from &#x27;node:assert/strict&#x27;;
 import {createHash} from &#x27;node:crypto&#x27;;
@@ -16,12 +16,14 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
 const output = resolve(root, &#x27;reports/g0.4&#x27;);
 mkdirSync(resolve(output, &#x27;videos&#x27;), {recursive: true});
 const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+const gameUrl = new URL(process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;);
+gameUrl.searchParams.set(&#x27;experience&#x27;, &#x27;g04&#x27;);
 const report = {
   schema_version: &#x27;ctp_world.g04-world-acceptance.v1&#x27;,
   generated_at: new Date().toISOString(),
   result: &#x27;failed&#x27;,
   execution_class: &#x27;simulation_model&#x27;,
-  url: process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;,
+  url: gameUrl.href,
   checks: [],
   operations: [],
   console_errors: [],

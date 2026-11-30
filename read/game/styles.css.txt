@@ -343,3 +343,99 @@ body[data-mode="business"] .technical-only { display: none !important; }
   .session-strip { grid-template-columns: repeat(2, 1fr); }
   .control-label { align-items: flex-start; flex-direction: column; }
 }
+
+/* G0.5a: the remote application is a real image surface, not a CSS echo of
+   Guest state. The surrounding studio and old G0.4 terminal remain intact. */
+.rover-panel {
+  pointer-events: auto; position: absolute; z-index: 9; left: 50%; top: 86px;
+  transform: translateX(-50%); width: min(1040px, calc(100vw - 48px));
+  max-height: calc(100vh - 150px); overflow: auto; padding: 17px;
+  border: 1px solid #456d6a; border-top: 2px solid #87d8ae; border-radius: 9px;
+  background: linear-gradient(145deg, rgba(9,29,34,.98), rgba(8,20,28,.98));
+  color: #dcece5; box-shadow: 0 22px 80px rgba(0,0,0,.58); scrollbar-width: thin;
+}
+.rover-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+.rover-heading h2 { margin: 4px 0 3px; color: #e8f5e8; font-size: 23px; letter-spacing: 1px; }
+.rover-heading p { margin: 0; color: #9fbab0; font-size: 11px; }
+.rover-layout { display: grid; grid-template-columns: minmax(0, 1fr) 252px; gap: 15px; }
+.rover-screen-column { min-width: 0; }
+.rover-screen-shell { position: relative; overflow: hidden; border: 1px solid #416e68; border-radius: 7px; background: #030b0e; box-shadow: inset 0 0 35px rgba(0,0,0,.45); }
+#rover-display { width: 100%; height: auto; aspect-ratio: 16/9; background: #050d11; outline: none; }
+#rover-display.driving { box-shadow: inset 0 0 0 2px #9be2b5; }
+.rover-screen-status { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; color: #d1e9df; background: linear-gradient(rgba(3,15,19,.85), transparent); font-size: 10px; pointer-events: none; }
+.rover-screen-status code { max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #a3c8bb; font-size: 9px; }
+.rover-no-signal { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22px; background: radial-gradient(circle at 50% 35%, #14343a, #050e13 68%); text-align: center; }
+.rover-no-signal > span { color: #789d98; font: 9px Consolas, monospace; letter-spacing: 2px; }
+.rover-no-signal > b { margin-top: 10px; color: #e0eee4; font-size: 20px; font-weight: 550; }
+.rover-no-signal > p { margin: 7px 0 15px; color: #93aaa5; font-size: 11px; }
+#rover-connect { padding: 11px 22px; font-size: 14px; }
+.rover-connecting { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(4,15,20,.88); color: #c5ded5; }
+.rover-connecting i { width: 12px; height: 12px; border: 2px solid #6b9d90; border-top-color: #d8f5df; border-radius: 50%; animation: rover-spin .8s linear infinite; }
+@keyframes rover-spin { to { transform: rotate(360deg); } }
+.rover-drive-prompt { position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); padding: 7px 12px; border: 1px solid rgba(174,226,191,.38); border-radius: 5px; background: rgba(5,24,26,.88); color: #e0f1df; font-size: 11px; white-space: nowrap; pointer-events: none; animation: rover-prompt-away 7s forwards; }
+@keyframes rover-prompt-away { 0%,65% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.rover-controls { display: grid; grid-template-columns: repeat(4, 1fr) 1.8fr; gap: 6px; margin-top: 8px; }
+.rover-controls button { min-height: 43px; padding: 5px 8px; color: #d9e9df; background: #142e33; touch-action: none; user-select: none; }
+.rover-controls button small { color: #8ba9a0; font-size: 9px; }
+.rover-controls .scan-button { border-color: #8e7c4d; color: #f0dfad; background: #2d3026; }
+.rover-panel[data-driving="true"] .rover-controls button { border-color: #558c76; }
+.rover-action-row { display: flex; gap: 7px; margin-top: 8px; }
+.rover-action-row button { font-size: 10px; }
+.rover-status { min-height: 18px; margin: 7px 0 0; color: #9bb8ad; font-size: 10px; line-height: 1.55; }
+.rover-status[data-accepted="false"] { color: #efaaa1; }
+.rover-field-notes { padding: 13px; border: 1px solid #374f4d; border-radius: 6px; background: rgba(23,42,41,.7); }
+.field-note-heading h3 { margin: 4px 0; color: #ece6c9; font-size: 16px; }
+.field-note-heading p { margin: 0 0 11px; color: #92a99e; font-size: 10px; }
+.field-site, .field-discovery { margin: 8px 0; padding: 10px; border: 1px solid #425a50; border-radius: 5px; background: rgba(9,28,29,.65); }
+.field-site > div { display: flex; align-items: center; gap: 7px; }
+.site-marker { width: 8px; height: 8px; border-radius: 50%; background: #d6b46c; box-shadow: 0 0 10px rgba(217,185,111,.45); }
+.field-site[data-site="moss_hollow"] .site-marker { background: #7bd6a0; }
+.field-site b, .field-discovery b { color: #e5e7ce; font-size: 12px; }
+.field-site p, .field-discovery p { margin: 5px 0; color: #a0b3a6; font-size: 10px; line-height: 1.5; }
+.field-site small { display: block; color: #758f83; font-size: 9px; }
+.field-site strong, .field-discovery strong { display: block; margin-top: 7px; color: #baac82; font-size: 9px; font-weight: 500; }
+.field-site[data-found="true"], .field-discovery[data-found="true"] { border-color: #5a9d78; background: rgba(31,75,55,.28); }
+.field-site[data-found="true"] strong, .field-discovery[data-found="true"] strong { color: #9ce2b4; }
+.field-delivered { display: flex; justify-content: space-between; gap: 7px; padding: 9px 2px; color: #8ca69a; font-size: 9px; }
+.field-delivered b { color: #d1e6d6; font-weight: 500; }
+.journal-button { width: 100%; padding: 7px; color: #c8d9ca; font-size: 10px; }
+.rover-trace { margin-top: 12px; border-top: 1px solid #36524f; border-bottom: 1px solid #36524f; }
+.rover-trace > summary { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; color: #bad4ca; cursor: pointer; font-size: 11px; }
+.rover-trace > summary small { color: #75968d; font-size: 9px; }
+.rover-trace-actions { display: flex; gap: 7px; }
+.rover-trace-actions button { font-size: 10px; }
+.trace-boundary { color: #8da69e; font-size: 10px; line-height: 1.55; }
+.rover-operation-tabs { display: flex; gap: 5px; overflow-x: auto; }
+.rover-operation-tabs button { flex: none; padding: 5px 7px; color: #9cb7ad; font: 9px Consolas, monospace; }
+.rover-operation-tabs button[data-active="true"] { border-color: #71c399; color: #d4f2df; background: #173d32; }
+.rover-operation-tabs > span { color: #77988d; font-size: 10px; }
+.rover-timeline { max-height: 235px; overflow: auto; margin-top: 7px; }
+.rover-timeline > code { display: block; padding: 6px; color: #8fb1a5; background: #091f24; font-size: 9px; overflow-wrap: anywhere; }
+.rover-timeline > article { display: grid; grid-template-columns: 12px 1fr; gap: 7px; padding: 7px 2px; border-bottom: 1px solid rgba(107,145,132,.16); }
+.rover-timeline > article > i { width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; background: #70c69d; }
+.rover-timeline b { color: #cce2d8; font-size: 10px; }
+.rover-timeline p { margin: 3px 0; color: #93ada3; font-size: 10px; }
+.rover-timeline small { color: #718f86; font: 8px Consolas, monospace; overflow-wrap: anywhere; }
+.rover-footer { display: flex; justify-content: space-between; gap: 15px; padding-top: 9px; color: #6f9188; font: 8px Consolas, "Microsoft YaHei", monospace; }
+.rover-footer span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 900px) {
+  .rover-panel { top: 76px; width: calc(100vw - 24px); max-height: calc(100vh - 132px); padding: 12px; }
+  .rover-layout { grid-template-columns: minmax(0, 1fr) 215px; gap: 9px; }
+  .rover-field-notes { padding: 9px; }
+  .rover-heading h2 { font-size: 20px; }
+}
+@media (max-width: 680px) {
+  .rover-layout { grid-template-columns: 1fr; }
+  .rover-field-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .field-note-heading, .field-delivered, .journal-button { grid-column: 1 / -1; }
+  .field-site, .field-discovery { margin: 0; }
+  .rover-controls { grid-template-columns: repeat(4, 1fr); }
+  .rover-controls .scan-button { grid-column: 1 / -1; }
+  .rover-drive-prompt { max-width: 90%; white-space: normal; text-align: center; }
+}
+@media (max-height: 720px) and (min-width: 681px) {
+  .rover-panel { top: 72px; max-height: calc(100vh - 128px); }
+  .rover-heading { margin-bottom: 8px; }
+  .rover-heading p { display: none; }
+  .rover-controls button { min-height: 36px; }
+}

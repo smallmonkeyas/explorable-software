@@ -1,10 +1,10 @@
 {
   "schema_version": "ctp_world.public-completeness-audit.v1",
-  "release_id": "g04-20261130T121815388Z-3daa35e245",
-  "published_at": "2026-11-30T12:18:15.388Z",
-  "git_commit": "3daa35e245d5be69c30ae8bee624b1daef9d00bf",
-  "git_worktree_dirty": true,
-  "included_count": 32,
+  "release_id": "g05a-20261130T182024091Z-cf6eaf2f56",
+  "published_at": "2026-11-30T18:20:24.091Z",
+  "git_commit": "cf6eaf2f56fb7d27e036309d5c98c30150fb72fb",
+  "git_worktree_dirty": false,
+  "included_count": 47,
   "included_paths": [
     "CHANGELOG.md",
     "README.md",
@@ -14,11 +14,15 @@
     "backend/server.py",
     "backend/source_service.py",
     "docs/G04_PRODUCT_CORRECTION.md",
+    "docs/G05_VERTICAL_SLICE_DESIGN.md",
     "docs/GENESIS_GAME_DESIGN.md",
     "docs/PRODUCT_CHARTER.md",
     "game/business_model.js",
     "game/business_ui.js",
     "game/main.js",
+    "game/rover_frame_renderer.js",
+    "game/rover_model.js",
+    "game/rover_ui.js",
     "game/source_ui.js",
     "game/styles.css",
     "game/ui.js",
@@ -26,20 +30,31 @@
     "index.html",
     "knowledge/PUBLIC_COVERAGE_REGISTRY.json",
     "package.json",
-    "reports/g0.4/PUBLIC_DELIVERY_REPORT.md",
     "reports/g0.4/business_acceptance.json",
-    "reports/g0.4/public-business-45-delivered.png",
-    "reports/g0.4/public-business-entry.png",
-    "reports/g0.4/public-business-loop.json",
-    "reports/g0.4/public-business-loop.webm",
     "reports/g0.4/world_acceptance.json",
+    "reports/g0.5/PUBLIC_DELIVERY_REPORT.md",
+    "reports/g0.5/public-expedition-entry.png",
+    "reports/g0.5/public-expedition-finding.png",
+    "reports/g0.5/public-expedition.json",
+    "reports/g0.5/public-expedition.webm",
+    "reports/g0.5/public-static-source.png",
+    "reports/g0.5/rover_model.json",
+    "reports/g0.5/spike/spike_acceptance.json",
+    "reports/g0.5/world_acceptance.json",
+    "spikes/g05-remote-frame/index.html",
+    "spikes/g05-remote-frame/spike.js",
+    "spikes/g05-remote-frame/worker.js",
+    "tests/test_public_review.py",
     "tests/test_source_service.py",
     "tools/capture_public_review.mjs",
     "tools/test_business_model.mjs",
     "tools/test_g04_world.mjs",
+    "tools/test_g05_spike.mjs",
+    "tools/test_g05_world.mjs",
+    "tools/test_rover_model.mjs",
     "vite.config.js"
   ],
-  "excluded_count": 244,
+  "excluded_count": 270,
   "excluded": [
     {
       "path": ".gitignore",
@@ -62,8 +77,16 @@
       "reason": "未登记公开用途"
     },
     {
+      "path": "docs/CTP_PROTOCOL_REVIEW_RUNBOOK.md",
+      "reason": "未登记公开用途"
+    },
+    {
       "path": "docs/GENESIS_FEASIBILITY_REPORT.md",
       "reason": "未登记公开用途"
+    },
+    {
+      "path": "docs/PUBLIC_DEPLOYMENT.md",
+      "reason": "本地操作手册，评审不需要"
     },
     {
       "path": "experiments/evolution/CMakeLists.txt",
@@ -202,6 +225,10 @@
       "reason": "内部工程知识或个人认知账本，不公开"
     },
     {
+      "path": "knowledge/source_catalog.json",
+      "reason": "内部源码登记，按公开边界不发布"
+    },
+    {
       "path": "observations/protocol_world.json",
       "reason": "历史回放数据，仅本地启动验证与回放使用"
     },
@@ -210,736 +237,816 @@
       "reason": "工程配置或治理规则，评审不需要"
     },
     {
+      "path": "publish.ps1",
+      "reason": "未登记公开用途"
+    },
+    {
       "path": "reports/g0.2/DELIVERY_REPORT.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/ctp_component_rules.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/delivery_checks.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/evidence_manifest.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/exception-paths-no-charge.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/bridge_build.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/segment_1.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/isolated_65534/3079447c-a5cf-4b72-b04f-c8884b49da97/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/1703f4f6-1a92-43c6-b4ae-bbd42bc42f23/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/1703f4f6-1a92-43c6-b4ae-bbd42bc42f23/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/1703f4f6-1a92-43c6-b4ae-bbd42bc42f23/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/1703f4f6-1a92-43c6-b4ae-bbd42bc42f23/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/1703f4f6-1a92-43c6-b4ae-bbd42bc42f23/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/1703f4f6-1a92-43c6-b4ae-bbd42bc42f23/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/1703f4f6-1a92-43c6-b4ae-bbd42bc42f23/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/1703f4f6-1a92-43c6-b4ae-bbd42bc42f23/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/segment_1.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/787dd4fd-71ab-4ea8-984d-db95cb2f2a8f/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/93b41e07-a6b4-4fbc-b53d-d7f02d4f1dac/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/93b41e07-a6b4-4fbc-b53d-d7f02d4f1dac/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/93b41e07-a6b4-4fbc-b53d-d7f02d4f1dac/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/93b41e07-a6b4-4fbc-b53d-d7f02d4f1dac/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/93b41e07-a6b4-4fbc-b53d-d7f02d4f1dac/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/93b41e07-a6b4-4fbc-b53d-d7f02d4f1dac/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/93b41e07-a6b4-4fbc-b53d-d7f02d4f1dac/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/5790b2c965f1/reference/93b41e07-a6b4-4fbc-b53d-d7f02d4f1dac/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/bridge_build.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/segment_1.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/segment_1.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/ac11961b-aab7-430f-9320-593ce2da70dc/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/bf2ceace-3df2-4b2d-98cc-70e601416145/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/bf2ceace-3df2-4b2d-98cc-70e601416145/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/bf2ceace-3df2-4b2d-98cc-70e601416145/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/bf2ceace-3df2-4b2d-98cc-70e601416145/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/bf2ceace-3df2-4b2d-98cc-70e601416145/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/bf2ceace-3df2-4b2d-98cc-70e601416145/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/bf2ceace-3df2-4b2d-98cc-70e601416145/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a33184f5a24b/reference/bf2ceace-3df2-4b2d-98cc-70e601416145/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/bridge_build.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/segment_1.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/isolated_65534/116124cd-0a72-413d-b19a-386bfc17b3a8/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/66c86f7f-3b92-4b74-9990-477acbb8875d/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/66c86f7f-3b92-4b74-9990-477acbb8875d/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/66c86f7f-3b92-4b74-9990-477acbb8875d/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/66c86f7f-3b92-4b74-9990-477acbb8875d/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/66c86f7f-3b92-4b74-9990-477acbb8875d/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/66c86f7f-3b92-4b74-9990-477acbb8875d/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/66c86f7f-3b92-4b74-9990-477acbb8875d/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/66c86f7f-3b92-4b74-9990-477acbb8875d/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/segment_1.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/6f6b0b33-5a7b-4386-86c4-85532a6aadd8/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/ec5b0aa4-dc15-4354-a183-56cfcd176d82/input.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/ec5b0aa4-dc15-4354-a183-56cfcd176d82/record.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/ec5b0aa4-dc15-4354-a183-56cfcd176d82/request.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/ec5b0aa4-dc15-4354-a183-56cfcd176d82/response.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/ec5b0aa4-dc15-4354-a183-56cfcd176d82/result.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/ec5b0aa4-dc15-4354-a183-56cfcd176d82/segment_0.bin",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/ec5b0aa4-dc15-4354-a183-56cfcd176d82/stderr.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/executions/a5b0593c0772/reference/ec5b0aa4-dc15-4354-a183-56cfcd176d82/stdout.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/failed-world-acceptance.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/first-real-execution.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/20261129T025159Z-precheck-handshake-regression/failed-world-acceptance.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/20261129T025159Z-precheck-handshake-regression/world_acceptance.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/20261129T030346Z-zero-energy-seed-regression/failed-world-acceptance.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/20261129T030346Z-zero-energy-seed-regression/world_acceptance.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/delivery_checks.cleanup-confirmation-required.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/delivery_checks.npm-ci-safe-delete-failed.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/delivery_checks.pycache-permission-failed.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/failed-world-acceptance.first-run.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/failed-world-acceptance.follow-toggle-test.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/first-real-execution.pre-spatial-fix.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/restored-world-overhead.pre-spatial-fix.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/world_acceptance.first-run-failed.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/world_acceptance.follow-toggle-test-failed.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/history/world_acceptance.pre-spatial-fix-passed.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/post-restore-live-execution.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/restored-world-overhead.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/reviews/opencode-round2.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/reviews/opencode.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/reviews/zhanlu-round2.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/reviews/zhanlu.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2/world_acceptance.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.2_baseline_diff.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/ASSET_LICENSES.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/DELIVERY_REPORT.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/PLAYTEST_RECORD.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/baseline-1600x900-dpr2.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/baseline-1920x1080-dpr1.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/baseline-device-after-e.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/baseline-device-before-e.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/diagnostics/2026-11-29T09-13-14.281Z/baseline-1600x900-dpr2.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/diagnostics/2026-11-29T09-13-14.281Z/baseline-1920x1080-dpr1.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/diagnostics/2026-11-29T09-13-14.281Z/baseline-device-after-e.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/diagnostics/2026-11-29T09-13-14.281Z/baseline-device-before-e.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/diagnostics/2026-11-29T09-13-14.281Z/experience_baseline.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/experience_baseline.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/failed-g03-world.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/g03-complete-operation.webm",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/python-tests.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/real-cargo-exploded.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/real-cargo-output-overhead.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/reviews/opencode-technical-r2.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/reviews/opencode-technical.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/reviews/zhanlu-experience-r2.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/reviews/zhanlu-experience.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/technical-regression/exception-paths-no-charge.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/technical-regression/failed-world-acceptance.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/technical-regression/first-real-execution.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/technical-regression/post-restore-live-execution.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/technical-regression/restored-world-overhead.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/technical-regression/technical_regression.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/transport-backpressure.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/g0.3/world_acceptance.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/DELIVERY_REPORT.md",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/PUBLIC_DELIVERY_REPORT.md",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/business-45-delivered.png",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/business-compact.png",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/business-entry.png",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/g04-first-business-loop.webm",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/public-business-45-delivered.png",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/public-business-entry.png",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/public-business-loop.json",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/public-business-loop.webm",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.4/source-navigator.png",
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    },
+    {
+      "path": "reports/g0.5/DELIVERY_REPORT.md",
+      "reason": "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
+    },
+    {
+      "path": "reports/g0.5/g05a-compact.png",
+      "reason": "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
+    },
+    {
+      "path": "reports/g0.5/g05a-entry.png",
+      "reason": "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
+    },
+    {
+      "path": "reports/g0.5/g05a-first-expedition.webm",
+      "reason": "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
+    },
+    {
+      "path": "reports/g0.5/g05a-first-frame.png",
+      "reason": "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
+    },
+    {
+      "path": "reports/g0.5/g05a-moss-delivered.png",
+      "reason": "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
+    },
+    {
+      "path": "reports/g0.5/g05a-route-complete.png",
+      "reason": "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
+    },
+    {
+      "path": "reports/g0.5/spike/remote-frame-spike.png",
+      "reason": "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
     },
     {
       "path": "reports/genesis_opencode_final_review.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/genesis_report_sidecar_review.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/genesis_zhanlu_final_review.txt",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/governance/protocol_sources_check.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/spikes/ENGINE_SELECTION.md",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/spikes/babylon.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/spikes/engine_spike_results.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/spikes/history/engine_spike_results.test-runner-failure.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/spikes/latest_run_console.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/spikes/three.png",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "reports/validation_report.json",
-      "reason": "历史阶段证据，超出当前 G0.4 评审范围"
+      "reason": "历史阶段证据，超出当前 G0.5a 公开评审范围"
     },
     {
       "path": "requirements.txt",
@@ -966,6 +1073,10 @@
       "reason": "未登记公开用途"
     },
     {
+      "path": "tools/build_public_review.py",
+      "reason": "公开发布流水线脚本，评审不需要"
+    },
+    {
       "path": "tools/collect_baseline.py",
       "reason": "未登记公开用途"
     },
@@ -980,6 +1091,10 @@
     {
       "path": "tools/diagnose_g03_experience.mjs",
       "reason": "未登记公开用途"
+    },
+    {
+      "path": "tools/publish_public_pages.py",
+      "reason": "公开发布流水线脚本，评审不需要"
     },
     {
       "path": "tools/run_engine_spikes.mjs",
@@ -1016,6 +1131,10 @@
     {
       "path": "tools/verify_protocol_results.py",
       "reason": "未登记公开用途"
+    },
+    {
+      "path": "tools/verify_public_pages.py",
+      "reason": "公开发布流水线脚本，评审不需要"
     }
   ],
   "redacted_internal_count": 0,

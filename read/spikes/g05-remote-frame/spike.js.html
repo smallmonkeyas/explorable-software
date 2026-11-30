@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spikes/g05-remote-frame/spike.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>spikes/g05-remote-frame/spike.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>const canvas = document.querySelector(&#x27;#client&#x27;);
+const context = canvas.getContext(&#x27;2d&#x27;);
+const worker = new Worker(&#x27;./worker.js&#x27;, {type: &#x27;module&#x27;});
+let clientFrame = null;
+let view = &#x27;studio&#x27;;
+let delivered = 0;
+const accepted = [];
+worker.onmessage = event =&gt; {
+  const message = event.data;
+  if (message.type === &#x27;frame&#x27;) {
+    clientFrame?.bitmap?.close();
+    clientFrame = message.frame;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(message.frame.bitmap, 0, 0, canvas.width, canvas.height);
+    message.frame.bitmap.close();
+    clientFrame = {...message.frame, bitmap: null};
+    delivered += 1;
+    document.querySelector(&#x27;#signal&#x27;).textContent = `已交付 ${delivered} 帧 · 当前视图 ${view}`;
+    document.querySelector(&#x27;#identity&#x27;).textContent = `${message.frame.frame_id} / guest revision ${message.frame.revision}`;
+  }
+  if (message.type === &#x27;snapshot&#x27;) window.__spikeState = message.state;
+};
+document.querySelector(&#x27;#view&#x27;).onclick = () =&gt; {
+  view = view === &#x27;studio&#x27; ? &#x27;software&#x27; : &#x27;studio&#x27;;
+  worker.postMessage({type: &#x27;view&#x27;, value: view});
+};
+addEventListener(&#x27;keydown&#x27;, event =&gt; {
+  if (event.code !== &#x27;KeyW&#x27;) return;
+  event.preventDefault();
+  worker.postMessage({type: &#x27;key&#x27;, code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;, repeat: event.repeat});
+});
+addEventListener(&#x27;keyup&#x27;, event =&gt; {
+  if (event.code !== &#x27;KeyW&#x27;) return;
+  event.preventDefault();
+  worker.postMessage({type: &#x27;key&#x27;, code: &#x27;KeyW&#x27;, phase: &#x27;up&#x27;, repeat: false});
+});
+addEventListener(&#x27;blur&#x27;, () =&gt; worker.postMessage({type: &#x27;key&#x27;, code: &#x27;KeyW&#x27;, phase: &#x27;up&#x27;, repeat: false, reason: &#x27;blur&#x27;}));
+worker.postMessage({type: &#x27;init&#x27;, slow: new URLSearchParams(location.search).has(&#x27;slow&#x27;)});
+window.__spike = {
+  getClientFrame: () =&gt; clientFrame ? {...clientFrame} : null,
+  getDeliveredCount: () =&gt; delivered,
+  getView: () =&gt; view,
+  getPixelSignature: () =&gt; {
+    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let hash = 2166136261;
+    for (let index = 0; index &lt; data.length; index += 97) hash = Math.imul(hash ^ data[index], 16777619);
+    return (hash &gt;&gt;&gt; 0).toString(16);
+  }
+};
+</pre></main></body></html>

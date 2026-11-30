@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5/world_acceptance.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5/world_acceptance.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05a-world-acceptance.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-11-30T17:49:35.278Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;url&quot;: &quot;http://127.0.0.1:8765&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;G05-WORLD-001&quot;,
+      &quot;name&quot;: &quot;default entry is the Rover field station rather than the historical angle demo&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-002&quot;,
+      &quot;name&quot;: &quot;first view has an honest no-signal Client and no prefabricated remote image&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-003&quot;,
+      &quot;name&quot;: &quot;old protocol world and economy stay outside the default exploration experience&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-004&quot;,
+      &quot;name&quot;: &quot;personal studio and empty delivered-only sample rack are projected&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-005&quot;,
+      &quot;name&quot;: &quot;Guest creates and Client actually presents an identified 640x360 ImageBitmap frame&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;frame_id&quot;: &quot;rover-session-9c1b91a2-d4ef-4e43-9931-d1c83108f421:frame:1&quot;,
+        &quot;sequence&quot;: 1,
+        &quot;revision&quot;: 0,
+        &quot;created_tick&quot;: 61,
+        &quot;operation_id&quot;: &quot;rover-connect-11fb81b6-cb7c-414b-b3b3-a766439ca2c8&quot;,
+        &quot;width&quot;: 640,
+        &quot;height&quot;: 360,
+        &quot;format&quot;: &quot;ImageBitmap&quot;,
+        &quot;pixel_format&quot;: &quot;RGBA8&quot;,
+        &quot;encoding&quot;: &quot;uncompressed_model_image&quot;,
+        &quot;production_ctp_video&quot;: false,
+        &quot;h264&quot;: false,
+        &quot;reason&quot;: &quot;initial_guest_frame&quot;,
+        &quot;remaining_ticks&quot;: 0,
+        &quot;metadata&quot;: {
+          &quot;nearby_site_id&quot;: null,
+          &quot;scan_progress&quot;: 0,
+          &quot;findings&quot;: [],
+          &quot;rover_revision&quot;: 0
+        },
+        &quot;payload_registered&quot;: true,
+        &quot;renderer&quot;: &quot;OffscreenCanvas2D&quot;,
+        &quot;produced_event_id&quot;: &quot;rover-event-9&quot;,
+        &quot;delivered_tick&quot;: 62,
+        &quot;bitmap&quot;: null
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-006&quot;,
+      &quot;name&quot;: &quot;model image is explicitly not H264 or a production CTP video chain&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-007&quot;,
+      &quot;name&quot;: &quot;Client presentation acknowledgement follows actual delivery&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-008&quot;,
+      &quot;name&quot;: &quot;session readiness retains both channel parents&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: [
+        &quot;rover-event-6&quot;,
+        &quot;rover-event-7&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-009&quot;,
+      &quot;name&quot;: &quot;W acceptance while paused changes neither Guest pose nor Client pixels&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-010&quot;,
+      &quot;name&quot;: &quot;Guest consumes W and delivered Client pixels change from real remote movement&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-011&quot;,
+      &quot;name&quot;: &quot;held W produces continuous fixed-tick motion rather than a single animation step&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-012&quot;,
+      &quot;name&quot;: &quot;queued W release stops Guest movement without a stuck key&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-013&quot;,
+      &quot;name&quot;: &quot;browser repeat keydown does not inject a second Guest gesture&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;repeatBefore&quot;: 1,
+        &quot;repeatAfter&quot;: 2
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-014&quot;,
+      &quot;name&quot;: &quot;window blur releases the held Guest input&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-015&quot;,
+      &quot;name&quot;: &quot;queued input Guest and Display continue while the technical world is presented&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;operation&quot;: {
+          &quot;operation_id&quot;: &quot;rover-input-36f24c75-6c55-4594-8306-81389383b6e7&quot;,
+          &quot;kind&quot;: &quot;rover_input&quot;,
+          &quot;action&quot;: {
+            &quot;code&quot;: &quot;KeyW&quot;,
+            &quot;phase&quot;: &quot;down&quot;,
+            &quot;gesture_id&quot;: &quot;gesture-2ea35542-17bf-49e5-8555-b4297be627bc&quot;,
+            &quot;reason&quot;: null,
+            &quot;source&quot;: &quot;studio.cloud_terminal&quot;
+          },
+          &quot;gesture_id&quot;: &quot;gesture-2ea35542-17bf-49e5-8555-b4297be627bc&quot;,
+          &quot;status&quot;: &quot;guest_changed&quot;,
+          &quot;created_tick&quot;: 148,
+          &quot;guest_revision&quot;: 31,
+          &quot;delivered_revision&quot;: null,
+          &quot;delivered_frame_id&quot;: null,
+          &quot;consumed_event_id&quot;: &quot;rover-event-100&quot;,
+          &quot;last_event_id&quot;: &quot;rover-event-101&quot;,
+          &quot;terminal_reason&quot;: null,
+          &quot;frame_ids&quot;: []
+        },
+        &quot;presented_frame_id&quot;: &quot;rover-session-9c1b91a2-d4ef-4e43-9931-d1c83108f421:frame:16&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-016&quot;,
+      &quot;name&quot;: &quot;returning to the studio preserves the same session without reconnection&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-017&quot;,
+      &quot;name&quot;: &quot;source observation opens real pinned source without pausing the world&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-018&quot;,
+      &quot;name&quot;: &quot;closing source preserves the Rover session and default experience&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-019&quot;,
+      &quot;name&quot;: &quot;player can drive to the first site and the persisted discovery Frame is delivered before presentation&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;site_id&quot;: &quot;moss_hollow&quot;,
+        &quot;frame_id&quot;: &quot;rover-session-9c1b91a2-d4ef-4e43-9931-d1c83108f421:frame:39&quot;,
+        &quot;discovered_tick&quot;: 287,
+        &quot;produced_tick&quot;: 287,
+        &quot;delivered_tick&quot;: 288,
+        &quot;presented_tick&quot;: 288,
+        &quot;ordered_before_delivery&quot;: true
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-020&quot;,
+      &quot;name&quot;: &quot;moss result reaches field notes and the physical sample rack&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-021&quot;,
+      &quot;name&quot;: &quot;later operations do not steal the default trace from the achieved first goal&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-022&quot;,
+      &quot;name&quot;: &quot;the second non-forced site is reachable and its discovery follows the same delivered Frame chain&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;site_id&quot;: &quot;wind_tablet&quot;,
+        &quot;frame_id&quot;: &quot;rover-session-9c1b91a2-d4ef-4e43-9931-d1c83108f421:frame:109&quot;,
+        &quot;discovered_tick&quot;: 459,
+        &quot;produced_tick&quot;: 459,
+        &quot;delivered_tick&quot;: 460,
+        &quot;presented_tick&quot;: 461,
+        &quot;ordered_before_delivery&quot;: true
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-023&quot;,
+      &quot;name&quot;: &quot;two delivered findings have the useful world outcome of completing the old route&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-024&quot;,
+      &quot;name&quot;: &quot;paused save reload restores findings but clears held input and old bitmap residency&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-025&quot;,
+      &quot;name&quot;: &quot;saved world contains Frame metadata but no serialized bitmap payload&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-026&quot;,
+      &quot;name&quot;: &quot;Guest generates a fresh post-restore Frame and the sample rack keeps delivered outcomes&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-027&quot;,
+      &quot;name&quot;: &quot;new driving input works after reload and new Frame presentation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-028&quot;,
+      &quot;name&quot;: &quot;disconnect clears all held controls and retains already delivered findings&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-029&quot;,
+      &quot;name&quot;: &quot;a fresh session can reconnect without losing research outcomes&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-030&quot;,
+      &quot;name&quot;: &quot;1024x700 keeps the remote image and controls usable&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;x&quot;: 43,
+        &quot;y&quot;: 156,
+        &quot;width&quot;: 671,
+        &quot;height&quot;: 377.4375
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-031&quot;,
+      &quot;name&quot;: &quot;browser render loop remains active and records bounded frame timing&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;rendered_frames&quot;: 150,
+        &quot;average_frame_ms&quot;: 67.11733333206175,
+        &quot;pixel_ratio&quot;: 1
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-032&quot;,
+      &quot;name&quot;: &quot;browser runtime has no errors&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;G05-WORLD-033&quot;,
+      &quot;name&quot;: &quot;operation video decodes and reaches ended in browser&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;browser_reached_ended&quot;: true,
+        &quot;duration_s&quot;: 56.56,
+        &quot;presented_frames&quot;: 1414,
+        &quot;dropped_frames&quot;: 24,
+        &quot;media_error&quot;: null
+      }
+    }
+  ],
+  &quot;console_errors&quot;: [],
+  &quot;screenshots&quot;: {
+    &quot;g05a-entry&quot;: &quot;reports/g0.5/g05a-entry.png&quot;,
+    &quot;g05a-first-frame&quot;: &quot;reports/g0.5/g05a-first-frame.png&quot;,
+    &quot;g05a-moss-delivered&quot;: &quot;reports/g0.5/g05a-moss-delivered.png&quot;,
+    &quot;g05a-route-complete&quot;: &quot;reports/g0.5/g05a-route-complete.png&quot;,
+    &quot;g05a-compact&quot;: &quot;reports/g0.5/g05a-compact.png&quot;
+  },
+  &quot;operations&quot;: {
+    &quot;first_key_down&quot;: &quot;rover-input-d062c8a9-916a-47a0-99d7-4dbdff872db3&quot;,
+    &quot;first_finding&quot;: &quot;rover-input-f4ca8b4a-6ef4-4f71-b898-5218d7cbc6fd&quot;
+  },
+  &quot;video&quot;: {
+    &quot;path&quot;: &quot;reports/g0.5/g05a-first-expedition.webm&quot;,
+    &quot;bytes&quot;: 13264079,
+    &quot;sha256&quot;: &quot;2043de8b3cf02f308a388ead8e4946b760ecd102d1211cf68d03fca4b9f31993&quot;,
+    &quot;browser_decode_verified&quot;: true,
+    &quot;browser_reached_ended&quot;: true,
+    &quot;duration_s&quot;: 56.56,
+    &quot;presented_frames&quot;: 1414,
+    &quot;dropped_frames&quot;: 24,
+    &quot;media_error&quot;: null
+  },
+  &quot;production_ctp_video_verified&quot;: false,
+  &quot;h264_verified&quot;: false,
+  &quot;test_driver_note&quot;: &quot;Playwright may read Guest diagnostics for navigation assertions; Client rendering consumes only delivered ImageBitmap frames.&quot;,
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_fun&quot;,
+  &quot;final_state&quot;: {
+    &quot;tick&quot;: 661,
+    &quot;session_id&quot;: &quot;rover-session-699e5780-11fb-4eaf-a942-f6eaf6f862e6&quot;,
+    &quot;findings&quot;: [
+      &quot;moss_hollow&quot;,
+      &quot;wind_tablet&quot;
+    ],
+    &quot;frame_id&quot;: &quot;rover-session-699e5780-11fb-4eaf-a942-f6eaf6f862e6:frame:116&quot;,
+    &quot;rendered_frames&quot;: 150,
+    &quot;average_frame_ms&quot;: 67.11733333206175
+  },
+  &quot;check_count&quot;: 33,
+  &quot;passed_checks&quot;: 33,
+  &quot;git_commit&quot;: &quot;ca197cd9642ddc04070cf12169a5e8f6472f0967&quot;,
+  &quot;git_worktree_dirty&quot;: true,
+  &quot;source_snapshot_sha256&quot;: &quot;6bfa28eaa0653193894a91436d269995c861633bbe6ce43c7ca91022eae1a4fc&quot;,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;index.html&quot;,
+      &quot;sha256&quot;: &quot;f6fc5f3395b154d45656c5c8459997914be5e3065213dc5179f7a6cd204eea6a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/business_ui.js&quot;,
+      &quot;sha256&quot;: &quot;dd10da7b28dd047207cec123483a4344669fc7427bd7138f50b740cfc8697bc1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/main.js&quot;,
+      &quot;sha256&quot;: &quot;ccd1ba963543fff43a1fb193489cdd9acc425e305df751d30aad90bc14a20307&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/rover_frame_renderer.js&quot;,
+      &quot;sha256&quot;: &quot;7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/rover_model.js&quot;,
+      &quot;sha256&quot;: &quot;4097a701d8c70d87fa9ba3ce4a7ad3ba4ea8458686da8be9acc6234f1ea85039&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/rover_ui.js&quot;,
+      &quot;sha256&quot;: &quot;b6318724a49b04ed80e84d6ddd0f16d1d997bccfa5b0b5e7481f551c424a91e1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/source_ui.js&quot;,
+      &quot;sha256&quot;: &quot;8d195f60653027e51fe37ed95f70137d4d44c182ab189a7456c8226f9a1b026b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/styles.css&quot;,
+      &quot;sha256&quot;: &quot;10a27aadd0a89de8c4a0e724681811067c802a14149fca57aa3bdfd4f84a7402&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/ui.js&quot;,
+      &quot;sha256&quot;: &quot;6c3143c053ff6b6fbb7c0cbda2e96cddf0c6f88592bf62e917d2c0bf0230003c&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/world_worker.js&quot;,
+      &quot;sha256&quot;: &quot;17487f5cff9afba8351f1a7d1acda42cb0039c9365dd715d4ebc7b5f143057ad&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05_world.mjs&quot;,
+      &quot;sha256&quot;: &quot;fb00250c1cf58393ade68405a7c1407fb24d0dee95091319676809c57ca09ab9&quot;
+    }
+  ]
+}
+</pre></main></body></html>

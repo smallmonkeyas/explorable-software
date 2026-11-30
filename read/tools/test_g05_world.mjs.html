@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05_world.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05_world.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, statSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath, pathToFileURL} from &#x27;node:url&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5&#x27;);
+mkdirSync(resolve(output, &#x27;videos&#x27;), {recursive: true});
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+function bindEvidence(sourcePaths) {
+  const snapshot = createHash(&#x27;sha256&#x27;);
+  const files = sourcePaths.map(path =&gt; {
+    const sha256 = createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;);
+    snapshot.update(`${path}\0${sha256}\n`);
+    return {path, sha256};
+  });
+  return {
+    git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+    git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+    source_snapshot_sha256: snapshot.digest(&#x27;hex&#x27;),
+    source_files: files
+  };
+}
+const report = {
+  schema_version: &#x27;ctp_world.g05a-world-acceptance.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  url: process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;,
+  checks: [],
+  console_errors: [],
+  screenshots: {},
+  operations: {},
+  video: null,
+  production_ctp_video_verified: false,
+  h264_verified: false,
+  test_driver_note: &#x27;Playwright may read Guest diagnostics for navigation assertions; Client rendering consumes only delivered ImageBitmap frames.&#x27;,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_fun&#x27;
+};
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+const context = await browser.newContext({
+  viewport: {width: 1440, height: 900},
+  deviceScaleFactor: 1,
+  recordVideo: {dir: resolve(output, &#x27;videos&#x27;), size: {width: 1440, height: 900}}
+});
+const page = await context.newPage();
+const video = page.video();
+page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
+page.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#x27;) report.console_errors.push(`console: ${message.text()}`);});
+
+function check(id, name, condition, details) {
+  assert.ok(!report.checks.some(item =&gt; item.id === id), `duplicate check id ${id}`);
+  report.checks.push({id, name, passed: Boolean(condition), ...(details === undefined ? {} : {details})});
+  assert.ok(condition, `${id} ${name}: ${JSON.stringify(details)}`);
+}
+async function state() {return page.evaluate(() =&gt; window.__gameTest.getState());}
+async function wait(predicate, argument = null, timeout = 15000) {await page.waitForFunction(predicate, argument, {timeout});}
+async function screenshot(name) {
+  await page.screenshot({path: resolve(output, `${name}.png`)});
+  report.screenshots[name] = `reports/g0.5/${name}.png`;
+}
+async function pixelSignature() {return page.evaluate(() =&gt; window.__gameTest.getRoverPixelSignature());}
+async function releasePhysicalKeys() {
+  for (const key of [&#x27;KeyW&#x27;, &#x27;KeyA&#x27;, &#x27;KeyS&#x27;, &#x27;KeyD&#x27;, &#x27;Space&#x27;]) {
+    try {await page.keyboard.up(key);} catch { /* already released */ }
+  }
+  await wait(() =&gt; Object.values(window.__gameTest.getState().rover.guest.held_controls).every(value =&gt; value === false));
+}
+
+async function verifyVideoPlayback(videoPath) {
+  const verificationContext = await browser.newContext();
+  try {
+    const verificationPage = await verificationContext.newPage();
+    await verificationPage.goto(pathToFileURL(videoPath).href, {waitUntil: &#x27;domcontentloaded&#x27;});
+    await verificationPage.waitForSelector(&#x27;video&#x27;, {timeout: 10000});
+    return await verificationPage.evaluate(() =&gt; new Promise((resolvePlayback, rejectPlayback) =&gt; {
+      const media = document.querySelector(&#x27;video&#x27;);
+      let settled = false;
+      const timer = setTimeout(() =&gt; finish(new Error(&#x27;Video did not reach ended within 60 seconds&#x27;)), 60000);
+      function finish(error) {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        if (error) {rejectPlayback(error); return;}
+        const quality = media.getVideoPlaybackQuality?.();
+        resolvePlayback({
+          browser_reached_ended: media.ended,
+          duration_s: Number.isFinite(media.duration) ? media.duration : media.currentTime,
+          presented_frames: quality?.totalVideoFrames ?? null,
+          dropped_frames: quality?.droppedVideoFrames ?? null,
+          media_error: media.error?.message || null
+        });
+      }
+      media.addEventListener(&#x27;ended&#x27;, () =&gt; finish());
+      media.addEventListener(&#x27;error&#x27;, () =&gt; finish(new Error(media.error?.message || &#x27;Video decode error&#x27;)));
+      media.playbackRate = 4;
+      media.play().catch(error =&gt; finish(error));
+    }));
+  } finally {await verificationContext.close();}
+}
+
+const held = new Set();
+async function driveKey(code, wanted) {
+  if (wanted &amp;&amp; !held.has(code)) {held.add(code); await page.keyboard.down(code);}
+  if (!wanted &amp;&amp; held.has(code)) {held.delete(code); await page.keyboard.up(code);}
+}
+async function stopDriving() {
+  for (const code of [...held]) await driveKey(code, false);
+  await wait(() =&gt; Object.values(window.__gameTest.getState().rover.guest.held_controls).every(value =&gt; value === false));
+}
+async function driveTo(x, y, name) {
+  const deadline = Date.now() + 20000;
+  let distance = Infinity;
+  while (Date.now() &lt; deadline) {
+    const rover = await page.evaluate(() =&gt; window.__gameTest.getState().rover.guest.rover);
+    const dx = x - rover.x; const dy = y - rover.y;
+    distance = Math.hypot(dx, dy);
+    if (distance &lt;= 0.85) break;
+    const desired = Math.atan2(dy, dx);
+    const delta = Math.atan2(Math.sin(desired - rover.heading), Math.cos(desired - rover.heading));
+    await driveKey(&#x27;KeyA&#x27;, delta &lt; -0.09);
+    await driveKey(&#x27;KeyD&#x27;, delta &gt; 0.09);
+    await driveKey(&#x27;KeyW&#x27;, Math.abs(delta) &lt; 1.0);
+    await page.waitForTimeout(80);
+  }
+  await stopDriving();
+  assert.ok(distance &lt;= 0.85, `${name}: failed to reach target, distance=${distance}`);
+  return distance;
+}
+async function scanSite(siteId) {
+  await driveKey(&#x27;Space&#x27;, true);
+  await wait(id =&gt; window.__gameTest.getState().rover.client.presented_findings.includes(id), siteId, 20000);
+  await driveKey(&#x27;Space&#x27;, false);
+  // A Guest-only snapshot can last for exactly one 50ms tick. Assert the
+  // persisted causal events instead of depending on a racing DOM timer.
+  return page.evaluate(id =&gt; {
+    const events = window.__gameTest.getState().rover.events;
+    const discovered = events.find(event =&gt; event.type === &#x27;rover_finding_discovered&#x27; &amp;&amp; event.site_id === id);
+    const produced = events.find(event =&gt; event.type === &#x27;display_frame_produced&#x27; &amp;&amp; event.tick &gt;= discovered?.tick &amp;&amp; event.frame_id &amp;&amp; event.causal_event_ids?.includes(discovered?.event_id));
+    const delivered = events.find(event =&gt; event.type === &#x27;display_frame_delivered&#x27; &amp;&amp; event.frame_id === produced?.frame_id);
+    const presented = events.find(event =&gt; event.type === &#x27;rover_finding_presented&#x27; &amp;&amp; event.site_id === id &amp;&amp; event.frame_id === produced?.frame_id);
+    if (!discovered || !produced || !delivered || !presented) return null;
+    return {
+      site_id: id,
+      frame_id: produced.frame_id,
+      discovered_tick: discovered.tick,
+      produced_tick: produced.tick,
+      delivered_tick: delivered.tick,
+      presented_tick: presented.tick,
+      ordered_before_delivery: discovered.tick &lt;= produced.tick &amp;&amp; produced.tick &lt; delivered.tick &amp;&amp; delivered.tick &lt;= presented.tick
+    };
+  }, siteId);
+}
+
+try {
+  await page.goto(report.url, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await wait(() =&gt; window.__gameReady === true);
+  let current = await state();
+  check(&#x27;G05-WORLD-001&#x27;, &#x27;default entry is the Rover field station rather than the historical angle demo&#x27;, current.mode === &#x27;business&#x27; &amp;&amp; await page.evaluate(() =&gt; window.__gameTest.getBusinessExperience() === &#x27;rover&#x27;) &amp;&amp; await page.locator(&#x27;#rover-panel&#x27;).isVisible() &amp;&amp; await page.locator(&#x27;#business-panel&#x27;).isHidden() &amp;&amp; (await page.locator(&#x27;#brand-title&#x27;).textContent()).includes(&#x27;雾溪谷研究站&#x27;));
+  check(&#x27;G05-WORLD-002&#x27;, &#x27;first view has an honest no-signal Client and no prefabricated remote image&#x27;, current.rover.session.state === &#x27;disconnected&#x27; &amp;&amp; await page.locator(&#x27;#rover-no-signal&#x27;).isVisible() &amp;&amp; await page.evaluate(() =&gt; window.__gameTest.getRoverFrame() === null));
+  check(&#x27;G05-WORLD-003&#x27;, &#x27;old protocol world and economy stay outside the default exploration experience&#x27;, await page.evaluate(() =&gt; window.__gameTest.getBusinessProjection().world_visible &amp;&amp; !window.__gameTest.getBusinessProjection().technical_visible) &amp;&amp; await page.locator(&#x27;.resources&#x27;).isHidden() &amp;&amp; await page.locator(&#x27;.mission&#x27;).isHidden());
+  check(&#x27;G05-WORLD-004&#x27;, &#x27;personal studio and empty delivered-only sample rack are projected&#x27;, await page.evaluate(() =&gt; {const projection = window.__gameTest.getRoverProjection(); return projection.studio_visible &amp;&amp; projection.sample_findings.length === 0 &amp;&amp; !projection.route_complete;}));
+  await screenshot(&#x27;g05a-entry&#x27;);
+
+  await page.locator(&#x27;#rover-connect&#x27;).click();
+  await wait(() =&gt; {const rover = window.__gameTest.getState().rover; return rover.session.state === &#x27;ready&#x27; &amp;&amp; rover.client.presented_frame_id &amp;&amp; rover.client.bitmap_resident;});
+  current = await state();
+  const initialFrame = await page.evaluate(() =&gt; window.__gameTest.getRoverFrame());
+  check(&#x27;G05-WORLD-005&#x27;, &#x27;Guest creates and Client actually presents an identified 640x360 ImageBitmap frame&#x27;, initialFrame?.frame_id === current.rover.client.presented_frame_id &amp;&amp; initialFrame.width === 640 &amp;&amp; initialFrame.height === 360 &amp;&amp; initialFrame.format === &#x27;ImageBitmap&#x27; &amp;&amp; initialFrame.payload_registered === true, initialFrame);
+  check(&#x27;G05-WORLD-006&#x27;, &#x27;model image is explicitly not H264 or a production CTP video chain&#x27;, current.rover.execution_class === &#x27;simulation_model&#x27; &amp;&amp; initialFrame.h264 === false &amp;&amp; initialFrame.production_ctp_video === false &amp;&amp; current.rover.events.every(event =&gt; event.evidence_class === &#x27;simulation_model&#x27;));
+  check(&#x27;G05-WORLD-007&#x27;, &#x27;Client presentation acknowledgement follows actual delivery&#x27;, current.rover.events.some(event =&gt; event.type === &#x27;display_frame_delivered&#x27; &amp;&amp; event.frame_id === initialFrame.frame_id) &amp;&amp; current.rover.events.some(event =&gt; event.type === &#x27;client_view_presented&#x27; &amp;&amp; event.frame_id === initialFrame.frame_id));
+  const readyEvent = current.rover.events.find(event =&gt; event.type === &#x27;rover_session_ready&#x27;);
+  check(&#x27;G05-WORLD-008&#x27;, &#x27;session readiness retains both channel parents&#x27;, readyEvent?.causal_event_ids.length === 2, readyEvent?.causal_event_ids);
+  const initialPixels = await pixelSignature();
+  await screenshot(&#x27;g05a-first-frame&#x27;);
+
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await page.locator(&#x27;#pause&#x27;).click();
+  await wait(() =&gt; window.__gameTest.getState().paused === true);
+  const pausedBefore = await state();
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await wait(() =&gt; window.__gameTest.getState().rover.operations.some(operation =&gt; operation.action?.code === &#x27;KeyW&#x27; &amp;&amp; operation.action?.phase === &#x27;down&#x27;));
+  const accepted = await state();
+  const downOperation = accepted.rover.operations.filter(operation =&gt; operation.action?.code === &#x27;KeyW&#x27; &amp;&amp; operation.action?.phase === &#x27;down&#x27;).at(-1);
+  check(&#x27;G05-WORLD-009&#x27;, &#x27;W acceptance while paused changes neither Guest pose nor Client pixels&#x27;, accepted.rover.guest.revision === pausedBefore.rover.guest.revision &amp;&amp; accepted.rover.guest.rover.x === pausedBefore.rover.guest.rover.x &amp;&amp; accepted.rover.client.frame_id === pausedBefore.rover.client.frame_id &amp;&amp; await pixelSignature() === initialPixels);
+  await page.locator(&#x27;#pause&#x27;).click();
+  await wait(() =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === true);
+  await page.evaluate(value =&gt; {window.__g05InitialPixels = value;}, initialPixels);
+  await wait(() =&gt; window.__gameTest.getRoverPixelSignature() !== window.__g05InitialPixels);
+  const moving = await state();
+  check(&#x27;G05-WORLD-010&#x27;, &#x27;Guest consumes W and delivered Client pixels change from real remote movement&#x27;, moving.rover.guest.rover.x !== pausedBefore.rover.guest.rover.x &amp;&amp; await pixelSignature() !== initialPixels);
+  await page.waitForTimeout(450);
+  const movingLater = await state();
+  check(&#x27;G05-WORLD-011&#x27;, &#x27;held W produces continuous fixed-tick motion rather than a single animation step&#x27;, Math.hypot(movingLater.rover.guest.rover.x - moving.rover.guest.rover.x, movingLater.rover.guest.rover.y - moving.rover.guest.rover.y) &gt; 0.25);
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  await wait(() =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === false);
+  const stopped = (await state()).rover.guest.rover;
+  await page.waitForTimeout(220);
+  const stoppedLater = (await state()).rover.guest.rover;
+  check(&#x27;G05-WORLD-012&#x27;, &#x27;queued W release stops Guest movement without a stuck key&#x27;, stoppedLater.x === stopped.x &amp;&amp; stoppedLater.y === stopped.y &amp;&amp; stoppedLater.speed === 0);
+  report.operations.first_key_down = downOperation.operation_id;
+
+  const repeatBefore = (await state()).rover.operations.filter(operation =&gt; operation.action?.code === &#x27;KeyW&#x27; &amp;&amp; operation.action?.phase === &#x27;down&#x27;).length;
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await wait(() =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === true);
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.waitForTimeout(100);
+  const repeatAfter = (await state()).rover.operations.filter(operation =&gt; operation.action?.code === &#x27;KeyW&#x27; &amp;&amp; operation.action?.phase === &#x27;down&#x27;).length;
+  check(&#x27;G05-WORLD-013&#x27;, &#x27;browser repeat keydown does not inject a second Guest gesture&#x27;, repeatAfter === repeatBefore + 1, {repeatBefore, repeatAfter});
+  await page.evaluate(() =&gt; window.dispatchEvent(new Event(&#x27;blur&#x27;)));
+  await wait(() =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === false);
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  check(&#x27;G05-WORLD-014&#x27;, &#x27;window blur releases the held Guest input&#x27;, true);
+
+  await page.locator(&#x27;#pause&#x27;).click();
+  await wait(() =&gt; window.__gameTest.getState().paused === true);
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await wait(() =&gt; window.__gameTest.getState().rover.queues.input.some(input =&gt; input.action.code === &#x27;KeyW&#x27;));
+  const viewDownOperationId = (await state()).rover.queues.input.find(input =&gt; input.action.code === &#x27;KeyW&#x27; &amp;&amp; input.action.phase === &#x27;down&#x27;).operation_id;
+  const sessionBeforeView = (await state()).rover.session.session_id;
+  await page.evaluate(() =&gt; window.__gameTest.setWorldMode(&#x27;technical_lab&#x27;));
+  await wait(() =&gt; window.__gameTest.getState().mode === &#x27;technical_lab&#x27;);
+  const presentedBeforeView = await page.evaluate(() =&gt; window.__gameTest.getMetrics().rover_presented_frames || 0);
+  await page.locator(&#x27;#pause&#x27;).click();
+  await wait(id =&gt; window.__gameTest.getState().rover.operations.find(operation =&gt; operation.operation_id === id)?.consumed_event_id, viewDownOperationId);
+  await wait(before =&gt; (window.__gameTest.getMetrics().rover_presented_frames || 0) &gt; before, presentedBeforeView);
+  current = await state();
+  const viewDownOperation = current.rover.operations.find(operation =&gt; operation.operation_id === viewDownOperationId);
+  check(&#x27;G05-WORLD-015&#x27;, &#x27;queued input Guest and Display continue while the technical world is presented&#x27;, current.mode === &#x27;technical_lab&#x27; &amp;&amp; Boolean(viewDownOperation?.consumed_event_id) &amp;&amp; current.rover.client.presented_frame_id !== initialFrame.frame_id &amp;&amp; current.rover.events.some(event =&gt; event.type === &#x27;guest_input_consumed&#x27; &amp;&amp; event.operation_id === viewDownOperationId), {operation: viewDownOperation, presented_frame_id: current.rover.client.presented_frame_id});
+  await page.locator(&#x27;#return-business&#x27;).click();
+  await wait(() =&gt; window.__gameTest.getState().mode === &#x27;business&#x27;);
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  await wait(() =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === false);
+  check(&#x27;G05-WORLD-016&#x27;, &#x27;returning to the studio preserves the same session without reconnection&#x27;, (await state()).rover.session.session_id === sessionBeforeView &amp;&amp; await page.locator(&#x27;#rover-panel&#x27;).isVisible());
+
+  await page.evaluate(() =&gt; {document.querySelector(&#x27;#rover-trace&#x27;).open = true;});
+  const tickBeforeSource = (await state()).tick;
+  await page.locator(&#x27;#rover-open-source&#x27;).click();
+  const sourceDialog = page.getByRole(&#x27;dialog&#x27;);
+  await sourceDialog.waitFor({state: &#x27;visible&#x27;});
+  await wait(() =&gt; document.querySelector(&#x27;[role=&quot;dialog&quot;]&#x27;)?.textContent.includes(&#x27;InputModule.cpp&#x27;));
+  await page.waitForTimeout(250);
+  check(&#x27;G05-WORLD-017&#x27;, &#x27;source observation opens real pinned source without pausing the world&#x27;, (await state()).tick &gt; tickBeforeSource &amp;&amp; (await sourceDialog.textContent()).includes(&#x27;static_source_inspection&#x27;) &amp;&amp; (await state()).mode === &#x27;business&#x27;);
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  check(&#x27;G05-WORLD-018&#x27;, &#x27;closing source preserves the Rover session and default experience&#x27;, (await state()).rover.session.session_id === sessionBeforeView &amp;&amp; await sourceDialog.isHidden() &amp;&amp; await page.locator(&#x27;#rover-panel&#x27;).isVisible());
+
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await driveTo(13, 18, &#x27;moss_hollow&#x27;);
+  const mossGuestOnly = await scanSite(&#x27;moss_hollow&#x27;);
+  current = await state();
+  check(&#x27;G05-WORLD-019&#x27;, &#x27;player can drive to the first site and the persisted discovery Frame is delivered before presentation&#x27;, mossGuestOnly?.ordered_before_delivery === true &amp;&amp; current.rover.client.presented_findings.includes(&#x27;moss_hollow&#x27;), mossGuestOnly);
+  check(&#x27;G05-WORLD-020&#x27;, &#x27;moss result reaches field notes and the physical sample rack&#x27;, await page.locator(&#x27;#field-moss_hollow&#x27;).getAttribute(&#x27;data-found&#x27;) === &#x27;true&#x27; &amp;&amp; await page.evaluate(() =&gt; window.__gameTest.getRoverProjection().sample_findings.includes(&#x27;moss_hollow&#x27;)));
+  report.operations.first_finding = current.rover.goal.operation_id;
+  check(&#x27;G05-WORLD-021&#x27;, &#x27;later operations do not steal the default trace from the achieved first goal&#x27;, await page.evaluate(() =&gt; window.__gameTest.getSelectedRoverOperation() === window.__gameTest.getState().rover.goal.operation_id));
+  await screenshot(&#x27;g05a-moss-delivered&#x27;);
+
+  await driveTo(24, 10, &#x27;mid_valley&#x27;);
+  await driveTo(34, 8, &#x27;wind_tablet&#x27;);
+  const windGuestOnly = await scanSite(&#x27;wind_tablet&#x27;);
+  current = await state();
+  check(&#x27;G05-WORLD-022&#x27;, &#x27;the second non-forced site is reachable and its discovery follows the same delivered Frame chain&#x27;, windGuestOnly?.ordered_before_delivery === true &amp;&amp; current.rover.client.presented_findings.includes(&#x27;wind_tablet&#x27;), windGuestOnly);
+  check(&#x27;G05-WORLD-023&#x27;, &#x27;two delivered findings have the useful world outcome of completing the old route&#x27;, await page.locator(&#x27;#field-route&#x27;).getAttribute(&#x27;data-found&#x27;) === &#x27;true&#x27; &amp;&amp; await page.evaluate(() =&gt; window.__gameTest.getRoverProjection().route_complete &amp;&amp; window.__gameTest.getRoverProjection().sample_findings.length === 2));
+  await screenshot(&#x27;g05a-route-complete&#x27;);
+
+  await stopDriving();
+  await page.locator(&#x27;#rover-leave&#x27;).click();
+  await page.locator(&#x27;#pause&#x27;).click();
+  await wait(() =&gt; window.__gameTest.getState().paused === true);
+  await page.locator(&#x27;#save&#x27;).click();
+  await wait(() =&gt; {try {const saved = JSON.parse(localStorage.getItem(&#x27;ctp-world-g0.2-save-v1&#x27;)); return saved?.paused &amp;&amp; saved.rover?.client?.presented_findings?.length === 2;} catch {return false;}});
+  const savedState = await state();
+  const oldFrame = savedState.rover.client.frame_id;
+  await page.reload({waitUntil: &#x27;domcontentloaded&#x27;});
+  await wait(() =&gt; window.__gameReady === true);
+  current = await state();
+  check(&#x27;G05-WORLD-024&#x27;, &#x27;paused save reload restores findings but clears held input and old bitmap residency&#x27;, current.paused &amp;&amp; current.rover.client.display_state === &#x27;restore_waiting_for_new_frame&#x27; &amp;&amp; !current.rover.client.bitmap_resident &amp;&amp; Object.values(current.rover.guest.held_controls).every(value =&gt; !value) &amp;&amp; current.rover.client.findings.length === 2);
+  check(&#x27;G05-WORLD-025&#x27;, &#x27;saved world contains Frame metadata but no serialized bitmap payload&#x27;, await page.evaluate(() =&gt; {const raw = localStorage.getItem(&#x27;ctp-world-g0.2-save-v1&#x27;); return raw.includes(&#x27;frame_metadata&#x27;) &amp;&amp; !raw.includes(&#x27;&quot;bitmap&quot;:&#x27;);}));
+  await page.locator(&#x27;#pause&#x27;).click();
+  await wait(old =&gt; {const rover = window.__gameTest.getState().rover; return rover.client.presented_frame_id &amp;&amp; rover.client.frame_id !== old;}, oldFrame);
+  current = await state();
+  check(&#x27;G05-WORLD-026&#x27;, &#x27;Guest generates a fresh post-restore Frame and the sample rack keeps delivered outcomes&#x27;, current.rover.client.frame_id !== oldFrame &amp;&amp; await page.evaluate(() =&gt; window.__gameTest.getRoverProjection().sample_findings.length === 2));
+  const positionAfterRestore = {...current.rover.guest.rover};
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await wait(() =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === true);
+  await page.waitForTimeout(220);
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  await wait(() =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === false);
+  current = await state();
+  check(&#x27;G05-WORLD-027&#x27;, &#x27;new driving input works after reload and new Frame presentation&#x27;, Math.hypot(current.rover.guest.rover.x - positionAfterRestore.x, current.rover.guest.rover.y - positionAfterRestore.y) &gt; 0.05);
+
+  await page.locator(&#x27;#rover-disconnect&#x27;).click();
+  await wait(() =&gt; window.__gameTest.getState().rover.session.state === &#x27;disconnected&#x27;);
+  current = await state();
+  check(&#x27;G05-WORLD-028&#x27;, &#x27;disconnect clears all held controls and retains already delivered findings&#x27;, Object.values(current.rover.guest.held_controls).every(value =&gt; !value) &amp;&amp; current.rover.client.findings.length === 2 &amp;&amp; current.rover.queues.input.length === 0 &amp;&amp; current.rover.queues.display.length === 0);
+  await page.locator(&#x27;#rover-connect&#x27;).click();
+  await wait(() =&gt; window.__gameTest.getState().rover.client.bitmap_resident === true);
+  check(&#x27;G05-WORLD-029&#x27;, &#x27;a fresh session can reconnect without losing research outcomes&#x27;, (await state()).rover.client.findings.length === 2 &amp;&amp; (await state()).rover.session.session_id !== sessionBeforeView);
+
+  await page.setViewportSize({width: 1024, height: 700});
+  await page.waitForTimeout(250);
+  const compact = await page.locator(&#x27;#rover-display&#x27;).boundingBox();
+  check(&#x27;G05-WORLD-030&#x27;, &#x27;1024x700 keeps the remote image and controls usable&#x27;, await page.locator(&#x27;#rover-display&#x27;).isVisible() &amp;&amp; compact.width &gt;= 400 &amp;&amp; compact.height &gt;= 220 &amp;&amp; await page.locator(&#x27;[data-drive-key=&quot;Space&quot;]&#x27;).isVisible(), compact);
+  await screenshot(&#x27;g05a-compact&#x27;);
+  const metrics = await page.evaluate(() =&gt; window.__gameTest.getMetrics());
+  check(&#x27;G05-WORLD-031&#x27;, &#x27;browser render loop remains active and records bounded frame timing&#x27;, metrics.rendered_frames &gt; 0 &amp;&amp; metrics.average_frame_ms &lt; 100, {rendered_frames: metrics.rendered_frames, average_frame_ms: metrics.average_frame_ms, pixel_ratio: metrics.pixel_ratio});
+  check(&#x27;G05-WORLD-032&#x27;, &#x27;browser runtime has no errors&#x27;, report.console_errors.length === 0, report.console_errors);
+  report.final_state = {
+    tick: (await state()).tick,
+    session_id: (await state()).rover.session.session_id,
+    findings: (await state()).rover.client.findings,
+    frame_id: (await state()).rover.client.frame_id,
+    rendered_frames: metrics.rendered_frames,
+    average_frame_ms: metrics.average_frame_ms
+  };
+  report.result = &#x27;passed&#x27;;
+} catch (error) {
+  report.failure = String(error.stack || error);
+  try {report.failure_state = await state();} catch { /* preserve original failure */ }
+  try {await screenshot(&#x27;failed-g05a-world&#x27;);} catch { /* preserve original failure */ }
+} finally {
+  await releasePhysicalKeys().catch(() =&gt; {});
+  await context.close();
+  try {
+    const videoPath = resolve(output, &#x27;g05a-first-expedition.webm&#x27;);
+    await video.saveAs(videoPath);
+    report.video = {
+      path: &#x27;reports/g0.5/g05a-first-expedition.webm&#x27;, bytes: statSync(videoPath).size,
+      sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(videoPath)).digest(&#x27;hex&#x27;), browser_decode_verified: false
+    };
+    const playback = await verifyVideoPlayback(videoPath);
+    Object.assign(report.video, playback);
+    report.video.browser_decode_verified = playback.browser_reached_ended &amp;&amp; !playback.media_error;
+    report.checks.push({id: &#x27;G05-WORLD-033&#x27;, name: &#x27;operation video decodes and reaches ended in browser&#x27;, passed: report.video.browser_decode_verified, details: playback});
+    if (!report.video.browser_decode_verified) report.result = &#x27;failed&#x27;;
+  } catch (error) {
+    report.video_error = String(error);
+    report.checks.push({id: &#x27;G05-WORLD-033&#x27;, name: &#x27;operation video decodes and reaches ended in browser&#x27;, passed: false, details: report.video_error});
+    report.result = &#x27;failed&#x27;;
+  }
+  report.check_count = report.checks.length;
+  report.passed_checks = report.checks.filter(item =&gt; item.passed).length;
+  Object.assign(report, bindEvidence([
+    &#x27;index.html&#x27;,
+    &#x27;game/business_ui.js&#x27;,
+    &#x27;game/main.js&#x27;,
+    &#x27;game/rover_frame_renderer.js&#x27;,
+    &#x27;game/rover_model.js&#x27;,
+    &#x27;game/rover_ui.js&#x27;,
+    &#x27;game/source_ui.js&#x27;,
+    &#x27;game/styles.css&#x27;,
+    &#x27;game/ui.js&#x27;,
+    &#x27;game/world_worker.js&#x27;,
+    &#x27;tools/test_g05_world.mjs&#x27;
+  ]));
+  report.generated_at = new Date().toISOString();
+  writeFileSync(resolve(output, &#x27;world_acceptance.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+  await browser.close();
+}
+
+console.log(JSON.stringify({result: report.result, check_count: report.check_count, passed_checks: report.passed_checks, execution_class: report.execution_class, human_playtest: report.human_playtest, failure: report.failure, report: &#x27;reports/g0.5/world_acceptance.json&#x27;}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

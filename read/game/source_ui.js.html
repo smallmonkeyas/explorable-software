@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>game/source_ui.js · CTP World</title>
 <style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
-</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
 <main><h1>game/source_ui.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>function makeElement(tag, className = &#x27;&#x27;, text = &#x27;&#x27;) {
   const element = document.createElement(tag);
@@ -209,15 +209,46 @@ export function createSourceNavigator({onNotice = () =&gt; {}} = {}) {
 
   function renderKnowledge(document, knowledgeToken) {
     title.textContent = `${document.title} · ${document.knowledge_id}`;
+    overlay.dataset.publicStatic = String(document.public_static === true);
     business.replaceChildren();
     const businessCard = sectionWithTitle(&#x27;这条业务知识说明什么&#x27;);
     businessCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, document.business_summary));
     business.append(businessCard);
     renderEvidence(document.model_evidence, document.source_evidence);
     renderUnknowns(document.unknowns);
+    if (document.public_static) {
+      sourceList.replaceChildren();
+      const publicCard = sectionWithTitle(&#x27;公开静态说明 · 内部源码未发布&#x27;);
+      publicCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, `公开版保留业务解释、模型证据、证据边界和未知项；${document.source_records_withheld || 0} 条内部源码登记已保留数量但不公开路径或原文。`));
+      publicCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, &#x27;真实组件执行、任意文件读取、复制内部路径和 IDE 启动只在本地授权环境提供；本页面没有调用这些能力。&#x27;));
+      sourceList.append(publicCard);
+      viewer.replaceChildren(makeElement(&#x27;p&#x27;, &#x27;&#x27;, &#x27;这是公开静态降级，不是内部 Source Navigator 的运行证据。&#x27;));
+      status.textContent = &#x27;公开静态说明已加载；未读取内部源码或本地 API。&#x27;;
+      return;
+    }
     renderSources(document, knowledgeToken);
     viewer.replaceChildren(makeElement(&#x27;p&#x27;, &#x27;&#x27;, &#x27;选择一个登记位置后读取只读代码片段。&#x27;));
     status.textContent = `已登记 ${document.sources?.length || 0} 个源码位置；静态源码与业务模型证据已分开。`;
+  }
+
+  async function readPublicKnowledge(knowledgeId) {
+    const response = await fetch(&#x27;public-sources.json&#x27;, {cache: &#x27;no-store&#x27;});
+    if (!response.ok) throw new Error(`公开静态知识不可用（HTTP ${response.status}）`);
+    const payload = await response.json();
+    const record = payload.records?.find(item =&gt; item.knowledge_id === knowledgeId);
+    if (!record) throw new Error(`公开静态知识没有登记 ${knowledgeId}`);
+    return {...record, sources: [], public_static: true, release_id: payload.release_id || null};
+  }
+
+  async function readKnowledge(knowledgeId) {
+    const publicStatic = /(?:^|\/)play\//.test(location.pathname) || new URLSearchParams(location.search).get(&#x27;public&#x27;) === &#x27;1&#x27;;
+    if (publicStatic) return readPublicKnowledge(knowledgeId);
+    try {
+      const response = await fetch(`/api/sources?knowledge_id=${encodeURIComponent(knowledgeId)}`, {cache: &#x27;no-store&#x27;});
+      return await responseJson(response);
+    } catch (error) {
+      try {return await readPublicKnowledge(knowledgeId);} catch {throw error;}
+    }
   }
 
   async function open(knowledgeId) {
@@ -234,8 +265,7 @@ export function createSourceNavigator({onNotice = () =&gt; {}} = {}) {
     viewer.replaceChildren();
     closeButton.focus({preventScroll: true});
     try {
-      const response = await fetch(`/api/sources?knowledge_id=${encodeURIComponent(knowledgeId)}`, {cache: &#x27;no-store&#x27;});
-      const document = await responseJson(response);
+      const document = await readKnowledge(knowledgeId);
       if (knowledgeToken !== sequence) return;
       renderKnowledge(document, knowledgeToken);
     } catch (error) {

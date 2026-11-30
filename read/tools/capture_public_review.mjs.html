@@ -3,55 +3,129 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>tools/capture_public_review.mjs · CTP World</title>
 <style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
-</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
 <main><h1>tools/capture_public_review.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>import { chromium } from &#x27;playwright-core&#x27;;
 import { createHash } from &#x27;node:crypto&#x27;;
-import { readFileSync, writeFileSync } from &#x27;node:fs&#x27;;
-import { resolve } from &#x27;node:path&#x27;;
-import { pathToFileURL } from &#x27;node:url&#x27;;
+import { mkdirSync, readFileSync, statSync, writeFileSync } from &#x27;node:fs&#x27;;
+import { dirname, resolve } from &#x27;node:path&#x27;;
+import { fileURLToPath, pathToFileURL } from &#x27;node:url&#x27;;
 
-const outputDir = resolve(&#x27;reports/g0.4&#x27;);
-const baseURL = process.env.CTP_REVIEW_URL || &#x27;http://127.0.0.1:8765&#x27;;
-const reportPath = resolve(outputDir, &#x27;public-business-loop.json&#x27;);
-const videoTarget = resolve(outputDir, &#x27;public-business-loop.webm&#x27;);
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const outputDir = resolve(root, &#x27;reports/g0.5&#x27;);
+mkdirSync(outputDir, { recursive: true });
+const baseURL = process.env.CTP_REVIEW_URL || &#x27;http://127.0.0.1:8766/play/&#x27;;
+const reportPath = resolve(outputDir, &#x27;public-expedition.json&#x27;);
+const videoTarget = resolve(outputDir, &#x27;public-expedition.webm&#x27;);
+const internalApiRequests = [];
+const publicSourcesResponses = [];
+const consoleErrors = [];
 const report = {
-  schema: &#x27;ctp_world.g04-public-business-loop.v1&#x27;,
+  schema: &#x27;ctp_world.g05a-public-expedition.v1&#x27;,
   generated_at: new Date().toISOString(),
   execution_class: &#x27;simulation_model&#x27;,
-  human_playtest: &#x27;not_judged_by_automation&#x27;,
-  mode: &#x27;production_game&#x27;,
-  purpose: &#x27;Public Main/Input/Display evidence without internal source navigation footage.&#x27;,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_fun&#x27;,
+  mode: &#x27;public_static&#x27;,
+  purpose: &#x27;Public static Rover expedition and redacted knowledge evidence without internal source footage.&#x27;,
   base_url: baseURL,
   result: &#x27;failed&#x27;,
   checks: [],
-  operations: [],
-  artifacts: {}
+  operations: {},
+  artifacts: {},
+  internal_api_requests: internalApiRequests,
+  public_sources_responses: publicSourcesResponses,
+  console_errors: consoleErrors,
+  production_ctp_video_verified: false,
+  h264_verified: false
 };
 let browser;
 let context;
 let page;
 
 function check(name, passed, detail = null) {
-  report.checks.push({ name, passed, detail });
+  report.checks.push({ name, passed: Boolean(passed), detail });
   console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${name}`);
+  if (!passed) throw new Error(`${name}: ${JSON.stringify(detail)}`);
 }
 function sha256(path) {
   return createHash(&#x27;sha256&#x27;).update(readFileSync(path)).digest(&#x27;hex&#x27;);
 }
-async function latestOperation(page, kind) {
-  return page.evaluate((operationKind) =&gt; {
-    const operations = window.__gameTest.getState().business.operations.filter((operation) =&gt; !operationKind || operation.kind === operationKind);
-    const operation = operations.at(-1);
-    return operation ? {...operation, events: window.__gameTest.getBusinessEvents(operation.operation_id)} : null;
-  }, kind);
+function publicArtifact(path, contentType) {
+  return {
+    path: `reports/g0.5/${path.split(/[\\/]/).at(-1)}`,
+    sha256: sha256(path),
+    size_bytes: String(statSync(path).size),
+    content_type: contentType
+  };
+}
+async function state() {
+  return page.evaluate(() =&gt; window.__gameTest.getState());
+}
+async function wait(predicate, argument = null, timeout = 20000) {
+  await page.waitForFunction(predicate, argument, { timeout });
+}
+const held = new Set();
+async function driveKey(code, wanted) {
+  if (wanted &amp;&amp; !held.has(code)) {
+    held.add(code);
+    await page.keyboard.down(code);
+  }
+  if (!wanted &amp;&amp; held.has(code)) {
+    held.delete(code);
+    await page.keyboard.up(code);
+  }
+}
+async function stopDriving() {
+  for (const code of [...held]) await driveKey(code, false);
+  await wait(() =&gt; Object.values(window.__gameTest.getState().rover.guest.held_controls).every(value =&gt; value === false));
+}
+async function driveTo(x, y) {
+  const deadline = Date.now() + 20000;
+  let distance = Infinity;
+  while (Date.now() &lt; deadline) {
+    const rover = await page.evaluate(() =&gt; window.__gameTest.getState().rover.guest.rover);
+    const dx = x - rover.x;
+    const dy = y - rover.y;
+    distance = Math.hypot(dx, dy);
+    if (distance &lt;= 0.85) break;
+    const desired = Math.atan2(dy, dx);
+    const delta = Math.atan2(Math.sin(desired - rover.heading), Math.cos(desired - rover.heading));
+    await driveKey(&#x27;KeyA&#x27;, delta &lt; -0.09);
+    await driveKey(&#x27;KeyD&#x27;, delta &gt; 0.09);
+    await driveKey(&#x27;KeyW&#x27;, Math.abs(delta) &lt; 1.0);
+    await page.waitForTimeout(80);
+  }
+  await stopDriving();
+  if (distance &gt; 0.85) throw new Error(`Public expedition failed to reach moss_hollow: ${distance}`);
+}
+async function scanMoss() {
+  await driveKey(&#x27;Space&#x27;, true);
+  await wait(() =&gt; window.__gameTest.getState().rover.client.presented_findings.includes(&#x27;moss_hollow&#x27;));
+  await driveKey(&#x27;Space&#x27;, false);
+  return page.evaluate(() =&gt; {
+    const events = window.__gameTest.getState().rover.events;
+    const discovered = events.find(event =&gt; event.type === &#x27;rover_finding_discovered&#x27; &amp;&amp; event.site_id === &#x27;moss_hollow&#x27;);
+    const produced = events.find(event =&gt; event.type === &#x27;display_frame_produced&#x27; &amp;&amp; event.tick &gt;= discovered?.tick &amp;&amp; event.causal_event_ids?.includes(discovered?.event_id));
+    const delivered = events.find(event =&gt; event.type === &#x27;display_frame_delivered&#x27; &amp;&amp; event.frame_id === produced?.frame_id);
+    const presented = events.find(event =&gt; event.type === &#x27;rover_finding_presented&#x27; &amp;&amp; event.site_id === &#x27;moss_hollow&#x27; &amp;&amp; event.frame_id === produced?.frame_id);
+    if (!discovered || !produced || !delivered || !presented) return null;
+    return {
+      operation_id: discovered.operation_id,
+      frame_id: produced.frame_id,
+      discovered_tick: discovered.tick,
+      produced_tick: produced.tick,
+      delivered_tick: delivered.tick,
+      presented_tick: presented.tick,
+      ordered_before_delivery: discovered.tick &lt;= produced.tick &amp;&amp; produced.tick &lt; delivered.tick &amp;&amp; delivered.tick &lt;= presented.tick
+    };
+  });
 }
 async function verifyVideoPlayback(videoPath) {
   const verificationContext = await browser.newContext();
   try {
     const verificationPage = await verificationContext.newPage();
-    await verificationPage.goto(pathToFileURL(videoPath).href, {waitUntil: &#x27;domcontentloaded&#x27;});
-    await verificationPage.waitForSelector(&#x27;video&#x27;, {timeout: 10000});
+    await verificationPage.goto(pathToFileURL(videoPath).href, { waitUntil: &#x27;domcontentloaded&#x27; });
+    await verificationPage.waitForSelector(&#x27;video&#x27;, { timeout: 10000 });
     return await verificationPage.evaluate(() =&gt; new Promise((resolvePlayback, rejectPlayback) =&gt; {
       const media = document.querySelector(&#x27;video&#x27;);
       let settled = false;
@@ -76,64 +150,95 @@ async function verifyVideoPlayback(videoPath) {
       media.addEventListener(&#x27;ended&#x27;, () =&gt; finish());
       media.addEventListener(&#x27;error&#x27;, () =&gt; finish(new Error(media.error?.message || &#x27;Video decode error&#x27;)));
       media.playbackRate = 4;
-      media.play().catch((error) =&gt; finish(error));
+      media.play().catch(error =&gt; finish(error));
     }));
   } finally {
     await verificationContext.close();
   }
 }
-function publicArtifact(path, contentType) {
-  return { path: `reports/g0.4/${path.split(/[\\/]/).at(-1)}`, sha256: sha256(path), size_bytes: String(readFileSync(path).length), content_type: contentType };
-}
 
 try {
-  const baseline = JSON.parse(readFileSync(resolve(&#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
-  browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+  const parsed = new URL(baseURL);
+  check(&#x27;public_capture:static-url&#x27;, /(?:^|\/)play\//.test(parsed.pathname) || parsed.searchParams.get(&#x27;public&#x27;) === &#x27;1&#x27;, baseURL);
+  const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+  browser = await chromium.launch({ executablePath: baseline.tools.edge.path, headless: true });
   context = await browser.newContext({
-    viewport: { width: 1600, height: 1000 },
-    recordVideo: { dir: outputDir, size: { width: 1600, height: 1000 } }
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+    recordVideo: { dir: resolve(outputDir, &#x27;videos&#x27;), size: { width: 1440, height: 900 } }
   });
   page = await context.newPage();
   page.setDefaultTimeout(30000);
-  await page.goto(baseURL, { waitUntil: &#x27;domcontentloaded&#x27; });
-  await page.waitForFunction(() =&gt; window.__gameReady === true &amp;&amp; Boolean(window.__gameTest?.getState()));
-  check(&#x27;game:ready&#x27;, true);
-  await page.screenshot({ path: resolve(outputDir, &#x27;public-business-entry.png&#x27;), fullPage: true });
-  report.artifacts.entry_screenshot = publicArtifact(resolve(outputDir, &#x27;public-business-entry.png&#x27;), &#x27;image/png&#x27;);
-
-  await page.locator(&#x27;#business-connect&#x27;).click();
-  await page.waitForFunction(() =&gt; {
-    const business = window.__gameTest.getState().business;
-    return business.session.state === &#x27;ready&#x27; &amp;&amp; business.client.display_state === &#x27;delivered&#x27;;
+  page.on(&#x27;request&#x27;, request =&gt; {
+    const pathname = new URL(request.url()).pathname;
+    if (pathname.includes(&#x27;/api/&#x27;)) internalApiRequests.push(request.url());
   });
-  const connected = await latestOperation(page, &#x27;connect&#x27;);
-  check(&#x27;business:connected&#x27;, connected?.status === &#x27;completed&#x27; &amp;&amp; connected?.kind === &#x27;connect&#x27;);
-  report.operations.push({ action: &#x27;connect&#x27;, operation_id: connected.operation_id, events: connected.events });
+  page.on(&#x27;response&#x27;, response =&gt; {
+    if (new URL(response.url()).pathname.endsWith(&#x27;/public-sources.json&#x27;)) {
+      publicSourcesResponses.push({ url: response.url(), status: response.status() });
+    }
+  });
+  page.on(&#x27;pageerror&#x27;, error =&gt; consoleErrors.push(`pageerror: ${error.message}`));
+  page.on(&#x27;console&#x27;, message =&gt; {
+    if (message.type() === &#x27;error&#x27;) consoleErrors.push(`console: ${message.text()}`);
+  });
 
-  await page.locator(&#x27;#business-rotate-45&#x27;).click();
-  await page.waitForFunction(() =&gt; window.__gameTest.getState().business.goal.achieved === true);
-  const delivered = await latestOperation(page, &#x27;observation_input&#x27;);
-  const names = (delivered.events || []).map((event) =&gt; event.type);
-  const expected = [&#x27;client_input_accepted&#x27;, &#x27;input_message_enqueued&#x27;, &#x27;guest_input_consumed&#x27;, &#x27;guest_application_changed&#x27;, &#x27;display_frame_produced&#x27;, &#x27;display_frame_delivered&#x27;, &#x27;client_view_presented&#x27;, &#x27;business_goal_achieved&#x27;];
-  check(&#x27;business:main-input-display-complete&#x27;, names.length === expected.length &amp;&amp; expected.every((name, index) =&gt; names[index] === name), names);
-  const causal = delivered.events || [];
-  check(&#x27;business:shared-operation&#x27;, causal.length &gt; 0 &amp;&amp; causal.every((event) =&gt; event.operation_id === delivered.operation_id));
-  check(&#x27;business:contiguous-causality&#x27;, causal.length &gt; 0 &amp;&amp; causal.every((event, index) =&gt; event.causal_event_id === (index === 0 ? null : causal[index - 1].event_id)));
-  const guestChanged = causal.find((event) =&gt; event.type === &#x27;guest_application_changed&#x27;);
-  const clientPresented = causal.find((event) =&gt; event.type === &#x27;client_view_presented&#x27;);
-  check(&#x27;business:guest-before-client&#x27;, Boolean(guestChanged &amp;&amp; clientPresented &amp;&amp; guestChanged.sequence &lt; clientPresented.sequence &amp;&amp; guestChanged.tick &lt;= clientPresented.tick));
-  check(&#x27;business:evidence-class&#x27;, causal.length &gt; 0 &amp;&amp; causal.every((event) =&gt; event.evidence_class === &#x27;simulation_model&#x27;));
-  check(&#x27;business:delivered-45&#x27;, delivered.status === &#x27;completed&#x27; &amp;&amp; delivered.action?.value === 45 &amp;&amp; delivered.guest_revision === delivered.delivered_revision);
-  report.operations.push({ action: &#x27;rotate-45&#x27;, operation_id: delivered.operation_id, events: delivered.events });
-  await page.screenshot({ path: resolve(outputDir, &#x27;public-business-45-delivered.png&#x27;), fullPage: true });
-  report.artifacts.delivered_screenshot = publicArtifact(resolve(outputDir, &#x27;public-business-45-delivered.png&#x27;), &#x27;image/png&#x27;);
+  await page.goto(baseURL, { waitUntil: &#x27;domcontentloaded&#x27; });
+  await wait(() =&gt; window.__gameReady === true &amp;&amp; Boolean(window.__gameTest?.getState()));
+  check(&#x27;game:default-rover&#x27;, await page.evaluate(() =&gt; window.__gameTest.getBusinessExperience() === &#x27;rover&#x27;) &amp;&amp; await page.locator(&#x27;#rover-panel&#x27;).isVisible() &amp;&amp; (await page.locator(&#x27;#brand-title&#x27;).textContent()).includes(&#x27;雾溪谷研究站&#x27;));
+  check(&#x27;game:honest-no-signal&#x27;, (await state()).rover.session.state === &#x27;disconnected&#x27; &amp;&amp; await page.locator(&#x27;#rover-no-signal&#x27;).isVisible());
+  const entryPath = resolve(outputDir, &#x27;public-expedition-entry.png&#x27;);
+  await page.screenshot({ path: entryPath, fullPage: true });
+  report.artifacts.entry_screenshot = publicArtifact(entryPath, &#x27;image/png&#x27;);
+
+  await page.locator(&#x27;#rover-connect&#x27;).click();
+  await wait(() =&gt; {
+    const rover = window.__gameTest.getState().rover;
+    return rover.session.state === &#x27;ready&#x27; &amp;&amp; rover.client.presented_frame_id &amp;&amp; rover.client.bitmap_resident;
+  });
+  const first = await state();
+  const firstFrame = await page.evaluate(() =&gt; window.__gameTest.getRoverFrame());
+  check(&#x27;frame:identified-delivered-image&#x27;, firstFrame?.frame_id === first.rover.client.presented_frame_id &amp;&amp; firstFrame.width === 640 &amp;&amp; firstFrame.height === 360 &amp;&amp; firstFrame.format === &#x27;ImageBitmap&#x27; &amp;&amp; firstFrame.h264 === false &amp;&amp; firstFrame.production_ctp_video === false, firstFrame);
+  check(&#x27;frame:delivery-precedes-presentation&#x27;, first.rover.events.some(event =&gt; event.type === &#x27;display_frame_delivered&#x27; &amp;&amp; event.frame_id === firstFrame.frame_id) &amp;&amp; first.rover.events.some(event =&gt; event.type === &#x27;client_view_presented&#x27; &amp;&amp; event.frame_id === firstFrame.frame_id));
+  report.operations.session_id = first.rover.session.session_id;
+
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await driveTo(13, 18);
+  const findingChain = await scanMoss();
+  check(&#x27;finding:guest-frame-delivery-client-order&#x27;, findingChain?.ordered_before_delivery === true, findingChain);
+  check(&#x27;finding:delivered-outcome-visible&#x27;, await page.locator(&#x27;#field-moss_hollow&#x27;).getAttribute(&#x27;data-found&#x27;) === &#x27;true&#x27; &amp;&amp; await page.evaluate(() =&gt; window.__gameTest.getRoverProjection().sample_findings.includes(&#x27;moss_hollow&#x27;)));
+  report.operations.first_finding = findingChain;
+  const findingPath = resolve(outputDir, &#x27;public-expedition-finding.png&#x27;);
+  await page.screenshot({ path: findingPath, fullPage: true });
+  report.artifacts.finding_screenshot = publicArtifact(findingPath, &#x27;image/png&#x27;);
+
+  const tickBeforeKnowledge = (await state()).tick;
+  await page.evaluate(() =&gt; { document.querySelector(&#x27;#rover-trace&#x27;).open = true; });
+  await page.locator(&#x27;#rover-open-source&#x27;).click();
+  const dialog = page.getByRole(&#x27;dialog&#x27;);
+  await dialog.waitFor({ state: &#x27;visible&#x27; });
+  await wait(() =&gt; document.querySelector(&#x27;.source-navigator-overlay&#x27;)?.dataset.publicStatic === &#x27;true&#x27;);
+  const knowledgeText = await dialog.textContent();
+  check(&#x27;knowledge:public-static-redaction&#x27;, knowledgeText.includes(&#x27;公开静态说明&#x27;) &amp;&amp; knowledgeText.includes(&#x27;内部源码未发布&#x27;) &amp;&amp; !knowledgeText.includes(&#x27;absolute_path&#x27;) &amp;&amp; !knowledgeText.includes(&#x27;vscode://&#x27;) &amp;&amp; !knowledgeText.includes(&#x27;InputModule.cpp&#x27;));
+  check(&#x27;knowledge:no-local-source-controls&#x27;, await dialog.locator(&#x27;a[href^=&quot;vscode:&quot;]&#x27;).count() === 0 &amp;&amp; await dialog.getByRole(&#x27;button&#x27;, { name: &#x27;复制路径&#x27; }).count() === 0);
+  check(&#x27;knowledge:static-file-loaded&#x27;, publicSourcesResponses.length &gt; 0 &amp;&amp; publicSourcesResponses.every(response =&gt; response.status === 200), publicSourcesResponses);
+  check(&#x27;knowledge:no-internal-api&#x27;, internalApiRequests.length === 0, internalApiRequests);
+  check(&#x27;knowledge:observation-does-not-pause&#x27;, (await state()).tick &gt; tickBeforeKnowledge &amp;&amp; !(await state()).paused);
+  const sourcePath = resolve(outputDir, &#x27;public-static-source.png&#x27;);
+  await page.screenshot({ path: sourcePath, fullPage: true });
+  report.artifacts.public_source_screenshot = publicArtifact(sourcePath, &#x27;image/png&#x27;);
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  check(&#x27;knowledge:close-preserves-session&#x27;, await dialog.isHidden() &amp;&amp; (await state()).rover.session.session_id === report.operations.session_id);
+  check(&#x27;browser:no-runtime-errors&#x27;, consoleErrors.length === 0, consoleErrors);
 } catch (error) {
-  check(&#x27;public_capture:exception&#x27;, false, String(error?.stack || error));
+  report.failure = String(error?.stack || error);
+  if (!report.checks.some(item =&gt; !item.passed)) report.checks.push({ name: &#x27;public_capture:exception&#x27;, passed: false, detail: report.failure });
 } finally {
-  try {
-    if (context) await context.close();
-  } catch (error) {
-    check(&#x27;public_capture:context-close&#x27;, false, String(error?.stack || error));
+  await stopDriving().catch(() =&gt; {});
+  if (context) {
+    try { await context.close(); } catch (error) {
+      report.checks.push({ name: &#x27;public_capture:context-close&#x27;, passed: false, detail: String(error) });
+    }
   }
   if (page?.video()) {
     try {
@@ -141,20 +246,20 @@ try {
       report.artifacts.operation_video = publicArtifact(videoTarget, &#x27;video/webm&#x27;);
       const playback = await verifyVideoPlayback(videoTarget);
       report.artifacts.operation_video.playback = playback;
-      check(&#x27;public_capture:video-decodes&#x27;, playback.browser_reached_ended &amp;&amp; !playback.media_error, playback);
+      report.checks.push({ name: &#x27;public_capture:video-decodes&#x27;, passed: playback.browser_reached_ended &amp;&amp; !playback.media_error, detail: playback });
     } catch (error) {
-      check(&#x27;public_capture:video-decodes&#x27;, false, String(error?.stack || error));
+      report.checks.push({ name: &#x27;public_capture:video-decodes&#x27;, passed: false, detail: String(error?.stack || error) });
     }
   } else {
-    check(&#x27;public_capture:video-recorded&#x27;, false);
+    report.checks.push({ name: &#x27;public_capture:video-recorded&#x27;, passed: false, detail: null });
   }
-  report.result = report.checks.length &gt; 0 &amp;&amp; report.checks.every((item) =&gt; item.passed) ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+  report.result = report.checks.length &gt; 0 &amp;&amp; report.checks.every(item =&gt; item.passed) ? &#x27;passed&#x27; : &#x27;failed&#x27;;
   report.check_count = report.checks.length;
-  report.passed_checks = report.checks.filter((item) =&gt; item.passed).length;
+  report.passed_checks = report.checks.filter(item =&gt; item.passed).length;
   report.generated_at = new Date().toISOString();
   writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
   if (browser) await browser.close();
 }
-console.log(JSON.stringify({ result: report.result, checks: report.checks.length, passed: report.checks.filter((item) =&gt; item.passed).length, report: reportPath, video: report.artifacts.operation_video || null }));
+console.log(JSON.stringify({ result: report.result, checks: report.check_count, passed: report.passed_checks, report: &#x27;reports/g0.5/public-expedition.json&#x27;, failure: report.failure || null }, null, 2));
 if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
 </pre></main></body></html>

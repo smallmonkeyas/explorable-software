@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5/spike/spike_acceptance.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5/spike/spike_acceptance.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05-remote-frame-spike.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-11-30T17:44:05.976Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;implementation&quot;: &quot;OffscreenCanvas in Worker -&gt; bounded Display queue -&gt; transferred ImageBitmap -&gt; Client canvas&quot;,
+  &quot;production_ctp_video_verified&quot;: false,
+  &quot;h264_verified&quot;: false,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-001 Guest creates identified image frame&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;frame&quot;: {
+          &quot;frame_id&quot;: &quot;spike-session:frame:1&quot;,
+          &quot;sequence&quot;: 1,
+          &quot;revision&quot;: 1,
+          &quot;created_tick&quot;: 0,
+          &quot;operation_id&quot;: &quot;spike-connect&quot;,
+          &quot;width&quot;: 480,
+          &quot;height&quot;: 270,
+          &quot;format&quot;: &quot;ImageBitmap&quot;,
+          &quot;remaining_ticks&quot;: 0,
+          &quot;delivered_tick&quot;: 2,
+          &quot;bitmap&quot;: null
+        },
+        &quot;pixels&quot;: &quot;edabe28c&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-002 W down produces continuous Guest movement&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;before&quot;: {
+          &quot;x&quot;: 70,
+          &quot;y&quot;: 180,
+          &quot;heading&quot;: 0,
+          &quot;held&quot;: false
+        },
+        &quot;after&quot;: {
+          &quot;x&quot;: 124,
+          &quot;y&quot;: 180,
+          &quot;heading&quot;: 0,
+          &quot;held&quot;: true
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-003 delivered pixels change with Guest movement&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;initial&quot;: {
+          &quot;frame&quot;: {
+            &quot;frame_id&quot;: &quot;spike-session:frame:1&quot;,
+            &quot;sequence&quot;: 1,
+            &quot;revision&quot;: 1,
+            &quot;created_tick&quot;: 0,
+            &quot;operation_id&quot;: &quot;spike-connect&quot;,
+            &quot;width&quot;: 480,
+            &quot;height&quot;: 270,
+            &quot;format&quot;: &quot;ImageBitmap&quot;,
+            &quot;remaining_ticks&quot;: 0,
+            &quot;delivered_tick&quot;: 2,
+            &quot;bitmap&quot;: null
+          },
+          &quot;pixels&quot;: &quot;edabe28c&quot;
+        },
+        &quot;moved&quot;: {
+          &quot;frame&quot;: {
+            &quot;frame_id&quot;: &quot;spike-session:frame:10&quot;,
+            &quot;sequence&quot;: 10,
+            &quot;revision&quot;: 17,
+            &quot;created_tick&quot;: 18,
+            &quot;operation_id&quot;: null,
+            &quot;width&quot;: 480,
+            &quot;height&quot;: 270,
+            &quot;format&quot;: &quot;ImageBitmap&quot;,
+            &quot;remaining_ticks&quot;: 0,
+            &quot;delivered_tick&quot;: 21,
+            &quot;bitmap&quot;: null
+          },
+          &quot;pixels&quot;: &quot;ad0732e9&quot;
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-004 W up stops movement after queued release&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;stopped&quot;: {
+          &quot;x&quot;: 127,
+          &quot;y&quot;: 180,
+          &quot;heading&quot;: 0,
+          &quot;held&quot;: false
+        },
+        &quot;later&quot;: {
+          &quot;x&quot;: 127,
+          &quot;y&quot;: 180,
+          &quot;heading&quot;: 0,
+          &quot;held&quot;: false
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-005 browser repeat keydown is suppressed&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;accepted&quot;: 2,
+        &quot;ignored&quot;: 1
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-006 blur injects key release and clears held input&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;released&quot;: 3,
+        &quot;guest&quot;: {
+          &quot;x&quot;: 151,
+          &quot;y&quot;: 180,
+          &quot;heading&quot;: 0,
+          &quot;held&quot;: false
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-007 view switch does not freeze input Guest or Display&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;before&quot;: {
+          &quot;tick&quot;: 12,
+          &quot;delivered&quot;: 1
+        },
+        &quot;after&quot;: {
+          &quot;tick&quot;: 25,
+          &quot;delivered&quot;: 2
+        },
+        &quot;view&quot;: &quot;software&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-008 Client presents delivered frame rather than live Guest revision&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;client&quot;: {
+          &quot;frame_id&quot;: &quot;spike-session:frame:2&quot;,
+          &quot;sequence&quot;: 2,
+          &quot;revision&quot;: 2,
+          &quot;created_tick&quot;: 14,
+          &quot;operation_id&quot;: &quot;spike-input-1&quot;,
+          &quot;width&quot;: 480,
+          &quot;height&quot;: 270,
+          &quot;format&quot;: &quot;ImageBitmap&quot;,
+          &quot;remaining_ticks&quot;: 0,
+          &quot;delivered_tick&quot;: 25,
+          &quot;bitmap&quot;: null
+        },
+        &quot;guestRevision&quot;: 14,
+        &quot;view&quot;: &quot;software&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-009 Display capacity and backpressure are explicit&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;depth&quot;: 3,
+        &quot;skipped&quot;: 9
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-010 compact viewport keeps remote image visible&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;x&quot;: 62,
+        &quot;y&quot;: 163.875,
+        &quot;width&quot;: 802,
+        &quot;height&quot;: 452
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05-SPIKE-011 browser runtime has no errors&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: []
+    }
+  ],
+  &quot;console_errors&quot;: [],
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_fun&quot;,
+  &quot;summary&quot;: {
+    &quot;total&quot;: 11,
+    &quot;passed&quot;: 11,
+    &quot;failed&quot;: 0
+  },
+  &quot;git_commit&quot;: &quot;ca197cd9642ddc04070cf12169a5e8f6472f0967&quot;,
+  &quot;git_worktree_dirty&quot;: true,
+  &quot;source_snapshot_sha256&quot;: &quot;372a56f2ad333ba6929ba35a2ce6c7dbcb66e678e917b4ee3b382dffc4c57213&quot;,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;spikes/g05-remote-frame/index.html&quot;,
+      &quot;sha256&quot;: &quot;11a8173d3d5332cc44a7e5f02e0efd1862e08514852f683d289db03b63d5d01c&quot;
+    },
+    {
+      &quot;path&quot;: &quot;spikes/g05-remote-frame/spike.js&quot;,
+      &quot;sha256&quot;: &quot;df4b4be1ed770f366b027ddbb9fa40d77e2e32bee75f803929c23b3df5ad33e9&quot;
+    },
+    {
+      &quot;path&quot;: &quot;spikes/g05-remote-frame/worker.js&quot;,
+      &quot;sha256&quot;: &quot;03045af3aa696d6aaf871c35bb5ed7421adda42603e2f254195bee73e082fe19&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05_spike.mjs&quot;,
+      &quot;sha256&quot;: &quot;76f9001146ed5f49cd86069465e9b01c63cb2be3eac2e3a220988f0fc9440e4b&quot;
+    }
+  ]
+}
+</pre></main></body></html>

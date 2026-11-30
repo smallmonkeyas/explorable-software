@@ -14,7 +14,7 @@ export function createGameUi(registry) {
     <canvas id="world" tabindex="0" aria-label="CTP World 远程观测与软件探索三维场景"></canvas>
     <div class="hud">
       <header class="topbar">
-        <div class="brand"><span class="brand-kicker">CTP WORLD / GENESIS</span><h1>远程观测研究室 <b>07</b></h1><p id="mode-description">G0.4 · 从一次云电脑操作理解真实软件</p></div>
+        <div class="brand"><span class="brand-kicker">CTP WORLD / GENESIS</span><h1 id="brand-title">雾溪谷研究站 <b>07</b></h1><p id="mode-description">G0.5a · 从一次自主勘察进入软件内部</p></div>
         <div class="top-actions">
           <label class="quality-control" for="quality">画质<select id="quality" aria-label="画质档位"><option value="performance">流畅 · 1×</option><option value="balanced">均衡 · 1.5×</option><option value="high">清晰 · 2×</option></select></label>
           <button class="return-business technical-only" id="return-business">← 返回远程观测</button>
@@ -77,7 +77,7 @@ export function createGameUi(registry) {
     </div>`;
 
   const elements = {};
-  for (const id of ['world','energy','materials','research','tick','quality','proximity','device-panel','cargo-panel','workshop-panel','knowledge-panel','history-panel','preset','payload','message-type','proxy-id','timeout','variant','device-availability','execute','cancel','retry','protocol-output','build-cards','knowledge-list','world-log','notice','npc-dialogue','stats','view','follow','interact','map','history','pause','save','data-follow','machine-status','machine-state-label','machine-state-detail','interaction-prompt','interaction-name','interaction-action','interaction-key','cargo-capture-meta','cargo-content','cargo-follow','cargo-explode','cargo-knowledge','mode-steady','mode-burst','transport-live','mission-cargo-step','return-business','mode-description','open-business']) {
+  for (const id of ['world','energy','materials','research','tick','quality','proximity','device-panel','cargo-panel','workshop-panel','knowledge-panel','history-panel','preset','payload','message-type','proxy-id','timeout','variant','device-availability','execute','cancel','retry','protocol-output','build-cards','knowledge-list','world-log','notice','npc-dialogue','stats','view','follow','interact','map','history','pause','save','data-follow','machine-status','machine-state-label','machine-state-detail','interaction-prompt','interaction-name','interaction-action','interaction-key','cargo-capture-meta','cargo-content','cargo-follow','cargo-explode','cargo-knowledge','mode-steady','mode-burst','transport-live','mission-cargo-step','return-business','mode-description','open-business','brand-title']) {
     elements[id] = document.getElementById(id);
   }
   let noticeTimer = null;
@@ -88,6 +88,7 @@ export function createGameUi(registry) {
   let deviceAvailable = false;
   let machineMode = 'idle';
   let viewMode = 'first';
+  let experience = 'rover';
   let interactionSignature = '';
   const panels = ['device-panel','cargo-panel','workshop-panel','knowledge-panel','history-panel'];
 
@@ -164,8 +165,8 @@ export function createGameUi(registry) {
     const businessMode = state.mode !== 'technical_lab';
     document.body.dataset.mode = businessMode ? 'business' : 'technical_lab';
     elements['mode-description'].textContent = businessMode
-      ? 'G0.4 · 从一次云电脑操作理解真实软件'
-      : '独立技术实验 · 与远程观测业务状态隔离';
+      ? experience === 'rover' ? 'G0.5a · 从一次自主勘察进入软件内部' : 'G0.4 · 从一次云电脑操作理解真实软件'
+      : '独立技术实验 · 与正常业务状态隔离';
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);
     elements.research.textContent = state.resources.research;
@@ -303,6 +304,11 @@ export function createGameUi(registry) {
     update,
     showCargo,
     showResponse,
+    setBusinessExperience(value) {
+      experience = value === 'g04' ? 'g04' : 'rover';
+      elements['brand-title'].innerHTML = experience === 'rover' ? '雾溪谷研究站 <b>07</b>' : '远程观测研究室 <b>07</b>';
+      elements['return-business'].textContent = experience === 'rover' ? '← 返回雾溪谷研究站' : '← 返回远程观测';
+    },
     setBusy(busy, cancellable = false) {
       elements.execute.disabled = busy || !deviceAvailable;
       elements.cancel.disabled = !busy || !cancellable;
