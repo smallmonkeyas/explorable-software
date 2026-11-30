@@ -1,9 +1,9 @@
 {
   "schema_version": "ctp_world.public-review-manifest.v1",
-  "release_id": "g04-20261130T121412494Z-3daa35e245",
+  "release_id": "g04-20261130T121815388Z-3daa35e245",
   "version": "G0.4",
   "package_version": "0.4.0",
-  "published_at": "2026-11-30T12:14:12.494Z",
+  "published_at": "2026-11-30T12:18:15.388Z",
   "git_commit": "3daa35e245d5be69c30ae8bee624b1daef9d00bf",
   "git_worktree_dirty": true,
   "source_snapshot_sha256": "f5d0222b58eb776bf6109e6689722931f316877b397e618fa7fc0e79a32c3027",
@@ -24,7 +24,7 @@
     {
       "path": "CHANGELOG.md",
       "size_bytes": "1403",
-      "sha256": "17938f97fc74874a31d9de1f542b3b09da48b2d76ef8b092173f73af332fe5e6",
+      "sha256": "933275f27e27185328c3131fbe6cddd34b391fdf28f42f390601181a1e08213a",
       "hash_algorithm": "SHA-256",
       "url": "https://smallmonkeyas.github.io/explorable-software/read/CHANGELOG.md.html",
       "read_url": "https://smallmonkeyas.github.io/explorable-software/read/CHANGELOG.md.html",
@@ -32,7 +32,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/CHANGELOG.md",
       "content_kind": "text",
       "role": "metadata",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -47,14 +47,14 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/README.md",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
     {
       "path": "REVIEW.md",
       "size_bytes": "6179",
-      "sha256": "9be95b8c21bbc92085ddbc1c25ee190002ad476a479f7945c09bc4451ca2ba20",
+      "sha256": "3b4beae0f55e38a5ced6930ec5febfd367a4c0d41ff7a456e90957739ad3ff41",
       "hash_algorithm": "SHA-256",
       "url": "https://smallmonkeyas.github.io/explorable-software/read/REVIEW.md.html",
       "read_url": "https://smallmonkeyas.github.io/explorable-software/read/REVIEW.md.html",
@@ -62,14 +62,14 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/REVIEW.md",
       "content_kind": "text",
       "role": "review",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
     {
       "path": "VERSION.txt",
       "size_bytes": "825",
-      "sha256": "57053112472f914f6d234bad16628c8ed3aa1145f2c98e0b723060630f9a5050",
+      "sha256": "17424b90221a1f3c70bb390a6167ff711387dac5127933066d2f55a44509f411",
       "hash_algorithm": "SHA-256",
       "url": "https://smallmonkeyas.github.io/explorable-software/read/VERSION.txt.html",
       "read_url": "https://smallmonkeyas.github.io/explorable-software/read/VERSION.txt.html",
@@ -77,7 +77,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/VERSION.txt",
       "content_kind": "text",
       "role": "metadata",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -92,7 +92,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/backend/protocol_service.py",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -107,7 +107,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/backend/server.py",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -122,7 +122,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/backend/source_service.py",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -137,7 +137,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/docs/G04_PRODUCT_CORRECTION.md",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -152,7 +152,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/docs/GENESIS_GAME_DESIGN.md",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -167,7 +167,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/docs/PRODUCT_CHARTER.md",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": true
     },
@@ -182,7 +182,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/game/business_model.js",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -197,7 +197,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/game/business_ui.js",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -212,7 +212,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/game/main.js",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -227,7 +227,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/game/source_ui.js",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -242,7 +242,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/game/styles.css",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -257,7 +257,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/game/ui.js",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -272,7 +272,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/game/world_worker.js",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -287,7 +287,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/index.html.download",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -302,7 +302,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/knowledge/PUBLIC_COVERAGE_REGISTRY.json",
       "content_kind": "text",
       "role": "knowledge",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": true
     },
@@ -317,14 +317,14 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/package.json",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
     {
       "path": "reports/g0.4/PUBLIC_DELIVERY_REPORT.md",
       "size_bytes": "3277",
-      "sha256": "1dea05c69bdb8d98e152e6e7d104879adc95147bd599c0d4ec0e664972fd87a4",
+      "sha256": "0e627541704610932909dd6a95f06121dc05096645b15b452c16970533ec3206",
       "hash_algorithm": "SHA-256",
       "url": "https://smallmonkeyas.github.io/explorable-software/read/reports/g0.4/PUBLIC_DELIVERY_REPORT.md.html",
       "read_url": "https://smallmonkeyas.github.io/explorable-software/read/reports/g0.4/PUBLIC_DELIVERY_REPORT.md.html",
@@ -332,7 +332,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/reports/g0.4/PUBLIC_DELIVERY_REPORT.md",
       "content_kind": "text",
       "role": "report",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -347,7 +347,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/reports/g0.4/business_acceptance.json",
       "content_kind": "text",
       "role": "evidence",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false,
       "evidence_generated_at": "2026-11-29T22:58:09.569Z",
@@ -365,7 +365,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/reports/g0.4/public-business-45-delivered.png",
       "content_kind": "binary-or-media",
       "role": "evidence",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false,
       "evidence_generated_at": "2026-11-29T23:00:13.008Z",
@@ -383,7 +383,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/reports/g0.4/public-business-entry.png",
       "content_kind": "binary-or-media",
       "role": "evidence",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false,
       "evidence_generated_at": "2026-11-29T23:00:13.008Z",
@@ -401,7 +401,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/reports/g0.4/public-business-loop.json",
       "content_kind": "text",
       "role": "evidence",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false,
       "evidence_generated_at": "2026-11-29T23:00:13.008Z",
@@ -419,7 +419,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/reports/g0.4/public-business-loop.webm",
       "content_kind": "binary-or-media",
       "role": "evidence",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false,
       "evidence_generated_at": "2026-11-29T23:00:13.008Z",
@@ -437,7 +437,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/reports/g0.4/world_acceptance.json",
       "content_kind": "text",
       "role": "evidence",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false,
       "evidence_generated_at": "2026-11-29T22:59:48.951Z",
@@ -455,7 +455,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/tests/test_source_service.py",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -470,7 +470,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/tools/capture_public_review.mjs",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -485,7 +485,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/tools/test_business_model.mjs",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -500,7 +500,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/tools/test_g04_world.mjs",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     },
@@ -515,7 +515,7 @@
       "download_url": "https://smallmonkeyas.github.io/explorable-software/files/vite.config.js",
       "content_kind": "text",
       "role": "core",
-      "release_id": "g04-20261130T121412494Z-3daa35e245",
+      "release_id": "g04-20261130T121815388Z-3daa35e245",
       "version": "G0.4",
       "sanitized": false
     }
