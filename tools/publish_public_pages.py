@@ -44,18 +44,24 @@ def main():
         report_path.unlink()
     source_dir = Path(tempfile.mkdtemp(prefix="ctp-github-pages-"))
     public_dir = source_dir / "public"
+    game_dir = source_dir / "game"
     python = WORKSPACE / ".venv" / "Scripts" / "python.exe"
+    npm = shutil.which("npm.cmd") or shutil.which("npm")
+    if not npm:
+        raise RuntimeError("npm is required to build the public subpath game")
+    run([npm, "run", "build:public"], cwd=WORKSPACE)
     build = run([
         str(python),
         str(WORKSPACE / "tools" / "build_public_review.py"),
         "--output-dir", str(source_dir),
+        "--game-dist", str(WORKSPACE / "dist"),
+        "--game-output-dir", str(game_dir),
         "--file-base-url", FILE_BASE,
         "--game-base-url", GAME_BASE,
     ])
     build_info = json.loads(build.stdout)
     release_id = build_info["release_id"]
-    shutil.copytree(WORKSPACE / "dist", public_dir / "play")
-    shutil.copy2(public_dir / "VERSION.txt", public_dir / "play" / "VERSION.txt")
+    shutil.copytree(game_dir / "public", public_dir / "play")
     (public_dir / ".nojekyll").write_bytes(b"")
 
     # Reader navigation is generated with the absolute project URL for every depth.

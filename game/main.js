@@ -3,9 +3,13 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import registry from '../knowledge/coverage_registry.json';
 import {createGameUi} from './ui.js';
 import {createBusinessUi} from './business_ui.js';
+import {createRoverUi} from './rover_ui.js';
 import {createSourceNavigator} from './source_ui.js';
 
+let businessExperience = new URLSearchParams(location.search).get('experience') === 'g04' ? 'g04' : 'rover';
+
 const ui = createGameUi(registry);
+ui.setBusinessExperience(businessExperience);
 const canvas = ui.elements.world;
 const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
 const QUALITY_LEVELS = {
@@ -288,7 +292,7 @@ businessWorld.add(businessTerminal);
 part(businessTerminal, 'terminal.desk', new RoundedBoxGeometry(3.3, 0.18, 1.5, 2, 0.05), 0x49636a, [0, 0.9, 0]);
 for (const x of [-1.35, 1.35]) part(businessTerminal, 'terminal.leg', new THREE.BoxGeometry(0.16, 0.9, 1.1), 0x273e46, [x, 0.45, 0]);
 part(businessTerminal, 'terminal.monitor_frame', new RoundedBoxGeometry(2.65, 1.55, 0.16, 2, 0.05), 0x172c35, [0, 1.85, -0.35]);
-part(businessTerminal, 'terminal.monitor_screen', new RoundedBoxGeometry(2.4, 1.3, 0.035, 2, 0.02), 0x123f4b, [0, 1.85, -0.25], [0, 0, 0], 0x0c4f5c, {emissiveIntensity: 0.8});
+const terminalScreen = part(businessTerminal, 'terminal.monitor_screen', new RoundedBoxGeometry(2.4, 1.3, 0.035, 2, 0.02), 0x123f4b, [0, 1.85, -0.25], [0, 0, 0], 0x0c4f5c, {emissiveIntensity: 0.8});
 const clientPivot = new THREE.Group();
 clientPivot.name = 'client.delivered_observation_view';
 clientPivot.position.set(0, 1.78, -0.17);
@@ -318,6 +322,7 @@ label('远端虚拟观测站 · Guest 现场', [0.5, 2.95, -2.2], '#ffd19a', 2.7
 label('游戏业务模型 · 非 CTP 工业控制能力', [0.5, 2.62, -2.2], '#d8b98e', 2.25, businessWorld);
 businessTerminal.traverse(object => { if (object.isMesh) object.userData.interaction = 'business_terminal'; });
 businessRemote.traverse(object => { if (object.isMesh) object.userData.interaction = 'business_remote'; });
+const legacyBusinessObjects = [clientPivot, clientLamp, businessRemote];
 
 const businessChainNodes = new Map();
 const businessChain = [
@@ -330,9 +335,55 @@ businessChain.forEach(([eventType, text], index) => {
   const x = -3.3 + index * 2.2;
   const node = part(businessWorld, `business.chain.${eventType}`, new THREE.CylinderGeometry(0.19, 0.19, 0.12, 20), 0x4b5d62, [x, 0.11, 2.9]);
   businessChainNodes.set(eventType, node);
-  label(text, [x, 0.58, 2.9], '#b8d9d5', 1.0, businessWorld);
-  if (index < businessChain.length - 1) pipe(businessWorld, 'business.chain.link', [x + 0.28, 0.1, 2.9], [x + 1.92, 0.1, 2.9], 0.025, 0x4b7776);
+  const caption = label(text, [x, 0.58, 2.9], '#b8d9d5', 1.0, businessWorld);
+  legacyBusinessObjects.push(node, caption);
+  if (index < businessChain.length - 1) {
+    const link = pipe(businessWorld, 'business.chain.link', [x + 0.28, 0.1, 2.9], [x + 1.92, 0.1, 2.9], 0.025, 0x4b7776);
+    legacyBusinessObjects.push(link);
+  }
 });
+
+// G0.5a turns the same studio into a place with persistent, useful outcomes.
+// These meshes depend only on findings delivered to Client, never Guest state.
+const roverStudio = new THREE.Group();
+roverStudio.name = 'rover.personal_field_station';
+businessWorld.add(roverStudio);
+const sampleRack = new THREE.Group();
+sampleRack.position.set(4.2, 0, 1.4);
+roverStudio.add(sampleRack);
+part(sampleRack, 'samples.backboard', new RoundedBoxGeometry(3.2, 2.25, 0.16, 2, 0.04), 0x29434a, [0, 1.35, 0]);
+for (const y of [0.55, 1.35]) part(sampleRack, 'samples.shelf', new RoundedBoxGeometry(3.35, 0.12, 0.72, 2, 0.025), 0x8b704c, [0, y, 0.25]);
+label('我的样本架 · 等待谷地成果', [4.2, 3.05, 1.4], '#d8f3c4', 2.35, roverStudio);
+const sampleMeshes = new Map();
+for (const [index, site] of [
+  {id: 'moss_hollow', label: '光苔光谱', color: 0x79e6a6, emissive: 0x2f9a68},
+  {id: 'wind_tablet', label: '风蚀碑拓片', color: 0xd8b678, emissive: 0x80612e}
+].entries()) {
+  const x = -0.78 + index * 1.56;
+  const pedestal = part(sampleRack, `samples.${site.id}.pedestal`, new RoundedBoxGeometry(1.15, 0.12, 0.58, 2, 0.025), 0x456069, [x, 0.68, 0.28]);
+  const specimen = part(sampleRack, `samples.${site.id}.delivered`, site.id === 'moss_hollow' ? new THREE.IcosahedronGeometry(0.3, 1) : new RoundedBoxGeometry(0.5, 0.65, 0.12, 2, 0.03), site.color, [x, 1.12, 0.28], [0, 0, 0], site.emissive, {emissiveIntensity: 0.65});
+  specimen.visible = false;
+  sampleMeshes.set(site.id, specimen);
+  label(site.label, [x, 0.42, 0.63], '#d5e9dc', 0.9, sampleRack);
+  pedestal.userData.deliveredOnly = true;
+}
+const routeTable = new THREE.Group();
+routeTable.position.set(4.2, 0, -2.3);
+roverStudio.add(routeTable);
+part(routeTable, 'map.table', new RoundedBoxGeometry(2.8, 0.16, 1.8, 2, 0.04), 0x466068, [0, 0.85, 0]);
+for (const x of [-1.1, 1.1]) part(routeTable, 'map.leg', new THREE.BoxGeometry(0.13, 0.82, 0.13), 0x283f47, [x, 0.42, 0]);
+const routeMapLight = part(routeTable, 'map.completed_route', new THREE.TorusGeometry(0.48, 0.035, 8, 48), 0x52686b, [0, 0.96, 0], [Math.PI / 2, 0, 0], 0x000000);
+label('谷地地图 · 两处记录可补全旧路线', [4.2, 1.65, -2.3], '#b9dce5', 2.2, roverStudio);
+function updateRoverWorld(rover) {
+  if (!rover) return;
+  const findings = Array.isArray(rover.client?.findings) ? rover.client.findings : [];
+  for (const [siteId, mesh] of sampleMeshes) mesh.visible = findings.includes(siteId);
+  const complete = findings.includes('moss_hollow') && findings.includes('wind_tablet');
+  routeMapLight.material.color.setHex(complete ? 0x9be7b5 : 0x52686b);
+  routeMapLight.material.emissive.setHex(complete ? 0x3a9d70 : 0x000000);
+  routeMapLight.material.emissiveIntensity = complete ? 1.2 : 0.2;
+}
+let deliveredFrameTexture = null;
 
 function updateBusinessWorld(business) {
   if (!business) return;
@@ -359,17 +410,39 @@ function updateBusinessWorld(business) {
 let presentedWorldMode = null;
 function applyWorldMode(mode) {
   const business = mode !== 'technical_lab';
+  const legacy = business && businessExperience === 'g04';
+  const rover = business && !legacy;
   businessWorld.visible = business;
+  roverStudio.visible = rover;
   for (const object of technicalSceneObjects) object.visible = !business;
-  if (presentedWorldMode !== mode) {
-    if (business) {
+  for (const object of legacyBusinessObjects) object.visible = legacy;
+  // The same adult research companion can walk through the studio. This is a
+  // presentation choice only; Worker scheduling is independent of this mode.
+  npc.visible = !business || rover;
+  if (terminalScreen) {
+    terminalScreen.material.map = rover ? deliveredFrameTexture : null;
+    terminalScreen.material.color.setHex(rover && deliveredFrameTexture ? 0xffffff : 0x123f4b);
+    terminalScreen.material.emissive.setHex(rover ? 0x000000 : 0x0c4f5c);
+    terminalScreen.material.needsUpdate = true;
+  }
+  const presentationKey = `${mode}:${businessExperience}`;
+  if (presentedWorldMode !== presentationKey) {
+    if (rover) {
+      ui.closePanels();
+      businessUi.hide();
+      roverUi.show();
+    } else if (legacy) {
+      roverUi.leave('legacy_view');
+      roverUi.hide();
       ui.closePanels();
       businessUi.show();
     } else {
+      roverUi.leave('technical_view');
+      roverUi.hide();
       businessUi.hide();
       sourceNavigator.close();
     }
-    presentedWorldMode = mode;
+    presentedWorldMode = presentationKey;
   }
   if (business) {
     capturedCargoId = null;
@@ -378,6 +451,22 @@ function applyWorldMode(mode) {
     inspectionCargoId = null;
     followingCompanion = false;
     pointerInteractionTarget = null;
+  }
+}
+function setBusinessExperience(value) {
+  const next = value === 'g04' ? 'g04' : 'rover';
+  if (next === businessExperience) return;
+  roverUi.leave('experience_change');
+  businessExperience = next;
+  ui.setBusinessExperience(next);
+  const url = new URL(location.href);
+  if (next === 'g04') url.searchParams.set('experience', 'g04');
+  else url.searchParams.delete('experience');
+  history.replaceState(null, '', url);
+  if (latestState) {
+    applyWorldMode(latestState.mode);
+    roverUi.update(latestState, businessExperience === 'rover');
+    businessUi.update(latestState, businessExperience === 'g04');
   }
 }
 
@@ -559,7 +648,10 @@ worker.onmessage = event => {
     metrics.world_ticks = latestState.tick;
     applyWorldMode(latestState.mode);
     updateBusinessWorld(latestState.business);
-    businessUi.update(latestState);
+    updateRoverWorld(latestState.rover);
+    businessUi.update(latestState, businessExperience === 'g04');
+    roverUi.update(latestState, businessExperience === 'rover');
+    if (roverUi.isDriving()) keys.clear();
     if (!playerInitialized) {
       player.set(latestState.player.x, latestState.player.y, latestState.player.z);
       playerInitialized = true;
@@ -594,6 +686,28 @@ worker.onmessage = event => {
     if (!message.accepted) ui.notify(`业务操作未接受：${message.reason || '状态未就绪'}`, 'error');
     else if (message.action === 'input') ui.notify('操作意图已进入业务链；客户端画面仍在等待远端显示交付。', 'interaction');
   }
+  if (message.type === 'rover_frame') {
+    if (roverUi.presentFrame(message.frame)) {
+      if (deliveredFrameTexture) deliveredFrameTexture.needsUpdate = true;
+      metrics.last_rover_frame_id = message.frame.frame_id;
+      metrics.last_rover_frame_revision = message.frame.revision;
+      metrics.rover_presented_frames = (metrics.rover_presented_frames || 0) + 1;
+      worker.postMessage({
+        type: 'rover_presented',
+        frame_id: message.frame.frame_id,
+        operation_id: message.frame.operation_id || null
+      });
+    }
+  }
+  if (message.type === 'rover_event') {
+    metrics.last_rover_event = message.event.type;
+    metrics.last_rover_operation_id = message.event.operation_id;
+  }
+  if (message.type === 'rover_action') {
+    roverUi.onAction(message);
+    if (!message.accepted) ui.notify(`探索车操作未接受：${message.reason || '状态未就绪'}`, 'error');
+  }
+  if (message.type === 'companion_dialogue') ui.notify(message.text, 'research');
   if (message.type === 'protocol_committed') {
     protocolResponses.set(message.object.request_id, message.response);
     createProtocolObject(message.object, message.response);
@@ -637,10 +751,35 @@ const businessUi = createBusinessUi({
   onOpenSource: knowledgeId => sourceNavigator.open(knowledgeId),
   onShowTechnical: () => worker.postMessage({type: 'set_mode', value: 'technical_lab'})
 });
+const roverUi = createRoverUi({
+  onConnect() {
+    worker.postMessage({type: 'rover_connect', operation_id: `rover-connect-${crypto.randomUUID()}`});
+  },
+  onInput(action) {
+    worker.postMessage({type: 'rover_input', operation_id: `rover-input-${crypto.randomUUID()}`, action});
+  },
+  onDisconnect() {
+    worker.postMessage({type: 'rover_disconnect', operation_id: `rover-disconnect-${crypto.randomUUID()}`});
+  },
+  onOpenSource(knowledgeId) {
+    roverUi.leave('source_observation');
+    sourceNavigator.open(knowledgeId);
+  },
+  onShowTechnical() {
+    worker.postMessage({type: 'set_mode', value: 'technical_lab'});
+  },
+  onShowLegacy() {setBusinessExperience('g04');},
+  onCompanion() {worker.postMessage({type: 'rover_companion'});},
+  onNotice(text, kind) {ui.notify(text, kind);}
+});
+deliveredFrameTexture = new THREE.CanvasTexture(roverUi.canvas);
+deliveredFrameTexture.colorSpace = THREE.SRGBColorSpace;
+deliveredFrameTexture.minFilter = THREE.LinearFilter;
+deliveredFrameTexture.magFilter = THREE.LinearFilter;
 if (ui.elements['return-business']) {
   ui.elements['return-business'].onclick = () => worker.postMessage({type: 'set_mode', value: 'business'});
 }
-ui.elements['open-business'].onclick = () => businessUi.show();
+ui.elements['open-business'].onclick = () => businessExperience === 'rover' ? roverUi.show() : businessUi.show();
 
 function showResourceFeedback(message) {
   if (!['energy', 'materials', 'research'].includes(message.resource) || !Number.isFinite(message.amount)) return;
@@ -1157,6 +1296,7 @@ ui.setKnowledgeFocus(id => {
 });
 
 addEventListener('keydown', event => {
+  if (roverUi.isDriving()) return;
   if (event.code === 'Escape') {
     sourceNavigator.close();
     ui.closePanels();
@@ -1174,6 +1314,7 @@ addEventListener('keydown', event => {
   if (event.code === 'KeyE') interact();
   if (event.code === 'KeyK') {
     if (latestState?.mode === 'technical_lab') ui.togglePanel('knowledge-panel');
+    else if (businessExperience === 'rover') roverUi.toggleTrace();
     else businessUi.show();
   }
   if (event.code === 'KeyP') togglePause();
@@ -1266,7 +1407,12 @@ setInterval(() => {if (latestState) worker.postMessage({type: 'save'});}, 10000)
 addEventListener('beforeunload', () => {
   if (latestState) localStorage.setItem('ctp-world-g0.2-save-v1', JSON.stringify({...latestState, player: {x: player.x, y: player.y, z: player.z}}));
 });
+const publicStaticDeployment = /(?:^|\/)play\//.test(location.pathname) || new URLSearchParams(location.search).get('public') === '1';
 async function refreshBackendHealth() {
+  if (publicStaticDeployment) {
+    backendOnline = false;
+    return false;
+  }
   try {
     const reply = await fetch('/api/health', {cache: 'no-store', signal: AbortSignal.timeout(2000)});
     if (!reply.ok) throw new Error(`HTTP ${reply.status}`);
@@ -1279,8 +1425,10 @@ async function refreshBackendHealth() {
   }
   return backendOnline;
 }
-refreshBackendHealth();
-setInterval(refreshBackendHealth, 5000);
+if (!publicStaticDeployment) {
+  refreshBackendHealth();
+  setInterval(refreshBackendHealth, 5000);
+}
 
 let previous = performance.now();
 let metricsInitialized = false;
@@ -1291,13 +1439,17 @@ function frame(now) {
   const forward = new THREE.Vector3(Math.sin(yaw), 0, -Math.cos(yaw));
   const right = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
   const movement = new THREE.Vector3();
-  if (keys.has('KeyW')) movement.add(forward);
-  if (keys.has('KeyS')) movement.sub(forward);
-  if (keys.has('KeyD')) movement.add(right);
-  if (keys.has('KeyA')) movement.sub(right);
-  if (movement.lengthSq()) {
-    player.addScaledVector(movement.normalize(), dt * 3.2);
-    focusUntil = 0;
+  if (!roverUi.isDriving()) {
+    if (keys.has('KeyW')) movement.add(forward);
+    if (keys.has('KeyS')) movement.sub(forward);
+    if (keys.has('KeyD')) movement.add(right);
+    if (keys.has('KeyA')) movement.sub(right);
+    if (movement.lengthSq()) {
+      player.addScaledVector(movement.normalize(), dt * 3.2);
+      focusUntil = 0;
+    }
+  } else {
+    keys.clear();
   }
   player.x = THREE.MathUtils.clamp(player.x, -11, 11);
   player.z = THREE.MathUtils.clamp(player.z, -9, 9);
@@ -1379,7 +1531,7 @@ function frame(now) {
   interactionHalo.material.opacity = interactionPulse ? 0.9 : interactionTarget === 'device' ? 0.48 : 0.14;
   interactionHalo.scale.setScalar(interactionPulse ? 1.08 : 1);
   deviceLabel.visible = latestState?.mode === 'technical_lab' && camera.position.distanceTo(device.position) > 4.1;
-  npcLabel.visible = latestState?.mode === 'technical_lab' && camera.position.distanceTo(npc.position) > 4.2;
+  npcLabel.visible = (latestState?.mode === 'technical_lab' || (latestState?.mode === 'business' && businessExperience === 'rover')) && camera.position.distanceTo(npc.position) > 4.2;
   remoteLabel.visible = latestState?.mode === 'technical_lab' && camera.position.distanceTo(remote.position) > 4.6;
   fogMesh.rotation.y -= dt * 0.08;
   knowledgeNodes.forEach((node, id) => {
@@ -1506,7 +1658,7 @@ window.__gameTest = {
   getMetrics: () => ({...metrics, frame_samples: undefined}),
   getBusinessProjection: () => ({
     world_visible: businessWorld.visible,
-    technical_visible: technicalSceneObjects.some(object => object.visible),
+    technical_visible: technicalSceneObjects.some(object => object !== npc && object.visible),
     guest_angle_deg: -THREE.MathUtils.radToDeg(guestPivot.rotation.y),
     client_angle_deg: -THREE.MathUtils.radToDeg(clientPivot.rotation.y),
     guest_lamp_on: guestLamp.material.emissiveIntensity > 1,
@@ -1514,6 +1666,21 @@ window.__gameTest = {
   }),
   getBusinessOperation: operationId => latestState?.business.operations.find(operation => operation.operation_id === operationId) || null,
   getBusinessEvents: operationId => (latestState?.business.events || []).filter(event => !operationId || event.operation_id === operationId),
+  getBusinessExperience: () => businessExperience,
+  setBusinessExperience,
+  setWorldMode: value => worker.postMessage({type: 'set_mode', value}),
+  getRoverFrame: () => roverUi.getPresentedFrame(),
+  getRoverPixelSignature: () => roverUi.getPixelSignature(),
+  isRoverDriving: () => roverUi.isDriving(),
+  getSelectedRoverOperation: () => roverUi.getSelectedOperation(),
+  getRoverEvents: operationId => (latestState?.rover.events || []).filter(event => !operationId || event.operation_id === operationId),
+  getRoverProjection: () => ({
+    studio_visible: roverStudio.visible,
+    sample_findings: [...sampleMeshes].filter(([, mesh]) => mesh.visible).map(([id]) => id),
+    route_complete: routeMapLight.material.emissiveIntensity > 1,
+    terminal_frame_id: roverUi.getPresentedFrame()?.frame_id || null,
+    terminal_texture_revision: deliveredFrameTexture?.version || 0
+  }),
   openSource: knowledgeId => sourceNavigator.open(knowledgeId),
   isPanelVisible: id => !document.getElementById(id).hidden
 };

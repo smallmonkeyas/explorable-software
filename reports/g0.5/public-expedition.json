@@ -1,0 +1,189 @@
+{
+  "schema": "ctp_world.g05a-public-expedition.v1",
+  "generated_at": "2026-11-30T17:39:32.328Z",
+  "execution_class": "simulation_model",
+  "human_playtest": "not_performed_automation_cannot_judge_fun",
+  "mode": "public_static",
+  "purpose": "Public static Rover expedition and redacted knowledge evidence without internal source footage.",
+  "base_url": "http://127.0.0.1:8766/explorable-software/play/",
+  "result": "passed",
+  "checks": [
+    {
+      "name": "public_capture:static-url",
+      "passed": true,
+      "detail": "http://127.0.0.1:8766/explorable-software/play/"
+    },
+    {
+      "name": "game:default-rover",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "game:honest-no-signal",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "frame:identified-delivered-image",
+      "passed": true,
+      "detail": {
+        "frame_id": "rover-session-3289c965-d36a-4e7c-8f5c-79262c58d814:frame:1",
+        "sequence": 1,
+        "revision": 0,
+        "created_tick": 25,
+        "operation_id": "rover-connect-ed0f76dd-fcb3-43cf-b5f0-4d450cc91907",
+        "width": 640,
+        "height": 360,
+        "format": "ImageBitmap",
+        "pixel_format": "RGBA8",
+        "encoding": "uncompressed_model_image",
+        "production_ctp_video": false,
+        "h264": false,
+        "reason": "initial_guest_frame",
+        "remaining_ticks": 0,
+        "metadata": {
+          "nearby_site_id": null,
+          "scan_progress": 0,
+          "findings": [],
+          "rover_revision": 0
+        },
+        "payload_registered": true,
+        "renderer": "OffscreenCanvas2D",
+        "produced_event_id": "rover-event-9",
+        "delivered_tick": 26,
+        "bitmap": null
+      }
+    },
+    {
+      "name": "frame:delivery-precedes-presentation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "finding:guest-frame-delivery-client-order",
+      "passed": true,
+      "detail": {
+        "operation_id": "rover-input-1bba7c3a-4e31-45d8-b93e-7f100e990bf8",
+        "frame_id": "rover-session-3289c965-d36a-4e7c-8f5c-79262c58d814:frame:36",
+        "discovered_tick": 119,
+        "produced_tick": 119,
+        "delivered_tick": 120,
+        "presented_tick": 121,
+        "ordered_before_delivery": true
+      }
+    },
+    {
+      "name": "finding:delivered-outcome-visible",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knowledge:public-static-redaction",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knowledge:no-local-source-controls",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knowledge:static-file-loaded",
+      "passed": true,
+      "detail": [
+        {
+          "url": "http://127.0.0.1:8766/explorable-software/play/public-sources.json",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "knowledge:no-internal-api",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "knowledge:observation-does-not-pause",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "knowledge:close-preserves-session",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "browser:no-runtime-errors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "public_capture:video-decodes",
+      "passed": true,
+      "detail": {
+        "browser_reached_ended": true,
+        "duration_s": 19.88,
+        "presented_frames": 497,
+        "dropped_frames": 15,
+        "media_error": null
+      }
+    }
+  ],
+  "operations": {
+    "session_id": "rover-session-3289c965-d36a-4e7c-8f5c-79262c58d814",
+    "first_finding": {
+      "operation_id": "rover-input-1bba7c3a-4e31-45d8-b93e-7f100e990bf8",
+      "frame_id": "rover-session-3289c965-d36a-4e7c-8f5c-79262c58d814:frame:36",
+      "discovered_tick": 119,
+      "produced_tick": 119,
+      "delivered_tick": 120,
+      "presented_tick": 121,
+      "ordered_before_delivery": true
+    }
+  },
+  "artifacts": {
+    "entry_screenshot": {
+      "path": "reports/g0.5/public-expedition-entry.png",
+      "sha256": "40009b98be80c3af9e0e707c7458da997bc78021ebd54efc00c1b0606c8fd441",
+      "size_bytes": "330834",
+      "content_type": "image/png"
+    },
+    "finding_screenshot": {
+      "path": "reports/g0.5/public-expedition-finding.png",
+      "sha256": "4db7a4b219579cdb792c68a8f33b50790e91d0c480fab050f9f93096b87d1970",
+      "size_bytes": "415770",
+      "content_type": "image/png"
+    },
+    "public_source_screenshot": {
+      "path": "reports/g0.5/public-static-source.png",
+      "sha256": "fc0c7d6141f784282864862c487947a1e10fb518a23780873d57dfbf8d8706cc",
+      "size_bytes": "214175",
+      "content_type": "image/png"
+    },
+    "operation_video": {
+      "path": "reports/g0.5/public-expedition.webm",
+      "sha256": "7fa8365503abe872e440dcd03ae2fb7cf55ef7d9c7d785cd5cdbf1cb4ab25309",
+      "size_bytes": "4122618",
+      "content_type": "video/webm",
+      "playback": {
+        "browser_reached_ended": true,
+        "duration_s": 19.88,
+        "presented_frames": 497,
+        "dropped_frames": 15,
+        "media_error": null
+      }
+    }
+  },
+  "internal_api_requests": [],
+  "public_sources_responses": [
+    {
+      "url": "http://127.0.0.1:8766/explorable-software/play/public-sources.json",
+      "status": 200
+    }
+  ],
+  "console_errors": [],
+  "production_ctp_video_verified": false,
+  "h264_verified": false,
+  "check_count": 15,
+  "passed_checks": 15
+}

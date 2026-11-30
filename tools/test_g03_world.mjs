@@ -9,11 +9,14 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(root, 'reports/g0.3');
 mkdirSync(resolve(output, 'videos'), {recursive: true});
 const baseline = JSON.parse(readFileSync(resolve(root, 'baseline/baseline.json'), 'utf8'));
+const gameUrl = new URL(process.env.GAME_URL || 'http://127.0.0.1:8765');
+gameUrl.searchParams.set('experience', 'g04');
 const report = {
   schema_version: 'ctp_world.g03-world-acceptance.v1',
   generated_at: new Date().toISOString(),
   result: 'failed',
-  url: process.env.GAME_URL || 'http://127.0.0.1:8765',
+  url: gameUrl.href,
+  entry_mode: 'explicit_historical_g04_then_technical_lab',
   checks: [], executions: [], console_errors: [], screenshots: {}, video: null,
   human_playtest: 'not_judged_by_automation'
 };
@@ -134,6 +137,8 @@ try {
   await page.goto(report.url, {waitUntil: 'networkidle'});
   await page.waitForFunction(() => window.__gameReady && window.__gameTest.getState()?.tick > 5, null, {timeout: 15000});
   check('starts_without_real_cargo', await page.evaluate(() => window.__gameTest.getState().protocol_objects.length === 0));
+  await page.locator('#enter-technical-lab').click();
+  await page.waitForFunction(() => window.__gameTest.getState().mode === 'technical_lab');
   await page.evaluate(() => {
     window.__g03NoticeTexts = [];
     const notice = document.getElementById('notice');

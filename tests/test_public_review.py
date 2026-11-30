@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 
@@ -45,6 +46,37 @@ class PublicReviewEncodingTests(unittest.TestCase):
     def test_non_utf8_input_fails_instead_of_publishing_mojibake(self) -> None:
         with self.assertRaises(UnicodeDecodeError):
             MODULE.render_text_reader("bad.txt", b"\xff\xfe")
+
+    def test_public_coverage_is_release_bound_and_withholds_source_locations(self) -> None:
+        raw = MODULE.public_coverage("g05a-unit-test")
+        payload = json.loads(raw)
+        self.assertEqual(payload["release_id"], "g05a-unit-test")
+        self.assertTrue(any(record["knowledge_id"] == "G04-K-INPUT-001" for record in payload["records"]))
+        withheld = {'"sources"', '"source_id"', '"absolute_path"', '"repo_root"', '"relative_path"', '"content"'}
+        serialized = json.dumps(payload, ensure_ascii=False)
+        self.assertFalse(any(key in serialized for key in withheld))
+        self.assertFalse(any(pattern.search(raw.decode("utf-8")) for pattern in MODULE.FORBIDDEN_PATTERNS))
+        for record in payload["records"]:
+            self.assertEqual(record["source_evidence"]["evidence_class"], "static_source_inspection")
+            self.assertEqual(record["personal_coverage"], {"state": "not_assessed_by_player", "ai_may_not_set": True})
+
+    def test_public_release_metadata_and_whitelist_are_g05a(self) -> None:
+        self.assertEqual(MODULE.PUBLIC_VERSION, "G0.5a")
+        self.assertEqual(MODULE.PACKAGE_VERSION, "0.5.0")
+        self.assertEqual(MODULE.RELEASE_PREFIX, "g05a")
+        expected = {
+            "game/rover_model.js",
+            "game/rover_frame_renderer.js",
+            "game/rover_ui.js",
+            "docs/G05_VERTICAL_SLICE_DESIGN.md",
+            "reports/g0.5/world_acceptance.json",
+            "reports/g0.5/public-expedition.json",
+            "reports/g0.5/public-expedition.webm",
+            "reports/g0.5/PUBLIC_DELIVERY_REPORT.md",
+        }
+        self.assertTrue(expected.issubset(set(MODULE.PUBLIC_WHITELIST)))
+        self.assertNotIn("reports/g0.4/public-business-loop.webm", MODULE.PUBLIC_WHITELIST)
+        self.assertEqual(len(MODULE.PUBLIC_WHITELIST), len(set(MODULE.PUBLIC_WHITELIST)))
 
 
 if __name__ == "__main__":

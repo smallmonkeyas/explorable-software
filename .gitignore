@@ -29,6 +29,9 @@ reports/g0.3/videos/
 reports/g0.4/videos/
 reports/g0.4/page@*.webm
 reports/g0.4/failed-*.png
+reports/g0.5/videos/
+reports/g0.5/failed-*.png
+reports/g0.5/spike/failed-*.png
 
 # OS / editor
 .DS_Store

@@ -10,10 +10,17 @@ const output = resolve(root, 'reports/g0.3/technical-regression');
 import {mkdirSync} from 'node:fs';
 mkdirSync(output, {recursive: true});
 const baseline = JSON.parse(readFileSync(resolve(root, 'baseline/baseline.json'), 'utf8'));
+const knowledgeRegistry = JSON.parse(readFileSync(resolve(root, 'knowledge/coverage_registry.json'), 'utf8'));
+function historicalTechnicalUrl(value) {
+  const url = new URL(value);
+  url.searchParams.set('experience', 'g04');
+  return url.href;
+}
 const report = {
   schema_version: 'ctp_world.g03-technical-regression.v1',
   generated_at: new Date().toISOString(),
-  url: process.env.GAME_URL || 'http://127.0.0.1:8765',
+  url: historicalTechnicalUrl(process.env.GAME_URL || 'http://127.0.0.1:8765'),
+  entry_mode: 'explicit_historical_g04_then_technical_lab',
   result: 'failed',
   checks: [],
   executions: [],
@@ -194,6 +201,8 @@ async function executeControlled(targetPage, payload, timeoutMs, cancel = false)
 try {
   await page.goto(report.url, {waitUntil: 'networkidle'});
   await page.waitForFunction(() => window.__gameReady && window.__gameTest.getState()?.tick > 3, null, {timeout: 15000});
+  await page.locator('#enter-technical-lab').click();
+  await page.waitForFunction(() => window.__gameTest.getState().mode === 'technical_lab');
   const health = await page.evaluate(() => fetch('/api/health').then(response => response.json()));
   check('loopback_backend_and_static_world_ready', health.status === 'ok' && health.static_world_available);
   check('reference_and_isolated_real_bridges_available', health.variants.reference.real_bridge_available && health.variants.isolated_65534.real_bridge_available);
@@ -285,7 +294,7 @@ try {
   check('research_partner_follow_toggle_reaches_worker_state', await page.evaluate(() => window.__gameTest.getState().npc.follow));
   await page.locator('#follow').click();
   await page.locator('#map').click();
-  check('nine_knowledge_nodes_are_available', await page.locator('.knowledge-item').count() === 9);
+  check('all_registered_knowledge_nodes_are_available', await page.locator('.knowledge-item').count() === knowledgeRegistry.entries.length, {expected: knowledgeRegistry.entries.length, actual: await page.locator('.knowledge-item').count()});
   const personalStates = await page.locator('.knowledge-item small').allTextContents();
   check('personal_cognition_is_not_ai_assessed', personalStates.every(text => text.includes('not_assessed_by_player')));
   await page.locator('[data-close="knowledge-panel"]').click();
@@ -400,8 +409,10 @@ try {
   exceptionPage.on('request', request => {
     if (new URL(request.url()).pathname === '/api/protocol/execute') executeRequests.push(request.url());
   });
-  await exceptionPage.goto(processFixture.info.url, {waitUntil: 'networkidle'});
+  await exceptionPage.goto(historicalTechnicalUrl(processFixture.info.url), {waitUntil: 'networkidle'});
   await exceptionPage.waitForFunction(() => window.__gameReady && window.__gameTest.getState()?.tick > 3, null, {timeout: 15000});
+  await exceptionPage.locator('#enter-technical-lab').click();
+  await exceptionPage.waitForFunction(() => window.__gameTest.getState().mode === 'technical_lab');
   check('controlled_exception_fixture_is_not_claimed_as_real_ctp', processFixture.info.real_ctp_component_executed === false && processFixture.info.fixture.includes('controlled_process_outcomes'));
   await moveTo(0, 1, 'device', exceptionPage);
   await exceptionPage.locator('#interact').click();

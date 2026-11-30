@@ -202,15 +202,46 @@ export function createSourceNavigator({onNotice = () => {}} = {}) {
 
   function renderKnowledge(document, knowledgeToken) {
     title.textContent = `${document.title} · ${document.knowledge_id}`;
+    overlay.dataset.publicStatic = String(document.public_static === true);
     business.replaceChildren();
     const businessCard = sectionWithTitle('这条业务知识说明什么');
     businessCard.append(makeElement('p', '', document.business_summary));
     business.append(businessCard);
     renderEvidence(document.model_evidence, document.source_evidence);
     renderUnknowns(document.unknowns);
+    if (document.public_static) {
+      sourceList.replaceChildren();
+      const publicCard = sectionWithTitle('公开静态说明 · 内部源码未发布');
+      publicCard.append(makeElement('p', '', `公开版保留业务解释、模型证据、证据边界和未知项；${document.source_records_withheld || 0} 条内部源码登记已保留数量但不公开路径或原文。`));
+      publicCard.append(makeElement('p', '', '真实组件执行、任意文件读取、复制内部路径和 IDE 启动只在本地授权环境提供；本页面没有调用这些能力。'));
+      sourceList.append(publicCard);
+      viewer.replaceChildren(makeElement('p', '', '这是公开静态降级，不是内部 Source Navigator 的运行证据。'));
+      status.textContent = '公开静态说明已加载；未读取内部源码或本地 API。';
+      return;
+    }
     renderSources(document, knowledgeToken);
     viewer.replaceChildren(makeElement('p', '', '选择一个登记位置后读取只读代码片段。'));
     status.textContent = `已登记 ${document.sources?.length || 0} 个源码位置；静态源码与业务模型证据已分开。`;
+  }
+
+  async function readPublicKnowledge(knowledgeId) {
+    const response = await fetch('public-sources.json', {cache: 'no-store'});
+    if (!response.ok) throw new Error(`公开静态知识不可用（HTTP ${response.status}）`);
+    const payload = await response.json();
+    const record = payload.records?.find(item => item.knowledge_id === knowledgeId);
+    if (!record) throw new Error(`公开静态知识没有登记 ${knowledgeId}`);
+    return {...record, sources: [], public_static: true, release_id: payload.release_id || null};
+  }
+
+  async function readKnowledge(knowledgeId) {
+    const publicStatic = /(?:^|\/)play\//.test(location.pathname) || new URLSearchParams(location.search).get('public') === '1';
+    if (publicStatic) return readPublicKnowledge(knowledgeId);
+    try {
+      const response = await fetch(`/api/sources?knowledge_id=${encodeURIComponent(knowledgeId)}`, {cache: 'no-store'});
+      return await responseJson(response);
+    } catch (error) {
+      try {return await readPublicKnowledge(knowledgeId);} catch {throw error;}
+    }
   }
 
   async function open(knowledgeId) {
@@ -227,8 +258,7 @@ export function createSourceNavigator({onNotice = () => {}} = {}) {
     viewer.replaceChildren();
     closeButton.focus({preventScroll: true});
     try {
-      const response = await fetch(`/api/sources?knowledge_id=${encodeURIComponent(knowledgeId)}`, {cache: 'no-store'});
-      const document = await responseJson(response);
+      const document = await readKnowledge(knowledgeId);
       if (knowledgeToken !== sequence) return;
       renderKnowledge(document, knowledgeToken);
     } catch (error) {

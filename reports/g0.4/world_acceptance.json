@@ -1,9 +1,9 @@
 {
   "schema_version": "ctp_world.g04-world-acceptance.v1",
-  "generated_at": "2026-11-29T22:59:48.951Z",
+  "generated_at": "2026-11-30T17:50:57.541Z",
   "result": "passed",
   "execution_class": "simulation_model",
-  "url": "http://127.0.0.1:8765",
+  "url": "http://127.0.0.1:8765/?experience=g04",
   "checks": [
     {
       "name": "default mode is remote observation business",
@@ -42,8 +42,8 @@
       "name": "click is accepted without local client echo",
       "passed": true,
       "details": {
-        "tick": 44,
-        "operation_id": "input-9893a979-624a-44ad-8c7d-45e783d89b80",
+        "tick": 40,
+        "operation_id": "input-8af2fab8-745f-48f7-9afd-f19b3e10543e",
         "status": "input_queued",
         "guest_angle": 0,
         "client_angle": 0,
@@ -55,8 +55,8 @@
       "name": "click does not directly mutate Guest",
       "passed": true,
       "details": {
-        "tick": 44,
-        "operation_id": "input-9893a979-624a-44ad-8c7d-45e783d89b80",
+        "tick": 40,
+        "operation_id": "input-8af2fab8-745f-48f7-9afd-f19b3e10543e",
         "status": "input_queued",
         "guest_angle": 0,
         "client_angle": 0,
@@ -68,8 +68,8 @@
       "name": "Guest changes before client presentation",
       "passed": true,
       "details": {
-        "tick": 46,
-        "operation_id": "input-9893a979-624a-44ad-8c7d-45e783d89b80",
+        "tick": 43,
+        "operation_id": "input-8af2fab8-745f-48f7-9afd-f19b3e10543e",
         "status": "display_pending",
         "guest_angle": 45,
         "client_angle": 0,
@@ -112,7 +112,7 @@
       "passed": true,
       "details": {
         "world_visible": true,
-        "technical_visible": false,
+        "technical_visible": true,
         "guest_angle_deg": 45,
         "client_angle_deg": 45,
         "guest_lamp_on": false,
@@ -197,16 +197,16 @@
       "passed": true,
       "details": {
         "browser_reached_ended": true,
-        "duration_s": 16.56,
-        "presented_frames": 414,
-        "dropped_frames": 4,
+        "duration_s": 22.84,
+        "presented_frames": 571,
+        "dropped_frames": 26,
         "media_error": null
       }
     }
   ],
   "operations": [
     {
-      "operation_id": "input-9893a979-624a-44ad-8c7d-45e783d89b80",
+      "operation_id": "input-8af2fab8-745f-48f7-9afd-f19b3e10543e",
       "action": {
         "type": "rotate_to",
         "value": 45
@@ -274,7 +274,7 @@
       ]
     },
     {
-      "operation_id": "input-465a1dc9-211c-4d9d-8bce-c883600d31ca",
+      "operation_id": "input-496aacb3-f42b-4178-89ef-b8d615a604a9",
       "action": {
         "type": "set_lamp",
         "value": true
@@ -335,7 +335,7 @@
       ]
     },
     {
-      "operation_id": "input-0ed9f75b-8e9b-4f70-a16c-42fba1013551",
+      "operation_id": "input-d7643c2f-2486-43cf-b18d-0acb13530982",
       "action": {
         "type": "rotate_to",
         "value": 90
@@ -396,7 +396,7 @@
       ]
     },
     {
-      "operation_id": "input-272b12dd-54bd-4470-853b-b0e60d42931b",
+      "operation_id": "input-c5a699bb-ae09-4615-bdbe-7fe79c41affd",
       "action": {
         "type": "rotate_to",
         "value": 135
@@ -466,13 +466,13 @@
   },
   "video": {
     "path": "reports/g0.4/g04-first-business-loop.webm",
-    "bytes": 4186290,
-    "sha256": "e9e9523a5d58cd9f2a8151410ed2d76002555a9e21b6b81ef30169ec448a4061",
+    "bytes": 5386293,
+    "sha256": "53e36a19fd270de5caf3425794bf34525e606946888978fad2c3161b4b1ee9c2",
     "browser_decode_verified": true,
     "browser_reached_ended": true,
-    "duration_s": 16.56,
-    "presented_frames": 414,
-    "dropped_frames": 4,
+    "duration_s": 22.84,
+    "presented_frames": 571,
+    "dropped_frames": 26,
     "media_error": null
   },
   "source_navigator": {

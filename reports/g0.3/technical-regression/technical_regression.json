@@ -1,8 +1,9 @@
 {
   "schema_version": "ctp_world.g03-technical-regression.v1",
-  "generated_at": "2026-11-29T09:47:14.022Z",
-  "url": "http://127.0.0.1:8765",
-  "result": "failed",
+  "generated_at": "2026-11-30T18:00:17.648Z",
+  "url": "http://127.0.0.1:8765/?experience=g04",
+  "entry_mode": "explicit_historical_g04_then_technical_lab",
+  "result": "passed",
   "checks": [
     {
       "name": "loopback_backend_and_static_world_ready",
@@ -60,10 +61,10 @@
       "name": "injected_response_loss_is_separate_from_runtime_errors",
       "passed": true,
       "details": {
-        "expected_count": 18,
+        "expected_count": 22,
         "fault_injection": {
-          "backend_responses": 18,
-          "aborted_responses": 18,
+          "backend_responses": 22,
+          "aborted_responses": 22,
           "already_handled_after_backend_response": 0,
           "errors": []
         },
@@ -89,7 +90,7 @@
           "research": 0
         },
         "afterFirst": {
-          "energy": 95,
+          "energy": 95.15000000000003,
           "max_energy": 100,
           "materials": 40,
           "research": 1
@@ -145,7 +146,7 @@
       "passed": true,
       "details": [
         {
-          "request_id": "782f418a-ce43-469f-a587-ecc5f64fe562",
+          "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
           "position": [
             3,
             0.88,
@@ -154,7 +155,7 @@
           "visible": true
         },
         {
-          "request_id": "23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+          "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
           "position": [
             4.9,
             0.88,
@@ -163,7 +164,7 @@
           "visible": true
         },
         {
-          "request_id": "b64631f6-797f-4b88-bc35-334bd763b36f",
+          "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
           "position": [
             6.8,
             0.88,
@@ -172,11 +173,11 @@
           "visible": true
         },
         {
-          "request_id": "99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+          "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
           "position": [
-            0.16529335637333933,
-            1.1540851787851836,
-            1.1580149913599977
+            0.2969307611609358,
+            1.1175192330108512,
+            1.108650964564649
           ],
           "visible": true
         }
@@ -187,20 +188,20 @@
       "passed": true,
       "details": {
         "initialNpc": {
-          "x": -1.3917895101200588,
-          "z": 1.6958947550600294,
+          "x": -0.4258081438401505,
+          "z": 1.212904071920076,
           "state": "walking_to_next_station",
           "target": 0,
           "wait_ticks": 0,
           "follow": false,
-          "dialogue": "先靠近发光设备。我们调用真实 C++，不把动画当作执行结果。"
+          "dialogue": "先连接远端观测站。客户端画面要等显示交付后才会改变；我可以陪你核对这条因果链。"
         },
         "currentNpc": {
-          "x": 3.950140780583333,
-          "z": -1.9618285805671323,
-          "state": "checking_remote_model_facility",
-          "target": 1,
-          "wait_ticks": 7,
+          "x": 0.04355609630369561,
+          "z": 1.0289900539461398,
+          "state": "observing_real_protocol_device",
+          "target": 0,
+          "wait_ticks": 11,
           "follow": false,
           "dialogue": "本次真实输出有 2 片。后续片只有 Proxy 头；生产重组责任仍是研究问题。"
         }
@@ -211,8 +212,12 @@
       "passed": true
     },
     {
-      "name": "nine_knowledge_nodes_are_available",
-      "passed": true
+      "name": "all_registered_knowledge_nodes_are_available",
+      "passed": true,
+      "details": {
+        "expected": 15,
+        "actual": 15
+      }
     },
     {
       "name": "personal_cognition_is_not_ai_assessed",
@@ -235,22 +240,22 @@
         "attempt": {
           "before": {
             "player": [
-              2.3707126630983617,
+              2.200462231627039,
               1.7,
-              1.0727041093245446
+              1.4364150157924627
             ],
             "state": {
               "schema_version": "ctp_world.save.v1",
-              "tick": 1137,
-              "simulation_time_ms": 56850,
+              "tick": 991,
+              "simulation_time_ms": 49550,
               "paused": false,
               "player": {
-                "x": 2.3707126630983617,
+                "x": 2.07627670887927,
                 "y": 1.7,
-                "z": 1.0727041093245446
+                "z": 1.672641369825789
               },
               "resources": {
-                "energy": 95.90000000000248,
+                "energy": 92.22500000000164,
                 "max_energy": 100,
                 "materials": 40,
                 "research": 4
@@ -260,7 +265,7 @@
                 "mode": "steady",
                 "queue": 6,
                 "in_transit": 0,
-                "processed": 7,
+                "processed": 8,
                 "stock": 8,
                 "producer_progress_s": 2.4,
                 "transport_progress_s": 0,
@@ -272,20 +277,157 @@
                 "real_shipments": 4
               },
               "npc": {
-                "x": 1.6826033091481514,
-                "z": -1.9517856973090546,
+                "x": 2.6836036688432996,
+                "z": -0.9933382915533284,
                 "state": "walking_to_next_station",
-                "target": 2,
+                "target": 1,
                 "wait_ticks": 0,
                 "follow": false,
                 "dialogue": "我继续在基地、远端设施和知识迷雾之间巡查。"
               },
               "selected_variant": "isolated_65534",
+              "mode": "technical_lab",
+              "business": {
+                "schema_version": "ctp_world.business.v1",
+                "execution_class": "simulation_model",
+                "model_policy": {
+                  "main_connect_ticks": 3,
+                  "channel_connect_ticks": 2,
+                  "input_service_ticks": 2,
+                  "display_delivery_ticks": 3,
+                  "note": "Delays and one-display-delivery-per-input are explicit game-model policies, not measured CTP production timing."
+                },
+                "session": {
+                  "session_id": null,
+                  "state": "disconnected",
+                  "main_channel": "idle",
+                  "input_channel": "idle",
+                  "display_channel": "idle"
+                },
+                "connection": null,
+                "guest": {
+                  "application": "virtual_observation_station",
+                  "angle_deg": 0,
+                  "lamp_on": false,
+                  "revision": 0
+                },
+                "client": {
+                  "angle_deg": 0,
+                  "lamp_on": false,
+                  "revision": 0,
+                  "display_state": "no_signal"
+                },
+                "queues": {
+                  "input": [],
+                  "display": []
+                },
+                "operations": [],
+                "events": [],
+                "next_event_sequence": 1,
+                "goal": {
+                  "id": "first_remote_observation",
+                  "target_angle_deg": 45,
+                  "achieved": false,
+                  "operation_id": null
+                }
+              },
+              "rover": {
+                "schema_version": "ctp_world.rover.v1",
+                "execution_class": "simulation_model",
+                "model_policy": {
+                  "tick_ms": 50,
+                  "main_connect_ticks": 3,
+                  "channel_connect_ticks": 2,
+                  "input_service_ticks": 2,
+                  "display_delivery_ticks": 2,
+                  "frame_interval_ticks": 2,
+                  "scan_ticks": 30,
+                  "forward_units_per_second": 5,
+                  "reverse_units_per_second": 3,
+                  "turn_radians_per_second": 1.9,
+                  "note": "All delays, capacities and movement values are explicit game-model policies, not measured CTP production timing."
+                },
+                "session": {
+                  "session_id": null,
+                  "state": "disconnected",
+                  "main_channel": "idle",
+                  "input_channel": "idle",
+                  "display_channel": "idle"
+                },
+                "connection": null,
+                "input_gestures": {},
+                "guest": {
+                  "application": "misty_valley_rover",
+                  "revision": 0,
+                  "rover": {
+                    "x": 6,
+                    "y": 23,
+                    "heading": -0.62,
+                    "speed": 0
+                  },
+                  "held_controls": {
+                    "KeyW": false,
+                    "KeyS": false,
+                    "KeyA": false,
+                    "KeyD": false,
+                    "Space": false
+                  },
+                  "control_operations": {},
+                  "scan": {
+                    "site_id": null,
+                    "progress": 0
+                  },
+                  "discoveries": [],
+                  "blocked": false,
+                  "dirty": false,
+                  "force_frame": false,
+                  "last_frame_tick": -1000,
+                  "last_operation_id": null
+                },
+                "client": {
+                  "frame_id": null,
+                  "frame_sequence": 0,
+                  "frame_metadata": null,
+                  "revision": 0,
+                  "display_state": "no_signal",
+                  "findings": [],
+                  "presented_frame_id": null,
+                  "presented_findings": [],
+                  "bitmap_resident": false
+                },
+                "queues": {
+                  "input": [],
+                  "display": []
+                },
+                "operations": [],
+                "events": [],
+                "next_event_sequence": 1,
+                "next_message_sequence": 1,
+                "next_frame_sequence": 1,
+                "goal": {
+                  "id": "first_field_finding",
+                  "achieved": false,
+                  "operation_id": null,
+                  "site_id": null
+                },
+                "metrics": {
+                  "accepted_inputs": 0,
+                  "consumed_inputs": 0,
+                  "produced_frames": 0,
+                  "delivered_frames": 0,
+                  "presented_frames": 0,
+                  "backpressure_skipped": 0
+                },
+                "recovery": {
+                  "restored": false,
+                  "previous_frame_id": null
+                }
+              },
               "buildings": [],
               "protocol_objects": [
                 {
-                  "semantic_key": "protocol.execution.782f418a-ce43-469f-a587-ecc5f64fe562",
-                  "request_id": "782f418a-ce43-469f-a587-ecc5f64fe562",
+                  "semantic_key": "protocol.execution.ac9b9b7f-955c-4af3-af23-906404dc25e8",
+                  "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -293,7 +435,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 349,
+                  "created_tick": 369,
                   "input_size": 14,
                   "segment_count": 1,
                   "segments": [
@@ -307,12 +449,12 @@
                       "frame_file": "segment_0.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/782f418a-ce43-469f-a587-ecc5f64fe562",
+                  "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.23cd961b-0132-4aba-ba12-38d3a68c4e3c",
-                  "request_id": "23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+                  "semantic_key": "protocol.execution.01d012ea-53c4-49eb-8692-d201c4e54cb4",
+                  "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -320,7 +462,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 701,
+                  "created_tick": 702,
                   "input_size": 65516,
                   "segment_count": 1,
                   "segments": [
@@ -334,12 +476,12 @@
                       "frame_file": "segment_0.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+                  "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.b64631f6-797f-4b88-bc35-334bd763b36f",
-                  "request_id": "b64631f6-797f-4b88-bc35-334bd763b36f",
+                  "semantic_key": "protocol.execution.8bfca446-1349-40ac-acea-910e0d84d743",
+                  "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -347,7 +489,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 796,
+                  "created_tick": 761,
                   "input_size": 65517,
                   "segment_count": 2,
                   "segments": [
@@ -370,12 +512,12 @@
                       "frame_file": "segment_1.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/b64631f6-797f-4b88-bc35-334bd763b36f",
+                  "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
-                  "request_id": "99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+                  "semantic_key": "protocol.execution.cc8368dc-6509-407c-85b9-4468675364eb",
+                  "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "isolated_65534",
@@ -383,7 +525,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 999,
+                  "created_tick": 835,
                   "input_size": 65516,
                   "segment_count": 2,
                   "segments": [
@@ -406,7 +548,7 @@
                       "frame_file": "segment_1.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/isolated_65534/99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+                  "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 }
               ],
@@ -416,22 +558,22 @@
           },
           "after": {
             "player": [
-              2.3707126630983617,
+              2.200462231627039,
               1.7,
-              1.0727041093245446
+              1.4364150157924627
             ],
             "state": {
               "schema_version": "ctp_world.save.v1",
-              "tick": 1161,
-              "simulation_time_ms": 58050,
+              "tick": 1010,
+              "simulation_time_ms": 50500,
               "paused": false,
               "player": {
-                "x": 2.3707126630983617,
+                "x": 2.200462231627039,
                 "y": 1.7,
-                "z": 1.0727041093245446
+                "z": 1.4364150157924627
               },
               "resources": {
-                "energy": 96.50000000000261,
+                "energy": 92.70000000000175,
                 "max_energy": 100,
                 "materials": 64,
                 "research": 4
@@ -441,7 +583,7 @@
                 "mode": "steady",
                 "queue": 5,
                 "in_transit": 2,
-                "processed": 7,
+                "processed": 8,
                 "stock": 0,
                 "producer_progress_s": 0.2999999999999998,
                 "transport_progress_s": 0.3,
@@ -453,20 +595,157 @@
                 "real_shipments": 4
               },
               "npc": {
-                "x": 0.7226378612833728,
-                "z": -1.959930567214315,
+                "x": 3.2873143626313293,
+                "z": -1.455002020046234,
                 "state": "walking_to_next_station",
-                "target": 2,
+                "target": 1,
                 "wait_ticks": 0,
                 "follow": false,
                 "dialogue": "这些是 Main/Input/Display 简化模型产物，不代表真实业务联调。"
               },
               "selected_variant": "isolated_65534",
+              "mode": "technical_lab",
+              "business": {
+                "schema_version": "ctp_world.business.v1",
+                "execution_class": "simulation_model",
+                "model_policy": {
+                  "main_connect_ticks": 3,
+                  "channel_connect_ticks": 2,
+                  "input_service_ticks": 2,
+                  "display_delivery_ticks": 3,
+                  "note": "Delays and one-display-delivery-per-input are explicit game-model policies, not measured CTP production timing."
+                },
+                "session": {
+                  "session_id": null,
+                  "state": "disconnected",
+                  "main_channel": "idle",
+                  "input_channel": "idle",
+                  "display_channel": "idle"
+                },
+                "connection": null,
+                "guest": {
+                  "application": "virtual_observation_station",
+                  "angle_deg": 0,
+                  "lamp_on": false,
+                  "revision": 0
+                },
+                "client": {
+                  "angle_deg": 0,
+                  "lamp_on": false,
+                  "revision": 0,
+                  "display_state": "no_signal"
+                },
+                "queues": {
+                  "input": [],
+                  "display": []
+                },
+                "operations": [],
+                "events": [],
+                "next_event_sequence": 1,
+                "goal": {
+                  "id": "first_remote_observation",
+                  "target_angle_deg": 45,
+                  "achieved": false,
+                  "operation_id": null
+                }
+              },
+              "rover": {
+                "schema_version": "ctp_world.rover.v1",
+                "execution_class": "simulation_model",
+                "model_policy": {
+                  "tick_ms": 50,
+                  "main_connect_ticks": 3,
+                  "channel_connect_ticks": 2,
+                  "input_service_ticks": 2,
+                  "display_delivery_ticks": 2,
+                  "frame_interval_ticks": 2,
+                  "scan_ticks": 30,
+                  "forward_units_per_second": 5,
+                  "reverse_units_per_second": 3,
+                  "turn_radians_per_second": 1.9,
+                  "note": "All delays, capacities and movement values are explicit game-model policies, not measured CTP production timing."
+                },
+                "session": {
+                  "session_id": null,
+                  "state": "disconnected",
+                  "main_channel": "idle",
+                  "input_channel": "idle",
+                  "display_channel": "idle"
+                },
+                "connection": null,
+                "input_gestures": {},
+                "guest": {
+                  "application": "misty_valley_rover",
+                  "revision": 0,
+                  "rover": {
+                    "x": 6,
+                    "y": 23,
+                    "heading": -0.62,
+                    "speed": 0
+                  },
+                  "held_controls": {
+                    "KeyW": false,
+                    "KeyS": false,
+                    "KeyA": false,
+                    "KeyD": false,
+                    "Space": false
+                  },
+                  "control_operations": {},
+                  "scan": {
+                    "site_id": null,
+                    "progress": 0
+                  },
+                  "discoveries": [],
+                  "blocked": false,
+                  "dirty": false,
+                  "force_frame": false,
+                  "last_frame_tick": -1000,
+                  "last_operation_id": null
+                },
+                "client": {
+                  "frame_id": null,
+                  "frame_sequence": 0,
+                  "frame_metadata": null,
+                  "revision": 0,
+                  "display_state": "no_signal",
+                  "findings": [],
+                  "presented_frame_id": null,
+                  "presented_findings": [],
+                  "bitmap_resident": false
+                },
+                "queues": {
+                  "input": [],
+                  "display": []
+                },
+                "operations": [],
+                "events": [],
+                "next_event_sequence": 1,
+                "next_message_sequence": 1,
+                "next_frame_sequence": 1,
+                "goal": {
+                  "id": "first_field_finding",
+                  "achieved": false,
+                  "operation_id": null,
+                  "site_id": null
+                },
+                "metrics": {
+                  "accepted_inputs": 0,
+                  "consumed_inputs": 0,
+                  "produced_frames": 0,
+                  "delivered_frames": 0,
+                  "presented_frames": 0,
+                  "backpressure_skipped": 0
+                },
+                "recovery": {
+                  "restored": false,
+                  "previous_frame_id": null
+                }
+              },
               "buildings": [],
               "protocol_objects": [
                 {
-                  "semantic_key": "protocol.execution.782f418a-ce43-469f-a587-ecc5f64fe562",
-                  "request_id": "782f418a-ce43-469f-a587-ecc5f64fe562",
+                  "semantic_key": "protocol.execution.ac9b9b7f-955c-4af3-af23-906404dc25e8",
+                  "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -474,7 +753,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 349,
+                  "created_tick": 369,
                   "input_size": 14,
                   "segment_count": 1,
                   "segments": [
@@ -488,12 +767,12 @@
                       "frame_file": "segment_0.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/782f418a-ce43-469f-a587-ecc5f64fe562",
+                  "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.23cd961b-0132-4aba-ba12-38d3a68c4e3c",
-                  "request_id": "23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+                  "semantic_key": "protocol.execution.01d012ea-53c4-49eb-8692-d201c4e54cb4",
+                  "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -501,7 +780,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 701,
+                  "created_tick": 702,
                   "input_size": 65516,
                   "segment_count": 1,
                   "segments": [
@@ -515,12 +794,12 @@
                       "frame_file": "segment_0.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+                  "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.b64631f6-797f-4b88-bc35-334bd763b36f",
-                  "request_id": "b64631f6-797f-4b88-bc35-334bd763b36f",
+                  "semantic_key": "protocol.execution.8bfca446-1349-40ac-acea-910e0d84d743",
+                  "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -528,7 +807,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 796,
+                  "created_tick": 761,
                   "input_size": 65517,
                   "segment_count": 2,
                   "segments": [
@@ -551,12 +830,12 @@
                       "frame_file": "segment_1.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/b64631f6-797f-4b88-bc35-334bd763b36f",
+                  "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
-                  "request_id": "99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+                  "semantic_key": "protocol.execution.cc8368dc-6509-407c-85b9-4468675364eb",
+                  "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "isolated_65534",
@@ -564,7 +843,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 999,
+                  "created_tick": 835,
                   "input_size": 65516,
                   "segment_count": 2,
                   "segments": [
@@ -587,7 +866,7 @@
                       "frame_file": "segment_1.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/isolated_65534/99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+                  "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 }
               ],
@@ -608,7 +887,7 @@
       "passed": true,
       "details": {
         "beforeBuild": {
-          "energy": 99.85000000000338,
+          "energy": 96.12500000000253,
           "max_energy": 100,
           "materials": 64,
           "research": 4
@@ -650,7 +929,7 @@
       "passed": true,
       "details": [
         {
-          "request_id": "782f418a-ce43-469f-a587-ecc5f64fe562",
+          "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
           "position": [
             3,
             0.88,
@@ -659,7 +938,7 @@
           "visible": true
         },
         {
-          "request_id": "23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+          "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
           "position": [
             4.9,
             0.88,
@@ -668,7 +947,7 @@
           "visible": true
         },
         {
-          "request_id": "b64631f6-797f-4b88-bc35-334bd763b36f",
+          "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
           "position": [
             6.8,
             0.88,
@@ -677,7 +956,7 @@
           "visible": true
         },
         {
-          "request_id": "99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+          "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
           "position": [
             8.7,
             0.88,
@@ -700,7 +979,7 @@
       "passed": true,
       "details": [
         {
-          "request_id": "782f418a-ce43-469f-a587-ecc5f64fe562",
+          "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
           "position": [
             3,
             0.88,
@@ -709,7 +988,7 @@
           "visible": true
         },
         {
-          "request_id": "23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+          "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
           "position": [
             4.9,
             0.88,
@@ -718,7 +997,7 @@
           "visible": true
         },
         {
-          "request_id": "b64631f6-797f-4b88-bc35-334bd763b36f",
+          "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
           "position": [
             6.8,
             0.88,
@@ -727,7 +1006,7 @@
           "visible": true
         },
         {
-          "request_id": "99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+          "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
           "position": [
             8.7,
             0.88,
@@ -736,11 +1015,11 @@
           "visible": true
         },
         {
-          "request_id": "7e640161-294b-4ef3-b024-ae54c3659f12",
+          "request_id": "5f0b78ac-5871-4645-89a2-c0261ca7bfd3",
           "position": [
-            0.6383981204069147,
-            1.022667188775857,
-            0.9806007048474069
+            0.43628218446710915,
+            1.0788105043146918,
+            1.056394180824834
           ],
           "visible": true
         }
@@ -795,8 +1074,8 @@
       "name": "retention_also_releases_cargo_label_references",
       "passed": true,
       "details": {
-        "labelCountBeforeRetention": 42,
-        "labelCountAfterRetention": 70
+        "labelCountBeforeRetention": 54,
+        "labelCountAfterRetention": 82
       }
     },
     {
@@ -804,12 +1083,12 @@
       "passed": true,
       "details": {
         "before_reload": {
-          "rendered_frames": 289,
-          "world_ticks": 349,
-          "average_frame_ms": 83.74458333333334,
+          "rendered_frames": 240,
+          "world_ticks": 372,
+          "average_frame_ms": 95.80356666666671,
           "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-          "last_interaction_feedback_ms": 0.8000001907348633,
-          "request_attempts": 19,
+          "last_interaction_feedback_ms": 1.3000001907348633,
+          "request_attempts": 23,
           "recovered_responses": 1,
           "quality": "balanced",
           "pixel_ratio": 1,
@@ -817,15 +1096,15 @@
             "width": 1600,
             "height": 1000
           },
-          "last_interaction_complete_ms": 2.6999998092651367
+          "last_interaction_complete_ms": 4.600000381469727
         },
         "after_reload": {
-          "rendered_frames": 672,
-          "world_ticks": 2736,
-          "average_frame_ms": 99.99583333333334,
+          "rendered_frames": 706,
+          "world_ticks": 3059,
+          "average_frame_ms": 100,
           "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-          "last_interaction_feedback_ms": 0.7999997138977051,
-          "request_attempts": 8,
+          "last_interaction_feedback_ms": 1,
+          "request_attempts": 9,
           "recovered_responses": 0,
           "quality": "balanced",
           "pixel_ratio": 1,
@@ -833,7 +1112,7 @@
             "width": 1600,
             "height": 1000
           },
-          "last_interaction_complete_ms": 0.7999997138977051
+          "last_interaction_complete_ms": 1
         }
       }
     },
@@ -841,12 +1120,12 @@
       "name": "actual_frames_rendered_in_final_world",
       "passed": true,
       "details": {
-        "rendered_frames": 672,
-        "world_ticks": 2736,
-        "average_frame_ms": 99.99583333333334,
+        "rendered_frames": 706,
+        "world_ticks": 3059,
+        "average_frame_ms": 100,
         "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-        "last_interaction_feedback_ms": 0.7999997138977051,
-        "request_attempts": 8,
+        "last_interaction_feedback_ms": 1,
+        "request_attempts": 9,
         "recovered_responses": 0,
         "quality": "balanced",
         "pixel_ratio": 1,
@@ -854,7 +1133,7 @@
           "width": 1600,
           "height": 1000
         },
-        "last_interaction_complete_ms": 0.7999997138977051
+        "last_interaction_complete_ms": 1
       }
     },
     {
@@ -863,17 +1142,49 @@
     },
     {
       "name": "browser_receives_real_service_component_failure",
-      "passed": false
+      "passed": true
     },
     {
-      "name": "unexpected_world_acceptance_error",
-      "passed": false,
-      "error": "AssertionError [ERR_ASSERTION]: browser_receives_real_service_component_failure: undefined"
+      "name": "component_failure_does_not_charge_energy_or_create_entity",
+      "passed": true
+    },
+    {
+      "name": "browser_receives_real_service_timeout",
+      "passed": true
+    },
+    {
+      "name": "timeout_does_not_charge_energy_or_create_entity",
+      "passed": true
+    },
+    {
+      "name": "browser_cancel_terminates_controlled_running_process",
+      "passed": true
+    },
+    {
+      "name": "cancellation_does_not_charge_energy_or_create_entity",
+      "passed": true
+    },
+    {
+      "name": "insufficient_energy_never_starts_http_execution",
+      "passed": true
+    },
+    {
+      "name": "insufficient_energy_preserves_resources_and_empty_world",
+      "passed": true
+    },
+    {
+      "name": "insufficient_energy_explains_rejection_to_player",
+      "passed": true
+    },
+    {
+      "name": "no_browser_runtime_errors",
+      "passed": true,
+      "details": []
     }
   ],
   "executions": [
     {
-      "request_id": "782f418a-ce43-469f-a587-ecc5f64fe562",
+      "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -883,14 +1194,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/782f418a-ce43-469f-a587-ecc5f64fe562",
+      "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "62538d22f5877820a37d87f06bc01914178c2a8e1fc63f24271619f2b78fbbbe",
+          "sha256": "1d4b5eb157249e5d04f7199219aaeec4878ef18a32e9e1e21129872d893d5bc6",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -908,7 +1219,7 @@
       }
     },
     {
-      "request_id": "23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+      "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -918,14 +1229,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+      "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
       "artifacts": {
         "input.bin": {
           "sha256": "06eed345e8220d371361b5e518981e0d2b08f88ca2aab9d288deea752b40cdeb",
           "size_bytes": 65516
         },
         "result.json": {
-          "sha256": "3d50a41be781b8fadb58ca3126c4758586313127a0ff5d01f242de43f5b55891",
+          "sha256": "63a9ba48f0f5fe2d550c0fd79c9b227a4d31437859b31bbfe3b488406dfad3ca",
           "size_bytes": 132070
         },
         "segment_0.bin": {
@@ -943,7 +1254,7 @@
       }
     },
     {
-      "request_id": "b64631f6-797f-4b88-bc35-334bd763b36f",
+      "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -953,14 +1264,14 @@
       "segment_count": 2,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/b64631f6-797f-4b88-bc35-334bd763b36f",
+      "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
       "artifacts": {
         "input.bin": {
           "sha256": "9a3b07231a85767af7670059bc2b02f5dac4bf19b19f48117ca932ee11aa3c21",
           "size_bytes": 65517
         },
         "result.json": {
-          "sha256": "91d5caa316f02c57aaf473544a0836a3bf06c2b20cb652514ed653cf5f96b75d",
+          "sha256": "7e6caf3277e8fb642216b60bc8b11895393f8588b80c772a3efe084424f41b24",
           "size_bytes": 132262
         },
         "segment_0.bin": {
@@ -982,7 +1293,7 @@
       }
     },
     {
-      "request_id": "99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+      "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
       "status": "succeeded",
       "source_variant": "isolated_65534",
       "execution_class": "real_component",
@@ -992,14 +1303,14 @@
       "segment_count": 2,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/isolated_65534/99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+      "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
       "artifacts": {
         "input.bin": {
           "sha256": "06eed345e8220d371361b5e518981e0d2b08f88ca2aab9d288deea752b40cdeb",
           "size_bytes": 65516
         },
         "result.json": {
-          "sha256": "462ff472177227cc69efe8935eb350cecec496a984b04b9efd004bd26f31d657",
+          "sha256": "7aeb567c1cfe9ce13d776683f755f40ff64298a3065fadc513225b4ee00e909a",
           "size_bytes": 132266
         },
         "segment_0.bin": {
@@ -1021,7 +1332,7 @@
       }
     },
     {
-      "request_id": "7e640161-294b-4ef3-b024-ae54c3659f12",
+      "request_id": "5f0b78ac-5871-4645-89a2-c0261ca7bfd3",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1031,14 +1342,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/7e640161-294b-4ef3-b024-ae54c3659f12",
+      "evidence_directory": "runtime/executions/reference/5f0b78ac-5871-4645-89a2-c0261ca7bfd3",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "76811f7177d223dab7406e51c9fc2219ef58c3795e5e465dcd4f147a86094f01",
+          "sha256": "74c2c3e9aeeae1b8c5149668effce93ea06a93960f6364251ba725cd1901ef2f",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1056,7 +1367,7 @@
       }
     },
     {
-      "request_id": "4f522de1-af80-470f-979a-6bfc22134276",
+      "request_id": "2c214852-3e04-4dc3-ae25-2ec0ff9bcf6c",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1066,14 +1377,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/4f522de1-af80-470f-979a-6bfc22134276",
+      "evidence_directory": "runtime/executions/reference/2c214852-3e04-4dc3-ae25-2ec0ff9bcf6c",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "6f782c054dc61ebddd4c2ca8cf19eb02b037f7bfece951e77af1c6c22e611ff5",
+          "sha256": "cb7ebfba62b715c6e6485759642389a510bad392bb3edae677820d825187a02f",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1091,7 +1402,7 @@
       }
     },
     {
-      "request_id": "f5ad5c01-cfe4-4572-bf14-12e20086f9a2",
+      "request_id": "8d9f818c-a2ca-4e43-97d5-60251a53e933",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1101,14 +1412,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/f5ad5c01-cfe4-4572-bf14-12e20086f9a2",
+      "evidence_directory": "runtime/executions/reference/8d9f818c-a2ca-4e43-97d5-60251a53e933",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "261accf1761cbdbdf57cecf3cdc059f99ce98b6d2453d3cd2937a23e5007e7be",
+          "sha256": "24c6d1693e2e616e3d7f8012016776d779942de9477a457318c0df41c88c19e1",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1126,7 +1437,7 @@
       }
     },
     {
-      "request_id": "f5ad5c01-cfe4-4572-bf14-12e20086f9a2",
+      "request_id": "d3b19be3-8c67-47a0-8b36-bc3e5e16ada0",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1136,14 +1447,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/f5ad5c01-cfe4-4572-bf14-12e20086f9a2",
+      "evidence_directory": "runtime/executions/reference/d3b19be3-8c67-47a0-8b36-bc3e5e16ada0",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "261accf1761cbdbdf57cecf3cdc059f99ce98b6d2453d3cd2937a23e5007e7be",
+          "sha256": "07349885305f7dfdf7903d4965bd28351ec031da42f7fa39e8e2bbe0d93b88d6",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1161,7 +1472,7 @@
       }
     },
     {
-      "request_id": "feed31d6-2fce-4dc8-abd8-35b608753bf8",
+      "request_id": "61d2be94-0d9f-43bf-ad18-337c57e43224",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1171,14 +1482,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/feed31d6-2fce-4dc8-abd8-35b608753bf8",
+      "evidence_directory": "runtime/executions/reference/61d2be94-0d9f-43bf-ad18-337c57e43224",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "1d998a2ff55da377022a03600f071bdf2ef61cdd4cc1c695eb8429cd914fad66",
+          "sha256": "82092d2df6baf313cca86ee2c10e9c507230d0e59fa56bd68c935e5cad3d5bfa",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1196,7 +1507,7 @@
       }
     },
     {
-      "request_id": "f0905298-ea85-4409-8e5b-10c6473d295c",
+      "request_id": "85c3e8e9-e1e6-42c1-a119-914e68872733",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1206,14 +1517,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/f0905298-ea85-4409-8e5b-10c6473d295c",
+      "evidence_directory": "runtime/executions/reference/85c3e8e9-e1e6-42c1-a119-914e68872733",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "2dd6299bf01a3b19f44ec360ba44bb3b5055a3a03a220c94204ef2d6a845ce35",
+          "sha256": "7996366a83d0fd508ea55e164437a22c89687a75379088c70a7ed0e77b4f55e4",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1231,7 +1542,7 @@
       }
     },
     {
-      "request_id": "628896fe-1724-47cc-8906-0a4250bf3645",
+      "request_id": "8b556b57-1703-4482-94a2-69861724e10c",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1241,14 +1552,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/628896fe-1724-47cc-8906-0a4250bf3645",
+      "evidence_directory": "runtime/executions/reference/8b556b57-1703-4482-94a2-69861724e10c",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "172d4ed9b3480b0ce079040d50810cc1fe01c4c80eb605d1e2ea92147493e71a",
+          "sha256": "0c3dcfd80b4a6b8cd79d79be7647d9a5ec7329e9158ddb0a405cdbcf4a2ee914",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1266,7 +1577,7 @@
       }
     },
     {
-      "request_id": "254fba56-58f8-4445-a710-a604731654e0",
+      "request_id": "600cf326-ad80-4a9a-944b-6d22500c340c",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1276,14 +1587,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/254fba56-58f8-4445-a710-a604731654e0",
+      "evidence_directory": "runtime/executions/reference/600cf326-ad80-4a9a-944b-6d22500c340c",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "d1f17733a7d99e7e675cf4bc0c9e99bce963b358f9469d065fe609c6dd829af6",
+          "sha256": "1a6416eb93f3e2bdfbd2e7f80e48aa8e08b04dddf661b051d800a0b4fc929805",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1301,7 +1612,7 @@
       }
     },
     {
-      "request_id": "b3f390d3-64b4-4b78-b01d-af539cfd1232",
+      "request_id": "65724b85-9633-45d6-b1c1-b3a69f44154e",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1311,14 +1622,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/b3f390d3-64b4-4b78-b01d-af539cfd1232",
+      "evidence_directory": "runtime/executions/reference/65724b85-9633-45d6-b1c1-b3a69f44154e",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "0dfea903d7c03cc024bf7445e2b33713432b74fc4582e3f755b73a06b52c2084",
+          "sha256": "05cf034f063d16f9263327bdeb1d2b99295154e57376915373466085bad94410",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1338,10 +1649,32 @@
   ],
   "exception_executions": [
     {
-      "request_id": "b0c84dd3-cf5c-43b4-9762-c5d2b39b8427",
+      "request_id": "79a041f3-97db-4667-9c0e-756a1ae4124e",
       "requested_outcome": "controlled-component-failure",
+      "status": "failed",
+      "error": "Bridge exited with 1: ",
+      "process_model": "fresh_component_process_per_request",
+      "energy_before": 100,
+      "energy_after": 100,
+      "protocol_object_count": 0,
+      "real_ctp_component_executed": false
+    },
+    {
+      "request_id": "61c94ac7-bf9d-4023-b02b-bd22884bc951",
+      "requested_outcome": "controlled-timeout",
       "status": "timeout",
-      "error": "Real component exceeded 3000 ms",
+      "error": "Real component exceeded 100 ms",
+      "process_model": "fresh_component_process_per_request",
+      "energy_before": 100,
+      "energy_after": 100,
+      "protocol_object_count": 0,
+      "real_ctp_component_executed": false
+    },
+    {
+      "request_id": "6a85482a-1cce-4d2d-89d5-d2d11e400bd3",
+      "requested_outcome": "controlled-cancel",
+      "status": "cancelled",
+      "error": null,
       "process_model": "fresh_component_process_per_request",
       "energy_before": 100,
       "energy_after": 100,
@@ -1350,7 +1683,7 @@
     }
   ],
   "exception_fixture": {
-    "url": "http://127.0.0.1:61655",
+    "url": "http://127.0.0.1:58561",
     "fixture": "real_http_service_and_world_with_controlled_process_outcomes",
     "real_ctp_component_executed": false,
     "stderr": "",
@@ -1376,11 +1709,15 @@
     "Failed to load resource: net::ERR_FAILED",
     "Failed to load resource: net::ERR_FAILED",
     "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
     "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)"
   ],
   "response_fault_injection": {
-    "backend_responses": 18,
-    "aborted_responses": 18,
+    "backend_responses": 22,
+    "aborted_responses": 22,
     "already_handled_after_backend_response": 0,
     "errors": []
   },
@@ -1388,28 +1725,28 @@
     "first-real-execution": "reports/g0.3/technical-regression/first-real-execution.png",
     "restored-world-overhead": "reports/g0.3/technical-regression/restored-world-overhead.png",
     "post-restore-live-execution": "reports/g0.3/technical-regression/post-restore-live-execution.png",
-    "failed-world-acceptance": "reports/g0.3/technical-regression/failed-world-acceptance.png"
+    "exception-paths-no-charge": "reports/g0.3/technical-regression/exception-paths-no-charge.png"
   },
   "human_playtest": "not_performed_automation_cannot_judge_fun_or_return_intent",
   "remote_collection_attempt": {
     "before": {
       "player": [
-        2.3707126630983617,
+        2.200462231627039,
         1.7,
-        1.0727041093245446
+        1.4364150157924627
       ],
       "state": {
         "schema_version": "ctp_world.save.v1",
-        "tick": 1137,
-        "simulation_time_ms": 56850,
+        "tick": 991,
+        "simulation_time_ms": 49550,
         "paused": false,
         "player": {
-          "x": 2.3707126630983617,
+          "x": 2.07627670887927,
           "y": 1.7,
-          "z": 1.0727041093245446
+          "z": 1.672641369825789
         },
         "resources": {
-          "energy": 95.90000000000248,
+          "energy": 92.22500000000164,
           "max_energy": 100,
           "materials": 40,
           "research": 4
@@ -1419,7 +1756,7 @@
           "mode": "steady",
           "queue": 6,
           "in_transit": 0,
-          "processed": 7,
+          "processed": 8,
           "stock": 8,
           "producer_progress_s": 2.4,
           "transport_progress_s": 0,
@@ -1431,20 +1768,157 @@
           "real_shipments": 4
         },
         "npc": {
-          "x": 1.6826033091481514,
-          "z": -1.9517856973090546,
+          "x": 2.6836036688432996,
+          "z": -0.9933382915533284,
           "state": "walking_to_next_station",
-          "target": 2,
+          "target": 1,
           "wait_ticks": 0,
           "follow": false,
           "dialogue": "我继续在基地、远端设施和知识迷雾之间巡查。"
         },
         "selected_variant": "isolated_65534",
+        "mode": "technical_lab",
+        "business": {
+          "schema_version": "ctp_world.business.v1",
+          "execution_class": "simulation_model",
+          "model_policy": {
+            "main_connect_ticks": 3,
+            "channel_connect_ticks": 2,
+            "input_service_ticks": 2,
+            "display_delivery_ticks": 3,
+            "note": "Delays and one-display-delivery-per-input are explicit game-model policies, not measured CTP production timing."
+          },
+          "session": {
+            "session_id": null,
+            "state": "disconnected",
+            "main_channel": "idle",
+            "input_channel": "idle",
+            "display_channel": "idle"
+          },
+          "connection": null,
+          "guest": {
+            "application": "virtual_observation_station",
+            "angle_deg": 0,
+            "lamp_on": false,
+            "revision": 0
+          },
+          "client": {
+            "angle_deg": 0,
+            "lamp_on": false,
+            "revision": 0,
+            "display_state": "no_signal"
+          },
+          "queues": {
+            "input": [],
+            "display": []
+          },
+          "operations": [],
+          "events": [],
+          "next_event_sequence": 1,
+          "goal": {
+            "id": "first_remote_observation",
+            "target_angle_deg": 45,
+            "achieved": false,
+            "operation_id": null
+          }
+        },
+        "rover": {
+          "schema_version": "ctp_world.rover.v1",
+          "execution_class": "simulation_model",
+          "model_policy": {
+            "tick_ms": 50,
+            "main_connect_ticks": 3,
+            "channel_connect_ticks": 2,
+            "input_service_ticks": 2,
+            "display_delivery_ticks": 2,
+            "frame_interval_ticks": 2,
+            "scan_ticks": 30,
+            "forward_units_per_second": 5,
+            "reverse_units_per_second": 3,
+            "turn_radians_per_second": 1.9,
+            "note": "All delays, capacities and movement values are explicit game-model policies, not measured CTP production timing."
+          },
+          "session": {
+            "session_id": null,
+            "state": "disconnected",
+            "main_channel": "idle",
+            "input_channel": "idle",
+            "display_channel": "idle"
+          },
+          "connection": null,
+          "input_gestures": {},
+          "guest": {
+            "application": "misty_valley_rover",
+            "revision": 0,
+            "rover": {
+              "x": 6,
+              "y": 23,
+              "heading": -0.62,
+              "speed": 0
+            },
+            "held_controls": {
+              "KeyW": false,
+              "KeyS": false,
+              "KeyA": false,
+              "KeyD": false,
+              "Space": false
+            },
+            "control_operations": {},
+            "scan": {
+              "site_id": null,
+              "progress": 0
+            },
+            "discoveries": [],
+            "blocked": false,
+            "dirty": false,
+            "force_frame": false,
+            "last_frame_tick": -1000,
+            "last_operation_id": null
+          },
+          "client": {
+            "frame_id": null,
+            "frame_sequence": 0,
+            "frame_metadata": null,
+            "revision": 0,
+            "display_state": "no_signal",
+            "findings": [],
+            "presented_frame_id": null,
+            "presented_findings": [],
+            "bitmap_resident": false
+          },
+          "queues": {
+            "input": [],
+            "display": []
+          },
+          "operations": [],
+          "events": [],
+          "next_event_sequence": 1,
+          "next_message_sequence": 1,
+          "next_frame_sequence": 1,
+          "goal": {
+            "id": "first_field_finding",
+            "achieved": false,
+            "operation_id": null,
+            "site_id": null
+          },
+          "metrics": {
+            "accepted_inputs": 0,
+            "consumed_inputs": 0,
+            "produced_frames": 0,
+            "delivered_frames": 0,
+            "presented_frames": 0,
+            "backpressure_skipped": 0
+          },
+          "recovery": {
+            "restored": false,
+            "previous_frame_id": null
+          }
+        },
         "buildings": [],
         "protocol_objects": [
           {
-            "semantic_key": "protocol.execution.782f418a-ce43-469f-a587-ecc5f64fe562",
-            "request_id": "782f418a-ce43-469f-a587-ecc5f64fe562",
+            "semantic_key": "protocol.execution.ac9b9b7f-955c-4af3-af23-906404dc25e8",
+            "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1452,7 +1926,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 349,
+            "created_tick": 369,
             "input_size": 14,
             "segment_count": 1,
             "segments": [
@@ -1466,12 +1940,12 @@
                 "frame_file": "segment_0.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/782f418a-ce43-469f-a587-ecc5f64fe562",
+            "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.23cd961b-0132-4aba-ba12-38d3a68c4e3c",
-            "request_id": "23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+            "semantic_key": "protocol.execution.01d012ea-53c4-49eb-8692-d201c4e54cb4",
+            "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1479,7 +1953,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 701,
+            "created_tick": 702,
             "input_size": 65516,
             "segment_count": 1,
             "segments": [
@@ -1493,12 +1967,12 @@
                 "frame_file": "segment_0.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+            "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.b64631f6-797f-4b88-bc35-334bd763b36f",
-            "request_id": "b64631f6-797f-4b88-bc35-334bd763b36f",
+            "semantic_key": "protocol.execution.8bfca446-1349-40ac-acea-910e0d84d743",
+            "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1506,7 +1980,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 796,
+            "created_tick": 761,
             "input_size": 65517,
             "segment_count": 2,
             "segments": [
@@ -1529,12 +2003,12 @@
                 "frame_file": "segment_1.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/b64631f6-797f-4b88-bc35-334bd763b36f",
+            "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
-            "request_id": "99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+            "semantic_key": "protocol.execution.cc8368dc-6509-407c-85b9-4468675364eb",
+            "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "isolated_65534",
@@ -1542,7 +2016,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 999,
+            "created_tick": 835,
             "input_size": 65516,
             "segment_count": 2,
             "segments": [
@@ -1565,7 +2039,7 @@
                 "frame_file": "segment_1.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/isolated_65534/99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+            "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           }
         ],
@@ -1575,22 +2049,22 @@
     },
     "after": {
       "player": [
-        2.3707126630983617,
+        2.200462231627039,
         1.7,
-        1.0727041093245446
+        1.4364150157924627
       ],
       "state": {
         "schema_version": "ctp_world.save.v1",
-        "tick": 1161,
-        "simulation_time_ms": 58050,
+        "tick": 1010,
+        "simulation_time_ms": 50500,
         "paused": false,
         "player": {
-          "x": 2.3707126630983617,
+          "x": 2.200462231627039,
           "y": 1.7,
-          "z": 1.0727041093245446
+          "z": 1.4364150157924627
         },
         "resources": {
-          "energy": 96.50000000000261,
+          "energy": 92.70000000000175,
           "max_energy": 100,
           "materials": 64,
           "research": 4
@@ -1600,7 +2074,7 @@
           "mode": "steady",
           "queue": 5,
           "in_transit": 2,
-          "processed": 7,
+          "processed": 8,
           "stock": 0,
           "producer_progress_s": 0.2999999999999998,
           "transport_progress_s": 0.3,
@@ -1612,20 +2086,157 @@
           "real_shipments": 4
         },
         "npc": {
-          "x": 0.7226378612833728,
-          "z": -1.959930567214315,
+          "x": 3.2873143626313293,
+          "z": -1.455002020046234,
           "state": "walking_to_next_station",
-          "target": 2,
+          "target": 1,
           "wait_ticks": 0,
           "follow": false,
           "dialogue": "这些是 Main/Input/Display 简化模型产物，不代表真实业务联调。"
         },
         "selected_variant": "isolated_65534",
+        "mode": "technical_lab",
+        "business": {
+          "schema_version": "ctp_world.business.v1",
+          "execution_class": "simulation_model",
+          "model_policy": {
+            "main_connect_ticks": 3,
+            "channel_connect_ticks": 2,
+            "input_service_ticks": 2,
+            "display_delivery_ticks": 3,
+            "note": "Delays and one-display-delivery-per-input are explicit game-model policies, not measured CTP production timing."
+          },
+          "session": {
+            "session_id": null,
+            "state": "disconnected",
+            "main_channel": "idle",
+            "input_channel": "idle",
+            "display_channel": "idle"
+          },
+          "connection": null,
+          "guest": {
+            "application": "virtual_observation_station",
+            "angle_deg": 0,
+            "lamp_on": false,
+            "revision": 0
+          },
+          "client": {
+            "angle_deg": 0,
+            "lamp_on": false,
+            "revision": 0,
+            "display_state": "no_signal"
+          },
+          "queues": {
+            "input": [],
+            "display": []
+          },
+          "operations": [],
+          "events": [],
+          "next_event_sequence": 1,
+          "goal": {
+            "id": "first_remote_observation",
+            "target_angle_deg": 45,
+            "achieved": false,
+            "operation_id": null
+          }
+        },
+        "rover": {
+          "schema_version": "ctp_world.rover.v1",
+          "execution_class": "simulation_model",
+          "model_policy": {
+            "tick_ms": 50,
+            "main_connect_ticks": 3,
+            "channel_connect_ticks": 2,
+            "input_service_ticks": 2,
+            "display_delivery_ticks": 2,
+            "frame_interval_ticks": 2,
+            "scan_ticks": 30,
+            "forward_units_per_second": 5,
+            "reverse_units_per_second": 3,
+            "turn_radians_per_second": 1.9,
+            "note": "All delays, capacities and movement values are explicit game-model policies, not measured CTP production timing."
+          },
+          "session": {
+            "session_id": null,
+            "state": "disconnected",
+            "main_channel": "idle",
+            "input_channel": "idle",
+            "display_channel": "idle"
+          },
+          "connection": null,
+          "input_gestures": {},
+          "guest": {
+            "application": "misty_valley_rover",
+            "revision": 0,
+            "rover": {
+              "x": 6,
+              "y": 23,
+              "heading": -0.62,
+              "speed": 0
+            },
+            "held_controls": {
+              "KeyW": false,
+              "KeyS": false,
+              "KeyA": false,
+              "KeyD": false,
+              "Space": false
+            },
+            "control_operations": {},
+            "scan": {
+              "site_id": null,
+              "progress": 0
+            },
+            "discoveries": [],
+            "blocked": false,
+            "dirty": false,
+            "force_frame": false,
+            "last_frame_tick": -1000,
+            "last_operation_id": null
+          },
+          "client": {
+            "frame_id": null,
+            "frame_sequence": 0,
+            "frame_metadata": null,
+            "revision": 0,
+            "display_state": "no_signal",
+            "findings": [],
+            "presented_frame_id": null,
+            "presented_findings": [],
+            "bitmap_resident": false
+          },
+          "queues": {
+            "input": [],
+            "display": []
+          },
+          "operations": [],
+          "events": [],
+          "next_event_sequence": 1,
+          "next_message_sequence": 1,
+          "next_frame_sequence": 1,
+          "goal": {
+            "id": "first_field_finding",
+            "achieved": false,
+            "operation_id": null,
+            "site_id": null
+          },
+          "metrics": {
+            "accepted_inputs": 0,
+            "consumed_inputs": 0,
+            "produced_frames": 0,
+            "delivered_frames": 0,
+            "presented_frames": 0,
+            "backpressure_skipped": 0
+          },
+          "recovery": {
+            "restored": false,
+            "previous_frame_id": null
+          }
+        },
         "buildings": [],
         "protocol_objects": [
           {
-            "semantic_key": "protocol.execution.782f418a-ce43-469f-a587-ecc5f64fe562",
-            "request_id": "782f418a-ce43-469f-a587-ecc5f64fe562",
+            "semantic_key": "protocol.execution.ac9b9b7f-955c-4af3-af23-906404dc25e8",
+            "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1633,7 +2244,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 349,
+            "created_tick": 369,
             "input_size": 14,
             "segment_count": 1,
             "segments": [
@@ -1647,12 +2258,12 @@
                 "frame_file": "segment_0.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/782f418a-ce43-469f-a587-ecc5f64fe562",
+            "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.23cd961b-0132-4aba-ba12-38d3a68c4e3c",
-            "request_id": "23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+            "semantic_key": "protocol.execution.01d012ea-53c4-49eb-8692-d201c4e54cb4",
+            "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1660,7 +2271,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 701,
+            "created_tick": 702,
             "input_size": 65516,
             "segment_count": 1,
             "segments": [
@@ -1674,12 +2285,12 @@
                 "frame_file": "segment_0.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/23cd961b-0132-4aba-ba12-38d3a68c4e3c",
+            "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.b64631f6-797f-4b88-bc35-334bd763b36f",
-            "request_id": "b64631f6-797f-4b88-bc35-334bd763b36f",
+            "semantic_key": "protocol.execution.8bfca446-1349-40ac-acea-910e0d84d743",
+            "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1687,7 +2298,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 796,
+            "created_tick": 761,
             "input_size": 65517,
             "segment_count": 2,
             "segments": [
@@ -1710,12 +2321,12 @@
                 "frame_file": "segment_1.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/b64631f6-797f-4b88-bc35-334bd763b36f",
+            "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
-            "request_id": "99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+            "semantic_key": "protocol.execution.cc8368dc-6509-407c-85b9-4468675364eb",
+            "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "isolated_65534",
@@ -1723,7 +2334,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 999,
+            "created_tick": 835,
             "input_size": 65516,
             "segment_count": 2,
             "segments": [
@@ -1746,7 +2357,7 @@
                 "frame_file": "segment_1.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/isolated_65534/99fccd18-d6a2-4d5c-9c2a-7092d5263f3d",
+            "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           }
         ],
@@ -1756,10 +2367,32 @@
       "notice": "待运队列已满，生产出现背压：检查车辆容量、运输方案和交付区库存。"
     }
   },
+  "energy_rejection_fixture": {
+    "method": "restored_zero_energy_paused_local_save",
+    "initial_energy": 0,
+    "execution_request_count_before": 3,
+    "execution_request_count_after": 3
+  },
+  "metrics": {
+    "rendered_frames": 706,
+    "world_ticks": 3059,
+    "average_frame_ms": 100,
+    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "last_interaction_feedback_ms": 1,
+    "request_attempts": 9,
+    "recovered_responses": 0,
+    "quality": "balanced",
+    "pixel_ratio": 1,
+    "drawing_buffer": {
+      "width": 1600,
+      "height": 1000
+    },
+    "last_interaction_complete_ms": 1
+  },
   "summary": {
-    "total": 59,
-    "passed": 57,
-    "failed": 2
+    "total": 67,
+    "passed": 67,
+    "failed": 0
   },
   "unique_check_names": true
 }

@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".js", ".mjs", ".css", ".html", ".py", ".yaml", ".yml", ".csv", ".xml"}
+PUBLIC_VERSION = "G0.5a"
+PACKAGE_VERSION = "0.5.0"
+RELEASE_PREFIX = "g05a"
 CORE_FILES = [
     "README.md",
     "package.json",
@@ -24,36 +27,55 @@ CORE_FILES = [
     "docs/PRODUCT_CHARTER.md",
     "docs/GENESIS_GAME_DESIGN.md",
     "docs/G04_PRODUCT_CORRECTION.md",
+    "docs/G05_VERTICAL_SLICE_DESIGN.md",
     "game/main.js",
     "game/business_ui.js",
     "game/business_model.js",
+    "game/rover_model.js",
+    "game/rover_frame_renderer.js",
+    "game/rover_ui.js",
     "game/world_worker.js",
     "game/source_ui.js",
     "game/ui.js",
     "game/styles.css",
+    "spikes/g05-remote-frame/index.html",
+    "spikes/g05-remote-frame/spike.js",
+    "spikes/g05-remote-frame/worker.js",
     "backend/server.py",
     "backend/protocol_service.py",
     "backend/source_service.py",
     "tools/test_business_model.mjs",
     "tools/test_g04_world.mjs",
+    "tools/test_g05_spike.mjs",
+    "tools/test_rover_model.mjs",
+    "tools/test_g05_world.mjs",
     "tools/capture_public_review.mjs",
     "tests/test_source_service.py",
+    "tests/test_public_review.py",
 ]
 EVIDENCE_FILES = [
+    "reports/g0.5/spike/spike_acceptance.json",
+    "reports/g0.5/rover_model.json",
+    "reports/g0.5/world_acceptance.json",
+    "reports/g0.5/public-expedition.json",
+    "reports/g0.5/public-expedition-entry.png",
+    "reports/g0.5/public-expedition-finding.png",
+    "reports/g0.5/public-static-source.png",
+    "reports/g0.5/public-expedition.webm",
     "reports/g0.4/world_acceptance.json",
     "reports/g0.4/business_acceptance.json",
-    "reports/g0.4/public-business-loop.json",
-    "reports/g0.4/public-business-entry.png",
-    "reports/g0.4/public-business-45-delivered.png",
-    "reports/g0.4/public-business-loop.webm",
 ]
 EVIDENCE_METHODS = {
-    "reports/g0.4/world_acceptance.json": "browser_automation_static_source_and_local_save_reload",
-    "reports/g0.4/business_acceptance.json": "business_model_regression",
-    "reports/g0.4/public-business-loop.json": "browser_automation_and_causal_event_assertions",
-    "reports/g0.4/public-business-entry.png": "browser_full_page_screenshot",
-    "reports/g0.4/public-business-45-delivered.png": "browser_full_page_screenshot",
-    "reports/g0.4/public-business-loop.webm": "browser_screen_recording_with_decode_check",
+    "reports/g0.5/spike/spike_acceptance.json": "browser_automation_remote_image_bitmap_spike",
+    "reports/g0.5/rover_model.json": "deterministic_rover_model_regression",
+    "reports/g0.5/world_acceptance.json": "browser_automation_delivered_frames_navigation_persistence_and_decode",
+    "reports/g0.5/public-expedition.json": "public_static_browser_capture_and_causal_event_assertions",
+    "reports/g0.5/public-expedition-entry.png": "public_static_browser_screenshot",
+    "reports/g0.5/public-expedition-finding.png": "public_static_browser_screenshot",
+    "reports/g0.5/public-static-source.png": "public_static_redacted_knowledge_screenshot",
+    "reports/g0.5/public-expedition.webm": "public_static_browser_recording_with_decode_check",
+    "reports/g0.4/world_acceptance.json": "historical_experience_browser_regression",
+    "reports/g0.4/business_acceptance.json": "historical_business_model_regression",
 }
 FORBIDDEN_PATTERNS = [
     re.compile(r"[A-Za-z]:[\\/]+prj[\\/]+item[\\/]+", re.IGNORECASE),
@@ -68,7 +90,7 @@ FORBIDDEN_PATTERNS = [
 ]
 GENERATED_PUBLIC_PATHS = [
     "knowledge/PUBLIC_COVERAGE_REGISTRY.json",
-    "reports/g0.4/PUBLIC_DELIVERY_REPORT.md",
+    "reports/g0.5/PUBLIC_DELIVERY_REPORT.md",
     "REVIEW.md",
     "CHANGELOG.md",
     "VERSION.txt",
@@ -91,9 +113,9 @@ def exclusion_reason(path: str) -> str:
         return "历史回放数据，仅本地启动验证与回放使用"
     if path.startswith("baseline/"):
         return "本机构建基线（含本机工具链路径），不公开"
-    if path.startswith("reports/") and not path.startswith("reports/g0.4/"):
-        return "历史阶段证据，超出当前 G0.4 评审范围"
-    if path.startswith("reports/g0.4/"):
+    if path.startswith("reports/") and not path.startswith("reports/g0.5/"):
+        return "历史阶段证据，超出当前 G0.5a 公开评审范围"
+    if path.startswith("reports/g0.5/"):
         return "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
     if path in {"package-lock.json", "requirements.txt", "AGENTS.md", ".gitignore"}:
         return "工程配置或治理规则，评审不需要"
@@ -140,7 +162,7 @@ def sanitize_charter(data: bytes) -> bytes:
     return rendered.encode("utf-8")
 
 
-def public_coverage() -> bytes:
+def public_coverage(release_id: str = "local-static") -> bytes:
     source = read_json(ROOT / "knowledge/source_catalog.json")
     records = []
     for record in source["knowledge"]:
@@ -157,7 +179,18 @@ def public_coverage() -> bytes:
             "source_records_withheld": len(record.get("sources", [])),
             "personal_coverage": {"state": "not_assessed_by_player", "ai_may_not_set": True},
         })
-    return (json.dumps({"schema_version": "ctp_world.public-coverage-registry.v1", "records": records}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    payload = {
+        "schema_version": "ctp_world.public-coverage-registry.v1",
+        "release_id": release_id,
+        "records": records,
+    }
+    data = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    check_public_text("public-sources.json", data)
+    serialized = json.dumps(payload, ensure_ascii=False)
+    for forbidden_key in ("sources", "absolute_path", "repo_root", "relative_path", "source_id", "content"):
+        if f'"{forbidden_key}"' in serialized:
+            raise ValueError(f"Public knowledge contains withheld field: {forbidden_key}")
+    return data
 
 
 def render_template(text: str, values: dict[str, str]) -> str:
@@ -195,14 +228,29 @@ def report_summary(report: dict) -> tuple[int, int]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build a whitelisted public review snapshot and matching game metadata.")
-    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--game-dist", type=Path)
     parser.add_argument("--game-output-dir", type=Path)
+    parser.add_argument("--public-sources-output", type=Path)
     parser.add_argument("--release-id")
     parser.add_argument("--published-at")
     parser.add_argument("--file-base-url", default=DEFAULT_FILE_BASE_URL)
     parser.add_argument("--game-base-url", default=DEFAULT_GAME_BASE_URL)
     args = parser.parse_args()
+    if args.public_sources_output:
+        if args.output_dir or args.game_dist or args.game_output_dir:
+            parser.error("--public-sources-output is a standalone build mode")
+        static_release = args.release_id or "local-static"
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", static_release):
+            parser.error("release ID may contain only letters, digits, dot, underscore and hyphen")
+        output = args.public_sources_output.resolve()
+        if not output.parent.is_dir():
+            raise ValueError("public sources output parent must already exist")
+        output.write_bytes(public_coverage(static_release))
+        print(json.dumps({"ok": True, "public_sources": str(output), "release_id": static_release}, ensure_ascii=False))
+        return
+    if not args.output_dir:
+        parser.error("--output-dir is required for a public review build")
     file_base = args.file_base_url.rstrip("/")
     game_base = args.game_base_url.rstrip("/")
     if bool(args.game_output_dir) != bool(args.game_dist):
@@ -211,7 +259,7 @@ def main() -> None:
     published_at = args.published_at or utc_now()
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
-    release_id = args.release_id or f"g04-{published_at.replace('-', '').replace(':', '').replace('.', '')}-{commit[:10]}"
+    release_id = args.release_id or f"{RELEASE_PREFIX}-{published_at.replace('-', '').replace(':', '').replace('.', '')}-{commit[:10]}"
     if not re.fullmatch(r"[A-Za-z0-9._-]+", release_id):
         parser.error("release ID may contain only letters, digits, dot, underscore and hyphen")
 
@@ -222,20 +270,28 @@ def main() -> None:
     entries: list[dict] = []
     paths: set[str] = set()
 
-    evidence_times = {
-        "reports/g0.4/world_acceptance.json": read_json(ROOT / "reports/g0.4/world_acceptance.json").get("generated_at"),
-        "reports/g0.4/business_acceptance.json": read_json(ROOT / "reports/g0.4/business_acceptance.json").get("generated_at"),
+    public_capture = read_json(ROOT / "reports/g0.5/public-expedition.json")
+    evidence_times = {}
+    for path in EVIDENCE_FILES:
+        if path.endswith(".json"):
+            evidence_times[path] = read_json(ROOT / path).get("generated_at")
+        else:
+            evidence_times[path] = public_capture.get("generated_at")
+    gated_reports = {
+        "remote frame spike": ROOT / "reports/g0.5/spike/spike_acceptance.json",
+        "Rover model": ROOT / "reports/g0.5/rover_model.json",
+        "G0.5a world acceptance": ROOT / "reports/g0.5/world_acceptance.json",
+        "public static capture": ROOT / "reports/g0.5/public-expedition.json",
+        "historical G0.4 world acceptance": ROOT / "reports/g0.4/world_acceptance.json",
+        "historical G0.4 business acceptance": ROOT / "reports/g0.4/business_acceptance.json",
     }
-    public_capture = read_json(ROOT / "reports/g0.4/public-business-loop.json")
-    for path in EVIDENCE_FILES[2:]:
-        evidence_times[path] = public_capture.get("generated_at")
-    for name, report_path in (
-        ("world acceptance", ROOT / "reports/g0.4/world_acceptance.json"),
-        ("business acceptance", ROOT / "reports/g0.4/business_acceptance.json"),
-        ("public capture", ROOT / "reports/g0.4/public-business-loop.json"),
-    ):
+    for name, report_path in gated_reports.items():
         if read_json(report_path).get("result") != "passed":
             raise ValueError(f"Refusing to publish failed {name}")
+    if public_capture.get("mode") != "public_static":
+        raise ValueError("Refusing to publish capture that did not run against the static public game")
+    if public_capture.get("internal_api_requests"):
+        raise ValueError("Refusing to publish public capture with internal API requests")
 
     def add_file(path: str, *, data: bytes | None = None, role: str = "core", sanitized: bool = False, root_copy: bool = False) -> None:
         pure = PurePosixPath(path)
@@ -286,7 +342,7 @@ def main() -> None:
             "content_kind": "text" if is_text else "binary-or-media",
             "role": role,
             "release_id": release_id,
-            "version": "G0.4",
+            "version": PUBLIC_VERSION,
             "sanitized": sanitized,
         }
         if role == "evidence":
@@ -300,7 +356,8 @@ def main() -> None:
         if not source_path.is_file():
             raise FileNotFoundError(source_path)
         add_file(path, data=sanitize_charter(source_path.read_bytes()) if path == "docs/PRODUCT_CHARTER.md" else None, sanitized=path == "docs/PRODUCT_CHARTER.md")
-    add_file("knowledge/PUBLIC_COVERAGE_REGISTRY.json", data=public_coverage(), role="knowledge", sanitized=True)
+    coverage_data = public_coverage(release_id)
+    add_file("knowledge/PUBLIC_COVERAGE_REGISTRY.json", data=coverage_data, role="knowledge", sanitized=True)
     for path in EVIDENCE_FILES:
         add_file(path, role="evidence")
 
@@ -309,9 +366,11 @@ def main() -> None:
         source_snapshot.update(f"{entry['path']}\0{entry['sha256']}\n".encode("utf-8"))
     source_snapshot_sha256 = source_snapshot.hexdigest()
 
-    business = read_json(ROOT / "reports/g0.4/business_acceptance.json")
-    world = read_json(ROOT / "reports/g0.4/world_acceptance.json")
-    business_passed, business_total = report_summary(business)
+    spike = read_json(ROOT / "reports/g0.5/spike/spike_acceptance.json")
+    rover = read_json(ROOT / "reports/g0.5/rover_model.json")
+    world = read_json(ROOT / "reports/g0.5/world_acceptance.json")
+    spike_passed, spike_total = report_summary(spike)
+    rover_passed, rover_total = report_summary(rover)
     world_passed, world_total = report_summary(world)
     values = {
         "RELEASE_ID": release_id,
@@ -321,10 +380,14 @@ def main() -> None:
         "SOURCE_SNAPSHOT_SHA256": source_snapshot_sha256,
         "FILE_BASE_URL": file_base,
         "GAME_BASE_URL": game_base,
-        "BUSINESS_RESULT": str(business.get("result")),
-        "BUSINESS_PASSED": str(business_passed),
-        "BUSINESS_TOTAL": str(business_total),
-        "BUSINESS_GENERATED_AT": str(business.get("generated_at")),
+        "SPIKE_RESULT": str(spike.get("result")),
+        "SPIKE_PASSED": str(spike_passed),
+        "SPIKE_TOTAL": str(spike_total),
+        "SPIKE_GENERATED_AT": str(spike.get("generated_at")),
+        "ROVER_RESULT": str(rover.get("result")),
+        "ROVER_PASSED": str(rover_passed),
+        "ROVER_TOTAL": str(rover_total),
+        "ROVER_GENERATED_AT": str(rover.get("generated_at")),
         "WORLD_RESULT": str(world.get("result")),
         "WORLD_PASSED": str(world_passed),
         "WORLD_TOTAL": str(world_total),
@@ -332,13 +395,13 @@ def main() -> None:
         "PUBLIC_CAPTURE_RESULT": str(public_capture.get("result")),
         "PUBLIC_CAPTURE_GENERATED_AT": str(public_capture.get("generated_at")),
     }
-    add_file("reports/g0.4/PUBLIC_DELIVERY_REPORT.md", data=render_template((ROOT / "reports/g0.4/PUBLIC_DELIVERY_REPORT.md").read_text(encoding="utf-8"), values).encode("utf-8"), role="report")
+    add_file("reports/g0.5/PUBLIC_DELIVERY_REPORT.md", data=render_template((ROOT / "reports/g0.5/PUBLIC_DELIVERY_REPORT.md").read_text(encoding="utf-8"), values).encode("utf-8"), role="report")
     add_file("REVIEW.md", data=render_template((ROOT / "REVIEW.md").read_text(encoding="utf-8"), values).encode("utf-8"), role="review", root_copy=True)
     add_file("CHANGELOG.md", data=render_template((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), values).encode("utf-8"), role="metadata", root_copy=True)
     version_text = "\n".join([
         "product=CTP World",
-        "version=G0.4",
-        "package_version=0.4.0",
+        f"version={PUBLIC_VERSION}",
+        f"package_version={PACKAGE_VERSION}",
         f"release_id={release_id}",
         f"published_at={published_at}",
         f"git_commit={commit}",
@@ -377,7 +440,7 @@ def main() -> None:
         script = '''<script>const filter=document.getElementById("filter");const rows=[...document.querySelectorAll("tbody tr")];filter.addEventListener("input",()=>{const q=filter.value.toLowerCase();for(const row of rows)row.hidden=!row.textContent.toLowerCase().includes(q);});</script>''' if dynamic else ""
         mode_link = f'{file_base}/review/INDEX.html' if dynamic else f'{file_base}/index.html'
         mode_text = "静态 INDEX" if dynamic else "动态过滤页面"
-        return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CTP World G0.4 · 在线评审</title><style>:root{{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334f;--text:#e7ecf6;--muted:#a7b5ce;--accent:#8bb7ff}}*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,sans-serif}}main{{max-width:1500px;margin:auto;padding:32px 22px 60px}}h1{{margin-bottom:6px}}h2{{margin-top:30px;font-size:18px;word-break:break-all}}p,td{{color:var(--muted)}}a{{color:var(--accent)}}nav{{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}}.release{{padding:12px;background:var(--panel);border-left:3px solid var(--accent);word-break:break-all}}table{{width:100%;border-collapse:collapse;background:var(--panel)}}th,td{{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}}th{{color:var(--text)}}td:first-child{{width:34%;word-break:break-all}}td.sha{{font:11px monospace;word-break:break-all}}td.actions{{white-space:nowrap}}td.actions a{{margin-right:12px}}@media(max-width:800px){{td.sha{{display:none}}th:nth-child(3){{display:none}}td.actions{{white-space:normal}}}}</style></head><body><main><h1>CTP World G0.4 · 在线评审</h1><p>白名单公开快照；所有文件路径、SHA-256、阅读和下载地址均已在初始 HTML 中，无需 JavaScript。</p><div class="release">发布 ID：{html.escape(release_id)}<br>版本：G0.4 / 0.4.0<br>Git commit：{commit}（dirty={str(dirty).lower()}）<br>发布时间：{published_at}</div><nav><a href="{file_base}/VERSION.txt">VERSION.txt</a><a href="{file_base}/manifest.json">manifest.json</a><a href="{file_base}/read/REVIEW.md.html">REVIEW.md</a><a href="{file_base}/read/CHANGELOG.md.html">CHANGELOG.md</a><a href="{file_base}/file-list.txt">file-list.txt</a><a href="{file_base}/PUBLIC_AUDIT.json">PUBLIC_AUDIT.json</a><a href="{game_base}/">在线游戏</a><a href="{game_base}/VERSION.txt">游戏版本</a><a href="{mode_link}">{mode_text}</a></nav>{filter_ui}{''.join(sections)}<p>自动化证据不等于真人试玩；G0.4 真人结论尚未产生。公开快照不包含企业内部源码、内部源码登记、个人认知账本或本地执行接口。</p></main></body>{script}</html>'''
+        return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CTP World G0.5a · 在线评审</title><style>:root{{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334f;--text:#e7ecf6;--muted:#a7b5ce;--accent:#8bb7ff}}*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,sans-serif}}main{{max-width:1500px;margin:auto;padding:32px 22px 60px}}h1{{margin-bottom:6px}}h2{{margin-top:30px;font-size:18px;word-break:break-all}}p,td{{color:var(--muted)}}a{{color:var(--accent)}}nav{{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}}.release{{padding:12px;background:var(--panel);border-left:3px solid var(--accent);word-break:break-all}}table{{width:100%;border-collapse:collapse;background:var(--panel)}}th,td{{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}}th{{color:var(--text)}}td:first-child{{width:34%;word-break:break-all}}td.sha{{font:11px monospace;word-break:break-all}}td.actions{{white-space:nowrap}}td.actions a{{margin-right:12px}}@media(max-width:800px){{td.sha{{display:none}}th:nth-child(3){{display:none}}td.actions{{white-space:normal}}}}</style></head><body><main><h1>CTP World G0.5a · 在线评审</h1><p>白名单公开快照；所有文件路径、SHA-256、阅读和下载地址均已在初始 HTML 中，无需 JavaScript。</p><div class="release">发布 ID：{html.escape(release_id)}<br>版本：{PUBLIC_VERSION} / {PACKAGE_VERSION}<br>Git commit：{commit}（dirty={str(dirty).lower()}）<br>发布时间：{published_at}</div><nav><a href="{file_base}/VERSION.txt">VERSION.txt</a><a href="{file_base}/manifest.json">manifest.json</a><a href="{file_base}/read/REVIEW.md.html">REVIEW.md</a><a href="{file_base}/read/CHANGELOG.md.html">CHANGELOG.md</a><a href="{file_base}/file-list.txt">file-list.txt</a><a href="{file_base}/PUBLIC_AUDIT.json">PUBLIC_AUDIT.json</a><a href="{game_base}/">在线游戏</a><a href="{game_base}/VERSION.txt">游戏版本</a><a href="{mode_link}">{mode_text}</a></nav>{filter_ui}{''.join(sections)}<p>自动化证据不等于真人试玩；G0.4 真人结论尚未产生。公开快照不包含企业内部源码、内部源码登记、个人认知账本或本地执行接口。</p></main></body>{script}</html>'''
 
     dynamic_page = page(True).encode("utf-8")
     static_page = page(False).encode("utf-8")
@@ -387,7 +450,7 @@ def main() -> None:
     (public_dir / "review").mkdir()
     (public_dir / "review" / "INDEX.html").write_bytes(static_page)
     list_lines = [
-        "CTP World G0.4 public review snapshot",
+        "CTP World G0.5a public review snapshot",
         f"release_id={release_id}",
         f"published_at={published_at}",
         "Columns: path<TAB>size_bytes<TAB>sha256<TAB>actual_url<TAB>read_url<TAB>download_url",
@@ -399,8 +462,8 @@ def main() -> None:
     manifest = {
         "schema_version": "ctp_world.public-review-manifest.v1",
         "release_id": release_id,
-        "version": "G0.4",
-        "package_version": "0.4.0",
+        "version": PUBLIC_VERSION,
+        "package_version": PACKAGE_VERSION,
         "published_at": published_at,
         "git_commit": commit,
         "git_worktree_dirty": dirty,
@@ -464,6 +527,7 @@ def main() -> None:
         if not (game_public / "index.html").is_file():
             raise ValueError("game dist has no index.html")
         (game_public / "VERSION.txt").write_bytes(version_text)
+        (game_public / "public-sources.json").write_bytes(coverage_data)
 
     print(json.dumps({
         "ok": True,
@@ -475,7 +539,8 @@ def main() -> None:
         "payload_files": len(entries),
         "public_dir": str(public_dir),
         "game_public_dir": str(args.game_output_dir.resolve() / "public") if args.game_output_dir else None,
-        "business_checks": f"{business_passed}/{business_total}",
+        "spike_checks": f"{spike_passed}/{spike_total}",
+        "rover_checks": f"{rover_passed}/{rover_total}",
         "world_checks": f"{world_passed}/{world_total}",
         "audit_excluded": len(excluded_entries),
         "audit_redacted_internal": redacted_internal,

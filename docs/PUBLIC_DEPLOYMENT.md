@@ -11,7 +11,8 @@
 ## 2. 前置条件
 
 - 项目 `.venv` 已创建（构建与验收脚本由 `.venv` 解释器执行）。
-- 游戏有改动时先执行 `npm run build`，发布脚本直接复制 `dist/` 到镜像 `play/` 子路径。
+- 游戏有改动时可先执行 `npm run build` 做本地根路径复核；发布脚本会再执行 `npm run build:public`，以 `/explorable-software/play/` 为资产基路径重新构建，再复制到镜像 `play/` 子路径。
+- `npm run build` 和 `npm run build:public` 都会生成只含脱敏知识说明的 `dist/public-sources.json`；正式发布会写入本次 `release_id` 后同时放入游戏和公开评审副本。
 - `git credential` 已存 GitHub 凭据。发布脚本通过 `git credential fill` 读取；凭据不进入脚本、快照或报告。建议使用 fine-grained PAT，仅授予本仓库 `Contents: Read and write`（写 gh-pages 分支）。Pages 配置已就位时脚本跳过 `/pages` 写接口；仅在 Pages 尚未启用或配置不符时，才需要额外授予 `Administration: Read and write`（GitHub 将站点配置修改归入该权限，`Pages: Read and write` 只覆盖状态/构建查询）。
 
 ## 3. 一键发布与验收
@@ -23,8 +24,8 @@
 .venv\Scripts\python.exe tools\verify_public_pages.py
 ```
 
-1. `publish_public_pages.py`：构建快照 → 对每个文本文件执行安全扫描 → 上传 gh-pages → 启用/更新 GitHub Pages → 输出发布报告 `tools/ctp-github-pages-publish.json`。
-2. `verify_public_pages.py`：非 JavaScript HTTP 验收，覆盖 manifest 与白名单完整性、PUBLIC_AUDIT 一致性、静态 INDEX 原生链接、全部快照文件字节哈希、游戏子路径资产和安全 404 项，输出 `tools/ctp-github-pages-http-verification.json`。全数通过才算发布完成。
+1. `publish_public_pages.py`：执行公开子路径构建 → 构建 G0.5a 白名单与脱敏知识快照 → 对每个文本文件执行安全扫描 → 上传 gh-pages → 启用/更新 GitHub Pages → 输出发布报告 `tools/ctp-github-pages-publish.json`。
+2. `verify_public_pages.py`：非 JavaScript HTTP 验收，覆盖 G0.5a 版本、manifest 与白名单完整性、PUBLIC_AUDIT 一致性、静态 INDEX 原生链接、全部快照文件字节哈希、游戏子路径资产、`public-sources.json` 脱敏结构和安全 404 项，输出 `tools/ctp-github-pages-http-verification.json`。全数通过才算发布完成。
 3. 两个 JSON 是本地临时产物，已通过 `.gitignore` 排除，不进入版本库。
 
 ## 4. 新增文件如何进入发布

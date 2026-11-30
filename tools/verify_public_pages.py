@@ -90,6 +90,7 @@ try:
     public_dir = Path(publish["source_dir"]) / "public"
     RELEASE_ID = publish["release_id"]
     check("publish:release", bool(RELEASE_ID), RELEASE_ID)
+    check("publish:g05a-release-prefix", RELEASE_ID.startswith("g05a-"), RELEASE_ID)
 
     propagated = False
     deadline = time.time() + 600
@@ -106,6 +107,7 @@ try:
     check("manifest:http", status == 200, status)
     check("manifest:content-type", manifest_type.lower().startswith("application/json"), manifest_type)
     check("manifest:release", manifest["release_id"] == RELEASE_ID, manifest["release_id"])
+    check("manifest:g05a-version", manifest.get("version") == "G0.5a" and manifest.get("package_version") == "0.5.0", {"version": manifest.get("version"), "package_version": manifest.get("package_version")})
     check("manifest:file-count", manifest["file_count"] == len(manifest["files"]), manifest["file_count"])
     expected_paths = set(build_module.PUBLIC_WHITELIST)
     manifest_paths = {entry["path"] for entry in manifest["files"]}
@@ -145,6 +147,8 @@ try:
     check("version:file-http", file_version[0] == 200 and file_version[1].lower().startswith("text/plain"), file_version[:2])
     check("version:game-http", game_version[0] == 200 and game_version[1].lower().startswith("text/plain"), game_version[:2])
     check("version:identical", file_version[2] == game_version[2] and RELEASE_ID.encode() in file_version[2])
+    version_text = file_version[2].decode("utf-8-sig")
+    check("version:g05a-metadata", "version=G0.5a" in version_text and "package_version=0.5.0" in version_text, version_text)
 
     for name in ("REVIEW.md", "CHANGELOG.md"):
         status, content_type, body, _ = fetch(f"{FILE_BASE}/{name}")
@@ -186,7 +190,27 @@ try:
     game_parser.feed(game_body.decode("utf-8"))
     check("game:http", game_status == 200 and game_type.lower().startswith("text/html"), {"status": game_status, "content_type": game_type})
     check("game:entry-preserved", '<div id="app"></div>' in game_body.decode("utf-8") and game_parser.scripts > 0)
+    check("game:g05a-title", "G0.5a" in game_body.decode("utf-8") and "雾溪谷" in game_body.decode("utf-8"))
     check("game:subpath-assets", bool(game_parser.assets) and all(asset.startswith("/explorable-software/play/") for asset in game_parser.assets), game_parser.assets)
+
+    sources_status, sources_type, sources_body, _ = fetch(f"{GAME_BASE}/public-sources.json")
+    public_sources = json.loads(sources_body)
+    check("game:public-sources-http", sources_status == 200 and sources_type.lower().startswith("application/json"), {"status": sources_status, "content_type": sources_type})
+    check("game:public-sources-release", public_sources.get("release_id") == RELEASE_ID, public_sources.get("release_id"))
+    check("game:public-sources-known-record", any(record.get("knowledge_id") == "G04-K-INPUT-001" for record in public_sources.get("records", [])))
+    withheld_keys = {"sources", "source_id", "absolute_path", "repo_root", "relative_path", "content", "ide_url"}
+    def find_withheld_keys(value):
+        if isinstance(value, dict):
+            return sorted(withheld_keys.intersection(value)) + [found for child in value.values() for found in find_withheld_keys(child)]
+        if isinstance(value, list):
+            return [found for child in value for found in find_withheld_keys(child)]
+        return []
+    leaked_keys = sorted(set(find_withheld_keys(public_sources)))
+    check("game:public-sources-no-withheld-fields", not leaked_keys, leaked_keys)
+    check("game:public-sources-no-forbidden-content", not any(pattern.search(sources_body.decode("utf-8")) for pattern in build_module.FORBIDDEN_PATTERNS))
+    check("game:public-sources-personal-coverage-untouched", all(record.get("personal_coverage", {}).get("state") == "not_assessed_by_player" and record.get("personal_coverage", {}).get("ai_may_not_set") is True for record in public_sources.get("records", [])))
+    coverage_entry = next(entry for entry in manifest["files"] if entry["path"] == "knowledge/PUBLIC_COVERAGE_REGISTRY.json")
+    check("game:public-sources-matches-reviewed-copy", hashlib.sha256(sources_body).hexdigest() == coverage_entry["sha256"])
 
     snapshot_files = sorted(path for path in public_dir.rglob("*") if path.is_file())
     with ThreadPoolExecutor(max_workers=8) as executor:
@@ -226,6 +250,7 @@ report = {
         "review": f"{FILE_BASE}/REVIEW.md",
         "game": f"{GAME_BASE}/",
         "game_version": f"{GAME_BASE}/VERSION.txt",
+        "game_public_sources": f"{GAME_BASE}/public-sources.json",
     },
 }
 output = Path(__file__).with_name("ctp-github-pages-http-verification.json")
