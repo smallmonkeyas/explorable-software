@@ -10,6 +10,7 @@ from typing import Any
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from protocol_service import ProtocolExecutionService, REQUEST_ID, RequestConflict
+from source_service import SourceService, SourceServiceError
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -88,6 +89,36 @@ class ApiHandler(BaseHTTPRequestHandler):
             return
         self.send_json(200, response)
 
+    def serve_sources(self, query: dict[str, list[str]], content: bool = False) -> None:
+        allowed = {"knowledge_id", "source_id"} if content else {"knowledge_id"}
+        try:
+            unexpected = set(query) - allowed
+            if unexpected:
+                raise SourceServiceError(
+                    400,
+                    "unexpected_query_parameter",
+                    "Source API 只接受 knowledge_id/source_id；路径、行号和命令只能来自服务端 catalog。",
+                    rejected=sorted(unexpected),
+                )
+            values = {key: query.get(key, []) for key in allowed}
+            if any(len(items) > 1 for items in values.values()):
+                raise SourceServiceError(400, "invalid_query", "每个 Source API 查询参数最多出现一次。")
+            knowledge_values = values["knowledge_id"]
+            if not content and not knowledge_values:
+                self.send_json(200, self.server.source_service.list_knowledge())
+                return
+            if len(knowledge_values) != 1 or not knowledge_values[0]:
+                raise SourceServiceError(400, "invalid_query", "必须提供一个非空 knowledge_id。")
+            if not content:
+                self.send_json(200, self.server.source_service.get_knowledge(knowledge_values[0]))
+                return
+            source_values = values["source_id"]
+            if len(source_values) != 1 or not source_values[0]:
+                raise SourceServiceError(400, "invalid_query", "读取源码必须提供一个非空 source_id。")
+            self.send_json(200, self.server.source_service.get_content(knowledge_values[0], source_values[0]))
+        except SourceServiceError as error:
+            self.send_json(error.status, error.to_dict())
+
     def do_GET(self) -> None:
         route = urlsplit(self.path)
         if route.path == "/api/health":
@@ -99,6 +130,10 @@ class ApiHandler(BaseHTTPRequestHandler):
             })
         elif route.path == "/api/protocol/evidence":
             self.serve_historical_evidence(parse_qs(route.query, keep_blank_values=True))
+        elif route.path == "/api/sources":
+            self.serve_sources(parse_qs(route.query, keep_blank_values=True))
+        elif route.path == "/api/sources/content":
+            self.serve_sources(parse_qs(route.query, keep_blank_values=True), content=True)
         else:
             self.serve_static()
 
@@ -127,11 +162,12 @@ class ApiHandler(BaseHTTPRequestHandler):
             self.send_json(500, {"error": f"{type(error).__name__}: {error}"})
 
 
-def make_server(service: ProtocolExecutionService | dict[str, ProtocolExecutionService], host: str, port: int, static_root: Path | None = None) -> ThreadingHTTPServer:
+def make_server(service: ProtocolExecutionService | dict[str, ProtocolExecutionService], host: str, port: int, static_root: Path | None = None, source_service: SourceService | None = None) -> ThreadingHTTPServer:
     if ipaddress.ip_address(host).is_loopback is False:
         raise ValueError("G0.2 local execution API may only bind to a loopback address")
     server = ThreadingHTTPServer((host, port), ApiHandler)
     server.protocol_services = service if isinstance(service, dict) else {"reference": service}
+    server.source_service = source_service if source_service is not None else SourceService(ROOT / "knowledge/source_catalog.json")
     server.static_root = static_root.resolve() if static_root and static_root.exists() else None
     server.daemon_threads = True
     return server

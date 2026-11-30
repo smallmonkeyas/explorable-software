@@ -1,3 +1,5 @@
+import {advanceBusiness, connectBusiness, createBusinessState, disconnectBusiness, restoreBusinessState, submitBusinessInput} from './business_model.js';
+
 const BUILDING_SPECS = {
   relay: {label: "中继塔", cost: 20, pads: [[-6, 3]], effect: "运输队列容量 +4，车辆容量 +1，运输时间 -0.4s"},
   capacitor: {label: "电容阵列", cost: 25, pads: [[-3, 5]], effect: "能量上限从 100 提高到 150"},
@@ -22,9 +24,11 @@ function initialState() {
     paused: false,
     player: {x: 0, y: 1.7, z: 6},
     resources: {energy: 100, max_energy: 100, materials: 40, research: 0},
-    remote: {health: "MODEL_ONLY", mode: "steady", queue: 1, in_transit: 0, processed: 0, stock: 1, producer_progress_s: 0, transport_progress_s: 0, travel_time_s: 2, queue_capacity: 6, stock_capacity: 8, vehicle_capacity: 2, blocked: "none", real_shipments: 0},
-    npc: {x: -2, z: 2, state: "walking_to_device", target: 0, wait_ticks: 0, follow: false, dialogue: "先靠近发光设备。我们调用真实 C++，不把动画当作执行结果。"},
+    remote: {health: "MODEL_ONLY", mode: "steady", queue: 0, in_transit: 0, processed: 0, stock: 0, producer_progress_s: 0, transport_progress_s: 0, travel_time_s: 2, queue_capacity: 6, stock_capacity: 8, vehicle_capacity: 2, blocked: "none", real_shipments: 0},
+    npc: {x: -2, z: 2, state: "observing_remote_business", target: 0, wait_ticks: 0, follow: false, dialogue: "先连接远端观测站。客户端画面要等显示交付后才会改变；我可以陪你核对这条因果链。"},
     selected_variant: "reference",
+    mode: "business",
+    business: createBusinessState(),
     buildings: [],
     protocol_objects: [],
     notices: []
@@ -42,6 +46,13 @@ function snapshot() {
 }
 function emit() {
   postMessage({type: "snapshot", state: snapshot()});
+}
+function emitBusinessEvent(event) {
+  postMessage({type: "business_event", event});
+}
+function businessOperationId(prefix, supplied) {
+  if (typeof supplied === "string" && /^[A-Za-z0-9._:-]{8,96}$/.test(supplied)) return supplied;
+  return `${prefix}-${crypto.randomUUID()}`;
 }
 function hasBuilding(kind) {
   return state.buildings.some(building => building.kind === kind);
@@ -77,6 +88,9 @@ function advance() {
   if (!state.paused) {
     state.tick += 1;
     state.simulation_time_ms += 50;
+    if (state.mode === "business") {
+      advanceBusiness(state.business, state.tick, emitBusinessEvent);
+    } else {
     const resources = state.resources;
     const remote = state.remote;
     const spec = transportSpec();
@@ -144,6 +158,7 @@ function advance() {
         moveToward(npc, target, 0.04);
       }
     }
+    }
   }
   emit();
 }
@@ -154,9 +169,11 @@ function restore(saved) {
   state = {
     ...fresh,
     ...saved,
+    mode: saved.mode === "technical_lab" ? "technical_lab" : "business",
     player: {...fresh.player, ...saved.player},
     resources: {...fresh.resources, ...saved.resources},
     remote: {...fresh.remote, ...saved.remote, health: "MODEL_ONLY"},
+    business: restoreBusinessState(saved.business),
     npc: {...fresh.npc, ...saved.npc, follow: false},
     buildings: Array.isArray(saved.buildings) ? saved.buildings.slice(0, 3) : [],
     protocol_objects: Array.isArray(saved.protocol_objects) ? saved.protocol_objects.slice(-12).map(object => ({...object, presence: "historical_restored", live_real_component: false})) : [],
@@ -171,7 +188,9 @@ function restore(saved) {
   state.remote.queue = Math.min(spec.queue_capacity, Math.floor(state.remote.queue));
   state.remote.stock = Math.min(spec.stock_capacity, Math.floor(state.remote.stock));
   state.remote.in_transit = Math.min(spec.vehicle_capacity, Math.floor(state.remote.in_transit));
-  notice("已恢复本地研究存档；历史协议实体与本次实时执行分开显示。", "save");
+  notice(state.mode === "business"
+    ? "已恢复远程观测模型与操作历史；真实组件执行仍属于独立技术实验。"
+    : "已恢复独立技术实验存档；历史协议实体与本次实时执行分开显示。", "save");
 }
 
 onmessage = event => {
@@ -189,6 +208,40 @@ onmessage = event => {
   }
   if (message.type === "player_moved") {
     state.player = {x: message.position[0], y: message.position[1], z: message.position[2]};
+  }
+  if (message.type === "set_mode") {
+    const mode = message.value === "technical_lab" ? "technical_lab" : "business";
+    if (pendingRequests.size > 0 && mode !== state.mode) {
+      notice("真实组件请求尚未结算，暂时不能切换世界模式。", "hint");
+    } else if (state.mode !== mode) {
+      state.mode = mode;
+      notice(mode === "business" ? "已返回远程观测业务；旧经营与真实实验状态保持隔离。" : "已进入独立技术实验；这里的协议加工不属于当前远程观测业务链。", "research");
+      emit();
+    }
+  }
+  if (["select_variant", "select_transport_mode", "protocol_prepare", "protocol_abort", "protocol_result", "collect_remote", "build"].includes(message.type) && state.mode !== "technical_lab") {
+    if (message.type === "protocol_prepare") postMessage({type: "protocol_prepared", request_id: message.request_id, source_variant: message.source_variant, accepted: false, error: "请先进入独立技术实验；当前远程观测业务不会触发协议加工或经营收益。"});
+    else notice("该操作属于独立技术实验，当前业务世界不会执行。", "hint");
+    return;
+  }
+  if (message.type === "business_connect") {
+    const operationId = businessOperationId("connect", message.operation_id);
+    const sessionId = `session-${crypto.randomUUID()}`;
+    const accepted = state.mode === "business" && connectBusiness(state.business, state.tick, operationId, sessionId, emitBusinessEvent);
+    postMessage({type: "business_action", action: "connect", operation_id: operationId, accepted, reason: accepted ? null : "会话已连接或操作身份无效"});
+    if (accepted) emit();
+  }
+  if (message.type === "business_input") {
+    const operationId = businessOperationId("input", message.operation_id);
+    const accepted = state.mode === "business" && submitBusinessInput(state.business, state.tick, operationId, message.action, message.value, emitBusinessEvent);
+    postMessage({type: "business_action", action: "input", operation_id: operationId, accepted, reason: accepted ? null : "会话未就绪、队列已满、操作重复或输入值无效"});
+    if (accepted) emit();
+  }
+  if (message.type === "business_disconnect") {
+    const operationId = businessOperationId("disconnect", message.operation_id);
+    const accepted = state.mode === "business" && disconnectBusiness(state.business, state.tick, operationId, emitBusinessEvent);
+    postMessage({type: "business_action", action: "disconnect", operation_id: operationId, accepted, reason: accepted ? null : "会话已断开或操作身份无效"});
+    if (accepted) emit();
   }
   if (message.type === "select_variant") {
     if (["reference", "isolated_65534"].includes(message.value)) {

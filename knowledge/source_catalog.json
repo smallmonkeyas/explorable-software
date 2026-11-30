@@ -1,0 +1,312 @@
+{
+  "schema_version": "ctp_world.source-catalog.v1",
+  "evidence_policy": {
+    "simulation_model": "游戏事件只描述可执行的虚拟观测业务模型，不是 CTP 生产运行轨迹。",
+    "static_source_inspection": "源码片段只支持对指定仓库、提交、文件哈希和符号范围的静态阅读，不证明端到端运行。"
+  },
+  "knowledge": [
+    {
+      "knowledge_id": "G04-K-SESSION-001",
+      "title": "云电脑会话与 Main/Input/Display 通道建立",
+      "business_summary": "玩家先请求连接；模型依次建立 Main、Input、Display，全部就绪后才允许远程观测输入。模型 tick 延迟不是 CTP 实测时序。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "session_requested、main_channel_ready、business_session_ready 等事件均来自游戏状态机。",
+        "implementation": "game/business_model.js#connectBusiness/advanceConnection"
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "静态可见 Connect 初始化 Proxy，Proxy 回调初始化 Main，Main 提供通道列表后创建其他通道；未在本服务中执行这些 C++ 函数。"
+      },
+      "unknowns": [
+        "真实网络、鉴权、Qt 信号时序以及 Input 是否计入 Session 就绪条件，需要真实 CTP 运行证据。",
+        "游戏的主通道优先策略和固定 tick 数不是生产 CTP 的延迟或完整状态机。"
+      ],
+      "sources": [
+        {
+          "source_id": "G04-S-SESSION-CONNECT-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "CCtpSession::Connect",
+          "start_line": 443,
+          "end_line": 468,
+          "summary": "状态检查后初始化并连接 ProxyChannel。"
+        },
+        {
+          "source_id": "G04-S-SESSION-PROXY-CONNECTED-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "CCtpSession::HandleProxyChannelConnected",
+          "start_line": 470,
+          "end_line": 488,
+          "summary": "Proxy 已连接回调中初始化并连接 MainChannel。"
+        },
+        {
+          "source_id": "G04-S-SESSION-CHANNEL-CONNECTED-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "CCtpSession::HandleChannelConnected",
+          "start_line": 490,
+          "end_line": 544,
+          "summary": "按 Main、Input、Display 等通道类型处理连接回调及计数。"
+        },
+        {
+          "source_id": "G04-S-SESSION-CHANNEL-LIST-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "CCtpSession::HandleMainChannelProvideChannelList",
+          "start_line": 612,
+          "end_line": 632,
+          "summary": "遍历 Main 提供的通道列表，初始化并连接各通道。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G04-K-INPUT-001",
+      "title": "客户端鼠标键盘输入与 InputChannel 就绪",
+      "business_summary": "客户端接受旋转或补光操作意图时，客户端已交付画面不会立即本地回显；模型先把操作交给输入链。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "client_input_accepted 和 input_channel_ready 是模型事件，只操作虚拟观测站数据。",
+        "implementation": "game/business_model.js#submitBusinessInput/advanceConnection"
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "真实 SDK 片段展示鼠标、键盘消息构造并经 InputChannel 发送，以及连接标志的设置；不代表游戏调用了它们。"
+      },
+      "unknowns": [
+        "游戏虚拟操作与真实 Windows 鼠标键盘扫描码之间没有生产映射或执行证据。",
+        "坐标缩放、按键映射和真实对端接收结果需独立运行验证。"
+      ],
+      "sources": [
+        {
+          "source_id": "G04-S-INPUT-MOUSE-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "InputModule::HandleMouseEvent",
+          "start_line": 147,
+          "end_line": 210,
+          "summary": "构造鼠标移动、按下和释放消息，在通道已连接时发送。"
+        },
+        {
+          "source_id": "G04-S-INPUT-KEYBOARD-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "InputModule::HandleKeyboardEvent",
+          "start_line": 212,
+          "end_line": 265,
+          "summary": "进行平台键码映射并构造 KeyDown/KeyUp 消息。"
+        },
+        {
+          "source_id": "G04-S-INPUT-CHANNEL-CONNECTED-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "InputModule::HandleChannelConnected",
+          "start_line": 554,
+          "end_line": 563,
+          "summary": "确认当前 InputChannel 后设置连接标志；真实符号名已按文件核对。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G04-K-PROXY-001",
+      "title": "客户端消息经 Proxy 头发送的静态边界",
+      "business_summary": "模型把已接受输入放入待消费队列，形成可追踪边界；这个队列不是对真实 socket 或 Proxy 进程的模拟证明。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "input_message_enqueued 只记录 JavaScript 模型队列深度和因果事件。",
+        "implementation": "game/business_model.js#submitBusinessInput"
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "C++ 片段显示发送前添加 Proxy 头并调用 TcpSocket::Send；它不与游戏队列共享运行状态。"
+      },
+      "unknowns": [
+        "真实 Proxy 传输、对端接收、背压和错误恢复未由 Source Navigator 执行。",
+        "模型队列深度不代表真实网络队列或 CTP 生产指标。"
+      ],
+      "sources": [
+        {
+          "source_id": "G04-S-PROXY-SEND-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpChannel.cpp",
+          "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b",
+          "symbol": "CCtpChannel::SendMsgToServerByProxy",
+          "start_line": 443,
+          "end_line": 458,
+          "summary": "连接状态检查、AddProxyHeader、加锁及 TcpSocket::Send 的局部实现。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G04-K-GUEST-INPUT-001",
+      "title": "Guest 输入入队、工作线程消费与应用变化",
+      "business_summary": "Guest 模型消费一条输入后改变虚拟观测设备状态并递增修订；只有后续 Display 交付才会改变客户端呈现。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "guest_input_consumed 与 guest_application_changed 是虚拟应用状态变更，不是真实 Guest 进程轨迹。",
+        "implementation": "game/business_model.js#advanceInput"
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "真实 Guest 代码片段分别展示输入回调入队、工作循环取出并处理，以及入队唤醒；没有把模型处理函数冒充为 HandleInputPacket。"
+      },
+      "unknowns": [
+        "HandleInputPacket 后续对真实 Guest 应用的影响、ServiceBus 分发及输入注入结果不在这些片段内。",
+        "真实线程调度、队列时序与游戏固定 tick 策略没有等价关系。"
+      ],
+      "sources": [
+        {
+          "source_id": "G04-S-GUEST-INPUT-PACKET-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "ctp-base",
+          "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::OnInputChannelPacket",
+          "start_line": 581,
+          "end_line": 593,
+          "summary": "记录到达时间、校验参数并调用 EnqueueInputMessage。"
+        },
+        {
+          "source_id": "G04-S-GUEST-INPUT-THREAD-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "ctp-base",
+          "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::InputThreadFunction",
+          "start_line": 1211,
+          "end_line": 1260,
+          "summary": "真实符号为 InputThreadFunction；等待队列、出队并在锁外调用 HandleInputPacket。"
+        },
+        {
+          "source_id": "G04-S-GUEST-INPUT-ENQUEUE-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "ctp-base",
+          "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::EnqueueInputMessage",
+          "start_line": 1263,
+          "end_line": 1278,
+          "summary": "校验缓冲和停止标志，入队后唤醒一个等待线程。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G04-K-DISPLAY-001",
+      "title": "Guest Display 发送与客户端显示消息回调",
+      "business_summary": "Guest 虚拟应用变化产生显示修订，经过模型交付队列后才更新客户端；无本地回显伪造远端结果。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "display_frame_produced、display_frame_delivered、client_view_presented 全是 simulation_model 事件。",
+        "implementation": "game/business_model.js#queueDisplay/advanceDisplay"
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "Guest 分片发送和客户端显示回调是两个静态局部实现；此处没有采集真实图像、解码或上屏轨迹。"
+      },
+      "unknowns": [
+        "真实编码数据产生、网络传输、解码、渲染和最终上屏的端到端因果链未运行验证。",
+        "游戏显示修订不是真实视频帧，也不包含 CTP 编解码字节。"
+      ],
+      "sources": [
+        {
+          "source_id": "G04-S-DISPLAY-GUEST-SPLIT-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "ctp-base",
+          "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+          "relative_path": "src/services/main_service/modules/display_module/CDisplayModule.cpp",
+          "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a",
+          "symbol": "CDisplayModule::SendSplitDisplayPacket",
+          "start_line": 346,
+          "end_line": 374,
+          "summary": "按通道创建分片数组并调用 SendPacketViaChannel。"
+        },
+        {
+          "source_id": "G04-S-DISPLAY-CLIENT-CALLBACK-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/display_module/DisplayModule.cpp",
+          "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df",
+          "symbol": "CDisplayModule::OnCtpChannelCallbackEX",
+          "start_line": 305,
+          "end_line": 382,
+          "summary": "按显示消息类型分派到创建、数据、Mark、销毁等处理函数；结束行 382 已核对。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G04-K-BUSINESS-001",
+      "title": "第一条远程观测业务目标及其证据边界",
+      "business_summary": "第一条业务链是客户端输入→Guest 虚拟观测应用变化→Display 交付→客户端呈现；目标完成只说明游戏模型完成闭环。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "business_goal_achieved 在客户端收到匹配的显示修订后产生；所有相关事件 evidence_class=simulation_model。",
+        "implementation": "game/business_model.js#advanceDisplay"
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "登记的 SendDisplayPacket 只提供显示发送循环的静态上下文，不是整条业务链的生产运行证明。"
+      },
+      "unknowns": [
+        "VDI/GTK 仅有有限文件检索，未建立与本次登记的 CTP SDK develop@9670afb2717647bd8252e0edaaab70ccf72ea8a8 和 ctp_agent ctp-base@db1d4e99e74196b47368ceebe79d0b2f76b0381a 的直接生产调用链。",
+        "未建立从真实客户端输入到真实 Guest 应用、真实编码显示再回到客户端呈现的端到端运行证据。",
+        "虚拟观测站不是工业控制实体；模型目标完成不可外推为生产远控能力。"
+      ],
+      "sources": [
+        {
+          "source_id": "G04-S-BUSINESS-DISPLAY-PACKET-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "ctp-base",
+          "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a",
+          "relative_path": "src/services/main_service/modules/display_module/CDisplayModule.cpp",
+          "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a",
+          "symbol": "CDisplayModule::SendDisplayPacket",
+          "start_line": 376,
+          "end_line": 405,
+          "summary": "校验数据并逐通道调用 SendSplitDisplayPacket；仅为业务链显示环节的静态参照。"
+        }
+      ]
+    }
+  ]
+}

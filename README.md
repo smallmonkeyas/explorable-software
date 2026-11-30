@@ -1,85 +1,86 @@
 # Explorable Software / CTP World
 
-这是一个把真实 CTP C++ 组件、可持续运行的小世界、研究交互与受控工程演进连接起来的独立实验工作区。当前试玩版本是 **G0.3《协议运输港》**：聚焦真实协议加工、货物捕获与拆解、MODEL 运输交付和创造建设。
+这是一个从真实业务问题出发探索软件实现的游戏工作区。当前默认入口是 **G0.4《远程观测研究室》**：在工作室操作云电脑终端，让远端虚拟观测设备转到指定角度，再沿同一次操作查看业务因果链和经过版本校验的真实 CTP 源码。
 
-- **当前入口：**[G0.3 试玩交付报告](reports/g0.3/DELIVERY_REPORT.md)。
-- **历史技术基线：**[G0.2 最小可玩世界交付报告](reports/g0.2/DELIVERY_REPORT.md)。其自动化技术证据继续有效，但用户已明确判定 G0.2 产品体验验收不通过；G0.3 没有用测试数量覆盖这项裁决。
-- **真人门禁：**G0.3 真人试玩尚未执行，趣味性、视觉满意度和回访意愿均未判定。
+- **当前入口：**[G0.4 第一批交付报告](reports/g0.4/DELIVERY_REPORT.md)。
+- **公开评审：**[GitHub Pages 文件目录](https://smallmonkeyas.github.io/explorable-software/review/INDEX.html)；[在线游戏](https://smallmonkeyas.github.io/explorable-software/play/)；[发布手册](docs/PUBLIC_DEPLOYMENT.md)。
+- **产品方向：**[G0.4 产品方向纠正](docs/G04_PRODUCT_CORRECTION.md)。
+- **历史基线：**[G0.2 交付报告](reports/g0.2/DELIVERY_REPORT.md)与 [G0.3 交付报告](reports/g0.3/DELIVERY_REPORT.md)。G0.2 自动化技术证据继续有效，但 G0.2、G0.3 产品体验均由用户明确判定不通过。
+- **真人门禁：**G0.4 第一批技术功能验证已通过，真人产品体验尚未执行、尚未判定。自动化测试和录像不能代替这项结论。
+
+## 公开评审镜像
+
+GitHub Pages 镜像供外部评审方和智能体直接读取，不需要预开标签页或本地服务：
+
+- **静态评审索引**（无 JavaScript，含全部原生链接）：https://smallmonkeyas.github.io/explorable-software/review/INDEX.html
+- **白名单清单**（32 个文件的路径、大小、SHA-256 与 URL）：https://smallmonkeyas.github.io/explorable-software/manifest.json
+- **版本标识**：https://smallmonkeyas.github.io/explorable-software/VERSION.txt
+- **发布完整性审计**（Git 跟踪但未发布的候选文件及排除原因）：https://smallmonkeyas.github.io/explorable-software/PUBLIC_AUDIT.json
+- **在线游戏**：https://smallmonkeyas.github.io/explorable-software/play/
+
+镜像与本地证据使用同一发布 ID（每次发布生成唯一 ID，见 VERSION.txt），只包含脱敏白名单快照，不公开内部 CTP、VDI、GTK 或 Ontology 内容。外部可复核自动化证据本身；真人试玩与生产运行结论仍以本工作区记录为准。镜像由 `tools/build_public_review.py` 生成，经非 JavaScript HTTP 验收全数通过后发布；发布与验收流程见 `docs/PUBLIC_DEPLOYMENT.md`。README 其他小节的相对链接（如 `reports/` 内部报告）以本工作区为准；在镜像上阅读时请以 manifest.json 列出的白名单为完整入口。
 
 ## 环境与依赖
 
 - Windows；Python 3.13+；Node.js 22+；支持 WebGL2 的浏览器。
+- 当前第一条业务闭环和 Source Navigator 不需要重新编译真实协议组件；进入独立技术实验并使用真实组件时，才需要已构建的协议桥 EXE。
 - 真实协议组件构建使用本机 MSVC、CMake 与 Ninja，具体路径和版本见 `baseline/baseline.json`。
-- 前端依赖版本由 `package-lock.json` 固定；Python 校验依赖只安装到项目隔离环境：
+- 前端依赖版本由 `package-lock.json` 固定。可选的 Python 校验环境使用 `requirements.txt`，依赖只安装到项目隔离环境。
 
-```bash
-python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-```
-
-如果默认包源不可用，可显式选择组织允许的镜像；不得把依赖未安装写成校验通过。
-
-## 启动 G0.3 试玩版
+## 启动 G0.4 试玩版
 
 在本工作区根目录执行：
 
 ```bash
 npm install --ignore-scripts
-python tools/build_protocol_bridge.py
 npm run build
 npm start
 ```
 
-然后打开 **http://127.0.0.1:8765**。`npm start` 启动只绑定 loopback 的本地服务，同时提供静态世界和 `/api/protocol/*` 真实组件接口；它不是公网服务。若依赖和 EXE 已构建，可只执行 `npm start`。
+打开 **http://127.0.0.1:8765**。`npm start` 启动仅绑定 loopback 的 Python 服务，同时提供 `dist/` 静态世界、Source Navigator API 和技术实验的真实组件 API；不得把 `npm run dev` 当作已自动启动后端的完整服务。
 
-右上角画质档位同时限制 DPR 与总像素预算：流畅最高 1× / 210 万像素，均衡最高 1.5× / 360 万像素，清晰最高 2× / 620 万像素。软件渲染环境仍可能很慢，画质档位不等于帧率保证。
+### 第一次体验：只完成一条真实业务目标
 
-### 推荐第一次体验
+1. 打开“云电脑终端”，点击“连接远端观测站”，等待 Session、Main、Input、Display 就绪。
+2. 点击“转到 45°”。左侧是客户端**已交付画面**，右侧是 Guest **现场诊断**；点击接受时不会直接改写客户端画面。
+3. 观察 Guest 先变化、显示交付后客户端才更新，以及同一次 `operation_id` 的因果时间线。
+4. 点击“源码导航”，查看本次业务相关的真实 CTP 文件、版本、路径、符号和行号。可切换其他知识条目，或复制路径/尝试在 VS Code 中打开。
+5. 尝试解释“为什么点击后两边可能暂时不同”，以及“模型事件与真实 CTP 运行证据有什么区别”。游戏内模型不是 CTP 自带工业控制能力。
+6. 如需旧协议加工实验，点击“独立技术实验”；它与当前远程观测业务状态隔离，可随时返回。
 
-1. 用 `WASD` 靠近中央协议加工台，按住鼠标左键观察；准星对准设备后按 `E`。
-2. 普通操作只需选择货物预设并点击“启动真实加工”。Message type、Proxy ID、Timeout 和实验变体位于“高级工程参数”，默认无需填写。
-3. 分别执行 65,516 与 65,517 字节预设，观察当前参考组件返回 1 片与 2 片。输入壳体进入加工区；只有真实结果提交后，结构化货物才沿输出带离港。
-4. 走近带绿色光柱的货物按 `E`，或按 `V` 后在俯视下双击捕获。可跟随、拆解、合拢并查看 Proxy Header、首片 CTP Header、Payload、后续片差异、字节偏移和原始证据。
-5. 到创造工作间比较“稳定运输”和“批量运输”，再靠近 MODEL 运输站回收实际交付库存。队列、车辆容量、在途时间、库存上限与背压来自共享 Worker 模型，不是定时假队列。
-6. 靠近各建造台建设中继塔、电容阵列或研究档案架；按 `K` 打开知识条目，使用 `F` 切换伙伴跟随、`G` 跟随已捕获货物、`P` 暂停。
-7. 在高级参数中切换“隔离变体 · 65,534”，用相同输入比较结果。该变体只编译工作区隔离副本，不修改也不冒充当前参考 CTP。
-
-只有真实成功且被世界接收的实验扣 5 点能量并生成货物；失败、超时、取消、预检拒绝和能量不足不扣费、不生成真实货物。材料只来自实际 MODEL 运输交付，不随分片数增加。运输模型始终标为 `MODEL_ONLY`，不代表生产 Transport 或真实业务性能。
-
-存档写入当前浏览器的 localStorage；大型完整帧字节保留在后端逐次证据目录。重新加载后的协议实体标为 `historical_restored`，不会冒充本次实时执行。世界 Worker 只在活跃页面内持续运行，不是全天候服务器。
+业务状态由 Worker 持续 tick 推进；阅读源码、捕获、跟随和检视不暂停或改写业务。存档保存在当前浏览器 localStorage。业务页面只在活跃页面内运行，不是全天候服务器。
 
 ## 当前实测与证据
 
-最新 G0.3 结果：
-
-| 项目 | 结果 | 证据 |
+| 项目 | 当前结果 | 边界 |
 |---|---:|---|
-| 完整技术回归 | **67/67** | `reports/g0.3/technical-regression/technical_regression.json` |
-| 综合世界验收 | **40/40** | `reports/g0.3/world_acceptance.json` |
-| Python 单元/集成测试 | **17/17** | 本轮 `python -m unittest discover -s tests -v` 实际输出 |
-| 技术回归真实 C++ 成功执行 | **13 次** | 技术回归报告 `executions`；含 1 次隔离 65,534 变体 |
-| 世界验收真实 C++ 成功执行 | **2 次** | 65,516B / 1 片与 65,517B / 2 片 |
-| 非预期浏览器运行错误 | **0** | 两份验收报告的 `console_errors` |
-| 完整操作录像 | **80.28 秒** | `reports/g0.3/g03-complete-operation.webm`；浏览器实际播放至 `ended` |
-| 最新体验诊断 | **已观测，不是产品通过** | `reports/g0.3/diagnostics/2026-11-29T09-13-14.281Z/` |
+| G0.4 纯业务模型 | **80/80** | `simulation_model`，不是生产 CTP 运行 |
+| G0.4 浏览器与录像验收 | **36/36** | 含 Worker、三维投影、保存恢复和 Source Navigator |
+| 完整 Python 测试 | **32/32** | 含 Source Navigator 专项 11/11、公开阅读编码与导航 4/4 |
+| G0.4 非预期浏览器错误 | **0** | 当前验收报告 |
+| G0.4 操作录像 | **16.56 秒** | 浏览器解码并播放至 `ended`，不等于真人观看或验收 |
+| G0.4 真人产品试玩 | **未执行** | 不判定清晰、好玩或愿意回访 |
+| G0.3 最新完整技术回归 | **57/59，failed** | 历史问题尚未修复；不能用当前 Python 结果替代 |
+| G0.3 综合世界验收 | **41/41，历史证据** | 不推翻用户作出的产品体验不通过裁决 |
 
-1920×1080、DPR 1 环境的 drawing buffer 为 1920×1080；1600×900、DPR 2 环境为 2400×1350，实际像素比 1.5。两者均使用 SwiftShader 软件渲染，平均帧耗时约 91–98ms。E 键页面内同步反馈约 0.7ms，浏览器端到端面板等待约 501ms；本地逻辑很快不代表当前软件渲染体验流畅。
+当前 G0.4 证据入口为 `reports/g0.4/world_acceptance.json` 和 `reports/g0.4/DELIVERY_REPORT.md`。录像为 `reports/g0.4/g04-first-business-loop.webm`，SHA-256 为 `e9e9523a5d58cd9f2a8151410ed2d76002555a9e21b6b81ef30169ec448a4061`。浏览器播放到结尾只证明文件可连续读取和解码；4 倍速核验的 dropped frame 统计不等于源文件损坏。
 
-录像 SHA-256 为 `9702045e60445308e9766504dd83fb10103b0a7b445abf299d90dfc4a7ed9109`。浏览器播放到结尾只证明文件可连续读取和解码，不等于人工逐帧观看；8 倍速核验中的 dropped frame 统计不等于源录像损坏。
+Source Navigator 只读取 `knowledge/source_catalog.json` 登记且 SHA-256 匹配的源码范围，证据类别是 `static_source_inspection`。它不接受客户端传入任意路径、行号或命令，也不证明这些源码已经组成一条经过生产运行验证的调用链。VDI/GTK 目前仅有有限检索，未与登记的 CTP 版本建立直接生产调用关系。
 
 ### 复核命令
 
-保持本地服务运行，分别执行：
+保持本地服务运行，按顺序执行：
 
 ```bash
 npm run build
+npm run test:business
 python -m unittest discover -s tests -v
-node tools/test_g03_technical_regression.mjs
-npm run test:g03
-node tools/diagnose_g03_experience.mjs
+npm run test:g04
 ```
 
-技术回归、综合验收和诊断会写入 `reports/g0.3/`；诊断按时间戳分轮次保存。不要并行运行会争用同一服务、浏览器存档或输出文件的验收脚本。失败应非零退出并保留本轮失败报告，不能沿用陈旧 PASS。
+浏览器验收会写入 `reports/g0.4/`。不要并行运行会争用同一服务、浏览器存档或输出文件的验收脚本；失败应保留本轮报告，不能沿用陈旧 PASS。
+
+G0.3 的历史复核脚本为 `node tools/test_g03_technical_regression.mjs`、`npm run test:g03` 和 `node tools/diagnose_g03_experience.mjs`。其最新完整技术回归仍为 57/59、failed。
 
 G0.1/G0.2 历史证据仍可按原顺序复核：
 
@@ -90,9 +91,9 @@ python tools/run_evolution_experiment.py
 python tools/run_g02_delivery_checks.py
 ```
 
-历史正式结果包括协议复核 84/84、隔离演进 6/6、Schema 与交付语义 74/74、G0.2 浏览器世界 49/49 和完整交付链 10/10。G0.2 的权威证据只以 `reports/g0.2/evidence_manifest.json` 指向的归档根为准；G0.3 回归不会覆盖这些文件。
+历史正式结果包括协议复核 84/84、隔离演进 6/6、Schema 与交付语义 74/74、G0.2 浏览器世界 49/49 和完整交付链 10/10。G0.2 的权威证据只以 `reports/g0.2/evidence_manifest.json` 指向的归档根为准。
 
-资产来源与第三方许可见 `reports/g0.3/ASSET_LICENSES.md`。两轮独立技术、体验与视觉审核及主执行者裁决见 `reports/g0.3/reviews/` 和 G0.3 交付报告。
+资产来源与第三方许可见 `reports/g0.3/ASSET_LICENSES.md`；历史技术、体验与视觉审核见 `reports/g0.3/reviews/`。
 
 ## 目录
 

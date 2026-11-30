@@ -11,17 +11,18 @@ const MACHINE_STATES = {
 export function createGameUi(registry) {
   const app = document.querySelector('#app');
   app.innerHTML = `
-    <canvas id="world" tabindex="0" aria-label="CTP World 协议运输港三维场景"></canvas>
+    <canvas id="world" tabindex="0" aria-label="CTP World 远程观测与软件探索三维场景"></canvas>
     <div class="hud">
       <header class="topbar">
-        <div class="brand"><span class="brand-kicker">CTP WORLD / GENESIS</span><h1>协议运输港 <b>07</b></h1><p>G0.3 · 真实协议加工与运输实验</p></div>
+        <div class="brand"><span class="brand-kicker">CTP WORLD / GENESIS</span><h1>远程观测研究室 <b>07</b></h1><p id="mode-description">G0.4 · 从一次云电脑操作理解真实软件</p></div>
         <div class="top-actions">
           <label class="quality-control" for="quality">画质<select id="quality" aria-label="画质档位"><option value="performance">流畅 · 1×</option><option value="balanced">均衡 · 1.5×</option><option value="high">清晰 · 2×</option></select></label>
-          <div class="resources"><span class="chip">能量 <b id="energy">100</b></span><span class="chip">材料 <b id="materials">40</b></span><span class="chip">研究 <b id="research">0</b></span><span class="chip world-chip">TICK <b id="tick">0</b></span></div>
+          <button class="return-business technical-only" id="return-business">← 返回远程观测</button>
+          <div class="resources technical-only"><span class="chip">能量 <b id="energy">100</b></span><span class="chip">材料 <b id="materials">40</b></span><span class="chip">研究 <b id="research">0</b></span></div><span class="chip world-chip">TICK <b id="tick">0</b></span>
         </div>
       </header>
-      <section class="mission">
-        <span class="eyebrow">当前工作单</span><h2>让第一票真实货物离港</h2>
+      <section class="mission technical-only">
+        <span class="eyebrow">独立技术实验 · 不属于当前业务运行证据</span><h2>真实协议分片与运输模型</h2>
         <ol><li><kbd>WASD</kbd> 移动，按住鼠标左键观察</li><li>准星对准加工台，按 <kbd>E</kbd> 接管</li><li id="mission-cargo-step">成功后：走近光柱货物按 <kbd>E</kbd>，或俯视双击捕获</li></ol>
       </section>
       <aside class="drawer device-drawer" id="device-panel" hidden>
@@ -68,15 +69,15 @@ export function createGameUi(registry) {
         <p class="hint">实时真实货物和历史恢复分别标记；完整字节在证据目录。</p><div class="world-log" id="world-log"></div>
       </aside>
       <div class="notice" id="notice" role="status"></div>
-      <div class="npc"><span class="npc-avatar">林</span><div><b>林博士 <small>研究伙伴</small></b><span id="npc-dialogue">正在进入港口…</span></div></div>
-      <div class="stats" id="stats"></div>
+      <div class="npc technical-only"><span class="npc-avatar">林</span><div><b>林博士 <small>研究伙伴</small></b><span id="npc-dialogue">正在进入港口…</span></div></div>
+      <div class="stats technical-only" id="stats"></div>
       <div class="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
       <div class="interaction-prompt" id="interaction-prompt"><span class="interaction-key" id="interaction-key">E</span><div><b id="interaction-name">寻找加工台</b><small id="interaction-action">靠近并将准星对准设施</small></div><span id="proximity" hidden></span></div>
-      <div class="toolbar"><button id="view"><kbd>V</kbd> 俯视</button><button id="follow"><kbd>F</kbd> 伙伴跟随</button><button id="data-follow"><kbd>G</kbd> 跟随货物</button><button id="interact"><kbd>E</kbd> 交互</button><span class="toolbar-spacer"></span><button id="map"><kbd>K</kbd> 知识</button><button id="history">研究记录</button><button id="pause"><kbd>P</kbd> 暂停</button><button id="save">保存</button></div>
+      <div class="toolbar"><button id="open-business" class="business-only">云电脑终端</button><button id="view"><kbd>V</kbd> 俯视</button><button id="follow" class="technical-only"><kbd>F</kbd> 伙伴跟随</button><button id="data-follow" class="technical-only"><kbd>G</kbd> 跟随货物</button><button id="interact"><kbd>E</kbd> 交互</button><span class="toolbar-spacer"></span><button id="map" class="technical-only"><kbd>K</kbd> 知识</button><button id="history" class="technical-only">研究记录</button><button id="pause"><kbd>P</kbd> 暂停</button><button id="save">保存</button></div>
     </div>`;
 
   const elements = {};
-  for (const id of ['world','energy','materials','research','tick','quality','proximity','device-panel','cargo-panel','workshop-panel','knowledge-panel','history-panel','preset','payload','message-type','proxy-id','timeout','variant','device-availability','execute','cancel','retry','protocol-output','build-cards','knowledge-list','world-log','notice','npc-dialogue','stats','view','follow','interact','map','history','pause','save','data-follow','machine-status','machine-state-label','machine-state-detail','interaction-prompt','interaction-name','interaction-action','interaction-key','cargo-capture-meta','cargo-content','cargo-follow','cargo-explode','cargo-knowledge','mode-steady','mode-burst','transport-live','mission-cargo-step']) {
+  for (const id of ['world','energy','materials','research','tick','quality','proximity','device-panel','cargo-panel','workshop-panel','knowledge-panel','history-panel','preset','payload','message-type','proxy-id','timeout','variant','device-availability','execute','cancel','retry','protocol-output','build-cards','knowledge-list','world-log','notice','npc-dialogue','stats','view','follow','interact','map','history','pause','save','data-follow','machine-status','machine-state-label','machine-state-detail','interaction-prompt','interaction-name','interaction-action','interaction-key','cargo-capture-meta','cargo-content','cargo-follow','cargo-explode','cargo-knowledge','mode-steady','mode-burst','transport-live','mission-cargo-step','return-business','mode-description','open-business']) {
     elements[id] = document.getElementById(id);
   }
   let noticeTimer = null;
@@ -160,6 +161,11 @@ export function createGameUi(registry) {
   }
   function update(state, metrics, player) {
     latestState = state;
+    const businessMode = state.mode !== 'technical_lab';
+    document.body.dataset.mode = businessMode ? 'business' : 'technical_lab';
+    elements['mode-description'].textContent = businessMode
+      ? 'G0.4 · 从一次云电脑操作理解真实软件'
+      : '独立技术实验 · 与远程观测业务状态隔离';
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);
     elements.research.textContent = state.resources.research;

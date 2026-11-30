@@ -184,6 +184,152 @@
       "engineering_coverage": {"state": "ontology_defined_source_and_runtime_pending"},
       "world_implementation_coverage": {"state": "not_implemented", "observable": false, "executable": false, "experimentable": false, "modifiable": false},
       "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G04-K-SESSION-001",
+      "title": "云电脑会话与 Main/Input/Display 通道建立",
+      "categories": ["business", "lifecycle", "simulation_model", "static_source_inspection"],
+      "engineering_area": "ctp_sdk_core/framework",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G04-S-SESSION-CONNECT-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "443-468", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G04-S-SESSION-PROXY-CONNECTED-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "470-488", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G04-S-SESSION-CHANNEL-CONNECTED-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "490-544", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G04-S-SESSION-CHANNEL-LIST-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "612-632", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "implemented_not_real_ctp_execution", "result": "game/business_model.js#connectBusiness/advanceConnection"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "read_only_not_executed", "result": "knowledge/source_catalog.json#G04-K-SESSION-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["模型在 Main、Input、Display 均 ready 后才开放观测输入。", "连接 tick 数是显式游戏策略，不是 CTP 实测时序。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["Connect 初始化 Proxy；Proxy 连接回调初始化 Main；Main 通道列表可触发后续通道创建。", "HandleChannelConnected 按通道类型处理连接状态和计数；本条目未运行这些函数。"]},
+      "unknowns": ["真实网络、鉴权、Qt 信号时序和完整 Session 就绪条件未在本条目中执行验证。"],
+      "conflicts": [],
+      "next_verification": "在真实 SDK/Qt 环境采集 Main/Input/Display 建链及 Session 状态轨迹，再与模型策略逐项比较。",
+      "engineering_coverage": {"state": "statically_inspected_runtime_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/business_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G04-K-INPUT-001",
+      "title": "客户端鼠标键盘输入与 InputChannel 就绪",
+      "categories": ["business", "input", "simulation_model", "static_source_inspection"],
+      "engineering_area": "ctp_sdk_core/input_module",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G04-S-INPUT-MOUSE-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/input_module/InputModule.cpp", "lines": "147-210", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G04-S-INPUT-KEYBOARD-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/input_module/InputModule.cpp", "lines": "212-265", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G04-S-INPUT-CHANNEL-CONNECTED-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/input_module/InputModule.cpp", "lines": "554-563", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "implemented_not_real_ctp_execution", "result": "game/business_model.js#submitBusinessInput"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "read_only_not_executed", "result": "knowledge/source_catalog.json#G04-K-INPUT-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["客户端接受虚拟旋转或补光意图时不直接改写已交付画面。", "模型输入具有 operation_id 和显式因果事件。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["InputModule 可构造鼠标和键盘消息，并在 InputChannel 已连接时调用发送。", "554-563 的真实符号为 HandleChannelConnected。"]},
+      "unknowns": ["虚拟操作与真实输入扫描码、坐标缩放和对端注入之间没有生产映射或运行证据。"],
+      "conflicts": [],
+      "next_verification": "在隔离真实客户端环境采集输入消息和 Guest 接收结果，不把游戏操作当作真实输入执行。",
+      "engineering_coverage": {"state": "statically_inspected_runtime_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/business_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G04-K-PROXY-001",
+      "title": "客户端消息经 Proxy 头发送的静态边界",
+      "categories": ["business", "protocol", "simulation_model", "static_source_inspection"],
+      "engineering_area": "ctp_sdk_core/framework",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G04-S-PROXY-SEND-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpChannel.cpp", "lines": "443-458", "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "implemented_not_real_ctp_execution", "result": "game/business_model.js#submitBusinessInput"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "read_only_not_executed", "result": "knowledge/source_catalog.json#G04-K-PROXY-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["input_message_enqueued 只表示 JavaScript 模型队列接受了消息。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["SendMsgToServerByProxy 在发送前添加 Proxy 头并调用 TcpSocket::Send；该静态事实不证明对端接收。"]},
+      "unknowns": ["真实 Proxy 传输、对端接收、背压和错误恢复未由 Source Navigator 执行。"],
+      "conflicts": [],
+      "next_verification": "通过真实组件测试采集 Proxy 帧及对端接收，而不是读取模型队列推断生产行为。",
+      "engineering_coverage": {"state": "statically_inspected_runtime_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/business_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G04-K-GUEST-INPUT-001",
+      "title": "Guest 输入入队、工作线程消费与应用变化",
+      "categories": ["business", "input", "thread", "simulation_model", "static_source_inspection"],
+      "engineering_area": "ctp_agent/main_service/input_module",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G04-S-GUEST-INPUT-PACKET-001", "repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "lines": "581-593", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G04-S-GUEST-INPUT-THREAD-001", "repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "lines": "1211-1260", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G04-S-GUEST-INPUT-ENQUEUE-001", "repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "lines": "1263-1278", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "implemented_not_real_ctp_execution", "result": "game/business_model.js#advanceInput"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "read_only_not_executed", "result": "knowledge/source_catalog.json#G04-K-GUEST-INPUT-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["Guest 模型消费输入后改变虚拟观测设备并递增 revision。", "客户端画面仍需等待独立 Display 交付。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["OnInputChannelPacket 调用 EnqueueInputMessage；InputThreadFunction 出队并在锁外调用 HandleInputPacket。", "真实处理循环符号为 InputThreadFunction，不是 InputServiceThread。"]},
+      "unknowns": ["HandleInputPacket 后续业务分发和真实 Guest 应用变化不在登记片段或运行证据内。"],
+      "conflicts": [],
+      "next_verification": "采集真实 HandleInputPacket 后续消费者和应用副作用，建立显式输入到应用变化的因果证据。",
+      "engineering_coverage": {"state": "statically_inspected_runtime_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/business_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G04-K-DISPLAY-001",
+      "title": "Guest Display 发送与客户端显示消息回调",
+      "categories": ["business", "display", "simulation_model", "static_source_inspection"],
+      "engineering_area": "ctp_agent_and_sdk/display_module",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G04-S-DISPLAY-GUEST-SPLIT-001", "repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/modules/display_module/CDisplayModule.cpp", "lines": "346-374", "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G04-S-DISPLAY-CLIENT-CALLBACK-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/display_module/DisplayModule.cpp", "lines": "305-382", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "implemented_not_real_ctp_execution", "result": "game/business_model.js#queueDisplay/advanceDisplay"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "read_only_not_executed", "result": "knowledge/source_catalog.json#G04-K-DISPLAY-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["客户端只由 display_frame_delivered 后续状态更新呈现，不从输入直接本地回显。", "显示修订是模型对象，不是真实编码视频帧。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["Guest SendSplitDisplayPacket 创建分片数组并经通道发送。", "客户端 OnCtpChannelCallbackEX 的准确范围为 305-382，按消息类型分派显示处理。"]},
+      "unknowns": ["真实编码、网络、解码、渲染和最终上屏的端到端因果链未运行验证。"],
+      "conflicts": [],
+      "next_verification": "在真实显示链采集编码帧、包序列、客户端回调、解码和上屏证据，并关联同一业务修订。",
+      "engineering_coverage": {"state": "statically_inspected_runtime_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/business_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G04-K-BUSINESS-001",
+      "title": "第一条远程观测业务目标及其证据边界",
+      "categories": ["business", "dataflow", "simulation_model", "static_source_inspection"],
+      "engineering_area": "virtual_observation_business_chain",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G04-S-BUSINESS-DISPLAY-PACKET-001", "repository": "ctp_agent", "branch": "ctp-base", "commit": "db1d4e99e74196b47368ceebe79d0b2f76b0381a", "path": "src/services/main_service/modules/display_module/CDisplayModule.cpp", "lines": "376-405", "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "implemented_not_real_ctp_execution", "result": "game/business_model.js#advanceDisplay/business_goal_achieved"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "limited_display_context_not_end_to_end", "result": "knowledge/source_catalog.json#G04-K-BUSINESS-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["第一条模型业务链为客户端输入→Guest 虚拟观测应用变化→Display 交付→客户端呈现。", "所有链上事件 evidence_class=simulation_model；目标完成不代表生产远控能力。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["SendDisplayPacket 376-405 仅提供逐通道发送的静态显示上下文，不构成业务端到端证明。"]},
+      "unknowns": ["VDI/GTK 仅有有限文件检索，未建立与这些 CTP 版本的直接生产调用链。", "未建立真实客户端输入→真实 Guest 应用→真实显示交付→客户端呈现的端到端运行证据。", "虚拟观测站不是工业控制实体。"],
+      "conflicts": [],
+      "next_verification": "先核实 VDI/GTK 与指定 CTP 提交的真实调用关系，再采集同一业务操作的跨进程输入、应用、显示和呈现证据。",
+      "engineering_coverage": {"state": "simulation_closed_loop_real_end_to_end_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_business_goal_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/business_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
     }
   ]
 }

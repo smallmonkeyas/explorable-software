@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import registry from '../knowledge/coverage_registry.json';
 import {createGameUi} from './ui.js';
+import {createBusinessUi} from './business_ui.js';
+import {createSourceNavigator} from './source_ui.js';
 
 const ui = createGameUi(registry);
 const canvas = ui.elements.world;
@@ -257,6 +259,128 @@ const npcLabel = label('林博士', [0, 2.05, 0], '#ffe0a3', 1.15, npc);
 npc.position.set(-2, 0, 2);
 scene.add(npc);
 
+// G0.4 keeps the old protocol world intact, but presents a separate business
+// projection by default. Every business transform below comes from a Worker
+// snapshot; clicking the terminal never changes these meshes directly.
+const technicalSceneObjects = scene.children.filter(object => !object.isLight);
+for (const object of technicalSceneObjects) object.visible = false;
+const businessWorld = new THREE.Group();
+businessWorld.name = 'business.remote_observation.world';
+scene.add(businessWorld);
+const businessFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(26, 22),
+  material(0x102b33, 0x000000, {roughness: 0.92})
+);
+businessFloor.rotation.x = -Math.PI / 2;
+businessWorld.add(businessFloor);
+const businessGrid = new THREE.GridHelper(26, 26, 0x467b78, 0x1c4248);
+businessWorld.add(businessGrid);
+for (const [x, z, width, depth] of [[0, -8, 22, 0.25], [-10, 0, 0.25, 16], [10, 0, 0.25, 16]]) {
+  const wall = part(businessWorld, 'studio.boundary', new THREE.BoxGeometry(width, 0.65, depth), 0x294c54, [x, 0.32, z]);
+  wall.userData.businessDecoration = true;
+}
+
+const businessTerminal = new THREE.Group();
+businessTerminal.name = 'business.cloud_client_terminal';
+businessTerminal.position.set(-3, 0, 1.2);
+businessTerminal.userData.interaction = 'business_terminal';
+businessWorld.add(businessTerminal);
+part(businessTerminal, 'terminal.desk', new RoundedBoxGeometry(3.3, 0.18, 1.5, 2, 0.05), 0x49636a, [0, 0.9, 0]);
+for (const x of [-1.35, 1.35]) part(businessTerminal, 'terminal.leg', new THREE.BoxGeometry(0.16, 0.9, 1.1), 0x273e46, [x, 0.45, 0]);
+part(businessTerminal, 'terminal.monitor_frame', new RoundedBoxGeometry(2.65, 1.55, 0.16, 2, 0.05), 0x172c35, [0, 1.85, -0.35]);
+part(businessTerminal, 'terminal.monitor_screen', new RoundedBoxGeometry(2.4, 1.3, 0.035, 2, 0.02), 0x123f4b, [0, 1.85, -0.25], [0, 0, 0], 0x0c4f5c, {emissiveIntensity: 0.8});
+const clientPivot = new THREE.Group();
+clientPivot.name = 'client.delivered_observation_view';
+clientPivot.position.set(0, 1.78, -0.17);
+businessTerminal.add(clientPivot);
+part(clientPivot, 'client.camera_body', new RoundedBoxGeometry(0.55, 0.34, 0.42, 2, 0.04), 0x69c8c2, [0, 0, 0]);
+part(clientPivot, 'client.camera_lens', new THREE.CylinderGeometry(0.12, 0.12, 0.18, 20), 0x8ce7dc, [0, 0, -0.28], [Math.PI / 2, 0, 0], 0x2d8f87);
+const clientLamp = part(businessTerminal, 'client.delivered_lamp', new THREE.SphereGeometry(0.08, 12, 8), 0x53656a, [1.05, 2.42, -0.18]);
+label('工作室 · 客户端已交付画面', [-3, 3.05, 1.2], '#a9ffe5', 2.75, businessWorld);
+label('只有 Display 交付才更新', [-3, 2.73, 1.2], '#81cfc7', 1.95, businessWorld);
+
+const businessRemote = new THREE.Group();
+businessRemote.name = 'business.virtual_observation_station';
+businessRemote.position.set(0.5, 0, -2.2);
+businessRemote.userData.interaction = 'business_remote';
+businessWorld.add(businessRemote);
+part(businessRemote, 'guest.foundation', new RoundedBoxGeometry(3.2, 0.25, 3.2, 2, 0.06), 0x263d46, [0, 0.13, 0]);
+part(businessRemote, 'guest.pedestal', new THREE.CylinderGeometry(0.72, 0.92, 1.15, 24), 0x4c6269, [0, 0.82, 0]);
+const guestPivot = new THREE.Group();
+guestPivot.name = 'guest.observation_camera_actual_state';
+guestPivot.position.set(0, 1.55, 0);
+businessRemote.add(guestPivot);
+part(guestPivot, 'guest.azimuth_ring', new THREE.TorusGeometry(0.68, 0.07, 10, 48), 0xd3a459, [0, -0.12, 0], [Math.PI / 2, 0, 0]);
+part(guestPivot, 'guest.camera_body', new RoundedBoxGeometry(1.15, 0.65, 0.85, 3, 0.07), 0xb98747, [0, 0.25, 0]);
+part(guestPivot, 'guest.camera_lens', new THREE.CylinderGeometry(0.25, 0.25, 0.35, 24), 0x263e48, [0, 0.25, -0.58], [Math.PI / 2, 0, 0], 0x153e4b);
+const guestLamp = part(guestPivot, 'guest.actual_lamp', new THREE.SphereGeometry(0.11, 16, 10), 0x53656a, [0.43, 0.55, -0.25]);
+label('远端虚拟观测站 · Guest 现场', [0.5, 2.95, -2.2], '#ffd19a', 2.75, businessWorld);
+label('游戏业务模型 · 非 CTP 工业控制能力', [0.5, 2.62, -2.2], '#d8b98e', 2.25, businessWorld);
+businessTerminal.traverse(object => { if (object.isMesh) object.userData.interaction = 'business_terminal'; });
+businessRemote.traverse(object => { if (object.isMesh) object.userData.interaction = 'business_remote'; });
+
+const businessChainNodes = new Map();
+const businessChain = [
+  ['client_input_accepted', '客户端操作'],
+  ['guest_application_changed', 'Guest 变化'],
+  ['display_frame_delivered', '显示交付'],
+  ['client_view_presented', '客户端呈现']
+];
+businessChain.forEach(([eventType, text], index) => {
+  const x = -3.3 + index * 2.2;
+  const node = part(businessWorld, `business.chain.${eventType}`, new THREE.CylinderGeometry(0.19, 0.19, 0.12, 20), 0x4b5d62, [x, 0.11, 2.9]);
+  businessChainNodes.set(eventType, node);
+  label(text, [x, 0.58, 2.9], '#b8d9d5', 1.0, businessWorld);
+  if (index < businessChain.length - 1) pipe(businessWorld, 'business.chain.link', [x + 0.28, 0.1, 2.9], [x + 1.92, 0.1, 2.9], 0.025, 0x4b7776);
+});
+
+function updateBusinessWorld(business) {
+  if (!business) return;
+  // Positive model angles turn the physical camera clockwise when seen above.
+  guestPivot.rotation.y = -THREE.MathUtils.degToRad(business.guest.angle_deg);
+  clientPivot.rotation.y = -THREE.MathUtils.degToRad(business.client.angle_deg);
+  for (const [lamp, enabled] of [[guestLamp, business.guest.lamp_on], [clientLamp, business.client.lamp_on]]) {
+    lamp.material.color.setHex(enabled ? 0xffd76b : 0x53656a);
+    lamp.material.emissive.setHex(enabled ? 0xe3a92e : 0x000000);
+    lamp.material.emissiveIntensity = enabled ? 2 : 0.4;
+  }
+  const latestOperation = business.operations[business.operations.length - 1];
+  const completedTypes = new Set(
+    business.events
+      .filter(event => event.operation_id === latestOperation?.operation_id)
+      .map(event => event.type)
+  );
+  for (const [type, node] of businessChainNodes) {
+    const complete = completedTypes.has(type);
+    node.material.color.setHex(complete ? 0x5ee1ad : 0x4b5d62);
+    node.material.emissive.setHex(complete ? 0x1b7459 : 0x000000);
+  }
+}
+let presentedWorldMode = null;
+function applyWorldMode(mode) {
+  const business = mode !== 'technical_lab';
+  businessWorld.visible = business;
+  for (const object of technicalSceneObjects) object.visible = !business;
+  if (presentedWorldMode !== mode) {
+    if (business) {
+      ui.closePanels();
+      businessUi.show();
+    } else {
+      businessUi.hide();
+      sourceNavigator.close();
+    }
+    presentedWorldMode = mode;
+  }
+  if (business) {
+    capturedCargoId = null;
+    explodedCargoId = null;
+    dataFollowId = null;
+    inspectionCargoId = null;
+    followingCompanion = false;
+    pointerInteractionTarget = null;
+  }
+}
+
 const player = new THREE.Vector3(0, 1.7, 6);
 let latestState = null;
 let playerInitialized = false;
@@ -433,6 +557,9 @@ worker.onmessage = event => {
   if (message.type === 'snapshot') {
     latestState = message.state;
     metrics.world_ticks = latestState.tick;
+    applyWorldMode(latestState.mode);
+    updateBusinessWorld(latestState.business);
+    businessUi.update(latestState);
     if (!playerInitialized) {
       player.set(latestState.player.x, latestState.player.y, latestState.player.z);
       playerInitialized = true;
@@ -440,7 +567,10 @@ worker.onmessage = event => {
     }
     npc.userData.targetPosition = {x: latestState.npc.x, z: latestState.npc.z};
     npc.userData.behavior = latestState.npc.state;
-    for (const building of latestState.buildings) createBuilding(building);
+    for (const building of latestState.buildings) {
+      createBuilding(building);
+      constructedMeshes.get(building.semantic_key).visible = latestState.mode === 'technical_lab';
+    }
     for (const object of latestState.protocol_objects) createProtocolObject(object, protocolResponses.get(object.request_id) || null);
     reconcileProtocolCache();
     const stockBars = Math.ceil(latestState.remote.stock / Math.max(1, latestState.remote.stock_capacity) * remoteBars.length);
@@ -454,6 +584,15 @@ worker.onmessage = event => {
     remoteBeacon.userData.blocked = blocked;
     remoteBeacon.material.color.setHex(blocked ? 0xff6f5f : 0xe7a558);
     remoteBeacon.material.emissive.setHex(blocked ? 0xb52d24 : 0xc56a24);
+  }
+  if (message.type === 'business_event') {
+    metrics.last_business_event = message.event.type;
+    metrics.last_business_operation_id = message.event.operation_id;
+  }
+  if (message.type === 'business_action') {
+    businessUi.onAction(message);
+    if (!message.accepted) ui.notify(`业务操作未接受：${message.reason || '状态未就绪'}`, 'error');
+    else if (message.action === 'input') ui.notify('操作意图已进入业务链；客户端画面仍在等待远端显示交付。', 'interaction');
   }
   if (message.type === 'protocol_committed') {
     protocolResponses.set(message.object.request_id, message.response);
@@ -475,6 +614,33 @@ worker.onmessage = event => {
     if (message.manual) ui.notify(`世界已保存：tick ${message.state.tick}，${message.state.protocol_objects.length} 条研究记录。`, 'manual_save');
   }
 };
+
+const sourceNavigator = createSourceNavigator({
+  onNotice: (text, kind = 'research') => ui.notify(text, kind)
+});
+const businessUi = createBusinessUi({
+  onConnect: () => worker.postMessage({
+    type: 'business_connect',
+    operation_id: `connect-${crypto.randomUUID()}`,
+    session_id: `session-${crypto.randomUUID()}`
+  }),
+  onDisconnect: () => worker.postMessage({
+    type: 'business_disconnect',
+    operation_id: `disconnect-${crypto.randomUUID()}`
+  }),
+  onInput: (action, value) => worker.postMessage({
+    type: 'business_input',
+    operation_id: `input-${crypto.randomUUID()}`,
+    action,
+    value
+  }),
+  onOpenSource: knowledgeId => sourceNavigator.open(knowledgeId),
+  onShowTechnical: () => worker.postMessage({type: 'set_mode', value: 'technical_lab'})
+});
+if (ui.elements['return-business']) {
+  ui.elements['return-business'].onclick = () => worker.postMessage({type: 'set_mode', value: 'business'});
+}
+ui.elements['open-business'].onclick = () => businessUi.show();
 
 function showResourceFeedback(message) {
   if (!['energy', 'materials', 'research'].includes(message.resource) || !Number.isFinite(message.amount)) return;
@@ -536,7 +702,9 @@ function toggleDataFollow() {
 const INTERACTIONS = {
   device: {object: device, position: new THREE.Vector3(0, 1.1, 1), range: 4.1, name: '协议加工台', action: '打开加工台'},
   remote: {object: remote, position: new THREE.Vector3(4, 1.2, -2), range: 4.0, name: '远端模型堆场', action: '回收模型产物'},
-  workshop: {object: workshop, position: new THREE.Vector3(-5, 1.1, 2.4), range: 4.4, name: '创造工作间', action: '使用工作间'}
+  workshop: {object: workshop, position: new THREE.Vector3(-5, 1.1, 2.4), range: 4.4, name: '创造工作间', action: '使用工作间'},
+  business_terminal: {object: businessTerminal, position: new THREE.Vector3(-3, 1.1, 1.2), range: 10, name: '云电脑终端', action: '打开远程观测终端'},
+  business_remote: {object: businessRemote, position: new THREE.Vector3(0.5, 1.1, -2.2), range: 10, name: '远端虚拟观测站', action: '核对 Guest 与显示交付'}
 };
 let interactionTarget = null;
 let pointerInteractionTarget = null;
@@ -570,7 +738,7 @@ function resolveInteraction(key) {
 function nearestInteraction() {
   if (view !== 'first' || dataFollowId || followingCompanion || !playerInitialized) return null;
   raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-  const hits = raycaster.intersectObjects([device, remote, workshop, ...protocolMeshes.values()], true);
+  const hits = raycaster.intersectObjects([device, remote, workshop, businessWorld, ...protocolMeshes.values()], true);
   for (const hit of hits) {
     if (!worldVisible(hit.object)) continue;
     const anchor = interactionFromObject(hit.object);
@@ -713,6 +881,11 @@ function activateInteraction(target) {
   else if (target === 'device') ui.openPanel('device-panel');
   else if (target === 'remote') worker.postMessage({type: 'collect_remote'});
   else if (target === 'workshop') ui.openPanel('workshop-panel');
+  else if (target === 'business_terminal') businessUi.show();
+  else if (target === 'business_remote') {
+    businessUi.show();
+    ui.notify('左侧是客户端已交付画面，右侧是 Guest 现场直读；二者由显示交付关联。', 'research');
+  }
   return true;
 }
 function interact() {
@@ -985,6 +1158,7 @@ ui.setKnowledgeFocus(id => {
 
 addEventListener('keydown', event => {
   if (event.code === 'Escape') {
+    sourceNavigator.close();
     ui.closePanels();
     document.activeElement?.blur();
     keys.clear();
@@ -995,10 +1169,13 @@ addEventListener('keydown', event => {
   if (event.repeat) return;
   if (['KeyV', 'KeyF', 'KeyG', 'KeyE', 'KeyK', 'KeyP', 'Space'].includes(event.code)) event.preventDefault();
   if (event.code === 'KeyV') toggleView();
-  if (event.code === 'KeyF') toggleCompanion();
-  if (event.code === 'KeyG') toggleDataFollow();
+  if (event.code === 'KeyF' && latestState?.mode === 'technical_lab') toggleCompanion();
+  if (event.code === 'KeyG' && latestState?.mode === 'technical_lab') toggleDataFollow();
   if (event.code === 'KeyE') interact();
-  if (event.code === 'KeyK') ui.togglePanel('knowledge-panel');
+  if (event.code === 'KeyK') {
+    if (latestState?.mode === 'technical_lab') ui.togglePanel('knowledge-panel');
+    else businessUi.show();
+  }
   if (event.code === 'KeyP') togglePause();
 });
 addEventListener('keyup', event => keys.delete(event.code));
@@ -1039,7 +1216,7 @@ function pickSceneInteraction(event) {
   const rect = canvas.getBoundingClientRect();
   const mouse = new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
   raycaster.setFromCamera(mouse, camera);
-  const hits = raycaster.intersectObjects([device, remote, workshop, ...protocolMeshes.values(), ...knowledgeNodes.values()], true);
+  const hits = raycaster.intersectObjects([device, remote, workshop, businessWorld, ...protocolMeshes.values(), ...knowledgeNodes.values()], true);
   for (const hit of hits) {
     if (!worldVisible(hit.object)) continue;
     const knowledgeId = knowledgeFromObject(hit.object);
@@ -1154,7 +1331,7 @@ function frame(now) {
       captureMarker.scale.set(pulse, 1, pulse);
       captureMarker.children[0].material.opacity = elapsed < 10 ? 0.85 : 0.48;
     }
-    group.visible = objectIndex >= 0;
+    group.visible = latestState?.mode === 'technical_lab' && objectIndex >= 0;
   }
   const npcTarget = npc.userData.targetPosition;
   if (npcTarget) {
@@ -1201,9 +1378,9 @@ function frame(now) {
   const interactionPulse = now < interactionPulseUntil;
   interactionHalo.material.opacity = interactionPulse ? 0.9 : interactionTarget === 'device' ? 0.48 : 0.14;
   interactionHalo.scale.setScalar(interactionPulse ? 1.08 : 1);
-  deviceLabel.visible = camera.position.distanceTo(device.position) > 4.1;
-  npcLabel.visible = camera.position.distanceTo(npc.position) > 4.2;
-  remoteLabel.visible = camera.position.distanceTo(remote.position) > 4.6;
+  deviceLabel.visible = latestState?.mode === 'technical_lab' && camera.position.distanceTo(device.position) > 4.1;
+  npcLabel.visible = latestState?.mode === 'technical_lab' && camera.position.distanceTo(npc.position) > 4.2;
+  remoteLabel.visible = latestState?.mode === 'technical_lab' && camera.position.distanceTo(remote.position) > 4.6;
   fogMesh.rotation.y -= dt * 0.08;
   knowledgeNodes.forEach((node, id) => {
     node.rotation.y += dt * 0.25;
@@ -1327,5 +1504,16 @@ window.__gameTest = {
     return group ? {position: group.position.toArray(), captured: group.userData.captured, marker_visible: group.userData.captureMarker.visible, input_visible: infeedParcel.visible} : null;
   },
   getMetrics: () => ({...metrics, frame_samples: undefined}),
+  getBusinessProjection: () => ({
+    world_visible: businessWorld.visible,
+    technical_visible: technicalSceneObjects.some(object => object.visible),
+    guest_angle_deg: -THREE.MathUtils.radToDeg(guestPivot.rotation.y),
+    client_angle_deg: -THREE.MathUtils.radToDeg(clientPivot.rotation.y),
+    guest_lamp_on: guestLamp.material.emissiveIntensity > 1,
+    client_lamp_on: clientLamp.material.emissiveIntensity > 1
+  }),
+  getBusinessOperation: operationId => latestState?.business.operations.find(operation => operation.operation_id === operationId) || null,
+  getBusinessEvents: operationId => (latestState?.business.events || []).filter(event => !operationId || event.operation_id === operationId),
+  openSource: knowledgeId => sourceNavigator.open(knowledgeId),
   isPanelVisible: id => !document.getElementById(id).hidden
 };

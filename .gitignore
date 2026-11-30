@@ -24,8 +24,11 @@ outside-evidence/
 # WorkBuddy local project state (never delete; just keep out of Git)
 .workbuddy/
 
-# Raw browser-run videos; curated recordings remain under reports/g0.3/
+# Raw browser-run media and failed diagnostics; curated evidence remains tracked.
 reports/g0.3/videos/
+reports/g0.4/videos/
+reports/g0.4/page@*.webm
+reports/g0.4/failed-*.png
 
 # OS / editor
 .DS_Store
@@ -41,3 +44,7 @@ Thumbs.db
 *.pem
 
 # Evidence is source-controlled when intentionally generated; never ignore reports wholesale.
+
+# Public release pipeline local outputs
+tools/ctp-github-pages-publish.json
+tools/ctp-github-pages-http-verification.json
