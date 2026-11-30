@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_business_model.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_business_model.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {mkdirSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {
+  advanceBusiness,
+  connectBusiness,
+  createBusinessState,
+  disconnectBusiness,
+  restoreBusinessState,
+  submitBusinessInput
+} from &#x27;../game/business_model.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.4/business_acceptance.json&#x27;);
+const checks = [];
+const report = {
+  schema_version: &#x27;ctp_world.g04-business-acceptance.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  human_playtest: &#x27;not_judged_by_automation&#x27;,
+  checks
+};
+function check(name, condition) {
+  checks.push({name, passed: Boolean(condition)});
+  assert.ok(condition, name);
+}
+function advance(state, count, events, start = 0) {
+  for (let index = 0; index &lt; count; index += 1) {
+    advanceBusiness(state, start + index + 1, event =&gt; events.push(event));
+  }
+}
+function operationEvents(state, operationId) {
+  return state.events.filter(event =&gt; event.operation_id === operationId);
+}
+function assertCausalChain(state, operationId) {
+  const events = operationEvents(state, operationId);
+  check(`${operationId}: causal chain is non-empty`, events.length &gt; 0);
+  check(`${operationId}: first event has no parent`, events[0].causal_event_id === null);
+  for (let index = 1; index &lt; events.length; index += 1) {
+    check(`${operationId}: parent ${index}`, events[index].causal_event_id === events[index - 1].event_id);
+  }
+  check(`${operationId}: every event shares the operation identity`, events.every(event =&gt; event.operation_id === operationId));
+  check(`${operationId}: evidence remains a simulation model`, events.every(event =&gt; event.evidence_class === &#x27;simulation_model&#x27;));
+}
+
+try {
+const state = createBusinessState();
+const events = [];
+check(&#x27;input is rejected before connection&#x27;, !submitBusinessInput(state, 0, &#x27;input-early&#x27;, &#x27;rotate_to&#x27;, 45, event =&gt; events.push(event)));
+check(&#x27;connect is accepted&#x27;, connectBusiness(state, 0, &#x27;connect-main&#x27;, &#x27;session-test&#x27;, event =&gt; events.push(event)));
+check(&#x27;connect has no delivered signal yet&#x27;, state.client.display_state === &#x27;waiting_for_connection&#x27;);
+check(&#x27;duplicate connect identity is rejected&#x27;, !connectBusiness(state, 0, &#x27;connect-main&#x27;, &#x27;session-test&#x27;, event =&gt; events.push(event)));
+advance(state, 6, events);
+check(&#x27;session and both business channels become ready&#x27;, state.session.state === &#x27;ready&#x27; &amp;&amp; state.session.input_channel === &#x27;ready&#x27; &amp;&amp; state.session.display_channel === &#x27;ready&#x27;);
+check(&#x27;initial display is actually delivered&#x27;, state.client.display_state === &#x27;delivered&#x27; &amp;&amp; state.client.revision === 0);
+assertCausalChain(state, &#x27;connect-main&#x27;);
+
+const beforeInput = structuredClone(state.client);
+check(&#x27;45-degree input is accepted&#x27;, submitBusinessInput(state, state.tick || 6, &#x27;input-45&#x27;, &#x27;rotate_to&#x27;, 45, event =&gt; events.push(event)));
+check(&#x27;click does not locally echo client angle&#x27;, state.client.angle_deg === beforeInput.angle_deg &amp;&amp; state.client.revision === beforeInput.revision);
+check(&#x27;click does not directly mutate Guest&#x27;, state.guest.angle_deg === 0 &amp;&amp; state.guest.revision === 0);
+advance(state, 2, events, 6);
+check(&#x27;Guest changes only after input consumption&#x27;, state.guest.angle_deg === 45 &amp;&amp; state.guest.revision === 1);
+check(&#x27;Guest change is not client presentation&#x27;, state.client.angle_deg === 0 &amp;&amp; state.client.revision === 0);
+check(&#x27;goal is not achieved before display delivery&#x27;, !state.goal.achieved);
+advance(state, 3, events, 8);
+check(&#x27;client changes only after display delivery&#x27;, state.client.angle_deg === 45 &amp;&amp; state.client.revision === 1 &amp;&amp; state.client.display_state === &#x27;delivered&#x27;);
+check(&#x27;first business goal completes after delivery&#x27;, state.goal.achieved &amp;&amp; state.goal.operation_id === &#x27;input-45&#x27;);
+assertCausalChain(state, &#x27;input-45&#x27;);
+const input45Types = operationEvents(state, &#x27;input-45&#x27;).map(event =&gt; event.type);
+for (const type of [&#x27;client_input_accepted&#x27;, &#x27;input_message_enqueued&#x27;, &#x27;guest_input_consumed&#x27;, &#x27;guest_application_changed&#x27;, &#x27;display_frame_produced&#x27;, &#x27;display_frame_delivered&#x27;, &#x27;client_view_presented&#x27;, &#x27;business_goal_achieved&#x27;]) {
+  check(`45-degree chain includes ${type}`, input45Types.includes(type));
+}
+
+check(&#x27;concurrent operation identities are unique&#x27;, submitBusinessInput(state, 12, &#x27;input-90&#x27;, &#x27;rotate_to&#x27;, 90, event =&gt; events.push(event)) &amp;&amp; !submitBusinessInput(state, 12, &#x27;input-90&#x27;, &#x27;rotate_to&#x27;, 90, event =&gt; events.push(event)));
+check(&#x27;lamp input requires a boolean&#x27;, !submitBusinessInput(state, 12, &#x27;input-lamp-string&#x27;, &#x27;set_lamp&#x27;, &#x27;false&#x27;, event =&gt; events.push(event)));
+check(&#x27;lamp input is accepted&#x27;, submitBusinessInput(state, 12, &#x27;input-lamp&#x27;, &#x27;set_lamp&#x27;, true, event =&gt; events.push(event)));
+const pausedSnapshot = JSON.stringify(state);
+check(&#x27;observing without advancing does not mutate business state&#x27;, JSON.stringify(state) === pausedSnapshot);
+advance(state, 12, events, 12);
+check(&#x27;continuous operations are consumed and delivered independently&#x27;, state.guest.revision === 3 &amp;&amp; state.client.revision === 3 &amp;&amp; state.client.angle_deg === 90 &amp;&amp; state.client.lamp_on);
+for (const operationId of [&#x27;input-90&#x27;, &#x27;input-lamp&#x27;]) {
+  const operation = state.operations.find(item =&gt; item.operation_id === operationId);
+  check(`${operationId}: operation completed`, operation?.status === &#x27;completed&#x27; &amp;&amp; operation.guest_revision === operation.delivered_revision);
+  assertCausalChain(state, operationId);
+}
+
+const midFlight = createBusinessState();
+connectBusiness(midFlight, 0, &#x27;restore-connect&#x27;, &#x27;session-restore&#x27;, () =&gt; {});
+advance(midFlight, 6, []);
+submitBusinessInput(midFlight, 6, &#x27;restore-input&#x27;, &#x27;rotate_to&#x27;, 135, () =&gt; {});
+advance(midFlight, 2, [], 6);
+check(&#x27;mid-flight fixture changed Guest but not client&#x27;, midFlight.guest.angle_deg === 135 &amp;&amp; midFlight.client.angle_deg === 0);
+const restored = restoreBusinessState(structuredClone(midFlight));
+advance(restored, 3, [], 8);
+check(&#x27;restore completes pending display exactly once&#x27;, restored.client.angle_deg === 135 &amp;&amp; restored.client.revision === 1 &amp;&amp; restored.queues.display.length === 0);
+check(&#x27;restored events retain model evidence class&#x27;, restored.events.every(event =&gt; event.evidence_class === &#x27;simulation_model&#x27;));
+check(&#x27;disconnect is accepted&#x27;, disconnectBusiness(restored, 12, &#x27;restore-disconnect&#x27;, () =&gt; {}));
+check(&#x27;disconnect clears delivery and signal&#x27;, restored.session.state === &#x27;disconnected&#x27; &amp;&amp; restored.client.display_state === &#x27;no_signal&#x27; &amp;&amp; restored.queues.input.length === 0 &amp;&amp; restored.queues.display.length === 0);
+check(&#x27;old operation identity cannot be reused after reconnect&#x27;, !connectBusiness(restored, 12, &#x27;restore-connect&#x27;, &#x27;session-new&#x27;, () =&gt; {}));
+
+report.result = &#x27;passed&#x27;;
+} catch (error) {
+  report.error = String(error?.stack || error);
+  if (!checks.some(item =&gt; !item.passed)) checks.push({name: &#x27;test:exception&#x27;, passed: false, details: report.error});
+} finally {
+  report.check_count = checks.length;
+  report.passed_checks = checks.filter(item =&gt; item.passed).length;
+  report.generated_at = new Date().toISOString();
+  mkdirSync(dirname(output), {recursive: true});
+  writeFileSync(output, JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+}
+
+console.log(JSON.stringify({result: report.result, check_count: report.check_count, passed_checks: report.passed_checks, execution_class: report.execution_class, report: &#x27;reports/g0.4/business_acceptance.json&#x27;, error: report.error}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

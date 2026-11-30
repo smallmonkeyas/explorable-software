@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>backend/source_service.py · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>backend/source_service.py</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+from pathlib import Path, PurePosixPath
+import re
+from typing import Any
+
+
+SHA256 = re.compile(r&quot;[0-9a-f]{64}&quot;)
+MAX_SOURCE_FILE_BYTES = 8 * 1024 * 1024
+MAX_SOURCE_SNIPPET_BYTES = 64 * 1024
+MAX_SOURCE_SNIPPET_LINES = 400
+
+
+class SourceServiceError(Exception):
+    def __init__(self, status: int, code: str, message: str, **details: Any) -&gt; None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.message = message
+        self.details = details
+
+    def to_dict(self) -&gt; dict[str, Any]:
+        return {&quot;error&quot;: self.code, &quot;message&quot;: self.message, **self.details}
+
+
+class SourceService:
+    &quot;&quot;&quot;Read only exact, hash-pinned source ranges registered in a local catalog.&quot;&quot;&quot;
+
+    def __init__(self, catalog_path: Path) -&gt; None:
+        self.catalog_path = Path(catalog_path)
+        try:
+            document = json.loads(self.catalog_path.read_text(encoding=&quot;utf-8&quot;))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ValueError(f&quot;Unable to load source catalog: {error}&quot;) from error
+        entries = document.get(&quot;knowledge&quot;) if isinstance(document, dict) else None
+        if not isinstance(entries, list):
+            raise ValueError(&quot;Source catalog must contain a knowledge list&quot;)
+        self._knowledge: dict[str, dict[str, Any]] = {}
+        source_ids: set[str] = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                raise ValueError(&quot;Each source knowledge entry must be an object&quot;)
+            knowledge_id = self._required_string(entry, &quot;knowledge_id&quot;)
+            if knowledge_id in self._knowledge:
+                raise ValueError(f&quot;Duplicate knowledge_id: {knowledge_id}&quot;)
+            self._required_string(entry, &quot;title&quot;)
+            self._required_string(entry, &quot;business_summary&quot;)
+            model = entry.get(&quot;model_evidence&quot;)
+            static = entry.get(&quot;source_evidence&quot;)
+            if not isinstance(model, dict) or model.get(&quot;evidence_class&quot;) != &quot;simulation_model&quot;:
+                raise ValueError(f&quot;{knowledge_id} must declare simulation_model evidence separately&quot;)
+            if not isinstance(static, dict) or static.get(&quot;evidence_class&quot;) != &quot;static_source_inspection&quot;:
+                raise ValueError(f&quot;{knowledge_id} must declare static_source_inspection evidence separately&quot;)
+            if not isinstance(entry.get(&quot;unknowns&quot;), list) or not all(isinstance(item, str) for item in entry[&quot;unknowns&quot;]):
+                raise ValueError(f&quot;{knowledge_id} unknowns must be a string list&quot;)
+            sources = entry.get(&quot;sources&quot;)
+            if not isinstance(sources, list):
+                raise ValueError(f&quot;{knowledge_id} sources must be a list&quot;)
+            for source in sources:
+                self._validate_source(source, source_ids)
+            self._knowledge[knowledge_id] = entry
+
+    @staticmethod
+    def _required_string(document: dict[str, Any], key: str) -&gt; str:
+        value = document.get(key)
+        if not isinstance(value, str) or not value:
+            raise ValueError(f&quot;Source catalog field {key} must be a non-empty string&quot;)
+        return value
+
+    def _validate_source(self, source: Any, source_ids: set[str]) -&gt; None:
+        if not isinstance(source, dict):
+            raise ValueError(&quot;Each source location must be an object&quot;)
+        for key in (&quot;source_id&quot;, &quot;repository&quot;, &quot;repo_root&quot;, &quot;branch&quot;, &quot;commit&quot;, &quot;relative_path&quot;, &quot;symbol&quot;):
+            self._required_string(source, key)
+        source_id = source[&quot;source_id&quot;]
+        if source_id in source_ids:
+            raise ValueError(f&quot;Duplicate source_id: {source_id}&quot;)
+        source_ids.add(source_id)
+        sha256 = self._required_string(source, &quot;sha256&quot;)
+        if not SHA256.fullmatch(sha256):
+            raise ValueError(f&quot;Invalid SHA-256 for {source_id}&quot;)
+        start = source.get(&quot;start_line&quot;)
+        end = source.get(&quot;end_line&quot;)
+        if isinstance(start, bool) or isinstance(end, bool) or not isinstance(start, int) or not isinstance(end, int):
+            raise ValueError(f&quot;Source lines for {source_id} must be integers&quot;)
+        if start &lt; 1 or end &lt; start or end - start + 1 &gt; MAX_SOURCE_SNIPPET_LINES:
+            raise ValueError(f&quot;Source range for {source_id} exceeds the allowed snippet limits&quot;)
+
+    def list_knowledge(self) -&gt; dict[str, Any]:
+        return {
+            &quot;schema_version&quot;: &quot;ctp_world.source-list.v1&quot;,
+            &quot;knowledge&quot;: [
+                {
+                    &quot;knowledge_id&quot;: knowledge_id,
+                    &quot;title&quot;: entry[&quot;title&quot;],
+                    &quot;source_count&quot;: len(entry[&quot;sources&quot;]),
+                }
+                for knowledge_id, entry in self._knowledge.items()
+            ],
+        }
+
+    def get_knowledge(self, knowledge_id: str) -&gt; dict[str, Any]:
+        entry = self._knowledge.get(knowledge_id)
+        if entry is None:
+            raise SourceServiceError(404, &quot;unknown_knowledge&quot;, &quot;未登记该 knowledge_id。&quot;)
+        return {
+            &quot;schema_version&quot;: &quot;ctp_world.source-knowledge.v1&quot;,
+            &quot;knowledge_id&quot;: knowledge_id,
+            &quot;title&quot;: entry[&quot;title&quot;],
+            &quot;business_summary&quot;: entry[&quot;business_summary&quot;],
+            &quot;model_evidence&quot;: dict(entry[&quot;model_evidence&quot;]),
+            &quot;source_evidence&quot;: dict(entry[&quot;source_evidence&quot;]),
+            &quot;unknowns&quot;: list(entry[&quot;unknowns&quot;]),
+            &quot;sources&quot;: [self._location(source) for source in entry[&quot;sources&quot;]],
+        }
+
+    def get_content(self, knowledge_id: str, source_id: str) -&gt; dict[str, Any]:
+        entry = self._knowledge.get(knowledge_id)
+        if entry is None:
+            raise SourceServiceError(404, &quot;unknown_knowledge&quot;, &quot;未登记该 knowledge_id。&quot;)
+        source = next((item for item in entry[&quot;sources&quot;] if item[&quot;source_id&quot;] == source_id), None)
+        if source is None:
+            raise SourceServiceError(
+                404,
+                &quot;source_not_registered_for_knowledge&quot;,
+                &quot;该 source_id 没有登记在此知识条目下；拒绝跨知识读取。&quot;,
+            )
+        target = self._resolve_registered_file(source)
+        try:
+            with target.open(&quot;rb&quot;) as stream:
+                data = stream.read(MAX_SOURCE_FILE_BYTES + 1)
+        except OSError as error:
+            raise SourceServiceError(404, &quot;source_unavailable&quot;, f&quot;登记源码不可读取：{error}&quot;) from error
+        if len(data) &gt; MAX_SOURCE_FILE_BYTES:
+            raise SourceServiceError(413, &quot;source_file_too_large&quot;, &quot;登记源码文件超过服务读取上限。&quot;)
+        actual_sha256 = hashlib.sha256(data).hexdigest()
+        if not hmac.compare_digest(actual_sha256, source[&quot;sha256&quot;]):
+            raise SourceServiceError(
+                409,
+                &quot;stale_source&quot;,
+                &quot;登记源码的 SHA-256 已漂移；当前文件不能作为该登记版本的证据，请重新核验 catalog。&quot;,
+                expected_sha256=source[&quot;sha256&quot;],
+                actual_sha256=actual_sha256,
+            )
+        try:
+            text = data.decode(&quot;utf-8&quot;)
+        except UnicodeDecodeError as error:
+            raise SourceServiceError(422, &quot;source_not_utf8&quot;, &quot;登记源码不是可展示的 UTF-8 文本。&quot;) from error
+        lines = text.splitlines()
+        start = source[&quot;start_line&quot;]
+        end = source[&quot;end_line&quot;]
+        if end &gt; len(lines):
+            raise SourceServiceError(422, &quot;registered_lines_unavailable&quot;, &quot;登记行范围超出当前哈希对应文件的内容。&quot;)
+        content = &quot;\n&quot;.join(lines[start - 1:end])
+        content_bytes = len(content.encode(&quot;utf-8&quot;))
+        if content_bytes &gt; MAX_SOURCE_SNIPPET_BYTES:
+            raise SourceServiceError(413, &quot;source_snippet_too_large&quot;, &quot;登记代码片段超过展示大小上限。&quot;)
+        return {
+            &quot;schema_version&quot;: &quot;ctp_world.source-content.v1&quot;,
+            &quot;knowledge_id&quot;: knowledge_id,
+            **self._location(source),
+            &quot;content&quot;: content,
+            &quot;line_count&quot;: end - start + 1,
+            &quot;content_bytes&quot;: content_bytes,
+            &quot;read_only&quot;: True,
+        }
+
+    def _resolve_registered_file(self, source: dict[str, Any]) -&gt; Path:
+        relative_text = source[&quot;relative_path&quot;]
+        relative = PurePosixPath(relative_text)
+        if (
+            not relative_text
+            or relative.is_absolute()
+            or relative_text != relative.as_posix()
+            or &quot;\\&quot; in relative_text
+            or &quot;:&quot; in relative_text
+            or any(part in (&quot;&quot;, &quot;.&quot;, &quot;..&quot;) for part in relative.parts)
+        ):
+            raise SourceServiceError(403, &quot;invalid_registered_path&quot;, &quot;登记 relative_path 不是规范、受限的仓库内相对路径。&quot;)
+        try:
+            root = Path(source[&quot;repo_root&quot;]).resolve(strict=True)
+        except OSError as error:
+            raise SourceServiceError(404, &quot;repository_unavailable&quot;, f&quot;登记仓库根不可用：{error}&quot;) from error
+        if not root.is_dir():
+            raise SourceServiceError(403, &quot;invalid_repository_root&quot;, &quot;登记 repo_root 不是目录。&quot;)
+        candidate = root.joinpath(*relative.parts)
+        try:
+            target = candidate.resolve(strict=True)
+        except OSError as error:
+            raise SourceServiceError(404, &quot;source_unavailable&quot;, f&quot;登记源码不存在：{error}&quot;) from error
+        if not target.is_relative_to(root) or target != candidate:
+            raise SourceServiceError(
+                403,
+                &quot;source_outside_registered_root&quot;,
+                &quot;解析后的源码越出登记仓库根，或不精确等于登记相对路径。&quot;,
+            )
+        if not target.is_file():
+            raise SourceServiceError(404, &quot;source_not_file&quot;, &quot;登记源码不是普通文件。&quot;)
+        return target
+
+    @staticmethod
+    def _location(source: dict[str, Any]) -&gt; dict[str, Any]:
+        absolute_path = Path(source[&quot;repo_root&quot;]).joinpath(*PurePosixPath(source[&quot;relative_path&quot;]).parts)
+        return {
+            &quot;source_id&quot;: source[&quot;source_id&quot;],
+            &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+            &quot;repository&quot;: source[&quot;repository&quot;],
+            &quot;repo_root&quot;: source[&quot;repo_root&quot;],
+            &quot;branch&quot;: source[&quot;branch&quot;],
+            &quot;commit&quot;: source[&quot;commit&quot;],
+            &quot;relative_path&quot;: source[&quot;relative_path&quot;],
+            &quot;absolute_path&quot;: str(absolute_path),
+            &quot;symbol&quot;: source[&quot;symbol&quot;],
+            &quot;start_line&quot;: source[&quot;start_line&quot;],
+            &quot;end_line&quot;: source[&quot;end_line&quot;],
+            &quot;sha256&quot;: source[&quot;sha256&quot;],
+            &quot;summary&quot;: source.get(&quot;summary&quot;, &quot;&quot;),
+        }
+</pre></main></body></html>

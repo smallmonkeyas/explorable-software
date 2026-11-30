@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/business_model.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/business_model.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>export const BUSINESS_LIMITS = Object.freeze({events: 160, operations: 32});
+
+const MODEL_POLICY = Object.freeze({
+  main_connect_ticks: 3,
+  channel_connect_ticks: 2,
+  input_service_ticks: 2,
+  display_delivery_ticks: 3,
+  note: &#x27;Delays and one-display-delivery-per-input are explicit game-model policies, not measured CTP production timing.&#x27;
+});
+
+export function createBusinessState() {
+  return {
+    schema_version: &#x27;ctp_world.business.v1&#x27;,
+    execution_class: &#x27;simulation_model&#x27;,
+    model_policy: {...MODEL_POLICY},
+    session: {
+      session_id: null,
+      state: &#x27;disconnected&#x27;,
+      main_channel: &#x27;idle&#x27;,
+      input_channel: &#x27;idle&#x27;,
+      display_channel: &#x27;idle&#x27;
+    },
+    connection: null,
+    guest: {application: &#x27;virtual_observation_station&#x27;, angle_deg: 0, lamp_on: false, revision: 0},
+    client: {angle_deg: 0, lamp_on: false, revision: 0, display_state: &#x27;no_signal&#x27;},
+    queues: {input: [], display: []},
+    operations: [],
+    events: [],
+    next_event_sequence: 1,
+    goal: {id: &#x27;first_remote_observation&#x27;, target_angle_deg: 45, achieved: false, operation_id: null}
+  };
+}
+
+function clampAngle(value) {
+  if (!Number.isFinite(value)) return null;
+  return ((Math.round(value) % 360) + 360) % 360;
+}
+
+function operationFor(state, operationId) {
+  return state.operations.find(operation =&gt; operation.operation_id === operationId) || null;
+}
+
+function trimOperations(state) {
+  while (state.operations.length &gt; BUSINESS_LIMITS.operations) {
+    const index = state.operations.findIndex(operation =&gt; [&#x27;completed&#x27;, &#x27;ready&#x27;, &#x27;disconnected&#x27;].includes(operation.status));
+    if (index &lt; 0) break;
+    state.operations.splice(index, 1);
+  }
+}
+
+function record(state, tick, operationId, type, knowledgeId, summary, details, emit) {
+  const operation = operationFor(state, operationId);
+  const event = {
+    event_id: `business-event-${state.next_event_sequence}`,
+    sequence: state.next_event_sequence,
+    operation_id: operationId,
+    causal_event_id: operation?.last_event_id || null,
+    tick,
+    type,
+    knowledge_id: knowledgeId,
+    summary,
+    evidence_class: &#x27;simulation_model&#x27;,
+    business_object: &#x27;virtual_observation_station&#x27;,
+    ...details
+  };
+  state.next_event_sequence += 1;
+  state.events.push(event);
+  state.events = state.events.slice(-BUSINESS_LIMITS.events);
+  if (operation) operation.last_event_id = event.event_id;
+  emit?.(event);
+  return event;
+}
+
+function beginOperation(state, operationId, kind, tick, action = null) {
+  let operation = operationFor(state, operationId);
+  if (operation) return operation;
+  operation = {
+    operation_id: operationId,
+    kind,
+    action,
+    status: &#x27;accepted&#x27;,
+    created_tick: tick,
+    guest_revision: null,
+    delivered_revision: null,
+    last_event_id: null
+  };
+  state.operations.push(operation);
+  trimOperations(state);
+  return operation;
+}
+
+export function connectBusiness(state, tick, operationId, sessionId, emit) {
+  if (state.session.state !== &#x27;disconnected&#x27; || !operationId || !sessionId || operationFor(state, operationId)) return false;
+  const operation = beginOperation(state, operationId, &#x27;connect&#x27;, tick);
+  operation.status = &#x27;connecting&#x27;;
+  state.session = {
+    session_id: sessionId,
+    state: &#x27;connecting&#x27;,
+    main_channel: &#x27;connecting&#x27;,
+    input_channel: &#x27;waiting_for_main&#x27;,
+    display_channel: &#x27;waiting_for_main&#x27;
+  };
+  state.connection = {
+    operation_id: operationId,
+    main_remaining_ticks: MODEL_POLICY.main_connect_ticks,
+    input_remaining_ticks: null,
+    display_remaining_ticks: null
+  };
+  state.client.display_state = &#x27;waiting_for_connection&#x27;;
+  record(state, tick, operationId, &#x27;session_requested&#x27;, &#x27;G04-K-SESSION-001&#x27;, &#x27;玩家请求连接远程研究站&#x27;, {
+    source: &#x27;studio.cloud_terminal&#x27;, target: &#x27;client.session&#x27;
+  }, emit);
+  record(state, tick, operationId, &#x27;main_channel_connecting&#x27;, &#x27;G04-K-SESSION-001&#x27;, &#x27;MainChannel 正在建立；输入与显示尚未就绪&#x27;, {
+    source: &#x27;client.session&#x27;, target: &#x27;main_channel&#x27;
+  }, emit);
+  return true;
+}
+
+function queueDisplay(state, tick, operationId, reason, emit) {
+  const delivery = {
+    operation_id: operationId,
+    revision: state.guest.revision,
+    angle_deg: state.guest.angle_deg,
+    lamp_on: state.guest.lamp_on,
+    reason,
+    remaining_ticks: MODEL_POLICY.display_delivery_ticks
+  };
+  state.queues.display.push(delivery);
+  const operation = operationFor(state, operationId);
+  if (operation) operation.status = &#x27;display_pending&#x27;;
+  record(state, tick, operationId, &#x27;display_frame_produced&#x27;, &#x27;G04-K-DISPLAY-001&#x27;, `显示模型生成修订 ${delivery.revision}`, {
+    source: &#x27;guest.virtual_application&#x27;, target: &#x27;display_channel&#x27;, revision: delivery.revision,
+    angle_deg: delivery.angle_deg, lamp_on: delivery.lamp_on, reason
+  }, emit);
+}
+
+function finishConnectionIfReady(state, tick, emit) {
+  const connection = state.connection;
+  if (!connection || state.session.input_channel !== &#x27;ready&#x27; || state.session.display_channel !== &#x27;ready&#x27;) return;
+  state.session.state = &#x27;ready&#x27;;
+  const operationId = connection.operation_id;
+  state.connection = null;
+  const operation = operationFor(state, operationId);
+  if (operation) operation.status = &#x27;ready&#x27;;
+  record(state, tick, operationId, &#x27;business_session_ready&#x27;, &#x27;G04-K-SESSION-001&#x27;, &#x27;会话及必要通道已就绪，可以操作远端观测设备&#x27;, {
+    source: &#x27;client.session&#x27;, target: &#x27;studio.cloud_terminal&#x27;
+  }, emit);
+  queueDisplay(state, tick, operationId, &#x27;initial_guest_state&#x27;, emit);
+}
+
+export function submitBusinessInput(state, tick, operationId, action, value, emit) {
+  if (state.session.state !== &#x27;ready&#x27; || state.session.input_channel !== &#x27;ready&#x27; || state.session.display_channel !== &#x27;ready&#x27;) return false;
+  if (!operationId || operationFor(state, operationId)) return false;
+  if (![&#x27;rotate_to&#x27;, &#x27;set_lamp&#x27;].includes(action)) return false;
+  if (state.queues.input.length &gt;= BUSINESS_LIMITS.operations || state.queues.display.length &gt;= BUSINESS_LIMITS.operations) return false;
+  if (action === &#x27;rotate_to&#x27; &amp;&amp; typeof value !== &#x27;number&#x27;) return false;
+  if (action === &#x27;set_lamp&#x27; &amp;&amp; typeof value !== &#x27;boolean&#x27;) return false;
+  const normalized = action === &#x27;rotate_to&#x27; ? clampAngle(value) : value;
+  if (normalized === null) return false;
+  const operation = beginOperation(state, operationId, &#x27;observation_input&#x27;, tick, {type: action, value: normalized});
+  operation.status = &#x27;input_queued&#x27;;
+  record(state, tick, operationId, &#x27;client_input_accepted&#x27;, &#x27;G04-K-INPUT-001&#x27;, &#x27;客户端已接受操作意图；客户端画面尚未改变&#x27;, {
+    source: &#x27;studio.cloud_terminal&#x27;, target: &#x27;input_channel&#x27;, action, value: normalized
+  }, emit);
+  state.queues.input.push({operation_id: operationId, action, value: normalized, remaining_ticks: MODEL_POLICY.input_service_ticks});
+  record(state, tick, operationId, &#x27;input_message_enqueued&#x27;, &#x27;G04-K-PROXY-001&#x27;, &#x27;输入消息进入模型队列，等待 Guest 消费&#x27;, {
+    source: &#x27;input_channel&#x27;, target: &#x27;guest.input_boundary&#x27;, action, value: normalized,
+    queue_depth: state.queues.input.length
+  }, emit);
+  return true;
+}
+
+function advanceConnection(state, tick, emit) {
+  const connection = state.connection;
+  if (!connection) return;
+  const operationId = connection.operation_id;
+  if (connection.main_remaining_ticks &gt; 0) {
+    connection.main_remaining_ticks -= 1;
+    if (connection.main_remaining_ticks === 0) {
+      state.session.main_channel = &#x27;ready&#x27;;
+      state.session.state = &#x27;main_ready&#x27;;
+      record(state, tick, operationId, &#x27;main_channel_ready&#x27;, &#x27;G04-K-SESSION-001&#x27;, &#x27;MainChannel 已就绪；这不等于输入或显示已经交付&#x27;, {
+        source: &#x27;main_channel&#x27;, target: &#x27;client.session&#x27;
+      }, emit);
+      for (const channel of [&#x27;input&#x27;, &#x27;display&#x27;]) {
+        state.session[`${channel}_channel`] = &#x27;connecting&#x27;;
+        connection[`${channel}_remaining_ticks`] = MODEL_POLICY.channel_connect_ticks;
+        record(state, tick, operationId, `${channel}_channel_creating`, channel === &#x27;input&#x27; ? &#x27;G04-K-INPUT-001&#x27; : &#x27;G04-K-DISPLAY-001&#x27;, `${channel === &#x27;input&#x27; ? &#x27;InputChannel&#x27; : &#x27;DisplayChannel&#x27;} 按模型依赖策略开始创建`, {
+          source: &#x27;client.session&#x27;, target: `${channel}_channel`, model_policy: &#x27;starts_after_main_ready&#x27;
+        }, emit);
+      }
+    }
+  }
+  for (const channel of [&#x27;input&#x27;, &#x27;display&#x27;]) {
+    const key = `${channel}_remaining_ticks`;
+    if (connection[key] === null || connection[key] &lt;= 0) continue;
+    connection[key] -= 1;
+    if (connection[key] === 0) {
+      state.session[`${channel}_channel`] = &#x27;ready&#x27;;
+      record(state, tick, operationId, `${channel}_channel_ready`, channel === &#x27;input&#x27; ? &#x27;G04-K-INPUT-001&#x27; : &#x27;G04-K-DISPLAY-001&#x27;, `${channel === &#x27;input&#x27; ? &#x27;InputChannel&#x27; : &#x27;DisplayChannel&#x27;} 已就绪`, {
+        source: `${channel}_channel`, target: &#x27;client.session&#x27;
+      }, emit);
+    }
+  }
+  finishConnectionIfReady(state, tick, emit);
+}
+
+function advanceInput(state, tick, emit) {
+  const input = state.queues.input[0];
+  if (!input) return;
+  input.remaining_ticks -= 1;
+  if (input.remaining_ticks &gt; 0) return;
+  state.queues.input.shift();
+  const operationId = input.operation_id;
+  record(state, tick, operationId, &#x27;guest_input_consumed&#x27;, &#x27;G04-K-GUEST-INPUT-001&#x27;, &#x27;Guest 输入边界消费了这条模型消息&#x27;, {
+    source: &#x27;guest.input_boundary&#x27;, target: &#x27;guest.virtual_application&#x27;, action: input.action, value: input.value
+  }, emit);
+  if (input.action === &#x27;rotate_to&#x27;) state.guest.angle_deg = input.value;
+  else state.guest.lamp_on = input.value;
+  state.guest.revision += 1;
+  const operation = operationFor(state, operationId);
+  if (operation) {
+    operation.status = &#x27;guest_changed&#x27;;
+    operation.guest_revision = state.guest.revision;
+  }
+  record(state, tick, operationId, &#x27;guest_application_changed&#x27;, &#x27;G04-K-GUEST-INPUT-001&#x27;, `Guest 观测设备已变为 ${state.guest.angle_deg}°，补光灯 ${state.guest.lamp_on ? &#x27;开&#x27; : &#x27;关&#x27;}`, {
+    source: &#x27;guest.virtual_application&#x27;, target: &#x27;display_channel&#x27;, revision: state.guest.revision,
+    angle_deg: state.guest.angle_deg, lamp_on: state.guest.lamp_on
+  }, emit);
+  queueDisplay(state, tick, operationId, &#x27;guest_application_changed&#x27;, emit);
+}
+
+function advanceDisplay(state, tick, emit) {
+  const display = state.queues.display[0];
+  if (!display) return;
+  display.remaining_ticks -= 1;
+  if (display.remaining_ticks &gt; 0) return;
+  state.queues.display.shift();
+  const operationId = display.operation_id;
+  record(state, tick, operationId, &#x27;display_frame_delivered&#x27;, &#x27;G04-K-DISPLAY-001&#x27;, `显示修订 ${display.revision} 已交付客户端`, {
+    source: &#x27;display_channel&#x27;, target: &#x27;client.display_sink&#x27;, revision: display.revision
+  }, emit);
+  state.client = {
+    angle_deg: display.angle_deg,
+    lamp_on: display.lamp_on,
+    revision: display.revision,
+    display_state: &#x27;delivered&#x27;
+  };
+  const operation = operationFor(state, operationId);
+  if (operation) {
+    operation.status = &#x27;completed&#x27;;
+    operation.delivered_revision = display.revision;
+  }
+  record(state, tick, operationId, &#x27;client_view_presented&#x27;, &#x27;G04-K-DISPLAY-001&#x27;, `客户端现在呈现 ${display.angle_deg}°；此前没有用本地回显伪造结果`, {
+    source: &#x27;client.display_sink&#x27;, target: &#x27;studio.cloud_terminal&#x27;, revision: display.revision,
+    angle_deg: display.angle_deg, lamp_on: display.lamp_on
+  }, emit);
+  if (operation?.kind === &#x27;observation_input&#x27; &amp;&amp; display.angle_deg === state.goal.target_angle_deg &amp;&amp; !state.goal.achieved) {
+    state.goal.achieved = true;
+    state.goal.operation_id = operationId;
+    record(state, tick, operationId, &#x27;business_goal_achieved&#x27;, &#x27;G04-K-BUSINESS-001&#x27;, &#x27;第一个业务目标完成：远端设备状态已通过显示交付回到客户端&#x27;, {
+      source: &#x27;studio.cloud_terminal&#x27;, target: &#x27;player.research_station&#x27;, revision: display.revision
+    }, emit);
+  }
+  trimOperations(state);
+}
+
+export function advanceBusiness(state, tick, emit) {
+  advanceConnection(state, tick, emit);
+  advanceInput(state, tick, emit);
+  advanceDisplay(state, tick, emit);
+}
+
+export function disconnectBusiness(state, tick, operationId, emit) {
+  if (state.session.state === &#x27;disconnected&#x27; || !operationId || operationFor(state, operationId)) return false;
+  const operation = beginOperation(state, operationId, &#x27;disconnect&#x27;, tick);
+  operation.status = &#x27;disconnected&#x27;;
+  state.session = {session_id: null, state: &#x27;disconnected&#x27;, main_channel: &#x27;idle&#x27;, input_channel: &#x27;idle&#x27;, display_channel: &#x27;idle&#x27;};
+  state.connection = null;
+  state.queues.input = [];
+  state.queues.display = [];
+  state.client.display_state = &#x27;no_signal&#x27;;
+  record(state, tick, operationId, &#x27;session_disconnected&#x27;, &#x27;G04-K-SESSION-001&#x27;, &#x27;模型会话已断开；历史事件保留，客户端不再接收显示&#x27;, {
+    source: &#x27;studio.cloud_terminal&#x27;, target: &#x27;client.session&#x27;
+  }, emit);
+  return true;
+}
+
+function validEvent(event) {
+  return event &amp;&amp; typeof event.event_id === &#x27;string&#x27; &amp;&amp; typeof event.operation_id === &#x27;string&#x27; &amp;&amp; Number.isInteger(event.sequence);
+}
+
+export function restoreBusinessState(saved) {
+  const fresh = createBusinessState();
+  if (!saved || saved.schema_version !== fresh.schema_version) return fresh;
+  const restored = {
+    ...fresh,
+    ...saved,
+    execution_class: &#x27;simulation_model&#x27;,
+    model_policy: {...MODEL_POLICY},
+    session: {...fresh.session, ...saved.session},
+    guest: {...fresh.guest, ...saved.guest},
+    client: {...fresh.client, ...saved.client},
+    goal: {...fresh.goal, ...saved.goal},
+    connection: saved.connection &amp;&amp; typeof saved.connection === &#x27;object&#x27; ? {...saved.connection} : null,
+    queues: {
+      input: Array.isArray(saved.queues?.input) ? saved.queues.input.slice(0, 32).map(item =&gt; ({...item})) : [],
+      display: Array.isArray(saved.queues?.display) ? saved.queues.display.slice(0, 32).map(item =&gt; ({...item})) : []
+    },
+    operations: Array.isArray(saved.operations) ? saved.operations.slice(-BUSINESS_LIMITS.operations).map(item =&gt; ({...item})) : [],
+    events: Array.isArray(saved.events) ? saved.events.filter(validEvent).slice(-BUSINESS_LIMITS.events).map(event =&gt; ({...event, evidence_class: &#x27;simulation_model&#x27;})) : []
+  };
+  restored.guest.angle_deg = clampAngle(Number(restored.guest.angle_deg)) ?? 0;
+  restored.client.angle_deg = clampAngle(Number(restored.client.angle_deg)) ?? 0;
+  restored.next_event_sequence = Math.max(1, Math.floor(Number(saved.next_event_sequence) || 1));
+  return restored;
+}
+</pre></main></body></html>

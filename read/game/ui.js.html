@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/ui.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/ui.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>const MACHINE_STATES = {
+  idle: [&#x27;待机&#x27;, &#x27;输送带待命，装入货物后启动真实加工。&#x27;],
+  receiving: [&#x27;接收任务&#x27;, &#x27;正在检查货物与世界资源，尚未启动组件。&#x27;],
+  executing: [&#x27;执行请求&#x27;, &#x27;请求已授权，正在调用独立真实 C++ 进程。&#x27;],
+  waiting: [&#x27;等待真实结果&#x27;, &#x27;机械动作只表示请求进行中，不代表已经成功。&#x27;],
+  succeeded: [&#x27;加工成功&#x27;, &#x27;真实结果已提交，输出货物可以捕获和检视。&#x27;],
+  failed: [&#x27;加工失败&#x27;, &#x27;没有生成货物，也不会因为失败扣除能量。&#x27;],
+  cancelled: [&#x27;已取消&#x27;, &#x27;请求已取消；未提交真实结果，不生成货物。&#x27;]
+};
+
+export function createGameUi(registry) {
+  const app = document.querySelector(&#x27;#app&#x27;);
+  app.innerHTML = `
+    &lt;canvas id=&quot;world&quot; tabindex=&quot;0&quot; aria-label=&quot;CTP World 远程观测与软件探索三维场景&quot;&gt;&lt;/canvas&gt;
+    &lt;div class=&quot;hud&quot;&gt;
+      &lt;header class=&quot;topbar&quot;&gt;
+        &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;brand-kicker&quot;&gt;CTP WORLD / GENESIS&lt;/span&gt;&lt;h1&gt;远程观测研究室 &lt;b&gt;07&lt;/b&gt;&lt;/h1&gt;&lt;p id=&quot;mode-description&quot;&gt;G0.4 · 从一次云电脑操作理解真实软件&lt;/p&gt;&lt;/div&gt;
+        &lt;div class=&quot;top-actions&quot;&gt;
+          &lt;label class=&quot;quality-control&quot; for=&quot;quality&quot;&gt;画质&lt;select id=&quot;quality&quot; aria-label=&quot;画质档位&quot;&gt;&lt;option value=&quot;performance&quot;&gt;流畅 · 1×&lt;/option&gt;&lt;option value=&quot;balanced&quot;&gt;均衡 · 1.5×&lt;/option&gt;&lt;option value=&quot;high&quot;&gt;清晰 · 2×&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+          &lt;button class=&quot;return-business technical-only&quot; id=&quot;return-business&quot;&gt;← 返回远程观测&lt;/button&gt;
+          &lt;div class=&quot;resources technical-only&quot;&gt;&lt;span class=&quot;chip&quot;&gt;能量 &lt;b id=&quot;energy&quot;&gt;100&lt;/b&gt;&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;材料 &lt;b id=&quot;materials&quot;&gt;40&lt;/b&gt;&lt;/span&gt;&lt;span class=&quot;chip&quot;&gt;研究 &lt;b id=&quot;research&quot;&gt;0&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;chip world-chip&quot;&gt;TICK &lt;b id=&quot;tick&quot;&gt;0&lt;/b&gt;&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/header&gt;
+      &lt;section class=&quot;mission technical-only&quot;&gt;
+        &lt;span class=&quot;eyebrow&quot;&gt;独立技术实验 · 不属于当前业务运行证据&lt;/span&gt;&lt;h2&gt;真实协议分片与运输模型&lt;/h2&gt;
+        &lt;ol&gt;&lt;li&gt;&lt;kbd&gt;WASD&lt;/kbd&gt; 移动，按住鼠标左键观察&lt;/li&gt;&lt;li&gt;准星对准加工台，按 &lt;kbd&gt;E&lt;/kbd&gt; 接管&lt;/li&gt;&lt;li id=&quot;mission-cargo-step&quot;&gt;成功后：走近光柱货物按 &lt;kbd&gt;E&lt;/kbd&gt;，或俯视双击捕获&lt;/li&gt;&lt;/ol&gt;
+      &lt;/section&gt;
+      &lt;aside class=&quot;drawer device-drawer&quot; id=&quot;device-panel&quot; hidden&gt;
+        &lt;div class=&quot;panel-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;REAL C++ WORKSTATION&lt;/span&gt;&lt;h2&gt;协议加工台&lt;/h2&gt;&lt;/div&gt;&lt;button class=&quot;close&quot; data-close=&quot;device-panel&quot; aria-label=&quot;关闭加工台&quot;&gt;×&lt;/button&gt;&lt;/div&gt;
+        &lt;div class=&quot;machine-status&quot; id=&quot;machine-status&quot; data-mode=&quot;idle&quot;&gt;&lt;span class=&quot;status-dot&quot;&gt;&lt;/span&gt;&lt;div&gt;&lt;b id=&quot;machine-state-label&quot;&gt;待机&lt;/b&gt;&lt;p id=&quot;machine-state-detail&quot;&gt;输送带待命，装入货物后启动真实加工。&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;div class=&quot;manifest-heading&quot;&gt;&lt;span&gt;装货单&lt;/span&gt;&lt;small&gt;普通操作无需工程参数&lt;/small&gt;&lt;/div&gt;
+        &lt;label for=&quot;preset&quot;&gt;这票加工什么？&lt;/label&gt;
+        &lt;select id=&quot;preset&quot;&gt;&lt;option value=&quot;custom&quot;&gt;一封文本货物 · UTF-8&lt;/option&gt;&lt;option value=&quot;14&quot;&gt;14 字节 · 小型样本&lt;/option&gt;&lt;option value=&quot;65516&quot;&gt;65,516 字节 · 当前分片边界&lt;/option&gt;&lt;option value=&quot;65517&quot;&gt;65,517 字节 · 边界 +1&lt;/option&gt;&lt;option value=&quot;200000&quot;&gt;200,000 字节 · 重型货物&lt;/option&gt;&lt;/select&gt;
+        &lt;label for=&quot;payload&quot;&gt;货物内容&lt;/label&gt;&lt;textarea id=&quot;payload&quot; spellcheck=&quot;false&quot;&gt;hello-real-ctp&lt;/textarea&gt;
+        &lt;div class=&quot;cost-line&quot;&gt;&lt;span&gt;真实加工成本&lt;/span&gt;&lt;b&gt;5 能量&lt;/b&gt;&lt;small&gt;仅成功扣除&lt;/small&gt;&lt;/div&gt;
+        &lt;p class=&quot;hint&quot; id=&quot;device-availability&quot;&gt;将准星对准加工台后可执行。&lt;/p&gt;
+        &lt;div class=&quot;actions primary-actions&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;execute&quot;&gt;&lt;span&gt;启动真实加工&lt;/span&gt;&lt;kbd&gt;REAL C++&lt;/kbd&gt;&lt;/button&gt;&lt;button class=&quot;danger&quot; id=&quot;cancel&quot; disabled&gt;取消请求&lt;/button&gt;&lt;/div&gt;
+        &lt;details class=&quot;advanced&quot; id=&quot;advanced-config&quot;&gt;&lt;summary&gt;高级工程参数 &lt;small&gt;默认无需修改&lt;/small&gt;&lt;/summary&gt;
+          &lt;div class=&quot;advanced-grid&quot;&gt;&lt;div&gt;&lt;label for=&quot;message-type&quot;&gt;Message type&lt;/label&gt;&lt;input id=&quot;message-type&quot; type=&quot;number&quot; value=&quot;1001&quot; min=&quot;1&quot; max=&quot;65535&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;label for=&quot;proxy-id&quot;&gt;Proxy ID&lt;/label&gt;&lt;input id=&quot;proxy-id&quot; type=&quot;number&quot; value=&quot;11&quot; min=&quot;0&quot; max=&quot;255&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;label for=&quot;timeout&quot;&gt;Timeout (ms)&lt;/label&gt;&lt;input id=&quot;timeout&quot; type=&quot;number&quot; value=&quot;10000&quot; min=&quot;100&quot; max=&quot;10000&quot; step=&quot;100&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;label for=&quot;variant&quot;&gt;实验世界&lt;/label&gt;&lt;select id=&quot;variant&quot;&gt;&lt;option value=&quot;reference&quot;&gt;当前参考源码 · 65,535&lt;/option&gt;&lt;option value=&quot;isolated_65534&quot;&gt;隔离变体 · 65,534（非当前 CTP）&lt;/option&gt;&lt;/select&gt;
+          &lt;button id=&quot;retry&quot; disabled&gt;重复上一请求 · 验证幂等&lt;/button&gt;
+        &lt;/details&gt;
+        &lt;section class=&quot;result-section&quot;&gt;&lt;div class=&quot;manifest-heading&quot;&gt;&lt;span&gt;本次实际结果&lt;/span&gt;&lt;small&gt;不是预演动画&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;protocol-output&quot; id=&quot;protocol-output&quot;&gt;&lt;div class=&quot;empty-result&quot;&gt;&lt;b&gt;输出区为空&lt;/b&gt;&lt;p&gt;真实 C++ 成功返回后，才会在这里生成本次货物。&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
+      &lt;/aside&gt;
+      &lt;aside class=&quot;drawer cargo-drawer&quot; id=&quot;cargo-panel&quot; hidden&gt;
+        &lt;div class=&quot;panel-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;CAPTURED REAL CARGO&lt;/span&gt;&lt;h2&gt;真实货物检视&lt;/h2&gt;&lt;/div&gt;&lt;button class=&quot;close&quot; data-close=&quot;cargo-panel&quot; aria-label=&quot;关闭货物检视&quot;&gt;×&lt;/button&gt;&lt;/div&gt;
+        &lt;div id=&quot;cargo-capture-meta&quot; class=&quot;capture-meta&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;actions cargo-actions&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;cargo-follow&quot;&gt;跟随货物&lt;/button&gt;&lt;button id=&quot;cargo-explode&quot;&gt;拆解货物结构&lt;/button&gt;&lt;button id=&quot;cargo-knowledge&quot;&gt;关联知识&lt;/button&gt;&lt;/div&gt;
+        &lt;p class=&quot;hint&quot;&gt;拆解展示字段顺序、真实长度和偏移；分区宽度经过归一化以便观察，不代表字节比例。动画不表示 C++ 函数级内部轨迹。&lt;/p&gt;
+        &lt;div id=&quot;cargo-content&quot;&gt;&lt;/div&gt;
+      &lt;/aside&gt;
+      &lt;aside class=&quot;drawer&quot; id=&quot;workshop-panel&quot; hidden&gt;
+        &lt;div class=&quot;panel-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;FABRICATION&lt;/span&gt;&lt;h2&gt;创造工作间&lt;/h2&gt;&lt;/div&gt;&lt;button class=&quot;close&quot; data-close=&quot;workshop-panel&quot; aria-label=&quot;关闭工作间&quot;&gt;×&lt;/button&gt;&lt;/div&gt;
+        &lt;p class=&quot;hint&quot;&gt;建设消耗材料并改变共享世界规则。需要靠近对应建造台。&lt;/p&gt;
+        &lt;section class=&quot;transport-config&quot;&gt;&lt;div class=&quot;manifest-heading&quot;&gt;&lt;span&gt;运输方案&lt;/span&gt;&lt;small&gt;MODEL ONLY · 非 CTP 性能约束&lt;/small&gt;&lt;/div&gt;
+          &lt;button class=&quot;transport-mode&quot; id=&quot;mode-steady&quot;&gt;&lt;b&gt;稳定运输&lt;/b&gt;&lt;span&gt;2 单元/车 · 2.0s · 3 材料/单元&lt;/span&gt;&lt;small&gt;生产 2.4s/单元 · 队列 6 · 回能 0.50/秒&lt;/small&gt;&lt;/button&gt;
+          &lt;button class=&quot;transport-mode&quot; id=&quot;mode-burst&quot;&gt;&lt;b&gt;批量运输&lt;/b&gt;&lt;span&gt;4 单元/车 · 3.2s · 4 材料/单元&lt;/span&gt;&lt;small&gt;生产 1.2s/单元 · 队列 12 · 回能 0.20/秒&lt;/small&gt;&lt;/button&gt;
+          &lt;div class=&quot;transport-live&quot; id=&quot;transport-live&quot;&gt;正在读取运输状态…&lt;/div&gt;
+        &lt;/section&gt;
+        &lt;div id=&quot;build-cards&quot;&gt;&lt;/div&gt;
+        &lt;details class=&quot;advanced&quot;&gt;&lt;summary&gt;工程影响关联&lt;/summary&gt;&lt;div class=&quot;technical-note&quot;&gt;CCtpMsgOutBuffer.cpp::MAX_MSG_BUFFER_SEGMENT_SIZE&lt;br&gt;→ GEN-K-PROTO-FRAGMENT-001&lt;br&gt;→ v1/v2 真实执行结果&lt;br&gt;&lt;br&gt;65,534 只存在于隔离副本；参考仓库保持只读。&lt;/div&gt;&lt;/details&gt;
+      &lt;/aside&gt;
+      &lt;aside class=&quot;drawer&quot; id=&quot;knowledge-panel&quot; hidden&gt;
+        &lt;div class=&quot;panel-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;RESEARCH INDEX&lt;/span&gt;&lt;h2&gt;协议知识条目&lt;/h2&gt;&lt;/div&gt;&lt;button class=&quot;close&quot; data-close=&quot;knowledge-panel&quot; aria-label=&quot;关闭知识条目&quot;&gt;×&lt;/button&gt;&lt;/div&gt;
+        &lt;p class=&quot;hint&quot;&gt;工程知识 K / 世界实现 W / 个人认知 P 分离。个人认知始终由玩家评估。&lt;/p&gt;&lt;div class=&quot;knowledge-list&quot; id=&quot;knowledge-list&quot;&gt;&lt;/div&gt;
+      &lt;/aside&gt;
+      &lt;aside class=&quot;drawer&quot; id=&quot;history-panel&quot; hidden&gt;
+        &lt;div class=&quot;panel-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;CARGO LEDGER&lt;/span&gt;&lt;h2&gt;世界研究记录&lt;/h2&gt;&lt;/div&gt;&lt;button class=&quot;close&quot; data-close=&quot;history-panel&quot; aria-label=&quot;关闭研究记录&quot;&gt;×&lt;/button&gt;&lt;/div&gt;
+        &lt;p class=&quot;hint&quot;&gt;实时真实货物和历史恢复分别标记；完整字节在证据目录。&lt;/p&gt;&lt;div class=&quot;world-log&quot; id=&quot;world-log&quot;&gt;&lt;/div&gt;
+      &lt;/aside&gt;
+      &lt;div class=&quot;notice&quot; id=&quot;notice&quot; role=&quot;status&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;npc technical-only&quot;&gt;&lt;span class=&quot;npc-avatar&quot;&gt;林&lt;/span&gt;&lt;div&gt;&lt;b&gt;林博士 &lt;small&gt;研究伙伴&lt;/small&gt;&lt;/b&gt;&lt;span id=&quot;npc-dialogue&quot;&gt;正在进入港口…&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;stats technical-only&quot; id=&quot;stats&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;crosshair&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;interaction-prompt&quot; id=&quot;interaction-prompt&quot;&gt;&lt;span class=&quot;interaction-key&quot; id=&quot;interaction-key&quot;&gt;E&lt;/span&gt;&lt;div&gt;&lt;b id=&quot;interaction-name&quot;&gt;寻找加工台&lt;/b&gt;&lt;small id=&quot;interaction-action&quot;&gt;靠近并将准星对准设施&lt;/small&gt;&lt;/div&gt;&lt;span id=&quot;proximity&quot; hidden&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;toolbar&quot;&gt;&lt;button id=&quot;open-business&quot; class=&quot;business-only&quot;&gt;云电脑终端&lt;/button&gt;&lt;button id=&quot;view&quot;&gt;&lt;kbd&gt;V&lt;/kbd&gt; 俯视&lt;/button&gt;&lt;button id=&quot;follow&quot; class=&quot;technical-only&quot;&gt;&lt;kbd&gt;F&lt;/kbd&gt; 伙伴跟随&lt;/button&gt;&lt;button id=&quot;data-follow&quot; class=&quot;technical-only&quot;&gt;&lt;kbd&gt;G&lt;/kbd&gt; 跟随货物&lt;/button&gt;&lt;button id=&quot;interact&quot;&gt;&lt;kbd&gt;E&lt;/kbd&gt; 交互&lt;/button&gt;&lt;span class=&quot;toolbar-spacer&quot;&gt;&lt;/span&gt;&lt;button id=&quot;map&quot; class=&quot;technical-only&quot;&gt;&lt;kbd&gt;K&lt;/kbd&gt; 知识&lt;/button&gt;&lt;button id=&quot;history&quot; class=&quot;technical-only&quot;&gt;研究记录&lt;/button&gt;&lt;button id=&quot;pause&quot;&gt;&lt;kbd&gt;P&lt;/kbd&gt; 暂停&lt;/button&gt;&lt;button id=&quot;save&quot;&gt;保存&lt;/button&gt;&lt;/div&gt;
+    &lt;/div&gt;`;
+
+  const elements = {};
+  for (const id of [&#x27;world&#x27;,&#x27;energy&#x27;,&#x27;materials&#x27;,&#x27;research&#x27;,&#x27;tick&#x27;,&#x27;quality&#x27;,&#x27;proximity&#x27;,&#x27;device-panel&#x27;,&#x27;cargo-panel&#x27;,&#x27;workshop-panel&#x27;,&#x27;knowledge-panel&#x27;,&#x27;history-panel&#x27;,&#x27;preset&#x27;,&#x27;payload&#x27;,&#x27;message-type&#x27;,&#x27;proxy-id&#x27;,&#x27;timeout&#x27;,&#x27;variant&#x27;,&#x27;device-availability&#x27;,&#x27;execute&#x27;,&#x27;cancel&#x27;,&#x27;retry&#x27;,&#x27;protocol-output&#x27;,&#x27;build-cards&#x27;,&#x27;knowledge-list&#x27;,&#x27;world-log&#x27;,&#x27;notice&#x27;,&#x27;npc-dialogue&#x27;,&#x27;stats&#x27;,&#x27;view&#x27;,&#x27;follow&#x27;,&#x27;interact&#x27;,&#x27;map&#x27;,&#x27;history&#x27;,&#x27;pause&#x27;,&#x27;save&#x27;,&#x27;data-follow&#x27;,&#x27;machine-status&#x27;,&#x27;machine-state-label&#x27;,&#x27;machine-state-detail&#x27;,&#x27;interaction-prompt&#x27;,&#x27;interaction-name&#x27;,&#x27;interaction-action&#x27;,&#x27;interaction-key&#x27;,&#x27;cargo-capture-meta&#x27;,&#x27;cargo-content&#x27;,&#x27;cargo-follow&#x27;,&#x27;cargo-explode&#x27;,&#x27;cargo-knowledge&#x27;,&#x27;mode-steady&#x27;,&#x27;mode-burst&#x27;,&#x27;transport-live&#x27;,&#x27;mission-cargo-step&#x27;,&#x27;return-business&#x27;,&#x27;mode-description&#x27;,&#x27;open-business&#x27;]) {
+    elements[id] = document.getElementById(id);
+  }
+  let noticeTimer = null;
+  let noticePriority = 0;
+  let noticeExpiresAt = 0;
+  let latestState = null;
+  let onKnowledgeFocus = null;
+  let deviceAvailable = false;
+  let machineMode = &#x27;idle&#x27;;
+  let viewMode = &#x27;first&#x27;;
+  let interactionSignature = &#x27;&#x27;;
+  const panels = [&#x27;device-panel&#x27;,&#x27;cargo-panel&#x27;,&#x27;workshop-panel&#x27;,&#x27;knowledge-panel&#x27;,&#x27;history-panel&#x27;];
+
+  const builds = [
+    {kind: &#x27;relay&#x27;, name: &#x27;中继塔&#x27;, cost: 20, effect: &#x27;队列 +4 · 车辆 +1 · 运输时间 -0.4s&#x27;},
+    {kind: &#x27;capacitor&#x27;, name: &#x27;电容阵列&#x27;, cost: 25, effect: &#x27;能量上限 100 → 150&#x27;},
+    {kind: &#x27;archive&#x27;, name: &#x27;研究档案架&#x27;, cost: 30, effect: &#x27;新真实执行研究收益 1 → 2&#x27;}
+  ];
+  for (const build of builds) {
+    const card = document.createElement(&#x27;div&#x27;);
+    card.className = &#x27;build-card&#x27;;
+    const title = document.createElement(&#x27;b&#x27;); title.textContent = `${build.name} · ${build.cost} 材料`;
+    const description = document.createElement(&#x27;p&#x27;); description.textContent = build.effect;
+    const button = document.createElement(&#x27;button&#x27;); button.id = `build-${build.kind}`; button.textContent = `建设${build.name}`;
+    card.append(title, description, button);
+    elements[&#x27;build-cards&#x27;].append(card);
+  }
+
+  for (const entry of registry.entries) {
+    const button = document.createElement(&#x27;button&#x27;);
+    button.className = &#x27;knowledge-item&#x27;;
+    button.dataset.knowledgeId = entry.id;
+    const title = document.createElement(&#x27;span&#x27;); title.textContent = entry.title || entry.id;
+    const detail = document.createElement(&#x27;small&#x27;);
+    const world = entry.world_implementation_coverage;
+    detail.textContent = `K: ${entry.engineering_coverage.state || &#x27;registered&#x27;} / W: ${world.state || &#x27;registered&#x27;} / P: ${entry.personal_coverage.state}`;
+    button.append(title, detail);
+    button.onclick = () =&gt; onKnowledgeFocus?.(entry.id);
+    elements[&#x27;knowledge-list&#x27;].append(button);
+  }
+
+  document.querySelectorAll(&#x27;[data-close]&#x27;).forEach(button =&gt; {
+    button.onclick = () =&gt; { document.getElementById(button.dataset.close).hidden = true; elements.world.focus({preventScroll: true}); };
+  });
+  function openPanel(id) {
+    for (const panel of panels) elements[panel].hidden = panel !== id;
+  }
+  function closePanels() {
+    for (const panel of panels) elements[panel].hidden = true;
+  }
+  function togglePanel(id) {
+    const shouldOpen = elements[id].hidden;
+    closePanels();
+    elements[id].hidden = !shouldOpen;
+  }
+  function openKnowledgeEntry(id) {
+    openPanel(&#x27;knowledge-panel&#x27;);
+    const button = [...elements[&#x27;knowledge-list&#x27;].querySelectorAll(&#x27;.knowledge-item&#x27;)].find(item =&gt; item.dataset.knowledgeId === id);
+    if (!button) return;
+    elements[&#x27;knowledge-list&#x27;].querySelectorAll(&#x27;.knowledge-item&#x27;).forEach(item =&gt; item.classList.remove(&#x27;focused&#x27;));
+    button.classList.add(&#x27;focused&#x27;);
+    button.scrollIntoView({block: &#x27;nearest&#x27;, behavior: &#x27;smooth&#x27;});
+  }
+  function notify(text, kind = &#x27;info&#x27;) {
+    const priorities = {error: 4, real: 4, interaction: 4, research: 3, resource: 3, build: 3, manual_save: 3, hint: 2, info: 1, save: 1};
+    const priority = priorities[kind] || 1;
+    const now = performance.now();
+    if (elements.notice.classList.contains(&#x27;visible&#x27;) &amp;&amp; priority &lt; noticePriority &amp;&amp; now &lt; noticeExpiresAt) return;
+    const duration = priority &gt;= 4 ? 6500 : priority === 3 ? 5000 : 3500;
+    elements.notice.textContent = text;
+    elements.notice.dataset.kind = kind;
+    elements.notice.classList.add(&#x27;visible&#x27;);
+    noticePriority = priority;
+    noticeExpiresAt = now + duration;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() =&gt; {
+      elements.notice.classList.remove(&#x27;visible&#x27;);
+      noticePriority = 0;
+      noticeExpiresAt = 0;
+    }, duration);
+  }
+  function update(state, metrics, player) {
+    latestState = state;
+    const businessMode = state.mode !== &#x27;technical_lab&#x27;;
+    document.body.dataset.mode = businessMode ? &#x27;business&#x27; : &#x27;technical_lab&#x27;;
+    elements[&#x27;mode-description&#x27;].textContent = businessMode
+      ? &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;
+      : &#x27;独立技术实验 · 与远程观测业务状态隔离&#x27;;
+    elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
+    elements.materials.textContent = Math.floor(state.resources.materials);
+    elements.research.textContent = state.resources.research;
+    elements.tick.textContent = state.tick;
+    elements[&#x27;npc-dialogue&#x27;].textContent = state.npc.dialogue;
+    const qualityName = {performance: &#x27;流畅&#x27;, balanced: &#x27;均衡&#x27;, high: &#x27;清晰&#x27;}[metrics.quality] || &#x27;自定义&#x27;;
+    elements.stats.textContent = `${qualityName} ${metrics.pixel_ratio?.toFixed(2) || &#x27;1.00&#x27;}× · ${metrics.drawing_buffer?.width || 0}×${metrics.drawing_buffer?.height || 0} · ${metrics.webgl_renderer?.includes(&#x27;SwiftShader&#x27;) ? &#x27;软件渲染&#x27; : &#x27;WebGL&#x27;}\n位置 ${player.x.toFixed(1)}, ${player.z.toFixed(1)} · 帧 ${metrics.average_frame_ms?.toFixed(1) || &#x27;--&#x27;}ms\n远端 ${state.remote.mode} · 队列 ${state.remote.queue}/${state.remote.queue_capacity} · 在途 ${state.remote.in_transit} · 库存 ${state.remote.stock}/${state.remote.stock_capacity} · 协议货物 ${state.protocol_objects.length}`;
+    if (elements.variant.value !== state.selected_variant) elements.variant.value = state.selected_variant;
+    elements.pause.innerHTML = state.paused ? &#x27;&lt;kbd&gt;P&lt;/kbd&gt; 恢复&#x27; : &#x27;&lt;kbd&gt;P&lt;/kbd&gt; 暂停&#x27;;
+    for (const mode of [&#x27;steady&#x27;, &#x27;burst&#x27;]) {
+      const button = elements[`mode-${mode}`];
+      const active = state.remote.mode === mode;
+      button.dataset.active = String(active);
+      button.disabled = active;
+      button.setAttribute(&#x27;aria-pressed&#x27;, String(active));
+    }
+    const blocked = {none: &#x27;运行正常&#x27;, queue_full: &#x27;队列已满 · 生产背压&#x27;, output_full: &#x27;交付区已满 · 等待回收&#x27;}[state.remote.blocked] || state.remote.blocked;
+    const transportDetails = state.remote.mode === &#x27;burst&#x27;
+      ? {label: &#x27;批量运输&#x27;, production: &#x27;1.2&#x27;, regeneration: &#x27;0.20&#x27;, yield: 4}
+      : {label: &#x27;稳定运输&#x27;, production: &#x27;2.4&#x27;, regeneration: &#x27;0.50&#x27;, yield: 3};
+    elements[&#x27;transport-live&#x27;].dataset.blocked = state.remote.blocked;
+    elements[&#x27;transport-live&#x27;].textContent = `${transportDetails.label} · ${blocked}\n待运 ${state.remote.queue}/${state.remote.queue_capacity} · 在途 ${state.remote.in_transit}/${state.remote.vehicle_capacity} · 库存 ${state.remote.stock}/${state.remote.stock_capacity}\n生产 ${transportDetails.production}s/单元 · 回能 ${transportDetails.regeneration}/秒 · 回收 ${transportDetails.yield} 材料/单元\n运输 ${Math.min(state.remote.travel_time_s, state.remote.transport_progress_s).toFixed(1)}/${state.remote.travel_time_s.toFixed(1)}s · 累计交付 ${state.remote.processed} · 真实货物 ${state.remote.real_shipments}`;
+    for (const build of builds) {
+      const button = document.getElementById(`build-${build.kind}`);
+      const built = state.buildings.some(item =&gt; item.kind === build.kind);
+      button.disabled = built;
+      button.textContent = built ? `${build.name}已建成` : `建设${build.name}`;
+    }
+    elements[&#x27;world-log&#x27;].replaceChildren();
+    if (!state.protocol_objects.length) {
+      elements[&#x27;world-log&#x27;].textContent = &#x27;尚无真实协议货物。&#x27;;
+    } else {
+      for (const object of [...state.protocol_objects].reverse()) {
+        const row = document.createElement(&#x27;div&#x27;);
+        row.textContent = `${object.presence === &#x27;live_real_component&#x27; ? &#x27;REAL LIVE&#x27; : &#x27;HISTORY&#x27;} · ${object.request_id}\nserial=${object.serial} / ${object.input_size}B / ${object.segment_count}片 / ${object.variant}`;
+        elements[&#x27;world-log&#x27;].append(row);
+      }
+    }
+  }
+  function showCargo(response, object) {
+    const result = response.result;
+    if (!result) return;
+    elements[&#x27;cargo-capture-meta&#x27;].textContent = `请求 ${response.request_id}\n${object?.presence === &#x27;historical_restored&#x27; ? &#x27;历史恢复 · 从原证据目录只读读取，本次未执行&#x27; : &#x27;本次实时执行 · 幂等恢复不重复计奖&#x27;}\n${result.execution_class} · ${response.source_variant}\nSerial ${result.message.serial} · 输入 ${result.input.size}B · ${result.segment_count} 片`;
+    elements[&#x27;cargo-content&#x27;].replaceChildren();
+    elements[&#x27;cargo-explode&#x27;].textContent = &#x27;拆解货物结构&#x27;;
+    for (const segment of result.segments) {
+      const proxySize = segment.frame_size - segment.proxy_data_len;
+      const ctpSize = segment.has_ctp_header ? segment.proxy_data_len - segment.payload_size : 0;
+      const payloadStart = proxySize + ctpSize;
+      const card = document.createElement(&#x27;section&#x27;); card.className = &#x27;segment-card cargo-structure&#x27;;
+      const heading = document.createElement(&#x27;h4&#x27;); heading.textContent = `货物 #${segment.index} · ${segment.index === 0 ? &#x27;首片&#x27; : &#x27;后续片&#x27;} · ${segment.frame_size}B`;
+      card.append(heading);
+      const rows = [
+        [&#x27;Proxy Header&#x27;, `[0, ${proxySize}) · ${proxySize}B`, &#x27;proxy&#x27;],
+        ...(segment.has_ctp_header ? [[&#x27;CTP Header&#x27;, `[${proxySize}, ${payloadStart}) · ${ctpSize}B`, &#x27;ctp&#x27;]] : []),
+        [&#x27;Payload&#x27;, `帧内 [${payloadStart}, ${segment.frame_size}) · ${segment.payload_size}B`, &#x27;payload&#x27;],
+        [&#x27;应用负载偏移&#x27;, `[${segment.payload_offset}, ${segment.payload_offset + segment.payload_size})`, &#x27;offset&#x27;]
+      ];
+      for (const [name, value, className] of rows) {
+        const row = document.createElement(&#x27;div&#x27;); row.className = `structure-row ${className}`;
+        const label = document.createElement(&#x27;span&#x27;); label.textContent = name;
+        const data = document.createElement(&#x27;code&#x27;); data.textContent = value;
+        row.append(label, data); card.append(row);
+      }
+      if (!segment.has_ctp_header) {
+        const note = document.createElement(&#x27;p&#x27;); note.textContent = &#x27;本片没有重复 CTP Header；不能按首片结构解释。&#x27;; card.append(note);
+      }
+      const details = document.createElement(&#x27;details&#x27;); details.className = &#x27;hex-details&#x27;;
+      const summary = document.createElement(&#x27;summary&#x27;); summary.textContent = &#x27;深入检查真实 HEX 与证据文件&#x27;;
+      const code = document.createElement(&#x27;code&#x27;);
+      const hex = segment.frame_hex || &#x27;&#x27;;
+      code.textContent = hex.length &gt; 256 ? `${hex.slice(0, 128)} … ${hex.slice(-128)}` : hex;
+      const evidence = document.createElement(&#x27;small&#x27;); evidence.textContent = segment.frame_file;
+      details.append(summary, code, evidence); card.append(details);
+      elements[&#x27;cargo-content&#x27;].append(card);
+    }
+    const evidence = document.createElement(&#x27;p&#x27;); evidence.className = &#x27;evidence-line&#x27;;
+    evidence.textContent = `真实证据目录\n${response.evidence?.directory || object?.evidence_directory || &#x27;见原始响应&#x27;}`;
+    elements[&#x27;cargo-content&#x27;].append(evidence);
+  }
+  function showResponse(response) {
+    elements[&#x27;protocol-output&#x27;].replaceChildren();
+    const summary = document.createElement(&#x27;div&#x27;);
+    summary.className = `response-summary ${response.status}`;
+    const title = document.createElement(&#x27;b&#x27;);
+    const outcomeUnknown = response.process?.model === &#x27;response_recovery_exhausted_outcome_unknown&#x27;;
+    title.textContent = outcomeUnknown ? &#x27;真实结果尚未取回 · 世界未收货&#x27; : response.status === &#x27;succeeded&#x27; ? &#x27;真实货物已生成&#x27; : response.status === &#x27;timeout&#x27; ? &#x27;真实请求超时&#x27; : response.status === &#x27;cancelled&#x27; ? &#x27;请求已取消&#x27; : &#x27;本次未生成货物&#x27;;
+    const meta = document.createElement(&#x27;span&#x27;);
+    meta.textContent = `${response.status}${response.idempotent_replay ? &#x27; · 幂等重放，未重复执行&#x27; : &#x27;&#x27;} · exit ${response.process.exit_code ?? &#x27;--&#x27;} · ${response.process.duration_ms ?? &#x27;--&#x27;}ms`;
+    summary.append(title, meta);
+    elements[&#x27;protocol-output&#x27;].append(summary);
+    if (response.error) {
+      const error = document.createElement(&#x27;p&#x27;); error.className = &#x27;response-error&#x27;; error.textContent = response.error; elements[&#x27;protocol-output&#x27;].append(error);
+    }
+    if (response.result) {
+      const result = response.result;
+      const cards = document.createElement(&#x27;div&#x27;); cards.className = &#x27;cargo-metrics&#x27;;
+      for (const [label, value] of [[&#x27;输入&#x27;, `${result.input.size} B`], [&#x27;真实分片&#x27;, `${result.segment_count}`], [&#x27;Serial&#x27;, result.message.serial]]) {
+        const card = document.createElement(&#x27;div&#x27;); const small = document.createElement(&#x27;small&#x27;); const strong = document.createElement(&#x27;b&#x27;);
+        small.textContent = label; strong.textContent = value; card.append(small, strong); cards.append(card);
+      }
+      elements[&#x27;protocol-output&#x27;].append(cards);
+      for (const segment of result.segments) {
+        const card = document.createElement(&#x27;section&#x27;); card.className = &#x27;segment-card&#x27;;
+        const heading = document.createElement(&#x27;h4&#x27;); heading.textContent = `货物 #${segment.index} · ${segment.frame_size} B`;
+        const structure = document.createElement(&#x27;p&#x27;); structure.textContent = `${segment.index === 0 ? &#x27;首片：Proxy Header + CTP Header + Payload&#x27; : &#x27;后续片：Proxy Header + Payload（无重复 CTP Header）&#x27;}`;
+        const offsets = document.createElement(&#x27;small&#x27;); offsets.textContent = `Payload ${segment.payload_size}B · 偏移 ${segment.payload_offset} · Proxy body ${segment.proxy_data_len}B`;
+        card.append(heading, structure, offsets);
+        if (segment.frame_hex) {
+          const details = document.createElement(&#x27;details&#x27;); details.className = &#x27;hex-details&#x27;;
+          const summary = document.createElement(&#x27;summary&#x27;); summary.textContent = &#x27;深入检查原始字节与证据&#x27;;
+          const hex = segment.frame_hex;
+          const visible = hex.length &gt; 256 ? `${hex.slice(0, 128)} … ${hex.slice(-128)}` : hex;
+          const code = document.createElement(&#x27;code&#x27;); code.textContent = visible;
+          const evidence = document.createElement(&#x27;small&#x27;); evidence.textContent = segment.frame_file;
+          details.append(summary, code, evidence); card.append(details);
+        }
+        elements[&#x27;protocol-output&#x27;].append(card);
+      }
+      const provenance = document.createElement(&#x27;p&#x27;); provenance.className = &#x27;evidence-line&#x27;;
+      provenance.textContent = `${result.execution_class} · ${result.component}\n${response.evidence.directory}`;
+      elements[&#x27;protocol-output&#x27;].append(provenance);
+    }
+  }
+  function refreshAvailability() {
+    elements[&#x27;device-availability&#x27;].textContent = deviceAvailable ? &#x27;设备已锁定：本次将调用真实 C++ 组件。&#x27; : &#x27;加工台未锁定：回到第一人称，靠近并将准星对准设备。&#x27;;
+  }
+  return {
+    elements,
+    openPanel,
+    openKnowledgeEntry,
+    closePanels,
+    togglePanel,
+    notify,
+    update,
+    showCargo,
+    showResponse,
+    setBusy(busy, cancellable = false) {
+      elements.execute.disabled = busy || !deviceAvailable;
+      elements.cancel.disabled = !busy || !cancellable;
+      elements.cancel.textContent = busy &amp;&amp; !cancellable ? &#x27;预检中…&#x27; : &#x27;取消请求&#x27;;
+    },
+    setDeviceAvailable(available) {
+      if (deviceAvailable === available) return;
+      deviceAvailable = available;
+      refreshAvailability();
+    },
+    setMachineStatus(mode) {
+      if (machineMode === mode) return;
+      machineMode = mode;
+      const [title, detail] = MACHINE_STATES[mode] || MACHINE_STATES.idle;
+      elements[&#x27;machine-status&#x27;].dataset.mode = mode;
+      elements[&#x27;machine-state-label&#x27;].textContent = title;
+      elements[&#x27;machine-state-detail&#x27;].textContent = detail;
+    },
+    setViewMode(mode) {
+      if (viewMode === mode) return;
+      viewMode = mode;
+      interactionSignature = &#x27;&#x27;;
+    },
+    setInteraction(target, busy) {
+      const signature = `${viewMode}/${target?.name || &#x27;&#x27;}/${busy}`;
+      if (signature === interactionSignature) return;
+      interactionSignature = signature;
+      const overhead = viewMode === &#x27;overhead&#x27;;
+      elements[&#x27;interaction-prompt&#x27;].dataset.view = viewMode;
+      elements[&#x27;interaction-prompt&#x27;].classList.toggle(&#x27;targeted&#x27;, Boolean(target));
+      elements[&#x27;interaction-key&#x27;].textContent = overhead ? &#x27;双击&#x27; : &#x27;E&#x27;;
+      elements[&#x27;interaction-name&#x27;].textContent = target ? target.name : overhead ? &#x27;俯视操作&#x27; : &#x27;寻找可交互设施&#x27;;
+      elements[&#x27;interaction-action&#x27;].textContent = target
+        ? `${busy ? &#x27;真实请求进行中&#x27; : target.action} · ${overhead ? &#x27;双击&#x27; : &#x27;按 E&#x27;}`
+        : overhead ? &#x27;双击设施、货物或知识节点；动作仍受距离校验&#x27; : &#x27;靠近并将中央准星对准设备&#x27;;
+      elements.proximity.textContent = target ? `附近：${target.name}` : &#x27;&#x27;;
+    },
+    pulseInteraction(target) {
+      elements[&#x27;interaction-prompt&#x27;].classList.remove(&#x27;pulse&#x27;);
+      void elements[&#x27;interaction-prompt&#x27;].offsetWidth;
+      elements[&#x27;interaction-prompt&#x27;].classList.add(&#x27;pulse&#x27;);
+      if (target === &#x27;device&#x27;) {
+        elements[&#x27;machine-status&#x27;].classList.remove(&#x27;acknowledged&#x27;);
+        void elements[&#x27;machine-status&#x27;].offsetWidth;
+        elements[&#x27;machine-status&#x27;].classList.add(&#x27;acknowledged&#x27;);
+      }
+    },
+    pulseResource(resource, amount) {
+      const chip = elements[resource]?.closest(&#x27;.chip&#x27;);
+      if (!chip) return;
+      const color = amount &gt;= 0 ? &#x27;rgba(112, 239, 184, .85)&#x27; : &#x27;rgba(239, 164, 104, .85)&#x27;;
+      chip.animate([
+        {transform: &#x27;scale(1)&#x27;, borderColor: color},
+        {transform: &#x27;scale(1.08)&#x27;, borderColor: color, offset: 0.45},
+        {transform: &#x27;scale(1)&#x27;, borderColor: &#x27;&#x27;}
+      ], {duration: 420, easing: &#x27;ease-out&#x27;});
+    },
+    flyResource(resource, amount, start, end) {
+      if (matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches) return;
+      const particle = document.createElement(&#x27;span&#x27;);
+      particle.className = `resource-fly ${resource}`;
+      particle.textContent = `${{energy: &#x27;能量&#x27;, materials: &#x27;材料&#x27;, research: &#x27;研究&#x27;}[resource]} +${amount}`;
+      particle.style.left = `${start.x}px`;
+      particle.style.top = `${start.y}px`;
+      document.querySelector(&#x27;.hud&#x27;).append(particle);
+      const dx = end.x - start.x, dy = end.y - start.y;
+      const animation = particle.animate([
+        {transform: &#x27;translate(-50%, -50%) scale(.72)&#x27;, opacity: 0.25},
+        {transform: `translate(calc(-50% + ${dx * 0.72}px), calc(-50% + ${dy * 0.72 - 30}px)) scale(1)`, opacity: 1, offset: 0.72},
+        {transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, opacity: 0}
+      ], {duration: 720, easing: &#x27;cubic-bezier(.2,.7,.2,1)&#x27;});
+      animation.onfinish = () =&gt; particle.remove();
+    },
+    markCargoCaptured() {
+      elements[&#x27;mission-cargo-step&#x27;].textContent = &#x27;✓ 第一票货物已捕获：可近景拆解、跟随或打开关联知识&#x27;;
+      elements[&#x27;mission-cargo-step&#x27;].classList.add(&#x27;complete&#x27;);
+    },
+    setKnowledgeFocus(callback) { onKnowledgeFocus = callback; },
+    get latestState() { return latestState; },
+    get machineMode() { return machineMode; }
+  };
+}
+</pre></main></body></html>

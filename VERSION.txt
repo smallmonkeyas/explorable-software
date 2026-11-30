@@ -1,0 +1,15 @@
+﻿product=CTP World
+version=G0.4
+package_version=0.4.0
+release_id=g04-20261129T231308Z-3daa35e
+published_at=2026-11-29T23:13:08.529Z
+git_commit=3daa35e245d5be69c30ae8bee624b1daef9d00bf
+git_worktree_dirty=true
+source_snapshot_sha256=b6b8f7319c329875a37bd28921097824bc24427532aa66bfb4a71fb7133ff266
+static_index_url=https://smallmonkeyas.github.io/explorable-software/review/INDEX.html
+manifest_url=https://smallmonkeyas.github.io/explorable-software/manifest.json
+review_url=https://smallmonkeyas.github.io/explorable-software/REVIEW.md
+game_url=https://smallmonkeyas.github.io/explorable-software/play/
+game_version_url=https://smallmonkeyas.github.io/explorable-software/play/VERSION.txt
+evidence_binding=manifest.json records immutable evidence SHA-256 and original generated_at
+human_playtest=not_judged_by_automation

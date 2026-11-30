@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tests/test_source_service.py · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tests/test_source_service.py</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from urllib.parse import urlencode
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / &quot;backend&quot;))
+
+from server import make_server
+from source_service import SourceService, SourceServiceError
+
+
+class SourceServiceFixture:
+    def __init__(self, test: unittest.TestCase) -&gt; None:
+        self.test = test
+        self.temporary = tempfile.TemporaryDirectory()
+        self.base = Path(self.temporary.name)
+        self.repo = self.base / &quot;repo&quot;
+        self.source = self.repo / &quot;src/demo.cpp&quot;
+        self.other = self.repo / &quot;src/other.cpp&quot;
+        self.source.parent.mkdir(parents=True)
+        self.source.write_bytes(b&quot;// demo\nint answer() {\n  return 42;\n}\n&quot;)
+        self.other.write_bytes(b&quot;int other() {\n  return 7;\n}\n&quot;)
+        self.catalog_path = self.base / &quot;catalog.json&quot;
+        self.write_catalog()
+
+    def cleanup(self) -&gt; None:
+        self.temporary.cleanup()
+
+    def source_entry(self, source_id: str, path: Path, relative_path: str, start: int, end: int) -&gt; dict:
+        return {
+            &quot;source_id&quot;: source_id,
+            &quot;repository&quot;: &quot;fixture&quot;,
+            &quot;repo_root&quot;: str(self.repo),
+            &quot;branch&quot;: &quot;test&quot;,
+            &quot;commit&quot;: &quot;0123456789abcdef0123456789abcdef01234567&quot;,
+            &quot;relative_path&quot;: relative_path,
+            &quot;sha256&quot;: hashlib.sha256(path.read_bytes()).hexdigest(),
+            &quot;symbol&quot;: &quot;fixture::answer&quot;,
+            &quot;start_line&quot;: start,
+            &quot;end_line&quot;: end,
+            &quot;summary&quot;: &quot;test fixture&quot;,
+        }
+
+    def knowledge_entry(self, knowledge_id: str, sources: list[dict]) -&gt; dict:
+        return {
+            &quot;knowledge_id&quot;: knowledge_id,
+            &quot;title&quot;: knowledge_id,
+            &quot;business_summary&quot;: &quot;simulation only&quot;,
+            &quot;model_evidence&quot;: {&quot;evidence_class&quot;: &quot;simulation_model&quot;, &quot;summary&quot;: &quot;model&quot;},
+            &quot;source_evidence&quot;: {&quot;evidence_class&quot;: &quot;static_source_inspection&quot;, &quot;summary&quot;: &quot;static&quot;},
+            &quot;unknowns&quot;: [&quot;not executed&quot;],
+            &quot;sources&quot;: sources,
+        }
+
+    def write_catalog(self, entries: list[dict] | None = None) -&gt; None:
+        if entries is None:
+            entries = [
+                self.knowledge_entry(&quot;K-A&quot;, [self.source_entry(&quot;S-A&quot;, self.source, &quot;src/demo.cpp&quot;, 2, 3)]),
+                self.knowledge_entry(&quot;K-B&quot;, [self.source_entry(&quot;S-B&quot;, self.other, &quot;src/other.cpp&quot;, 1, 2)]),
+            ]
+        self.catalog_path.write_text(json.dumps({&quot;schema_version&quot;: &quot;test&quot;, &quot;knowledge&quot;: entries}), encoding=&quot;utf-8&quot;)
+
+    def service(self) -&gt; SourceService:
+        return SourceService(self.catalog_path)
+
+
+class SourceServiceTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.fixture = SourceServiceFixture(self)
+        self.service = self.fixture.service()
+
+    def tearDown(self) -&gt; None:
+        self.fixture.cleanup()
+
+    def assert_source_error(self, status: int, code: str, knowledge_id: str, source_id: str) -&gt; SourceServiceError:
+        with self.assertRaises(SourceServiceError) as raised:
+            self.service.get_content(knowledge_id, source_id)
+        self.assertEqual(status, raised.exception.status)
+        self.assertEqual(code, raised.exception.code)
+        return raised.exception
+
+    def test_reads_only_the_registered_hash_pinned_snippet(self) -&gt; None:
+        knowledge = self.service.get_knowledge(&quot;K-A&quot;)
+        self.assertEqual(&quot;simulation_model&quot;, knowledge[&quot;model_evidence&quot;][&quot;evidence_class&quot;])
+        self.assertEqual(&quot;static_source_inspection&quot;, knowledge[&quot;source_evidence&quot;][&quot;evidence_class&quot;])
+        content = self.service.get_content(&quot;K-A&quot;, &quot;S-A&quot;)
+        self.assertEqual(&quot;int answer() {\n  return 42;&quot;, content[&quot;content&quot;])
+        self.assertEqual((2, 3), (content[&quot;start_line&quot;], content[&quot;end_line&quot;]))
+        self.assertEqual(&quot;static_source_inspection&quot;, content[&quot;evidence_class&quot;])
+        self.assertTrue(content[&quot;read_only&quot;])
+        self.assertEqual(hashlib.sha256(self.fixture.source.read_bytes()).hexdigest(), content[&quot;sha256&quot;])
+
+    def test_unknown_knowledge_and_source_are_rejected(self) -&gt; None:
+        self.assert_source_error(404, &quot;unknown_knowledge&quot;, &quot;missing&quot;, &quot;S-A&quot;)
+        self.assert_source_error(404, &quot;source_not_registered_for_knowledge&quot;, &quot;K-A&quot;, &quot;missing&quot;)
+
+    def test_cross_knowledge_source_is_rejected(self) -&gt; None:
+        error = self.assert_source_error(404, &quot;source_not_registered_for_knowledge&quot;, &quot;K-A&quot;, &quot;S-B&quot;)
+        self.assertNotIn(&quot;return 7&quot;, json.dumps(error.to_dict()))
+
+    def test_catalog_traversal_cannot_escape_repository_root(self) -&gt; None:
+        outside = self.fixture.base / &quot;outside.cpp&quot;
+        outside.write_bytes(b&quot;secret = true;\n&quot;)
+        entry = self.fixture.source_entry(&quot;S-ESCAPE&quot;, outside, &quot;../outside.cpp&quot;, 1, 1)
+        self.fixture.write_catalog([self.fixture.knowledge_entry(&quot;K-A&quot;, [entry])])
+        self.service = self.fixture.service()
+        error = self.assert_source_error(403, &quot;invalid_registered_path&quot;, &quot;K-A&quot;, &quot;S-ESCAPE&quot;)
+        self.assertNotIn(&quot;secret&quot;, json.dumps(error.to_dict()))
+
+    def test_hash_drift_is_an_explicit_stale_error_not_old_evidence(self) -&gt; None:
+        self.fixture.source.write_bytes(b&quot;// changed\nint answer() { return 0; }\n&quot;)
+        error = self.assert_source_error(409, &quot;stale_source&quot;, &quot;K-A&quot;, &quot;S-A&quot;)
+        document = error.to_dict()
+        self.assertEqual(hashlib.sha256(self.fixture.source.read_bytes()).hexdigest(), document[&quot;actual_sha256&quot;])
+        self.assertNotEqual(document[&quot;expected_sha256&quot;], document[&quot;actual_sha256&quot;])
+        self.assertNotIn(&quot;content&quot;, document)
+
+
+class SourceHttpApiTests(unittest.TestCase):
+    def setUp(self) -&gt; None:
+        self.fixture = SourceServiceFixture(self)
+        self.service = self.fixture.service()
+        self.server = make_server(object(), &quot;127.0.0.1&quot;, 0, source_service=self.service)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.base_url = f&quot;http://127.0.0.1:{self.server.server_address[1]}&quot;
+
+    def tearDown(self) -&gt; None:
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=3)
+        self.fixture.cleanup()
+
+    def get(self, path: str, expected: int = 200) -&gt; dict:
+        try:
+            with urllib.request.urlopen(self.base_url + path, timeout=3) as response:
+                self.assertEqual(expected, response.status)
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            self.assertEqual(expected, error.code)
+            return json.loads(error.read().decode(&quot;utf-8&quot;))
+
+    def test_list_metadata_and_content_roundtrip(self) -&gt; None:
+        listing = self.get(&quot;/api/sources&quot;)
+        self.assertEqual([&quot;K-A&quot;, &quot;K-B&quot;], [item[&quot;knowledge_id&quot;] for item in listing[&quot;knowledge&quot;]])
+        metadata = self.get(&quot;/api/sources?&quot; + urlencode({&quot;knowledge_id&quot;: &quot;K-A&quot;}))
+        self.assertEqual(&quot;S-A&quot;, metadata[&quot;sources&quot;][0][&quot;source_id&quot;])
+        content = self.get(&quot;/api/sources/content?&quot; + urlencode({&quot;knowledge_id&quot;: &quot;K-A&quot;, &quot;source_id&quot;: &quot;S-A&quot;}))
+        self.assertIn(&quot;return 42&quot;, content[&quot;content&quot;])
+
+    def test_api_rejects_client_path_line_and_command_parameters(self) -&gt; None:
+        attacks = [
+            {&quot;knowledge_id&quot;: &quot;K-A&quot;, &quot;source_id&quot;: &quot;S-A&quot;, &quot;path&quot;: str(self.fixture.other)},
+            {&quot;knowledge_id&quot;: &quot;K-A&quot;, &quot;source_id&quot;: &quot;S-A&quot;, &quot;start_line&quot;: &quot;1&quot;, &quot;end_line&quot;: &quot;99&quot;},
+            {&quot;knowledge_id&quot;: &quot;K-A&quot;, &quot;source_id&quot;: &quot;S-A&quot;, &quot;command&quot;: &quot;dir&quot;},
+        ]
+        for attack in attacks:
+            with self.subTest(attack=attack):
+                response = self.get(&quot;/api/sources/content?&quot; + urlencode(attack), expected=400)
+                self.assertEqual(&quot;unexpected_query_parameter&quot;, response[&quot;error&quot;])
+                self.assertNotIn(&quot;content&quot;, response)
+        metadata_attack = self.get(&quot;/api/sources?&quot; + urlencode({&quot;knowledge_id&quot;: &quot;K-A&quot;, &quot;path&quot;: &quot;../outside.cpp&quot;}), expected=400)
+        self.assertEqual(&quot;unexpected_query_parameter&quot;, metadata_attack[&quot;error&quot;])
+
+    def test_content_requires_exact_single_identifiers(self) -&gt; None:
+        self.assertEqual(&quot;invalid_query&quot;, self.get(&quot;/api/sources/content?knowledge_id=K-A&quot;, expected=400)[&quot;error&quot;])
+        duplicate = &quot;/api/sources/content?knowledge_id=K-A&amp;knowledge_id=K-B&amp;source_id=S-A&quot;
+        self.assertEqual(&quot;invalid_query&quot;, self.get(duplicate, expected=400)[&quot;error&quot;])
+
+    def test_loopback_restriction_and_old_make_server_signature(self) -&gt; None:
+        with self.assertRaises(ValueError):
+            make_server(object(), &quot;0.0.0.0&quot;, 0, source_service=self.service)
+        old_style = make_server(object(), &quot;127.0.0.1&quot;, 0)
+        try:
+            self.assertIsInstance(old_style.source_service, SourceService)
+        finally:
+            old_style.server_close()
+
+
+class ProjectSourceCatalogTests(unittest.TestCase):
+    def test_all_project_source_ranges_match_real_hashes_and_symbols(self) -&gt; None:
+        service = SourceService(ROOT / &quot;knowledge/source_catalog.json&quot;)
+        listing = service.list_knowledge()[&quot;knowledge&quot;]
+        self.assertEqual(6, len(listing))
+        checked = 0
+        for item in listing:
+            knowledge = service.get_knowledge(item[&quot;knowledge_id&quot;])
+            for source in knowledge[&quot;sources&quot;]:
+                with self.subTest(source_id=source[&quot;source_id&quot;]):
+                    content = service.get_content(item[&quot;knowledge_id&quot;], source[&quot;source_id&quot;])
+                    self.assertIn(source[&quot;symbol&quot;].split(&quot;::&quot;)[-1], content[&quot;content&quot;])
+                    self.assertEqual(source[&quot;end_line&quot;] - source[&quot;start_line&quot;] + 1, content[&quot;line_count&quot;])
+                    checked += 1
+        self.assertEqual(14, checked)
+
+    def test_g04_registry_keeps_model_static_and_personal_coverage_separate(self) -&gt; None:
+        registry = json.loads((ROOT / &quot;knowledge/coverage_registry.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+        service = SourceService(ROOT / &quot;knowledge/source_catalog.json&quot;)
+        available = {
+            source[&quot;source_id&quot;]
+            for item in service.list_knowledge()[&quot;knowledge&quot;]
+            for source in service.get_knowledge(item[&quot;knowledge_id&quot;])[&quot;sources&quot;]
+        }
+        entries = [entry for entry in registry[&quot;entries&quot;] if entry[&quot;id&quot;].startswith(&quot;G04-&quot;)]
+        self.assertEqual(6, len(entries))
+        for entry in entries:
+            self.assertEqual(&quot;not_assessed_by_player&quot;, entry[&quot;personal_coverage&quot;][&quot;state&quot;])
+            self.assertTrue(entry[&quot;personal_coverage&quot;][&quot;ai_may_not_set&quot;])
+            self.assertEqual(&quot;simulation_model&quot;, entry[&quot;model_business_facts&quot;][&quot;evidence_class&quot;])
+            self.assertEqual(&quot;static_source_inspection&quot;, entry[&quot;static_source_facts&quot;][&quot;evidence_class&quot;])
+            self.assertTrue({ref[&quot;source_id&quot;] for ref in entry[&quot;source_refs&quot;]}.issubset(available))
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+</pre></main></body></html>

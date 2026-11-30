@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.4/public-business-loop.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.4/public-business-loop.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema&quot;: &quot;ctp_world.g04-public-business-loop.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-11-29T23:00:13.008Z&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;human_playtest&quot;: &quot;not_judged_by_automation&quot;,
+  &quot;mode&quot;: &quot;production_game&quot;,
+  &quot;purpose&quot;: &quot;Public Main/Input/Display evidence without internal source navigation footage.&quot;,
+  &quot;base_url&quot;: &quot;http://127.0.0.1:8765&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;name&quot;: &quot;game:ready&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;business:connected&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;business:main-input-display-complete&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: [
+        &quot;client_input_accepted&quot;,
+        &quot;input_message_enqueued&quot;,
+        &quot;guest_input_consumed&quot;,
+        &quot;guest_application_changed&quot;,
+        &quot;display_frame_produced&quot;,
+        &quot;display_frame_delivered&quot;,
+        &quot;client_view_presented&quot;,
+        &quot;business_goal_achieved&quot;
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;business:shared-operation&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;business:contiguous-causality&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;business:guest-before-client&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;business:evidence-class&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;business:delivered-45&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: null
+    },
+    {
+      &quot;name&quot;: &quot;public_capture:video-decodes&quot;,
+      &quot;passed&quot;: true,
+      &quot;detail&quot;: {
+        &quot;browser_reached_ended&quot;: true,
+        &quot;duration_s&quot;: 5.28,
+        &quot;presented_frames&quot;: 132,
+        &quot;dropped_frames&quot;: 22,
+        &quot;media_error&quot;: null
+      }
+    }
+  ],
+  &quot;operations&quot;: [
+    {
+      &quot;action&quot;: &quot;connect&quot;,
+      &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+      &quot;events&quot;: [
+        {
+          &quot;event_id&quot;: &quot;business-event-1&quot;,
+          &quot;sequence&quot;: 1,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: null,
+          &quot;tick&quot;: 25,
+          &quot;type&quot;: &quot;session_requested&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-SESSION-001&quot;,
+          &quot;summary&quot;: &quot;玩家请求连接远程研究站&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;studio.cloud_terminal&quot;,
+          &quot;target&quot;: &quot;client.session&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-2&quot;,
+          &quot;sequence&quot;: 2,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-1&quot;,
+          &quot;tick&quot;: 25,
+          &quot;type&quot;: &quot;main_channel_connecting&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-SESSION-001&quot;,
+          &quot;summary&quot;: &quot;MainChannel 正在建立；输入与显示尚未就绪&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;client.session&quot;,
+          &quot;target&quot;: &quot;main_channel&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-3&quot;,
+          &quot;sequence&quot;: 3,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-2&quot;,
+          &quot;tick&quot;: 28,
+          &quot;type&quot;: &quot;main_channel_ready&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-SESSION-001&quot;,
+          &quot;summary&quot;: &quot;MainChannel 已就绪；这不等于输入或显示已经交付&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;main_channel&quot;,
+          &quot;target&quot;: &quot;client.session&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-4&quot;,
+          &quot;sequence&quot;: 4,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-3&quot;,
+          &quot;tick&quot;: 28,
+          &quot;type&quot;: &quot;input_channel_creating&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-INPUT-001&quot;,
+          &quot;summary&quot;: &quot;InputChannel 按模型依赖策略开始创建&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;client.session&quot;,
+          &quot;target&quot;: &quot;input_channel&quot;,
+          &quot;model_policy&quot;: &quot;starts_after_main_ready&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-5&quot;,
+          &quot;sequence&quot;: 5,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-4&quot;,
+          &quot;tick&quot;: 28,
+          &quot;type&quot;: &quot;display_channel_creating&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-DISPLAY-001&quot;,
+          &quot;summary&quot;: &quot;DisplayChannel 按模型依赖策略开始创建&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;client.session&quot;,
+          &quot;target&quot;: &quot;display_channel&quot;,
+          &quot;model_policy&quot;: &quot;starts_after_main_ready&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-6&quot;,
+          &quot;sequence&quot;: 6,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-5&quot;,
+          &quot;tick&quot;: 29,
+          &quot;type&quot;: &quot;input_channel_ready&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-INPUT-001&quot;,
+          &quot;summary&quot;: &quot;InputChannel 已就绪&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;input_channel&quot;,
+          &quot;target&quot;: &quot;client.session&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-7&quot;,
+          &quot;sequence&quot;: 7,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-6&quot;,
+          &quot;tick&quot;: 29,
+          &quot;type&quot;: &quot;display_channel_ready&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-DISPLAY-001&quot;,
+          &quot;summary&quot;: &quot;DisplayChannel 已就绪&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;display_channel&quot;,
+          &quot;target&quot;: &quot;client.session&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-8&quot;,
+          &quot;sequence&quot;: 8,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-7&quot;,
+          &quot;tick&quot;: 29,
+          &quot;type&quot;: &quot;business_session_ready&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-SESSION-001&quot;,
+          &quot;summary&quot;: &quot;会话及必要通道已就绪，可以操作远端观测设备&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;client.session&quot;,
+          &quot;target&quot;: &quot;studio.cloud_terminal&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-9&quot;,
+          &quot;sequence&quot;: 9,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-8&quot;,
+          &quot;tick&quot;: 29,
+          &quot;type&quot;: &quot;display_frame_produced&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-DISPLAY-001&quot;,
+          &quot;summary&quot;: &quot;显示模型生成修订 0&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;guest.virtual_application&quot;,
+          &quot;target&quot;: &quot;display_channel&quot;,
+          &quot;revision&quot;: 0,
+          &quot;angle_deg&quot;: 0,
+          &quot;lamp_on&quot;: false,
+          &quot;reason&quot;: &quot;initial_guest_state&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-10&quot;,
+          &quot;sequence&quot;: 10,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-9&quot;,
+          &quot;tick&quot;: 31,
+          &quot;type&quot;: &quot;display_frame_delivered&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-DISPLAY-001&quot;,
+          &quot;summary&quot;: &quot;显示修订 0 已交付客户端&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;display_channel&quot;,
+          &quot;target&quot;: &quot;client.display_sink&quot;,
+          &quot;revision&quot;: 0
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-11&quot;,
+          &quot;sequence&quot;: 11,
+          &quot;operation_id&quot;: &quot;connect-ebafeb50-5682-4f3b-b7c0-57de26e422a2&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-10&quot;,
+          &quot;tick&quot;: 31,
+          &quot;type&quot;: &quot;client_view_presented&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-DISPLAY-001&quot;,
+          &quot;summary&quot;: &quot;客户端现在呈现 0°；此前没有用本地回显伪造结果&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;client.display_sink&quot;,
+          &quot;target&quot;: &quot;studio.cloud_terminal&quot;,
+          &quot;revision&quot;: 0,
+          &quot;angle_deg&quot;: 0,
+          &quot;lamp_on&quot;: false
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;rotate-45&quot;,
+      &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+      &quot;events&quot;: [
+        {
+          &quot;event_id&quot;: &quot;business-event-12&quot;,
+          &quot;sequence&quot;: 12,
+          &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+          &quot;causal_event_id&quot;: null,
+          &quot;tick&quot;: 44,
+          &quot;type&quot;: &quot;client_input_accepted&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-INPUT-001&quot;,
+          &quot;summary&quot;: &quot;客户端已接受操作意图；客户端画面尚未改变&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;studio.cloud_terminal&quot;,
+          &quot;target&quot;: &quot;input_channel&quot;,
+          &quot;action&quot;: &quot;rotate_to&quot;,
+          &quot;value&quot;: 45
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-13&quot;,
+          &quot;sequence&quot;: 13,
+          &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-12&quot;,
+          &quot;tick&quot;: 44,
+          &quot;type&quot;: &quot;input_message_enqueued&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-PROXY-001&quot;,
+          &quot;summary&quot;: &quot;输入消息进入模型队列，等待 Guest 消费&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;input_channel&quot;,
+          &quot;target&quot;: &quot;guest.input_boundary&quot;,
+          &quot;action&quot;: &quot;rotate_to&quot;,
+          &quot;value&quot;: 45,
+          &quot;queue_depth&quot;: 1
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-14&quot;,
+          &quot;sequence&quot;: 14,
+          &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-13&quot;,
+          &quot;tick&quot;: 46,
+          &quot;type&quot;: &quot;guest_input_consumed&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-GUEST-INPUT-001&quot;,
+          &quot;summary&quot;: &quot;Guest 输入边界消费了这条模型消息&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;guest.input_boundary&quot;,
+          &quot;target&quot;: &quot;guest.virtual_application&quot;,
+          &quot;action&quot;: &quot;rotate_to&quot;,
+          &quot;value&quot;: 45
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-15&quot;,
+          &quot;sequence&quot;: 15,
+          &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-14&quot;,
+          &quot;tick&quot;: 46,
+          &quot;type&quot;: &quot;guest_application_changed&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-GUEST-INPUT-001&quot;,
+          &quot;summary&quot;: &quot;Guest 观测设备已变为 45°，补光灯 关&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;guest.virtual_application&quot;,
+          &quot;target&quot;: &quot;display_channel&quot;,
+          &quot;revision&quot;: 1,
+          &quot;angle_deg&quot;: 45,
+          &quot;lamp_on&quot;: false
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-16&quot;,
+          &quot;sequence&quot;: 16,
+          &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-15&quot;,
+          &quot;tick&quot;: 46,
+          &quot;type&quot;: &quot;display_frame_produced&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-DISPLAY-001&quot;,
+          &quot;summary&quot;: &quot;显示模型生成修订 1&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;guest.virtual_application&quot;,
+          &quot;target&quot;: &quot;display_channel&quot;,
+          &quot;revision&quot;: 1,
+          &quot;angle_deg&quot;: 45,
+          &quot;lamp_on&quot;: false,
+          &quot;reason&quot;: &quot;guest_application_changed&quot;
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-17&quot;,
+          &quot;sequence&quot;: 17,
+          &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-16&quot;,
+          &quot;tick&quot;: 48,
+          &quot;type&quot;: &quot;display_frame_delivered&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-DISPLAY-001&quot;,
+          &quot;summary&quot;: &quot;显示修订 1 已交付客户端&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;display_channel&quot;,
+          &quot;target&quot;: &quot;client.display_sink&quot;,
+          &quot;revision&quot;: 1
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-18&quot;,
+          &quot;sequence&quot;: 18,
+          &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-17&quot;,
+          &quot;tick&quot;: 48,
+          &quot;type&quot;: &quot;client_view_presented&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-DISPLAY-001&quot;,
+          &quot;summary&quot;: &quot;客户端现在呈现 45°；此前没有用本地回显伪造结果&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;client.display_sink&quot;,
+          &quot;target&quot;: &quot;studio.cloud_terminal&quot;,
+          &quot;revision&quot;: 1,
+          &quot;angle_deg&quot;: 45,
+          &quot;lamp_on&quot;: false
+        },
+        {
+          &quot;event_id&quot;: &quot;business-event-19&quot;,
+          &quot;sequence&quot;: 19,
+          &quot;operation_id&quot;: &quot;input-2b50f17f-8b75-4ad4-bcc7-18c01b601cb1&quot;,
+          &quot;causal_event_id&quot;: &quot;business-event-18&quot;,
+          &quot;tick&quot;: 48,
+          &quot;type&quot;: &quot;business_goal_achieved&quot;,
+          &quot;knowledge_id&quot;: &quot;G04-K-BUSINESS-001&quot;,
+          &quot;summary&quot;: &quot;第一个业务目标完成：远端设备状态已通过显示交付回到客户端&quot;,
+          &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+          &quot;business_object&quot;: &quot;virtual_observation_station&quot;,
+          &quot;source&quot;: &quot;studio.cloud_terminal&quot;,
+          &quot;target&quot;: &quot;player.research_station&quot;,
+          &quot;revision&quot;: 1
+        }
+      ]
+    }
+  ],
+  &quot;artifacts&quot;: {
+    &quot;entry_screenshot&quot;: {
+      &quot;path&quot;: &quot;reports/g0.4/public-business-entry.png&quot;,
+      &quot;sha256&quot;: &quot;7d4e3b0e71a3931f093206e48421d9c8d4461bcb8aaac4cc510a0da1d1edd3f4&quot;,
+      &quot;size_bytes&quot;: &quot;195982&quot;,
+      &quot;content_type&quot;: &quot;image/png&quot;
+    },
+    &quot;delivered_screenshot&quot;: {
+      &quot;path&quot;: &quot;reports/g0.4/public-business-45-delivered.png&quot;,
+      &quot;sha256&quot;: &quot;6f6be22cb5b1ba40e3976b17f6d82cfb03a0531c67e2e7ee001eb985c74617d7&quot;,
+      &quot;size_bytes&quot;: &quot;209605&quot;,
+      &quot;content_type&quot;: &quot;image/png&quot;
+    },
+    &quot;operation_video&quot;: {
+      &quot;path&quot;: &quot;reports/g0.4/public-business-loop.webm&quot;,
+      &quot;sha256&quot;: &quot;c87c52bf27c21ee5e3e969b023b72148b06a3146f9350f9ed4c517029e4b332f&quot;,
+      &quot;size_bytes&quot;: &quot;1198523&quot;,
+      &quot;content_type&quot;: &quot;video/webm&quot;,
+      &quot;playback&quot;: {
+        &quot;browser_reached_ended&quot;: true,
+        &quot;duration_s&quot;: 5.28,
+        &quot;presented_frames&quot;: 132,
+        &quot;dropped_frames&quot;: 22,
+        &quot;media_error&quot;: null
+      }
+    }
+  },
+  &quot;check_count&quot;: 9,
+  &quot;passed_checks&quot;: 9
+}
+</pre></main></body></html>

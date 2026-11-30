@@ -1,0 +1,331 @@
+﻿{
+  "schema_version": "ctp_world.g04-business-acceptance.v1",
+  "generated_at": "2026-11-29T22:58:09.569Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "human_playtest": "not_judged_by_automation",
+  "checks": [
+    {
+      "name": "input is rejected before connection",
+      "passed": true
+    },
+    {
+      "name": "connect is accepted",
+      "passed": true
+    },
+    {
+      "name": "connect has no delivered signal yet",
+      "passed": true
+    },
+    {
+      "name": "duplicate connect identity is rejected",
+      "passed": true
+    },
+    {
+      "name": "session and both business channels become ready",
+      "passed": true
+    },
+    {
+      "name": "initial display is actually delivered",
+      "passed": true
+    },
+    {
+      "name": "connect-main: causal chain is non-empty",
+      "passed": true
+    },
+    {
+      "name": "connect-main: first event has no parent",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 1",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 2",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 3",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 4",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 5",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 6",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 7",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 8",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 9",
+      "passed": true
+    },
+    {
+      "name": "connect-main: parent 10",
+      "passed": true
+    },
+    {
+      "name": "connect-main: every event shares the operation identity",
+      "passed": true
+    },
+    {
+      "name": "connect-main: evidence remains a simulation model",
+      "passed": true
+    },
+    {
+      "name": "45-degree input is accepted",
+      "passed": true
+    },
+    {
+      "name": "click does not locally echo client angle",
+      "passed": true
+    },
+    {
+      "name": "click does not directly mutate Guest",
+      "passed": true
+    },
+    {
+      "name": "Guest changes only after input consumption",
+      "passed": true
+    },
+    {
+      "name": "Guest change is not client presentation",
+      "passed": true
+    },
+    {
+      "name": "goal is not achieved before display delivery",
+      "passed": true
+    },
+    {
+      "name": "client changes only after display delivery",
+      "passed": true
+    },
+    {
+      "name": "first business goal completes after delivery",
+      "passed": true
+    },
+    {
+      "name": "input-45: causal chain is non-empty",
+      "passed": true
+    },
+    {
+      "name": "input-45: first event has no parent",
+      "passed": true
+    },
+    {
+      "name": "input-45: parent 1",
+      "passed": true
+    },
+    {
+      "name": "input-45: parent 2",
+      "passed": true
+    },
+    {
+      "name": "input-45: parent 3",
+      "passed": true
+    },
+    {
+      "name": "input-45: parent 4",
+      "passed": true
+    },
+    {
+      "name": "input-45: parent 5",
+      "passed": true
+    },
+    {
+      "name": "input-45: parent 6",
+      "passed": true
+    },
+    {
+      "name": "input-45: parent 7",
+      "passed": true
+    },
+    {
+      "name": "input-45: every event shares the operation identity",
+      "passed": true
+    },
+    {
+      "name": "input-45: evidence remains a simulation model",
+      "passed": true
+    },
+    {
+      "name": "45-degree chain includes client_input_accepted",
+      "passed": true
+    },
+    {
+      "name": "45-degree chain includes input_message_enqueued",
+      "passed": true
+    },
+    {
+      "name": "45-degree chain includes guest_input_consumed",
+      "passed": true
+    },
+    {
+      "name": "45-degree chain includes guest_application_changed",
+      "passed": true
+    },
+    {
+      "name": "45-degree chain includes display_frame_produced",
+      "passed": true
+    },
+    {
+      "name": "45-degree chain includes display_frame_delivered",
+      "passed": true
+    },
+    {
+      "name": "45-degree chain includes client_view_presented",
+      "passed": true
+    },
+    {
+      "name": "45-degree chain includes business_goal_achieved",
+      "passed": true
+    },
+    {
+      "name": "concurrent operation identities are unique",
+      "passed": true
+    },
+    {
+      "name": "lamp input requires a boolean",
+      "passed": true
+    },
+    {
+      "name": "lamp input is accepted",
+      "passed": true
+    },
+    {
+      "name": "observing without advancing does not mutate business state",
+      "passed": true
+    },
+    {
+      "name": "continuous operations are consumed and delivered independently",
+      "passed": true
+    },
+    {
+      "name": "input-90: operation completed",
+      "passed": true
+    },
+    {
+      "name": "input-90: causal chain is non-empty",
+      "passed": true
+    },
+    {
+      "name": "input-90: first event has no parent",
+      "passed": true
+    },
+    {
+      "name": "input-90: parent 1",
+      "passed": true
+    },
+    {
+      "name": "input-90: parent 2",
+      "passed": true
+    },
+    {
+      "name": "input-90: parent 3",
+      "passed": true
+    },
+    {
+      "name": "input-90: parent 4",
+      "passed": true
+    },
+    {
+      "name": "input-90: parent 5",
+      "passed": true
+    },
+    {
+      "name": "input-90: parent 6",
+      "passed": true
+    },
+    {
+      "name": "input-90: every event shares the operation identity",
+      "passed": true
+    },
+    {
+      "name": "input-90: evidence remains a simulation model",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: operation completed",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: causal chain is non-empty",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: first event has no parent",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: parent 1",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: parent 2",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: parent 3",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: parent 4",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: parent 5",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: parent 6",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: every event shares the operation identity",
+      "passed": true
+    },
+    {
+      "name": "input-lamp: evidence remains a simulation model",
+      "passed": true
+    },
+    {
+      "name": "mid-flight fixture changed Guest but not client",
+      "passed": true
+    },
+    {
+      "name": "restore completes pending display exactly once",
+      "passed": true
+    },
+    {
+      "name": "restored events retain model evidence class",
+      "passed": true
+    },
+    {
+      "name": "disconnect is accepted",
+      "passed": true
+    },
+    {
+      "name": "disconnect clears delivery and signal",
+      "passed": true
+    },
+    {
+      "name": "old operation identity cannot be reused after reconnect",
+      "passed": true
+    }
+  ],
+  "check_count": 80,
+  "passed_checks": 80
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>package.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>package.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;name&quot;: &quot;ctp-world-genesis&quot;,
+  &quot;version&quot;: &quot;0.4.0&quot;,
+  &quot;private&quot;: true,
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;vite --host 127.0.0.1&quot;,
+    &quot;build&quot;: &quot;vite build&quot;,
+    &quot;preview&quot;: &quot;vite preview --host 127.0.0.1&quot;,
+    &quot;test:unit&quot;: &quot;python -m unittest discover -s tests -v&quot;,
+    &quot;test:world&quot;: &quot;node tools/test_g02_world.mjs&quot;,
+    &quot;test:g03&quot;: &quot;node tools/test_g03_world.mjs&quot;,
+    &quot;test:business&quot;: &quot;node tools/test_business_model.mjs&quot;,
+    &quot;test:g04&quot;: &quot;node tools/test_g04_world.mjs&quot;,
+    &quot;start&quot;: &quot;python backend/server.py&quot;
+  },
+  &quot;dependencies&quot;: {
+    &quot;babylonjs&quot;: &quot;8.0.0&quot;,
+    &quot;three&quot;: &quot;0.180.0&quot;
+  },
+  &quot;devDependencies&quot;: {
+    &quot;playwright-core&quot;: &quot;1.65.1&quot;,
+    &quot;vite&quot;: &quot;7.0.0&quot;
+  }
+}
+</pre></main></body></html>

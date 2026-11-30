@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="通过远程观测业务探索真实 CTP 软件实现">
+  <title>CTP World · G0.4 远程观测研究室</title>
+  <link rel="stylesheet" href="/game/styles.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/game/main.js"></script>
+</body>
+</html>

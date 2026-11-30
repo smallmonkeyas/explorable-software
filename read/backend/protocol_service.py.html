@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>backend/protocol_service.py · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>backend/protocol_service.py</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import threading
+import time
+from datetime import datetime, timezone
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUEST_ID = re.compile(r&quot;^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$&quot;)
+WINDOWS_RESERVED_NAME = re.compile(r&quot;^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)&quot;, re.IGNORECASE)
+
+
+def utc_now() -&gt; str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def sha256(path: Path) -&gt; str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class RequestConflict(ValueError):
+    pass
+
+
+class ProtocolExecutionService:
+    def __init__(self, executable: Path, evidence_root: Path, build_provenance: Path | None = None, command_prefix: list[str] | None = None, source_variant: str = &quot;reference&quot;) -&gt; None:
+        self.executable = executable.resolve()
+        self.source_variant = source_variant
+        self.command_prefix = command_prefix or [str(self.executable)]
+        self.evidence_root = evidence_root.resolve()
+        self.build_provenance = build_provenance
+        self._lock = threading.RLock()
+        self._records: dict[str, dict[str, Any]] = {}
+        if not self.executable.is_file():
+            raise FileNotFoundError(f&quot;Real protocol bridge is missing: {self.executable}&quot;)
+        self.build = json.loads(build_provenance.read_text(encoding=&quot;utf-8&quot;)) if build_provenance and build_provenance.exists() else None
+        self.evidence_root.mkdir(parents=True, exist_ok=True)
+
+    def normalize(self, request: dict[str, Any]) -&gt; tuple[dict[str, Any], bytes, str]:
+        if not isinstance(request, dict):
+            raise ValueError(&quot;Request body must be a JSON object&quot;)
+        request_id = request.get(&quot;request_id&quot;)
+        if not isinstance(request_id, str) or not REQUEST_ID.fullmatch(request_id) or WINDOWS_RESERVED_NAME.match(request_id) or request_id.endswith(&quot;.&quot;):
+            raise ValueError(&quot;request_id must be 1-80 safe ASCII characters and a portable directory name&quot;)
+        has_hex = &quot;payload_hex&quot; in request
+        has_text = &quot;payload_text&quot; in request
+        if has_hex == has_text:
+            raise ValueError(&quot;Provide exactly one of payload_hex or payload_text&quot;)
+        if has_hex:
+            value = request[&quot;payload_hex&quot;]
+            if not isinstance(value, str) or len(value) % 2:
+                raise ValueError(&quot;payload_hex must be an even-length string&quot;)
+            try:
+                payload = bytes.fromhex(value)
+            except ValueError as error:
+                raise ValueError(&quot;payload_hex contains non-hexadecimal characters&quot;) from error
+        else:
+            value = request[&quot;payload_text&quot;]
+            if not isinstance(value, str):
+                raise ValueError(&quot;payload_text must be a string&quot;)
+            payload = value.encode(&quot;utf-8&quot;)
+        if not 1 &lt;= len(payload) &lt;= 200000:
+            raise ValueError(&quot;Payload size must be between 1 and 200000 bytes&quot;)
+        message_type = request.get(&quot;message_type&quot;, 1001)
+        proxy_id = request.get(&quot;proxy_id&quot;, 11)
+        timeout_ms = request.get(&quot;timeout_ms&quot;, 3000)
+        if isinstance(message_type, bool) or not isinstance(message_type, int) or not 1 &lt;= message_type &lt;= 65535:
+            raise ValueError(&quot;message_type must be an integer in [1, 65535]&quot;)
+        if isinstance(proxy_id, bool) or not isinstance(proxy_id, int) or not 0 &lt;= proxy_id &lt;= 255:
+            raise ValueError(&quot;proxy_id must be an integer in [0, 255]&quot;)
+        if isinstance(timeout_ms, bool) or not isinstance(timeout_ms, int) or not 100 &lt;= timeout_ms &lt;= 10000:
+            raise ValueError(&quot;timeout_ms must be an integer in [100, 10000]&quot;)
+        normalized = {
+            &quot;request_id&quot;: request_id,
+            &quot;payload_sha256&quot;: hashlib.sha256(payload).hexdigest(),
+            &quot;payload_size&quot;: len(payload),
+            &quot;message_type&quot;: message_type,
+            &quot;proxy_id&quot;: proxy_id,
+            &quot;timeout_ms&quot;: timeout_ms,
+        }
+        fingerprint = hashlib.sha256(json.dumps(normalized, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;)).encode(&quot;utf-8&quot;)).hexdigest()
+        return {&quot;request_id&quot;: request_id, &quot;message_type&quot;: message_type, &quot;proxy_id&quot;: proxy_id, &quot;timeout_ms&quot;: timeout_ms}, payload, fingerprint
+
+    def _evidence_name(self, path: Path) -&gt; str:
+        try:
+            return path.relative_to(ROOT).as_posix()
+        except ValueError:
+            return str(path)
+
+    def _persist(self, record: dict[str, Any], response: dict[str, Any]) -&gt; None:
+        record[&quot;response&quot;] = response
+        record[&quot;updated_at&quot;] = utc_now()
+        evidence = Path(record[&quot;evidence_dir&quot;])
+        evidence.mkdir(parents=True, exist_ok=True)
+        (evidence / &quot;response.json&quot;).write_text(json.dumps(response, ensure_ascii=False, indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+        public_record = {key: value for key, value in record.items() if key not in {&quot;process&quot;, &quot;cancel_event&quot;, &quot;response&quot;}}
+        (evidence / &quot;record.json&quot;).write_text(json.dumps(public_record, ensure_ascii=False, indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+
+    def _duplicate(self, record: dict[str, Any], fingerprint: str) -&gt; tuple[int, dict[str, Any]]:
+        if record[&quot;fingerprint&quot;] != fingerprint:
+            raise RequestConflict(&quot;request_id already refers to a different payload or protocol parameters&quot;)
+        if record[&quot;status&quot;] in {&quot;queued&quot;, &quot;running&quot;}:
+            return 202, {&quot;schema_version&quot;: &quot;ctp_world.execution_response.v1&quot;, &quot;request_id&quot;: record[&quot;request_id&quot;], &quot;status&quot;: record[&quot;status&quot;], &quot;source_variant&quot;: self.source_variant, &quot;idempotent_replay&quot;: True, &quot;result&quot;: None}
+        response = copy.deepcopy(record[&quot;response&quot;])
+        response[&quot;idempotent_replay&quot;] = True
+        response[&quot;original_completed_at&quot;] = record[&quot;updated_at&quot;]
+        return 200 if response[&quot;status&quot;] != &quot;timeout&quot; else 504, response
+
+    def _artifacts(self, evidence: Path) -&gt; dict[str, dict[str, Any]]:
+        artifacts = {}
+        for path in sorted(evidence.iterdir()):
+            if path.is_file() and (path.name in {&quot;input.bin&quot;, &quot;result.json&quot;, &quot;stdout.txt&quot;, &quot;stderr.txt&quot;} or path.name.startswith(&quot;segment_&quot;)):
+                artifacts[path.name] = {&quot;sha256&quot;: sha256(path), &quot;size_bytes&quot;: path.stat().st_size}
+        return artifacts
+
+    def execute(self, request: dict[str, Any]) -&gt; tuple[int, dict[str, Any]]:
+        options, payload, fingerprint = self.normalize(request)
+        request_id = options[&quot;request_id&quot;]
+        with self._lock:
+            if request_id in self._records:
+                return self._duplicate(self._records[request_id], fingerprint)
+            evidence = self.evidence_root / request_id
+            response_path = evidence / &quot;response.json&quot;
+            record_path = evidence / &quot;record.json&quot;
+            if response_path.exists() and record_path.exists():
+                previous = json.loads(record_path.read_text(encoding=&quot;utf-8&quot;))
+                previous[&quot;response&quot;] = json.loads(response_path.read_text(encoding=&quot;utf-8&quot;))
+                self._records[request_id] = previous
+                return self._duplicate(previous, fingerprint)
+            if evidence.exists():
+                recovered_at = utc_now()
+                error_message = &quot;Recovered an interrupted request without a terminal record; partial artifacts preserved and the same request_id was not re-executed&quot;
+                response = {
+                    &quot;schema_version&quot;: &quot;ctp_world.execution_response.v1&quot;,
+                    &quot;request_id&quot;: request_id,
+                    &quot;status&quot;: &quot;failed&quot;,
+                    &quot;source_variant&quot;: self.source_variant,
+                    &quot;idempotent_replay&quot;: False,
+                    &quot;error&quot;: error_message,
+                    &quot;result&quot;: None,
+                    &quot;process&quot;: {&quot;exit_code&quot;: None, &quot;duration_ms&quot;: None, &quot;model&quot;: &quot;interrupted_request_recovery_without_reexecution&quot;},
+                    &quot;provenance&quot;: {
+                        &quot;executable_sha256&quot;: sha256(self.executable),
+                        &quot;build_report&quot;: self._evidence_name(self.build_provenance) if self.build_provenance else None,
+                        &quot;source_scope&quot;: &quot;recovery record only; no component execution was claimed&quot;,
+                    },
+                    &quot;evidence&quot;: {&quot;directory&quot;: self._evidence_name(evidence), &quot;artifacts&quot;: self._artifacts(evidence)},
+                }
+                record = {
+                    &quot;request_id&quot;: request_id,
+                    &quot;fingerprint&quot;: fingerprint,
+                    &quot;status&quot;: &quot;failed&quot;,
+                    &quot;created_at&quot;: recovered_at,
+                    &quot;updated_at&quot;: recovered_at,
+                    &quot;finished_at&quot;: recovered_at,
+                    &quot;evidence_dir&quot;: str(evidence),
+                    &quot;process&quot;: None,
+                    &quot;cancel_event&quot;: threading.Event(),
+                    &quot;response&quot;: response,
+                    &quot;error&quot;: error_message,
+                }
+                self._records[request_id] = record
+                self._persist(record, response)
+                return 200, response
+            evidence.mkdir(parents=True, exist_ok=False)
+            record = {
+                &quot;request_id&quot;: request_id,
+                &quot;fingerprint&quot;: fingerprint,
+                &quot;status&quot;: &quot;queued&quot;,
+                &quot;created_at&quot;: utc_now(),
+                &quot;updated_at&quot;: utc_now(),
+                &quot;evidence_dir&quot;: str(evidence),
+                &quot;process&quot;: None,
+                &quot;cancel_event&quot;: threading.Event(),
+                &quot;response&quot;: None,
+            }
+            self._records[request_id] = record
+
+        (evidence / &quot;input.bin&quot;).write_bytes(payload)
+        (evidence / &quot;request.json&quot;).write_text(json.dumps({**options, &quot;payload_sha256&quot;: hashlib.sha256(payload).hexdigest(), &quot;payload_size&quot;: len(payload)}, ensure_ascii=False, indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+        command = [
+            *self.command_prefix,
+            &quot;--request-id&quot;, request_id,
+            &quot;--input&quot;, str(evidence / &quot;input.bin&quot;),
+            &quot;--output-dir&quot;, str(evidence),
+            &quot;--message-type&quot;, str(options[&quot;message_type&quot;]),
+            &quot;--proxy-id&quot;, str(options[&quot;proxy_id&quot;]),
+        ]
+        record[&quot;command&quot;] = command
+        executable_sha256 = sha256(self.executable)
+        started = time.monotonic()
+        record[&quot;status&quot;] = &quot;running&quot;
+        record[&quot;started_at&quot;] = utc_now()
+        process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == &quot;nt&quot; else 0)
+        record[&quot;process&quot;] = process
+        outcome = &quot;succeeded&quot;
+        error_message = None
+        while process.poll() is None:
+            if record[&quot;cancel_event&quot;].is_set():
+                outcome = &quot;cancelled&quot;
+                process.terminate()
+                break
+            if (time.monotonic() - started) * 1000 &gt;= options[&quot;timeout_ms&quot;]:
+                outcome = &quot;timeout&quot;
+                error_message = f&quot;Real component exceeded {options[&#x27;timeout_ms&#x27;]} ms&quot;
+                process.terminate()
+                break
+            time.sleep(0.01)
+        try:
+            stdout, stderr = process.communicate(timeout=2)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            try:
+                stdout, stderr = process.communicate(timeout=2)
+            except subprocess.TimeoutExpired:
+                outcome = &quot;failed&quot;
+                error_message = &quot;Component process could not be reaped after kill&quot;
+                stdout, stderr = &quot;&quot;, error_message
+        executable_sha256_after = sha256(self.executable)
+        if outcome == &quot;succeeded&quot; and executable_sha256_after != executable_sha256:
+            outcome = &quot;failed&quot;
+            error_message = &quot;Executable changed during execution; result rejected&quot;
+        duration_ms = round((time.monotonic() - started) * 1000, 3)
+        (evidence / &quot;stdout.txt&quot;).write_text(stdout, encoding=&quot;utf-8&quot;)
+        (evidence / &quot;stderr.txt&quot;).write_text(stderr, encoding=&quot;utf-8&quot;)
+        if outcome == &quot;succeeded&quot; and process.returncode != 0:
+            outcome = &quot;failed&quot;
+            error_message = f&quot;Bridge exited with {process.returncode}: {stderr.strip()}&quot;
+
+        component_result = None
+        result_path = evidence / &quot;result.json&quot;
+        if outcome == &quot;succeeded&quot;:
+            try:
+                component_result = json.loads(result_path.read_text(encoding=&quot;utf-8&quot;))
+                if component_result.get(&quot;request_id&quot;) != request_id or component_result.get(&quot;status&quot;) != &quot;succeeded&quot;:
+                    raise ValueError(&quot;Component result identity or status mismatch&quot;)
+            except Exception as error:
+                outcome = &quot;failed&quot;
+                error_message = f&quot;Invalid component result: {error}&quot;
+
+        artifacts = self._artifacts(evidence)
+        response = {
+            &quot;schema_version&quot;: &quot;ctp_world.execution_response.v1&quot;,
+            &quot;request_id&quot;: request_id,
+            &quot;status&quot;: outcome,
+            &quot;source_variant&quot;: self.source_variant,
+            &quot;idempotent_replay&quot;: False,
+            &quot;error&quot;: error_message,
+            &quot;result&quot;: component_result,
+            &quot;process&quot;: {&quot;exit_code&quot;: process.returncode, &quot;duration_ms&quot;: duration_ms, &quot;model&quot;: &quot;fresh_component_process_per_request&quot;},
+            &quot;provenance&quot;: {
+                &quot;executable_sha256&quot;: executable_sha256,
+                &quot;executable_sha256_after&quot;: executable_sha256_after,
+                &quot;identity_stable_during_execution&quot;: executable_sha256 == executable_sha256_after,
+                &quot;build_report&quot;: self._evidence_name(self.build_provenance) if self.build_provenance else None,
+                &quot;source_scope&quot;: &quot;current read-only CTP server source; thin local adapter; Qt and logging stubs&quot; if self.source_variant == &quot;reference&quot; else &quot;isolated 65534 algorithm copy only; never current reference CTP; Qt and logging stubs&quot;,
+            },
+            &quot;evidence&quot;: {&quot;directory&quot;: self._evidence_name(evidence), &quot;artifacts&quot;: artifacts},
+        }
+        record[&quot;status&quot;] = outcome
+        record[&quot;finished_at&quot;] = utc_now()
+        record[&quot;error&quot;] = error_message
+        self._persist(record, response)
+        record[&quot;process&quot;] = None
+        return (504 if outcome == &quot;timeout&quot; else 200), response
+
+    def cancel(self, request_id: Any) -&gt; tuple[int, dict[str, Any]]:
+        if not isinstance(request_id, str) or not REQUEST_ID.fullmatch(request_id):
+            raise ValueError(&quot;Invalid request_id&quot;)
+        with self._lock:
+            record = self._records.get(request_id)
+            if record is None:
+                return 404, {&quot;request_id&quot;: request_id, &quot;status&quot;: &quot;not_found&quot;}
+            if record[&quot;status&quot;] not in {&quot;queued&quot;, &quot;running&quot;}:
+                return 409, {&quot;request_id&quot;: request_id, &quot;status&quot;: record[&quot;status&quot;], &quot;error&quot;: &quot;Execution is already terminal&quot;}
+            record[&quot;cancel_event&quot;].set()
+            return 202, {&quot;request_id&quot;: request_id, &quot;status&quot;: &quot;cancellation_requested&quot;}
+
+    def health(self) -&gt; dict[str, Any]:
+        available = self.executable.is_file()
+        return {
+            &quot;status&quot;: &quot;ok&quot;,
+            &quot;real_bridge_available&quot;: available,
+            &quot;executable_sha256&quot;: sha256(self.executable) if available else None,
+            &quot;execution_class&quot;: &quot;real_component&quot;,
+            &quot;source_scope&quot;: &quot;current_reference_server&quot; if self.source_variant == &quot;reference&quot; else &quot;isolated_65534_not_current_ctp&quot;,
+            &quot;source_variant&quot;: self.source_variant,
+        }
+</pre></main></body></html>

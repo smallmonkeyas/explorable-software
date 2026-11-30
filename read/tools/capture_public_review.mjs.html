@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/capture_public_review.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/capture_public_review.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import { chromium } from &#x27;playwright-core&#x27;;
+import { createHash } from &#x27;node:crypto&#x27;;
+import { readFileSync, writeFileSync } from &#x27;node:fs&#x27;;
+import { resolve } from &#x27;node:path&#x27;;
+import { pathToFileURL } from &#x27;node:url&#x27;;
+
+const outputDir = resolve(&#x27;reports/g0.4&#x27;);
+const baseURL = process.env.CTP_REVIEW_URL || &#x27;http://127.0.0.1:8765&#x27;;
+const reportPath = resolve(outputDir, &#x27;public-business-loop.json&#x27;);
+const videoTarget = resolve(outputDir, &#x27;public-business-loop.webm&#x27;);
+const report = {
+  schema: &#x27;ctp_world.g04-public-business-loop.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  execution_class: &#x27;simulation_model&#x27;,
+  human_playtest: &#x27;not_judged_by_automation&#x27;,
+  mode: &#x27;production_game&#x27;,
+  purpose: &#x27;Public Main/Input/Display evidence without internal source navigation footage.&#x27;,
+  base_url: baseURL,
+  result: &#x27;failed&#x27;,
+  checks: [],
+  operations: [],
+  artifacts: {}
+};
+let browser;
+let context;
+let page;
+
+function check(name, passed, detail = null) {
+  report.checks.push({ name, passed, detail });
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${name}`);
+}
+function sha256(path) {
+  return createHash(&#x27;sha256&#x27;).update(readFileSync(path)).digest(&#x27;hex&#x27;);
+}
+async function latestOperation(page, kind) {
+  return page.evaluate((operationKind) =&gt; {
+    const operations = window.__gameTest.getState().business.operations.filter((operation) =&gt; !operationKind || operation.kind === operationKind);
+    const operation = operations.at(-1);
+    return operation ? {...operation, events: window.__gameTest.getBusinessEvents(operation.operation_id)} : null;
+  }, kind);
+}
+async function verifyVideoPlayback(videoPath) {
+  const verificationContext = await browser.newContext();
+  try {
+    const verificationPage = await verificationContext.newPage();
+    await verificationPage.goto(pathToFileURL(videoPath).href, {waitUntil: &#x27;domcontentloaded&#x27;});
+    await verificationPage.waitForSelector(&#x27;video&#x27;, {timeout: 10000});
+    return await verificationPage.evaluate(() =&gt; new Promise((resolvePlayback, rejectPlayback) =&gt; {
+      const media = document.querySelector(&#x27;video&#x27;);
+      let settled = false;
+      const timer = setTimeout(() =&gt; finish(new Error(&#x27;Video did not reach ended within 60 seconds&#x27;)), 60000);
+      function finish(error) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (error) {
+          rejectPlayback(error);
+          return;
+        }
+        const quality = media.getVideoPlaybackQuality?.();
+        resolvePlayback({
+          browser_reached_ended: media.ended,
+          duration_s: Number.isFinite(media.duration) ? media.duration : media.currentTime,
+          presented_frames: quality?.totalVideoFrames ?? null,
+          dropped_frames: quality?.droppedVideoFrames ?? null,
+          media_error: media.error?.message || null
+        });
+      }
+      media.addEventListener(&#x27;ended&#x27;, () =&gt; finish());
+      media.addEventListener(&#x27;error&#x27;, () =&gt; finish(new Error(media.error?.message || &#x27;Video decode error&#x27;)));
+      media.playbackRate = 4;
+      media.play().catch((error) =&gt; finish(error));
+    }));
+  } finally {
+    await verificationContext.close();
+  }
+}
+function publicArtifact(path, contentType) {
+  return { path: `reports/g0.4/${path.split(/[\\/]/).at(-1)}`, sha256: sha256(path), size_bytes: String(readFileSync(path).length), content_type: contentType };
+}
+
+try {
+  const baseline = JSON.parse(readFileSync(resolve(&#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+  browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+  context = await browser.newContext({
+    viewport: { width: 1600, height: 1000 },
+    recordVideo: { dir: outputDir, size: { width: 1600, height: 1000 } }
+  });
+  page = await context.newPage();
+  page.setDefaultTimeout(30000);
+  await page.goto(baseURL, { waitUntil: &#x27;domcontentloaded&#x27; });
+  await page.waitForFunction(() =&gt; window.__gameReady === true &amp;&amp; Boolean(window.__gameTest?.getState()));
+  check(&#x27;game:ready&#x27;, true);
+  await page.screenshot({ path: resolve(outputDir, &#x27;public-business-entry.png&#x27;), fullPage: true });
+  report.artifacts.entry_screenshot = publicArtifact(resolve(outputDir, &#x27;public-business-entry.png&#x27;), &#x27;image/png&#x27;);
+
+  await page.locator(&#x27;#business-connect&#x27;).click();
+  await page.waitForFunction(() =&gt; {
+    const business = window.__gameTest.getState().business;
+    return business.session.state === &#x27;ready&#x27; &amp;&amp; business.client.display_state === &#x27;delivered&#x27;;
+  });
+  const connected = await latestOperation(page, &#x27;connect&#x27;);
+  check(&#x27;business:connected&#x27;, connected?.status === &#x27;completed&#x27; &amp;&amp; connected?.kind === &#x27;connect&#x27;);
+  report.operations.push({ action: &#x27;connect&#x27;, operation_id: connected.operation_id, events: connected.events });
+
+  await page.locator(&#x27;#business-rotate-45&#x27;).click();
+  await page.waitForFunction(() =&gt; window.__gameTest.getState().business.goal.achieved === true);
+  const delivered = await latestOperation(page, &#x27;observation_input&#x27;);
+  const names = (delivered.events || []).map((event) =&gt; event.type);
+  const expected = [&#x27;client_input_accepted&#x27;, &#x27;input_message_enqueued&#x27;, &#x27;guest_input_consumed&#x27;, &#x27;guest_application_changed&#x27;, &#x27;display_frame_produced&#x27;, &#x27;display_frame_delivered&#x27;, &#x27;client_view_presented&#x27;, &#x27;business_goal_achieved&#x27;];
+  check(&#x27;business:main-input-display-complete&#x27;, names.length === expected.length &amp;&amp; expected.every((name, index) =&gt; names[index] === name), names);
+  const causal = delivered.events || [];
+  check(&#x27;business:shared-operation&#x27;, causal.length &gt; 0 &amp;&amp; causal.every((event) =&gt; event.operation_id === delivered.operation_id));
+  check(&#x27;business:contiguous-causality&#x27;, causal.length &gt; 0 &amp;&amp; causal.every((event, index) =&gt; event.causal_event_id === (index === 0 ? null : causal[index - 1].event_id)));
+  const guestChanged = causal.find((event) =&gt; event.type === &#x27;guest_application_changed&#x27;);
+  const clientPresented = causal.find((event) =&gt; event.type === &#x27;client_view_presented&#x27;);
+  check(&#x27;business:guest-before-client&#x27;, Boolean(guestChanged &amp;&amp; clientPresented &amp;&amp; guestChanged.sequence &lt; clientPresented.sequence &amp;&amp; guestChanged.tick &lt;= clientPresented.tick));
+  check(&#x27;business:evidence-class&#x27;, causal.length &gt; 0 &amp;&amp; causal.every((event) =&gt; event.evidence_class === &#x27;simulation_model&#x27;));
+  check(&#x27;business:delivered-45&#x27;, delivered.status === &#x27;completed&#x27; &amp;&amp; delivered.action?.value === 45 &amp;&amp; delivered.guest_revision === delivered.delivered_revision);
+  report.operations.push({ action: &#x27;rotate-45&#x27;, operation_id: delivered.operation_id, events: delivered.events });
+  await page.screenshot({ path: resolve(outputDir, &#x27;public-business-45-delivered.png&#x27;), fullPage: true });
+  report.artifacts.delivered_screenshot = publicArtifact(resolve(outputDir, &#x27;public-business-45-delivered.png&#x27;), &#x27;image/png&#x27;);
+} catch (error) {
+  check(&#x27;public_capture:exception&#x27;, false, String(error?.stack || error));
+} finally {
+  try {
+    if (context) await context.close();
+  } catch (error) {
+    check(&#x27;public_capture:context-close&#x27;, false, String(error?.stack || error));
+  }
+  if (page?.video()) {
+    try {
+      await page.video().saveAs(videoTarget);
+      report.artifacts.operation_video = publicArtifact(videoTarget, &#x27;video/webm&#x27;);
+      const playback = await verifyVideoPlayback(videoTarget);
+      report.artifacts.operation_video.playback = playback;
+      check(&#x27;public_capture:video-decodes&#x27;, playback.browser_reached_ended &amp;&amp; !playback.media_error, playback);
+    } catch (error) {
+      check(&#x27;public_capture:video-decodes&#x27;, false, String(error?.stack || error));
+    }
+  } else {
+    check(&#x27;public_capture:video-recorded&#x27;, false);
+  }
+  report.result = report.checks.length &gt; 0 &amp;&amp; report.checks.every((item) =&gt; item.passed) ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+  report.check_count = report.checks.length;
+  report.passed_checks = report.checks.filter((item) =&gt; item.passed).length;
+  report.generated_at = new Date().toISOString();
+  writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+  if (browser) await browser.close();
+}
+console.log(JSON.stringify({ result: report.result, checks: report.checks.length, passed: report.checks.filter((item) =&gt; item.passed).length, report: reportPath, video: report.artifacts.operation_video || null }));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

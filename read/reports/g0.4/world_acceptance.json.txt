@@ -1,0 +1,485 @@
+﻿{
+  "schema_version": "ctp_world.g04-world-acceptance.v1",
+  "generated_at": "2026-11-29T22:59:48.951Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "url": "http://127.0.0.1:8765",
+  "checks": [
+    {
+      "name": "default mode is remote observation business",
+      "passed": true,
+      "details": "business"
+    },
+    {
+      "name": "business state is explicitly a simulation model",
+      "passed": true
+    },
+    {
+      "name": "old protocol world is hidden by default",
+      "passed": true
+    },
+    {
+      "name": "first business goal is visible",
+      "passed": true
+    },
+    {
+      "name": "old economy is hidden in business mode",
+      "passed": true
+    },
+    {
+      "name": "Session Main Input and Display become ready",
+      "passed": true
+    },
+    {
+      "name": "initial Guest state arrives through display delivery",
+      "passed": true
+    },
+    {
+      "name": "paused acceptance mutates neither Guest nor delivered client",
+      "passed": true
+    },
+    {
+      "name": "click is accepted without local client echo",
+      "passed": true,
+      "details": {
+        "tick": 44,
+        "operation_id": "input-9893a979-624a-44ad-8c7d-45e783d89b80",
+        "status": "input_queued",
+        "guest_angle": 0,
+        "client_angle": 0,
+        "guest_revision": 0,
+        "client_revision": 0
+      }
+    },
+    {
+      "name": "click does not directly mutate Guest",
+      "passed": true,
+      "details": {
+        "tick": 44,
+        "operation_id": "input-9893a979-624a-44ad-8c7d-45e783d89b80",
+        "status": "input_queued",
+        "guest_angle": 0,
+        "client_angle": 0,
+        "guest_revision": 0,
+        "client_revision": 0
+      }
+    },
+    {
+      "name": "Guest changes before client presentation",
+      "passed": true,
+      "details": {
+        "tick": 46,
+        "operation_id": "input-9893a979-624a-44ad-8c7d-45e783d89b80",
+        "status": "display_pending",
+        "guest_angle": 45,
+        "client_angle": 0,
+        "guest_revision": 1,
+        "client_revision": 0
+      }
+    },
+    {
+      "name": "business goal completes only after delivered 45 degree view",
+      "passed": true
+    },
+    {
+      "name": "client revision comes from the same display revision",
+      "passed": true
+    },
+    {
+      "name": "complete business event chain is observed",
+      "passed": true,
+      "details": [
+        "client_input_accepted",
+        "input_message_enqueued",
+        "guest_input_consumed",
+        "guest_application_changed",
+        "display_frame_produced",
+        "display_frame_delivered",
+        "client_view_presented",
+        "business_goal_achieved"
+      ]
+    },
+    {
+      "name": "all operation events share identity and model evidence",
+      "passed": true
+    },
+    {
+      "name": "causal parent chain is contiguous",
+      "passed": true
+    },
+    {
+      "name": "3D Guest and delivered client both project 45 degrees",
+      "passed": true,
+      "details": {
+        "world_visible": true,
+        "technical_visible": false,
+        "guest_angle_deg": 45,
+        "client_angle_deg": 45,
+        "guest_lamp_on": false,
+        "client_lamp_on": false
+      }
+    },
+    {
+      "name": "goal success is visible in terminal",
+      "passed": true
+    },
+    {
+      "name": "lamp operation completes through its own operation identity",
+      "passed": true
+    },
+    {
+      "name": "continuous operation keeps independent identity",
+      "passed": true
+    },
+    {
+      "name": "Source Navigator shows registered real SDK source",
+      "passed": true
+    },
+    {
+      "name": "Source Navigator distinguishes model from static source evidence",
+      "passed": true
+    },
+    {
+      "name": "in-game viewer reads exact hash-pinned source lines",
+      "passed": true
+    },
+    {
+      "name": "safe IDE link and copy-path fallback are exposed",
+      "passed": true
+    },
+    {
+      "name": "source observation does not change business state",
+      "passed": true
+    },
+    {
+      "name": "source observation does not pause the continuous world",
+      "passed": true
+    },
+    {
+      "name": "source panel closes without changing mode",
+      "passed": true
+    },
+    {
+      "name": "technical lab is explicitly separate",
+      "passed": true
+    },
+    {
+      "name": "technical lab return action is available",
+      "passed": true
+    },
+    {
+      "name": "return preserves delivered business revision",
+      "passed": true
+    },
+    {
+      "name": "save restore keeps business mode and delivered view",
+      "passed": true
+    },
+    {
+      "name": "restore does not duplicate operations",
+      "passed": true
+    },
+    {
+      "name": "new business operation works after restore",
+      "passed": true
+    },
+    {
+      "name": "compact viewport keeps terminal usable",
+      "passed": true
+    },
+    {
+      "name": "browser runtime has no errors",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "operation video decodes and reaches ended in browser",
+      "passed": true,
+      "details": {
+        "browser_reached_ended": true,
+        "duration_s": 16.56,
+        "presented_frames": 414,
+        "dropped_frames": 4,
+        "media_error": null
+      }
+    }
+  ],
+  "operations": [
+    {
+      "operation_id": "input-9893a979-624a-44ad-8c7d-45e783d89b80",
+      "action": {
+        "type": "rotate_to",
+        "value": 45
+      },
+      "status": "completed",
+      "guest_revision": 1,
+      "delivered_revision": 1,
+      "events": [
+        {
+          "event_id": "business-event-12",
+          "type": "client_input_accepted",
+          "causal_event_id": null,
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-INPUT-001"
+        },
+        {
+          "event_id": "business-event-13",
+          "type": "input_message_enqueued",
+          "causal_event_id": "business-event-12",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-PROXY-001"
+        },
+        {
+          "event_id": "business-event-14",
+          "type": "guest_input_consumed",
+          "causal_event_id": "business-event-13",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-GUEST-INPUT-001"
+        },
+        {
+          "event_id": "business-event-15",
+          "type": "guest_application_changed",
+          "causal_event_id": "business-event-14",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-GUEST-INPUT-001"
+        },
+        {
+          "event_id": "business-event-16",
+          "type": "display_frame_produced",
+          "causal_event_id": "business-event-15",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-17",
+          "type": "display_frame_delivered",
+          "causal_event_id": "business-event-16",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-18",
+          "type": "client_view_presented",
+          "causal_event_id": "business-event-17",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-19",
+          "type": "business_goal_achieved",
+          "causal_event_id": "business-event-18",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-BUSINESS-001"
+        }
+      ]
+    },
+    {
+      "operation_id": "input-465a1dc9-211c-4d9d-8bce-c883600d31ca",
+      "action": {
+        "type": "set_lamp",
+        "value": true
+      },
+      "status": "completed",
+      "guest_revision": 2,
+      "delivered_revision": 2,
+      "events": [
+        {
+          "event_id": "business-event-20",
+          "type": "client_input_accepted",
+          "causal_event_id": null,
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-INPUT-001"
+        },
+        {
+          "event_id": "business-event-21",
+          "type": "input_message_enqueued",
+          "causal_event_id": "business-event-20",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-PROXY-001"
+        },
+        {
+          "event_id": "business-event-22",
+          "type": "guest_input_consumed",
+          "causal_event_id": "business-event-21",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-GUEST-INPUT-001"
+        },
+        {
+          "event_id": "business-event-23",
+          "type": "guest_application_changed",
+          "causal_event_id": "business-event-22",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-GUEST-INPUT-001"
+        },
+        {
+          "event_id": "business-event-24",
+          "type": "display_frame_produced",
+          "causal_event_id": "business-event-23",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-25",
+          "type": "display_frame_delivered",
+          "causal_event_id": "business-event-24",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-26",
+          "type": "client_view_presented",
+          "causal_event_id": "business-event-25",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        }
+      ]
+    },
+    {
+      "operation_id": "input-0ed9f75b-8e9b-4f70-a16c-42fba1013551",
+      "action": {
+        "type": "rotate_to",
+        "value": 90
+      },
+      "status": "completed",
+      "guest_revision": 3,
+      "delivered_revision": 3,
+      "events": [
+        {
+          "event_id": "business-event-27",
+          "type": "client_input_accepted",
+          "causal_event_id": null,
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-INPUT-001"
+        },
+        {
+          "event_id": "business-event-28",
+          "type": "input_message_enqueued",
+          "causal_event_id": "business-event-27",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-PROXY-001"
+        },
+        {
+          "event_id": "business-event-29",
+          "type": "guest_input_consumed",
+          "causal_event_id": "business-event-28",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-GUEST-INPUT-001"
+        },
+        {
+          "event_id": "business-event-30",
+          "type": "guest_application_changed",
+          "causal_event_id": "business-event-29",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-GUEST-INPUT-001"
+        },
+        {
+          "event_id": "business-event-31",
+          "type": "display_frame_produced",
+          "causal_event_id": "business-event-30",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-32",
+          "type": "display_frame_delivered",
+          "causal_event_id": "business-event-31",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-33",
+          "type": "client_view_presented",
+          "causal_event_id": "business-event-32",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        }
+      ]
+    },
+    {
+      "operation_id": "input-272b12dd-54bd-4470-853b-b0e60d42931b",
+      "action": {
+        "type": "rotate_to",
+        "value": 135
+      },
+      "status": "completed",
+      "guest_revision": 4,
+      "delivered_revision": 4,
+      "events": [
+        {
+          "event_id": "business-event-34",
+          "type": "client_input_accepted",
+          "causal_event_id": null,
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-INPUT-001"
+        },
+        {
+          "event_id": "business-event-35",
+          "type": "input_message_enqueued",
+          "causal_event_id": "business-event-34",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-PROXY-001"
+        },
+        {
+          "event_id": "business-event-36",
+          "type": "guest_input_consumed",
+          "causal_event_id": "business-event-35",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-GUEST-INPUT-001"
+        },
+        {
+          "event_id": "business-event-37",
+          "type": "guest_application_changed",
+          "causal_event_id": "business-event-36",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-GUEST-INPUT-001"
+        },
+        {
+          "event_id": "business-event-38",
+          "type": "display_frame_produced",
+          "causal_event_id": "business-event-37",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-39",
+          "type": "display_frame_delivered",
+          "causal_event_id": "business-event-38",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        },
+        {
+          "event_id": "business-event-40",
+          "type": "client_view_presented",
+          "causal_event_id": "business-event-39",
+          "evidence_class": "simulation_model",
+          "knowledge_id": "G04-K-DISPLAY-001"
+        }
+      ]
+    }
+  ],
+  "console_errors": [],
+  "screenshots": {
+    "business-entry": "reports/g0.4/business-entry.png",
+    "business-45-delivered": "reports/g0.4/business-45-delivered.png",
+    "source-navigator": "reports/g0.4/source-navigator.png",
+    "business-compact": "reports/g0.4/business-compact.png"
+  },
+  "video": {
+    "path": "reports/g0.4/g04-first-business-loop.webm",
+    "bytes": 4186290,
+    "sha256": "e9e9523a5d58cd9f2a8151410ed2d76002555a9e21b6b81ef30169ec448a4061",
+    "browser_decode_verified": true,
+    "browser_reached_ended": true,
+    "duration_s": 16.56,
+    "presented_frames": 414,
+    "dropped_frames": 4,
+    "media_error": null
+  },
+  "source_navigator": {
+    "knowledge_id": "G04-K-INPUT-001",
+    "dialog_visible": true
+  },
+  "human_playtest": "not_judged_by_automation",
+  "check_count": 36,
+  "passed_checks": 36
+}

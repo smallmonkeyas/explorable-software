@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>backend/server.py · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>backend/server.py</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>from __future__ import annotations
+
+import argparse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import ipaddress
+import json
+import mimetypes
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from protocol_service import ProtocolExecutionService, REQUEST_ID, RequestConflict
+from source_service import SourceService, SourceServiceError
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ApiHandler(BaseHTTPRequestHandler):
+    server_version = &quot;CTPWorld/0.3&quot;
+
+    def log_message(self, format: str, *args: Any) -&gt; None:
+        print(f&quot;{self.address_string()} - {format % args}&quot;)
+
+    def send_json(self, status: int, document: dict[str, Any]) -&gt; None:
+        data = json.dumps(document, ensure_ascii=False, separators=(&quot;,&quot;, &quot;:&quot;)).encode(&quot;utf-8&quot;)
+        self.send_response(status)
+        self.send_header(&quot;Content-Type&quot;, &quot;application/json; charset=utf-8&quot;)
+        self.send_header(&quot;Content-Length&quot;, str(len(data)))
+        self.send_header(&quot;Cache-Control&quot;, &quot;no-store&quot;)
+        self.send_header(&quot;X-Content-Type-Options&quot;, &quot;nosniff&quot;)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def read_json(self) -&gt; dict[str, Any]:
+        length = self.headers.get(&quot;Content-Length&quot;)
+        if length is None:
+            raise ValueError(&quot;Content-Length is required&quot;)
+        size = int(length)
+        if not 0 &lt;= size &lt;= 1_000_000:
+            raise ValueError(&quot;Request body exceeds 1 MB&quot;)
+        value = json.loads(self.rfile.read(size).decode(&quot;utf-8&quot;))
+        if not isinstance(value, dict):
+            raise ValueError(&quot;JSON body must be an object&quot;)
+        return value
+
+    def serve_static(self) -&gt; None:
+        root = self.server.static_root
+        request_path = unquote(urlsplit(self.path).path)
+        if root is None or request_path.startswith(&quot;/api/&quot;):
+            self.send_json(404, {&quot;error&quot;: &quot;not_found&quot;})
+            return
+        relative = &quot;index.html&quot; if request_path == &quot;/&quot; else request_path.lstrip(&quot;/&quot;)
+        target = (root / relative).resolve()
+        if not target.is_relative_to(root.resolve()) or not target.is_file():
+            self.send_json(404, {&quot;error&quot;: &quot;not_found&quot;})
+            return
+        data = target.read_bytes()
+        self.send_response(200)
+        self.send_header(&quot;Content-Type&quot;, mimetypes.guess_type(target.name)[0] or &quot;application/octet-stream&quot;)
+        self.send_header(&quot;Content-Length&quot;, str(len(data)))
+        self.send_header(&quot;X-Content-Type-Options&quot;, &quot;nosniff&quot;)
+        self.send_header(&quot;Cache-Control&quot;, &quot;no-store&quot; if target.name == &quot;index.html&quot; else &quot;public, max-age=3600&quot;)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def serve_historical_evidence(self, query: dict[str, list[str]]) -&gt; None:
+        variant = query.get(&quot;variant&quot;, [&quot;reference&quot;])[0]
+        service = self.server.protocol_services.get(variant)
+        if service is None:
+            self.send_json(400, {&quot;error&quot;: &quot;Unknown source_variant&quot;})
+            return
+        directories = query.get(&quot;directory&quot;, [])
+        if len(directories) != 1 or not directories[0]:
+            self.send_json(400, {&quot;error&quot;: &quot;Exactly one evidence directory is required&quot;})
+            return
+        candidate = Path(directories[0])
+        target = candidate.resolve() if candidate.is_absolute() else (ROOT / candidate).resolve()
+        root = service.evidence_root.resolve()
+        response_path = target / &quot;response.json&quot;
+        if target.parent != root or not REQUEST_ID.fullmatch(target.name) or not response_path.is_file():
+            self.send_json(404, {&quot;error&quot;: &quot;Historical evidence is unavailable outside the configured request directories&quot;})
+            return
+        try:
+            response = json.loads(response_path.read_text(encoding=&quot;utf-8&quot;))
+            if response.get(&quot;request_id&quot;) != target.name:
+                raise ValueError(&quot;Evidence request identity mismatch&quot;)
+        except (OSError, ValueError, json.JSONDecodeError) as error:
+            self.send_json(422, {&quot;error&quot;: f&quot;Invalid historical evidence: {error}&quot;})
+            return
+        self.send_json(200, response)
+
+    def serve_sources(self, query: dict[str, list[str]], content: bool = False) -&gt; None:
+        allowed = {&quot;knowledge_id&quot;, &quot;source_id&quot;} if content else {&quot;knowledge_id&quot;}
+        try:
+            unexpected = set(query) - allowed
+            if unexpected:
+                raise SourceServiceError(
+                    400,
+                    &quot;unexpected_query_parameter&quot;,
+                    &quot;Source API 只接受 knowledge_id/source_id；路径、行号和命令只能来自服务端 catalog。&quot;,
+                    rejected=sorted(unexpected),
+                )
+            values = {key: query.get(key, []) for key in allowed}
+            if any(len(items) &gt; 1 for items in values.values()):
+                raise SourceServiceError(400, &quot;invalid_query&quot;, &quot;每个 Source API 查询参数最多出现一次。&quot;)
+            knowledge_values = values[&quot;knowledge_id&quot;]
+            if not content and not knowledge_values:
+                self.send_json(200, self.server.source_service.list_knowledge())
+                return
+            if len(knowledge_values) != 1 or not knowledge_values[0]:
+                raise SourceServiceError(400, &quot;invalid_query&quot;, &quot;必须提供一个非空 knowledge_id。&quot;)
+            if not content:
+                self.send_json(200, self.server.source_service.get_knowledge(knowledge_values[0]))
+                return
+            source_values = values[&quot;source_id&quot;]
+            if len(source_values) != 1 or not source_values[0]:
+                raise SourceServiceError(400, &quot;invalid_query&quot;, &quot;读取源码必须提供一个非空 source_id。&quot;)
+            self.send_json(200, self.server.source_service.get_content(knowledge_values[0], source_values[0]))
+        except SourceServiceError as error:
+            self.send_json(error.status, error.to_dict())
+
+    def do_GET(self) -&gt; None:
+        route = urlsplit(self.path)
+        if route.path == &quot;/api/health&quot;:
+            services = self.server.protocol_services
+            self.send_json(200, {
+                &quot;status&quot;: &quot;ok&quot;,
+                &quot;variants&quot;: {name: service.health() for name, service in services.items()},
+                &quot;static_world_available&quot;: self.server.static_root is not None,
+            })
+        elif route.path == &quot;/api/protocol/evidence&quot;:
+            self.serve_historical_evidence(parse_qs(route.query, keep_blank_values=True))
+        elif route.path == &quot;/api/sources&quot;:
+            self.serve_sources(parse_qs(route.query, keep_blank_values=True))
+        elif route.path == &quot;/api/sources/content&quot;:
+            self.serve_sources(parse_qs(route.query, keep_blank_values=True), content=True)
+        else:
+            self.serve_static()
+
+    def do_POST(self) -&gt; None:
+        try:
+            body = self.read_json()
+            if self.path == &quot;/api/protocol/cancel&quot; and &quot;source_variant&quot; not in body:
+                raise ValueError(&quot;source_variant is required for cancellation&quot;)
+            variant = body.pop(&quot;source_variant&quot;, &quot;reference&quot;)
+            if variant not in self.server.protocol_services:
+                raise ValueError(&quot;Unknown source_variant&quot;)
+            service = self.server.protocol_services[variant]
+            if self.path == &quot;/api/protocol/execute&quot;:
+                status, response = service.execute(body)
+            elif self.path == &quot;/api/protocol/cancel&quot;:
+                status, response = service.cancel(body.get(&quot;request_id&quot;))
+            else:
+                self.send_json(404, {&quot;error&quot;: &quot;not_found&quot;})
+                return
+            self.send_json(status, response)
+        except RequestConflict as error:
+            self.send_json(409, {&quot;error&quot;: str(error)})
+        except (ValueError, json.JSONDecodeError, UnicodeDecodeError) as error:
+            self.send_json(400, {&quot;error&quot;: str(error)})
+        except Exception as error:
+            self.send_json(500, {&quot;error&quot;: f&quot;{type(error).__name__}: {error}&quot;})
+
+
+def make_server(service: ProtocolExecutionService | dict[str, ProtocolExecutionService], host: str, port: int, static_root: Path | None = None, source_service: SourceService | None = None) -&gt; ThreadingHTTPServer:
+    if ipaddress.ip_address(host).is_loopback is False:
+        raise ValueError(&quot;G0.2 local execution API may only bind to a loopback address&quot;)
+    server = ThreadingHTTPServer((host, port), ApiHandler)
+    server.protocol_services = service if isinstance(service, dict) else {&quot;reference&quot;: service}
+    server.source_service = source_service if source_service is not None else SourceService(ROOT / &quot;knowledge/source_catalog.json&quot;)
+    server.static_root = static_root.resolve() if static_root and static_root.exists() else None
+    server.daemon_threads = True
+    return server
+
+
+def main() -&gt; int:
+    parser = argparse.ArgumentParser(description=&quot;CTP World local real-component API&quot;)
+    parser.add_argument(&quot;--host&quot;, default=&quot;127.0.0.1&quot;)
+    parser.add_argument(&quot;--port&quot;, type=int, default=8765)
+    parser.add_argument(&quot;--bridge&quot;, type=Path, default=ROOT / &quot;experiments/protocol/build-bridge/ctp_protocol_bridge_current.exe&quot;)
+    parser.add_argument(&quot;--evidence-root&quot;, type=Path, default=ROOT / &quot;runtime/executions&quot;)
+    parser.add_argument(&quot;--build-provenance&quot;, type=Path, default=ROOT / &quot;experiments/interactive/results/bridge_build.json&quot;)
+    parser.add_argument(&quot;--static-root&quot;, type=Path, default=ROOT / &quot;dist&quot;)
+    args = parser.parse_args()
+    build = json.loads(args.build_provenance.read_text(encoding=&quot;utf-8&quot;)) if args.build_provenance.exists() else {}
+    services = {&quot;reference&quot;: ProtocolExecutionService(args.bridge, args.evidence_root / &quot;reference&quot;, args.build_provenance, source_variant=&quot;reference&quot;)}
+    variant_path = Path(build.get(&quot;executables&quot;, {}).get(&quot;isolated_65534&quot;, {}).get(&quot;path&quot;, ROOT / &quot;experiments/protocol/build-bridge/ctp_protocol_bridge_isolated_65534.exe&quot;))
+    if variant_path.is_file():
+        services[&quot;isolated_65534&quot;] = ProtocolExecutionService(variant_path, args.evidence_root / &quot;isolated_65534&quot;, args.build_provenance, source_variant=&quot;isolated_65534&quot;)
+    server = make_server(services, args.host, args.port, args.static_root)
+    print(json.dumps({&quot;url&quot;: f&quot;http://{args.host}:{args.port}&quot;, &quot;variants&quot;: list(services), &quot;static_root&quot;: str(server.static_root) if server.static_root else None}, ensure_ascii=False), flush=True)
+    try:
+        server.serve_forever(poll_interval=0.2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</pre></main></body></html>

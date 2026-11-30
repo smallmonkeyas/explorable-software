@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/world_worker.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/world_worker.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {advanceBusiness, connectBusiness, createBusinessState, disconnectBusiness, restoreBusinessState, submitBusinessInput} from &#x27;./business_model.js&#x27;;
+
+const BUILDING_SPECS = {
+  relay: {label: &quot;中继塔&quot;, cost: 20, pads: [[-6, 3]], effect: &quot;运输队列容量 +4，车辆容量 +1，运输时间 -0.4s&quot;},
+  capacitor: {label: &quot;电容阵列&quot;, cost: 25, pads: [[-3, 5]], effect: &quot;能量上限从 100 提高到 150&quot;},
+  archive: {label: &quot;研究档案架&quot;, cost: 30, pads: [[-6, 0]], effect: &quot;每次新的真实协议执行获得 2 点研究而非 1 点&quot;}
+};
+const TRANSPORT_SPECS = {
+  steady: {label: &quot;稳定运输&quot;, production_interval_s: 2.4, travel_time_s: 2.0, vehicle_capacity: 2, queue_capacity: 6, stock_capacity: 8, yield_per_unit: 3, energy_regen_per_tick: 0.025},
+  burst: {label: &quot;批量运输&quot;, production_interval_s: 1.2, travel_time_s: 3.2, vehicle_capacity: 4, queue_capacity: 12, stock_capacity: 12, yield_per_unit: 4, energy_regen_per_tick: 0.01}
+};
+const WAYPOINTS = [
+  {x: 0, z: 1, state: &quot;observing_real_protocol_device&quot;},
+  {x: 4, z: -2, state: &quot;checking_remote_model_facility&quot;},
+  {x: -4, z: -2, state: &quot;reviewing_base_notes&quot;},
+  {x: 3, z: 3, state: &quot;studying_knowledge_fog&quot;}
+];
+
+function initialState() {
+  return {
+    schema_version: &quot;ctp_world.save.v1&quot;,
+    tick: 0,
+    simulation_time_ms: 0,
+    paused: false,
+    player: {x: 0, y: 1.7, z: 6},
+    resources: {energy: 100, max_energy: 100, materials: 40, research: 0},
+    remote: {health: &quot;MODEL_ONLY&quot;, mode: &quot;steady&quot;, queue: 0, in_transit: 0, processed: 0, stock: 0, producer_progress_s: 0, transport_progress_s: 0, travel_time_s: 2, queue_capacity: 6, stock_capacity: 8, vehicle_capacity: 2, blocked: &quot;none&quot;, real_shipments: 0},
+    npc: {x: -2, z: 2, state: &quot;observing_remote_business&quot;, target: 0, wait_ticks: 0, follow: false, dialogue: &quot;先连接远端观测站。客户端画面要等显示交付后才会改变；我可以陪你核对这条因果链。&quot;},
+    selected_variant: &quot;reference&quot;,
+    mode: &quot;business&quot;,
+    business: createBusinessState(),
+    buildings: [],
+    protocol_objects: [],
+    notices: []
+  };
+}
+
+let state = initialState();
+const pendingRequests = new Map();
+
+function notice(text, kind = &quot;info&quot;) {
+  postMessage({type: &quot;notice&quot;, text, kind, tick: state.tick});
+}
+function snapshot() {
+  return structuredClone(state);
+}
+function emit() {
+  postMessage({type: &quot;snapshot&quot;, state: snapshot()});
+}
+function emitBusinessEvent(event) {
+  postMessage({type: &quot;business_event&quot;, event});
+}
+function businessOperationId(prefix, supplied) {
+  if (typeof supplied === &quot;string&quot; &amp;&amp; /^[A-Za-z0-9._:-]{8,96}$/.test(supplied)) return supplied;
+  return `${prefix}-${crypto.randomUUID()}`;
+}
+function hasBuilding(kind) {
+  return state.buildings.some(building =&gt; building.kind === kind);
+}
+function transportSpec() {
+  const base = TRANSPORT_SPECS[state.remote.mode] || TRANSPORT_SPECS.steady;
+  const relay = hasBuilding(&quot;relay&quot;);
+  return {
+    ...base,
+    vehicle_capacity: base.vehicle_capacity + (relay ? 1 : 0),
+    queue_capacity: base.queue_capacity + (relay ? 4 : 0),
+    travel_time_s: Math.max(0.8, base.travel_time_s - (relay ? 0.4 : 0))
+  };
+}
+function distance2D(a, b) {
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
+function moveToward(actor, target, step) {
+  const dx = target.x - actor.x;
+  const dz = target.z - actor.z;
+  const distance = Math.hypot(dx, dz);
+  if (distance &lt;= step) {
+    actor.x = target.x;
+    actor.z = target.z;
+    return true;
+  }
+  actor.x += dx / distance * step;
+  actor.z += dz / distance * step;
+  return false;
+}
+
+function advance() {
+  if (!state.paused) {
+    state.tick += 1;
+    state.simulation_time_ms += 50;
+    if (state.mode === &quot;business&quot;) {
+      advanceBusiness(state.business, state.tick, emitBusinessEvent);
+    } else {
+    const resources = state.resources;
+    const remote = state.remote;
+    const spec = transportSpec();
+    const previousBlocked = remote.blocked;
+    resources.energy = Math.min(resources.max_energy, resources.energy + spec.energy_regen_per_tick);
+    remote.queue_capacity = spec.queue_capacity;
+    remote.stock_capacity = spec.stock_capacity;
+    remote.vehicle_capacity = spec.vehicle_capacity;
+    remote.travel_time_s = spec.travel_time_s;
+    remote.blocked = &quot;none&quot;;
+
+    remote.producer_progress_s += 0.05;
+    if (remote.producer_progress_s &gt;= spec.production_interval_s) {
+      if (remote.queue &lt; spec.queue_capacity) {
+        remote.queue += 1;
+        remote.producer_progress_s -= spec.production_interval_s;
+      } else {
+        remote.producer_progress_s = spec.production_interval_s;
+        remote.blocked = &quot;queue_full&quot;;
+      }
+    }
+
+    if (remote.in_transit &gt; 0) {
+      remote.transport_progress_s += 0.05;
+      if (remote.transport_progress_s &gt;= spec.travel_time_s) {
+        remote.stock += remote.in_transit;
+        remote.processed += remote.in_transit;
+        remote.in_transit = 0;
+        remote.transport_progress_s = 0;
+      }
+    }
+    if (remote.in_transit === 0) {
+      const outputAvailable = Math.max(0, spec.stock_capacity - remote.stock);
+      const loaded = Math.min(spec.vehicle_capacity, remote.queue, outputAvailable);
+      if (loaded &gt; 0) {
+        remote.queue -= loaded;
+        remote.in_transit = loaded;
+        remote.transport_progress_s = 0;
+      } else if (remote.queue &gt; 0 &amp;&amp; outputAvailable === 0) {
+        remote.blocked = &quot;output_full&quot;;
+      }
+    }
+
+    const npc = state.npc;
+    if (remote.blocked !== &quot;none&quot; &amp;&amp; remote.blocked !== previousBlocked) {
+      notice(remote.blocked === &quot;output_full&quot;
+        ? &quot;交付区已满，运输出现背压：靠近 MODEL 运输站按 E 回收，或在俯视下双击。&quot;
+        : &quot;待运队列已满，生产出现背压：检查车辆容量、运输方案和交付区库存。&quot;, &quot;resource&quot;);
+    }
+    if (npc.follow) {
+      const arrived = distance2D(npc, state.player) &lt; 1.5;
+      npc.state = arrived ? &quot;observing_with_player&quot; : &quot;following_player&quot;;
+      if (!arrived) moveToward(npc, state.player, 0.06);
+    } else {
+      const target = WAYPOINTS[npc.target];
+      if (distance2D(npc, target) &lt; 0.08) {
+        npc.wait_ticks += 1;
+        npc.state = target.state;
+        if (npc.wait_ticks &gt;= 40) {
+          npc.target = (npc.target + 1) % WAYPOINTS.length;
+          npc.wait_ticks = 0;
+        }
+      } else {
+        npc.state = &quot;walking_to_next_station&quot;;
+        moveToward(npc, target, 0.04);
+      }
+    }
+    }
+  }
+  emit();
+}
+
+function restore(saved) {
+  if (!saved || saved.schema_version !== &quot;ctp_world.save.v1&quot;) return;
+  const fresh = initialState();
+  state = {
+    ...fresh,
+    ...saved,
+    mode: saved.mode === &quot;technical_lab&quot; ? &quot;technical_lab&quot; : &quot;business&quot;,
+    player: {...fresh.player, ...saved.player},
+    resources: {...fresh.resources, ...saved.resources},
+    remote: {...fresh.remote, ...saved.remote, health: &quot;MODEL_ONLY&quot;},
+    business: restoreBusinessState(saved.business),
+    npc: {...fresh.npc, ...saved.npc, follow: false},
+    buildings: Array.isArray(saved.buildings) ? saved.buildings.slice(0, 3) : [],
+    protocol_objects: Array.isArray(saved.protocol_objects) ? saved.protocol_objects.slice(-12).map(object =&gt; ({...object, presence: &quot;historical_restored&quot;, live_real_component: false})) : [],
+    notices: []
+  };
+  if (!TRANSPORT_SPECS[state.remote.mode]) state.remote.mode = &quot;steady&quot;;
+  for (const field of [&quot;queue&quot;, &quot;in_transit&quot;, &quot;processed&quot;, &quot;stock&quot;, &quot;producer_progress_s&quot;, &quot;transport_progress_s&quot;, &quot;real_shipments&quot;]) {
+    if (!Number.isFinite(state.remote[field]) || state.remote[field] &lt; 0) state.remote[field] = 0;
+  }
+  const spec = transportSpec();
+  state.remote.real_shipments = Math.floor(state.remote.real_shipments);
+  state.remote.queue = Math.min(spec.queue_capacity, Math.floor(state.remote.queue));
+  state.remote.stock = Math.min(spec.stock_capacity, Math.floor(state.remote.stock));
+  state.remote.in_transit = Math.min(spec.vehicle_capacity, Math.floor(state.remote.in_transit));
+  notice(state.mode === &quot;business&quot;
+    ? &quot;已恢复远程观测模型与操作历史；真实组件执行仍属于独立技术实验。&quot;
+    : &quot;已恢复独立技术实验存档；历史协议实体与本次实时执行分开显示。&quot;, &quot;save&quot;);
+}
+
+onmessage = event =&gt; {
+  const message = event.data;
+  if (message.type === &quot;init&quot;) {
+    restore(message.saved);
+    emit();
+  }
+  if (message.type === &quot;pause&quot;) {
+    state.paused = Boolean(message.value);
+    emit();
+  }
+  if (message.type === &quot;save&quot;) {
+    postMessage({type: &quot;save&quot;, state: snapshot(), manual: message.manual === true});
+  }
+  if (message.type === &quot;player_moved&quot;) {
+    state.player = {x: message.position[0], y: message.position[1], z: message.position[2]};
+  }
+  if (message.type === &quot;set_mode&quot;) {
+    const mode = message.value === &quot;technical_lab&quot; ? &quot;technical_lab&quot; : &quot;business&quot;;
+    if (pendingRequests.size &gt; 0 &amp;&amp; mode !== state.mode) {
+      notice(&quot;真实组件请求尚未结算，暂时不能切换世界模式。&quot;, &quot;hint&quot;);
+    } else if (state.mode !== mode) {
+      state.mode = mode;
+      notice(mode === &quot;business&quot; ? &quot;已返回远程观测业务；旧经营与真实实验状态保持隔离。&quot; : &quot;已进入独立技术实验；这里的协议加工不属于当前远程观测业务链。&quot;, &quot;research&quot;);
+      emit();
+    }
+  }
+  if ([&quot;select_variant&quot;, &quot;select_transport_mode&quot;, &quot;protocol_prepare&quot;, &quot;protocol_abort&quot;, &quot;protocol_result&quot;, &quot;collect_remote&quot;, &quot;build&quot;].includes(message.type) &amp;&amp; state.mode !== &quot;technical_lab&quot;) {
+    if (message.type === &quot;protocol_prepare&quot;) postMessage({type: &quot;protocol_prepared&quot;, request_id: message.request_id, source_variant: message.source_variant, accepted: false, error: &quot;请先进入独立技术实验；当前远程观测业务不会触发协议加工或经营收益。&quot;});
+    else notice(&quot;该操作属于独立技术实验，当前业务世界不会执行。&quot;, &quot;hint&quot;);
+    return;
+  }
+  if (message.type === &quot;business_connect&quot;) {
+    const operationId = businessOperationId(&quot;connect&quot;, message.operation_id);
+    const sessionId = `session-${crypto.randomUUID()}`;
+    const accepted = state.mode === &quot;business&quot; &amp;&amp; connectBusiness(state.business, state.tick, operationId, sessionId, emitBusinessEvent);
+    postMessage({type: &quot;business_action&quot;, action: &quot;connect&quot;, operation_id: operationId, accepted, reason: accepted ? null : &quot;会话已连接或操作身份无效&quot;});
+    if (accepted) emit();
+  }
+  if (message.type === &quot;business_input&quot;) {
+    const operationId = businessOperationId(&quot;input&quot;, message.operation_id);
+    const accepted = state.mode === &quot;business&quot; &amp;&amp; submitBusinessInput(state.business, state.tick, operationId, message.action, message.value, emitBusinessEvent);
+    postMessage({type: &quot;business_action&quot;, action: &quot;input&quot;, operation_id: operationId, accepted, reason: accepted ? null : &quot;会话未就绪、队列已满、操作重复或输入值无效&quot;});
+    if (accepted) emit();
+  }
+  if (message.type === &quot;business_disconnect&quot;) {
+    const operationId = businessOperationId(&quot;disconnect&quot;, message.operation_id);
+    const accepted = state.mode === &quot;business&quot; &amp;&amp; disconnectBusiness(state.business, state.tick, operationId, emitBusinessEvent);
+    postMessage({type: &quot;business_action&quot;, action: &quot;disconnect&quot;, operation_id: operationId, accepted, reason: accepted ? null : &quot;会话已断开或操作身份无效&quot;});
+    if (accepted) emit();
+  }
+  if (message.type === &quot;select_variant&quot;) {
+    if ([&quot;reference&quot;, &quot;isolated_65534&quot;].includes(message.value)) {
+      state.selected_variant = message.value;
+      notice(message.value === &quot;reference&quot; ? &quot;已选择当前参考世界：65,535。&quot; : &quot;已选择隔离变体：65,534；它不是当前生产 CTP。&quot;, &quot;research&quot;);
+      emit();
+    }
+  }
+  if (message.type === &quot;select_transport_mode&quot;) {
+    if (!TRANSPORT_SPECS[message.value]) {
+      notice(&quot;未知运输方案。&quot;, &quot;error&quot;);
+    } else if (distance2D(state.player, {x: -5, z: 2.4}) &gt; 4.5 &amp;&amp; distance2D(state.player, {x: 4, z: -2}) &gt; 4.5) {
+      notice(&quot;需要靠近运输站或创造工作间才能切换方案。&quot;, &quot;hint&quot;);
+    } else if (state.remote.mode !== message.value) {
+      state.remote.mode = message.value;
+      const spec = transportSpec();
+      state.remote.vehicle_capacity = spec.vehicle_capacity;
+      state.remote.queue_capacity = spec.queue_capacity;
+      state.remote.stock_capacity = spec.stock_capacity;
+      state.remote.travel_time_s = spec.travel_time_s;
+      state.remote.producer_progress_s = Math.min(state.remote.producer_progress_s, spec.production_interval_s);
+      state.remote.transport_progress_s = Math.min(state.remote.transport_progress_s, spec.travel_time_s);
+      state.npc.dialogue = message.value === &quot;burst&quot;
+        ? &quot;批量运输提高产出与单车装载，但运输更慢、能量恢复更少；队列和库存是真实模型状态。&quot;
+        : &quot;稳定运输恢复更快的能量周转，车辆小、路程短；收益来自实际交付，不来自分片数量。&quot;;
+      notice(`已切换为${spec.label}。现有队列、在途货物与库存保持不变。`, &quot;resource&quot;);
+      emit();
+    }
+  }
+  if (message.type === &quot;companion_follow&quot;) {
+    state.npc.follow = Boolean(message.value);
+    state.npc.dialogue = state.npc.follow ? &quot;我跟着你。遇到协议边界时，我们核对真实输出，不猜。&quot; : &quot;我继续在基地、远端设施和知识迷雾之间巡查。&quot;;
+    emit();
+  }
+  if (message.type === &quot;protocol_prepare&quot;) {
+    const requestId = message.request_id;
+    let error = null;
+    const pending = pendingRequests.get(requestId);
+    const recoveryOfSamePending = message.recovery === true &amp;&amp; pending?.source_variant === message.source_variant;
+    if (![&quot;reference&quot;, &quot;isolated_65534&quot;].includes(message.source_variant)) error = &quot;未知实验世界。&quot;;
+    else if (state.protocol_objects.some(object =&gt; object.request_id === requestId)) error = &quot;该请求已经在世界历史中，不能作为新请求授权。&quot;;
+    else if (pending &amp;&amp; !recoveryOfSamePending) error = &quot;该请求正在执行；只有同 ID、同变体的恢复重试可以复用授权。&quot;;
+    else if (state.resources.energy &lt; 5) error = &quot;能量不足：真实实验需要 5 点能量；未启动组件进程。&quot;;
+    if (error) {
+      postMessage({type: &quot;protocol_prepared&quot;, request_id: requestId, source_variant: message.source_variant, accepted: false, error});
+    } else {
+      pendingRequests.set(requestId, {source_variant: message.source_variant});
+      state.npc.dialogue = &quot;世界预检通过。只有真实成功的结果才会扣除能量并生成协议实体。&quot;;
+      postMessage({type: &quot;protocol_prepared&quot;, request_id: requestId, source_variant: message.source_variant, accepted: true});
+      emit();
+    }
+  }
+  if (message.type === &quot;protocol_abort&quot;) {
+    const pending = pendingRequests.get(message.request_id);
+    if (pending &amp;&amp; pending.source_variant === message.source_variant) {
+      pendingRequests.delete(message.request_id);
+      notice(`已撤销未执行请求 ${message.request_id} 的世界授权；未启动或提交组件结果。`, &quot;hint&quot;);
+    }
+  }
+  if (message.type === &quot;protocol_result&quot;) {
+    const response = message.response;
+    const requestId = response.request_id;
+    if (state.protocol_objects.some(object =&gt; object.request_id === requestId)) return;
+    const pending = pendingRequests.get(requestId);
+    if (!pending || pending.source_variant !== response.source_variant) {
+      notice(`忽略未授权或世界不匹配的结果：${requestId}`, &quot;error&quot;);
+      return;
+    }
+    pendingRequests.delete(requestId);
+    if (response.status !== &quot;succeeded&quot; || response.result?.execution_class !== &quot;real_component&quot;) {
+      notice(`请求 ${requestId} 未生成实体：${response.status}；未扣除能量。`, &quot;error&quot;);
+      return;
+    }
+    state.resources.energy -= 5;
+    const result = response.result;
+    const object = {
+      semantic_key: `protocol.execution.${requestId}`,
+      request_id: requestId,
+      serial: String(result.message.serial),
+      serial_encoding: &quot;decimal_u64_string&quot;,
+      variant: response.source_variant,
+      source_implementation: result.source_implementation,
+      execution_class: &quot;real_component&quot;,
+      presence: &quot;live_real_component&quot;,
+      live_real_component: true,
+      created_tick: state.tick,
+      input_size: result.input.size,
+      segment_count: result.segment_count,
+      segments: result.segments.map(segment =&gt; ({
+        index: segment.index,
+        frame_size: segment.frame_size,
+        proxy_data_len: segment.proxy_data_len,
+        payload_size: segment.payload_size,
+        payload_offset: segment.payload_offset,
+        has_ctp_header: segment.has_ctp_header,
+        frame_file: segment.frame_file
+      })),
+      evidence_directory: response.evidence.directory,
+      verification_scope: result.verification.scope
+    };
+    state.protocol_objects.push(object);
+    state.protocol_objects = state.protocol_objects.slice(-12);
+    state.remote.real_shipments += 1;
+    state.resources.research += hasBuilding(&quot;archive&quot;) ? 2 : 1;
+    state.npc.dialogue = result.segment_count &gt; 1
+      ? `本次真实输出有 ${result.segment_count} 片。后续片只有 Proxy 头；生产重组责任仍是研究问题。`
+      : &quot;本次真实输出只有一片。先别推广结论，再试边界 +1 或另一个隔离世界。&quot;;
+    postMessage({type: &quot;protocol_committed&quot;, object, response});
+    postMessage({type: &quot;resource_feedback&quot;, resource: &quot;energy&quot;, amount: -5, origin: &quot;device&quot;});
+    postMessage({type: &quot;resource_feedback&quot;, resource: &quot;research&quot;, amount: hasBuilding(&quot;archive&quot;) ? 2 : 1, origin: &quot;device&quot;});
+    notice(`真实货物已生成（${result.segment_count} 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +${hasBuilding(&quot;archive&quot;) ? 2 : 1}，能量 -5；材料需通过实际运输回收。`, &quot;real&quot;);
+    emit();
+  }
+  if (message.type === &quot;collect_remote&quot;) {
+    if (distance2D(state.player, {x: 4, z: -2}) &gt; 4) {
+      notice(&quot;需要靠近远端 MODEL 设施才能回收材料。&quot;, &quot;hint&quot;);
+    } else if (state.remote.stock &lt;= 0) {
+      notice(&quot;远端设施暂时没有可回收产物；它会随世界 tick 持续运行。&quot;, &quot;hint&quot;);
+    } else {
+      const spec = transportSpec();
+      const amount = state.remote.stock * spec.yield_per_unit;
+      const delivered = state.remote.stock;
+      state.resources.materials += amount;
+      state.remote.stock = 0;
+      state.npc.dialogue = &quot;这些是 Main/Input/Display 简化模型产物，不代表真实业务联调。&quot;;
+      postMessage({type: &quot;resource_feedback&quot;, resource: &quot;materials&quot;, amount, delivered, origin: &quot;remote&quot;});
+      notice(`完成 ${delivered} 单元 MODEL 交付，材料 +${amount}；当前方案 ${spec.label}。`, &quot;resource&quot;);
+      emit();
+    }
+  }
+  if (message.type === &quot;build&quot;) {
+    const spec = BUILDING_SPECS[message.kind];
+    const pad = spec?.pads[0];
+    if (!spec || !pad) {
+      notice(&quot;未知建设蓝图。&quot;, &quot;error&quot;);
+    } else if (hasBuilding(message.kind)) {
+      notice(&quot;该设施已经建成。&quot;, &quot;hint&quot;);
+    } else if (distance2D(state.player, {x: pad[0], z: pad[1]}) &gt; 4) {
+      notice(`靠近工作间的${spec.label}建造台后再建设。`, &quot;hint&quot;);
+    } else if (state.resources.materials &lt; spec.cost) {
+      notice(`材料不足：${spec.label}需要 ${spec.cost}。`, &quot;hint&quot;);
+    } else {
+      state.resources.materials -= spec.cost;
+      if (message.kind === &quot;capacitor&quot;) {
+        state.resources.max_energy = 150;
+        state.resources.energy = Math.min(150, state.resources.energy + 50);
+      }
+      state.buildings.push({semantic_key: `workshop.${message.kind}`, kind: message.kind, label: spec.label, position: [pad[0], 0, pad[1]], effect: spec.effect, created_tick: state.tick});
+      state.npc.dialogue = `${spec.label}已接入同一世界状态：${spec.effect}。`;
+      postMessage({type: &quot;resource_feedback&quot;, resource: &quot;materials&quot;, amount: -spec.cost, origin: &quot;workshop&quot;});
+      notice(`${spec.label}建设完成。${spec.effect}`, &quot;build&quot;);
+      emit();
+    }
+  }
+};
+
+setInterval(advance, 50);
+postMessage({type: &quot;ready&quot;});
+</pre></main></body></html>
