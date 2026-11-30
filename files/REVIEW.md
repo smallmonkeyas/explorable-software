@@ -1,8 +1,8 @@
 # CTP World G0.5a 在线评审
 
-> 发布 ID：`g05a-20261130T182024091Z-cf6eaf2f56`  
-> 发布时间：`2026-11-30T18:20:24.091Z`  
-> Git commit：`cf6eaf2f56fb7d27e036309d5c98c30150fb72fb`（工作树快照，dirty=false）
+> 发布 ID：`g05a-20261130T183038644Z-e75e0b1758`  
+> 发布时间：`2026-11-30T18:30:38.644Z`  
+> Git commit：`e75e0b17586ae6c391df00d09941ffb17f308443`（工作树快照，dirty=false）
 
 ## 评审入口
 
