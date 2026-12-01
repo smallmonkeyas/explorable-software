@@ -1,0 +1,546 @@
+{
+  "schema_version": "ctp_world.runtime-coverage.v1",
+  "scope": "public_runtime_projection_not_engineering_evidence",
+  "entries": [
+    {
+      "id": "GEN-K-PROTO-LAYOUT-001",
+      "title": "Proxy 与 CTP 数据头的当前 MSVC 字节布局",
+      "engineering_coverage": {
+        "state": "verified_within_scope"
+      },
+      "world_implementation_coverage": {
+        "state": "observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": false,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "GEN-K-CLIENT-BUFFER-001",
+      "title": "客户端封包、Proxy 头添加/移除与输入缓冲职责",
+      "engineering_coverage": {
+        "state": "verified_component_scope_with_open_channel_questions"
+      },
+      "world_implementation_coverage": {
+        "state": "observable_and_experimentable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "GEN-K-TCP-RECV-001",
+      "title": "TCP 任意输入块与 exact-size Recv 适配边界",
+      "engineering_coverage": {
+        "state": "verified_adapter_orchestration_not_full_parser"
+      },
+      "world_implementation_coverage": {
+        "state": "observable_and_experimentable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "GEN-K-PROTO-FRAGMENT-001",
+      "title": "服务端真实应用分片边界及受控演进",
+      "engineering_coverage": {
+        "state": "verified_fragmentation_only"
+      },
+      "world_implementation_coverage": {
+        "state": "observable_experimentable_and_isolated_modifiable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": true
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "GEN-K-TRANSPORT-PARSER-001",
+      "title": "服务端 CCtpTransport 增量解析状态机",
+      "engineering_coverage": {
+        "state": "statically_identified_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "knowledge_fog",
+        "observable": false,
+        "executable": false,
+        "experimentable": false,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "GEN-K-BUSINESS-REASSEMBLY-001",
+      "title": "应用分片到业务消息的重组与交付边界",
+      "engineering_coverage": {
+        "state": "adapter_verified_generic_reassembly_not_found_in_static_scope_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "knowledge_fog",
+        "observable": false,
+        "executable": false,
+        "experimentable": false,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "GEN-K-SERVER-IN-BUFFER-001",
+      "title": "服务端 CCtpMsgInBuffer 对后续裸分片与短帧的静态风险",
+      "engineering_coverage": {
+        "state": "static_risk_candidate_not_runtime_reproduced"
+      },
+      "world_implementation_coverage": {
+        "state": "knowledge_fog_static_risk_visible",
+        "observable": false,
+        "executable": false,
+        "experimentable": false,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "GEN-K-INPUT-OWNER-001",
+      "title": "Input 行为在本体与源码间的 owner 冲突",
+      "engineering_coverage": {
+        "state": "conflict_preserved"
+      },
+      "world_implementation_coverage": {
+        "state": "not_implemented_conflict_visible",
+        "observable": false,
+        "executable": false,
+        "experimentable": false,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "GEN-K-SESSION-CREATION-001",
+      "title": "Main 会话创建场景的本体覆盖与执行缺口",
+      "engineering_coverage": {
+        "state": "ontology_defined_source_and_runtime_pending"
+      },
+      "world_implementation_coverage": {
+        "state": "not_implemented",
+        "observable": false,
+        "executable": false,
+        "experimentable": false,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G04-K-SESSION-001",
+      "title": "云电脑会话与 Main/Input/Display 通道建立",
+      "engineering_coverage": {
+        "state": "statically_inspected_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G04-K-INPUT-001",
+      "title": "客户端鼠标键盘输入与 InputChannel 就绪",
+      "engineering_coverage": {
+        "state": "statically_inspected_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G04-K-PROXY-001",
+      "title": "客户端消息经 Proxy 头发送的静态边界",
+      "engineering_coverage": {
+        "state": "statically_inspected_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G04-K-GUEST-INPUT-001",
+      "title": "Guest 输入入队、工作线程消费与应用变化",
+      "engineering_coverage": {
+        "state": "statically_inspected_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G04-K-DISPLAY-001",
+      "title": "Guest Display 发送与客户端显示消息回调",
+      "engineering_coverage": {
+        "state": "statically_inspected_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G04-K-BUSINESS-001",
+      "title": "第一条远程观测业务目标及其证据边界",
+      "engineering_coverage": {
+        "state": "simulation_closed_loop_real_end_to_end_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_business_goal_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B-K-SESSION-001",
+      "title": "Rover 会话模型与原生 CTP Session 边界",
+      "engineering_coverage": {
+        "state": "statically_inspected_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B-K-INPUT-001",
+      "title": "Rover W 键手势与原生 CTP 键盘消息",
+      "engineering_coverage": {
+        "state": "real_buffer_verified_input_module_and_system_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable_real_component_isolated",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B-K-INPUT-QUEUE-001",
+      "title": "输入消息、模型队列、Proxy 帧与 TCP 输入块的分层",
+      "engineering_coverage": {
+        "state": "component_verified_transport_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable_real_component_isolated",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B-K-GUEST-INPUT-001",
+      "title": "Rover Guest 消费与真实 Guest 输入线程/ServiceBus 参照",
+      "engineering_coverage": {
+        "state": "statically_inspected_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B-K-DISPLAY-001",
+      "title": "Rover 模型图像交付、实际绘制与可见呈现确认",
+      "engineering_coverage": {
+        "state": "simulation_visible_ack_tested_production_display_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B-K-BUSINESS-001",
+      "title": "雾溪谷首个远程勘察成果的交付与呈现边界",
+      "engineering_coverage": {
+        "state": "simulation_closed_loop_real_end_to_end_and_human_acceptance_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_business_goal_observable",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B1-K-CLIENT-INPUT-001",
+      "title": "一次 Rover W 意图与原生客户端键盘映射的边界",
+      "engineering_coverage": {
+        "state": "static_mapping_validated_real_buffer_archived_input_module_unexecuted"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable_native_input_reference_only",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B1-K-MESSAGE-BUFFER-001",
+      "title": "模型 InputMessage 与真实 CTP 缓冲、Proxy 帧的分层",
+      "engineering_coverage": {
+        "state": "real_buffer_archive_verified_channel_and_network_unexecuted"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable_real_component_archive_separate",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B1-K-GUEST-WORKER-001",
+      "title": "Rover Guest 消费与原生 Guest 工作线程、ServiceBus 边界",
+      "engineering_coverage": {
+        "state": "statically_inspected_guest_runtime_unverified"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable_native_worker_reference_only",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B1-K-X11-INPUT-001",
+      "title": "研究课题：原生 Guest 的 Set 1 到 X11 映射与保持键策略",
+      "engineering_coverage": {
+        "state": "static_difference_candidate_not_runtime_reproduced"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_research_observable_x11_unexecuted",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B1-K-SESSION-READINESS-001",
+      "title": "研究课题：Rover 双通道就绪与原生 Session 连接计数",
+      "engineering_coverage": {
+        "state": "static_policy_difference_not_production_defect"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_policy_observable_native_session_unexecuted",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "id": "G05B1-K-VDI-OWNERSHIP-001",
+      "title": "研究课题：独立 VDI/GTK 输入链的 JSON 参数所有权",
+      "engineering_coverage": {
+        "state": "static_ownership_risk_candidate_not_runtime_reproduced"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_research_observable_independent_vdi_unexecuted",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false
+      },
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "assessed_by": null,
+        "evidence": null,
+        "ai_may_not_set": true
+      }
+    }
+  ]
+}

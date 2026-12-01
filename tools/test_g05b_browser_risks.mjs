@@ -357,9 +357,9 @@ await scenario('isolated Rover UI contracts', async () => {
     c.rover.events = [{event_id: 'event-new-1', operation_id: 'new-operation', type: 'guest_application_changed', knowledge_id: 'G05B-K-GUEST-INPUT-001', summary: '长按运动新增事件', tick: 2, source: 'guest', target: 'display'}];
     c.ui.update(c.state, true);
   });
-  const trace = await contract.evaluate(() => ({selected: window.__contract.ui.getSelectedOperation(), mode: document.querySelector('#rover-panel').dataset.traceMode, timeline: document.querySelector('#rover-timeline').textContent, tabs: document.querySelector('#rover-operation-tabs').textContent, experiment: document.querySelector('#enter-software-world').textContent}));
+  const trace = await contract.evaluate(() => ({selected: window.__contract.ui.getSelectedOperation(), mode: document.querySelector('#rover-panel').dataset.traceMode, timeline: document.querySelector('#rover-timeline').textContent, tabs: document.querySelector('#rover-operation-tabs').textContent, softwareEntry: document.querySelector('#enter-software-world').textContent, experiment: document.querySelector('#enter-protocol-lab').textContent}));
   check('G05B-TRACE-EVENTS', 'selected long-hold operation receives new timeline events and truncation is explicit', trace.selected === 'new-operation' && trace.timeline.includes('长按运动新增事件') && trace.tabs.includes('历史') && trace.tabs.includes('截'), trace);
-  check('G05B-LAB-LABEL', 'independent experiment is not mislabeled as the business inner world', trace.experiment.includes('独立协议实验室') && trace.experiment.includes('非当前业务里世界'), trace.experiment);
+  check('G05B-LAB-LABEL', 'actual-operation exploration and independent experiment have separate controls', trace.softwareEntry.includes('这次 W 的软件内部') && trace.experiment.includes('独立协议实验室'), {softwareEntry: trace.softwareEntry, experiment: trace.experiment});
   await contract.locator('#rover-trace').evaluate(element => {element.open = true;});
   await contract.locator('#rover-open-source').click();
   const sourceRequest = await contract.evaluate(() => window.__contract.sourceRequests.at(-1));
@@ -393,10 +393,15 @@ onmessage = event => {
   emit();
 };
 `;
-  await workerPage.route('**/game/world_worker.js*', async route => {
-    const response = await route.fetch();
-    await route.fulfill({response, body: `${await response.text()}\n${fixtureHandler}`});
-  });
+  // This contract deliberately exercises the current unbundled Worker source.
+  // Production pages use Vite's hashed Worker asset, so route.fetch() would
+  // turn this explicit source contract into an unrelated static-server 404.
+  for (const modulePath of ['world_worker.js', 'business_model.js', 'rover_model.js', 'rover_frame_renderer.js']) {
+    await workerPage.route(`**/game/${modulePath}`, route => route.fulfill({
+      contentType: 'text/javascript',
+      body: `${readFileSync(resolve(root, 'game', modulePath), 'utf8')}${modulePath === 'world_worker.js' ? `\n${fixtureHandler}` : ''}`
+    }));
+  }
   await workerPage.route(workerUrl, route => route.fulfill({contentType: 'text/html', body: '<!doctype html><html><body>Worker capacity contract</body></html>'}));
   await workerPage.goto(workerUrl, {waitUntil: 'domcontentloaded'});
   try {

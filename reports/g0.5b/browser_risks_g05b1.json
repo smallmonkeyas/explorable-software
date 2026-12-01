@@ -1,0 +1,560 @@
+{
+  "schema_version": "ctp_world.g05b-browser-risks.v1",
+  "generated_at": "2026-12-01T12:47:49.669Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "git_commit": "2d511ae9125e714e701cad5939a7de5559593282",
+  "source_files": [
+    {
+      "path": "game/main.js",
+      "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb"
+    },
+    {
+      "path": "game/rover_ui.js",
+      "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159"
+    },
+    {
+      "path": "game/world_worker.js",
+      "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f"
+    },
+    {
+      "path": "game/rover_model.js",
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
+    },
+    {
+      "path": "tools/test_g05_world.mjs",
+      "sha256": "edce2b0aac6c4f3694e943fa8c071455e19151c3af536f28a6a72fab15f7aca1"
+    },
+    {
+      "path": "tools/test_g05b_browser_risks.mjs",
+      "sha256": "8ee6392dc470714134e806cb04e9b8e8fae49c2128fb936355b8228410bf03c5"
+    }
+  ],
+  "rover_model_changed_from_head": false,
+  "url": "http://127.0.0.1:49291",
+  "checks": [
+    {
+      "id": "G05B-VIS-TECH-DRAW",
+      "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
+      "passed": true,
+      "details": {
+        "beforeFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:1",
+        "drawnFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:2"
+      }
+    },
+    {
+      "id": "G05B-VIS-TECH-ACK",
+      "name": "visible presentation acknowledgement pauses while hidden",
+      "passed": true,
+      "details": {
+        "beforeAcks": 1,
+        "afterAcks": 1,
+        "beforePresented": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:1",
+        "afterPresented": null,
+        "hiddenAckBaseline": 1,
+        "hiddenAcks": 1
+      }
+    },
+    {
+      "id": "G05B-VIS-TECH-RESUME",
+      "name": "return to visible business acks the same already drawn Frame without new delivery",
+      "passed": true,
+      "details": {
+        "drawnFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:2",
+        "deliveredBeforeRestore": 2,
+        "deliveredAfterRestore": 2
+      }
+    },
+    {
+      "id": "G05B-VIS-PANEL-DRAW",
+      "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
+      "passed": true,
+      "details": {
+        "beforeFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:2",
+        "drawnFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:3"
+      }
+    },
+    {
+      "id": "G05B-VIS-PANEL-ACK",
+      "name": "visible presentation acknowledgement pauses while hidden",
+      "passed": true,
+      "details": {
+        "beforeAcks": 2,
+        "afterAcks": 2,
+        "beforePresented": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:2",
+        "afterPresented": null,
+        "hiddenAckBaseline": 2,
+        "hiddenAcks": 2
+      }
+    },
+    {
+      "id": "G05B-VIS-PANEL-RESUME",
+      "name": "return to visible business acks the same already drawn Frame without new delivery",
+      "passed": true,
+      "details": {
+        "drawnFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:3",
+        "deliveredBeforeRestore": 3,
+        "deliveredAfterRestore": 3
+      }
+    },
+    {
+      "id": "G05B-VIS-DOC-DRAW",
+      "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
+      "passed": true,
+      "details": {
+        "beforeFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:3",
+        "drawnFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:4"
+      }
+    },
+    {
+      "id": "G05B-VIS-DOC-ACK",
+      "name": "visible presentation acknowledgement pauses while hidden",
+      "passed": true,
+      "details": {
+        "beforeAcks": 3,
+        "afterAcks": 3,
+        "beforePresented": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:3",
+        "afterPresented": null,
+        "hiddenAckBaseline": 3,
+        "hiddenAcks": 3
+      }
+    },
+    {
+      "id": "G05B-VIS-DOC-RESUME",
+      "name": "return to visible business acks the same already drawn Frame without new delivery",
+      "passed": true,
+      "details": {
+        "drawnFrame": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:4",
+        "deliveredBeforeRestore": 4,
+        "deliveredAfterRestore": 4
+      }
+    },
+    {
+      "id": "G05B-INPUT-REPEAT",
+      "name": "repeat keydown remains one accepted Guest gesture",
+      "passed": true,
+      "details": {
+        "beforeRepeat": 3,
+        "afterRepeat": 4
+      }
+    },
+    {
+      "id": "G05B-INPUT-BLUR",
+      "name": "blur releases the held Guest control",
+      "passed": true
+    },
+    {
+      "id": "G05B-INPUT-POINTER",
+      "name": "pointerup and lostpointercapture do not duplicate release",
+      "passed": true,
+      "details": {
+        "down": {
+          "type": "rover_input",
+          "operation_id": "rover-input-e94c35e6-d6c3-4af9-89dc-3fcd71d9fe34",
+          "action": {
+            "code": "KeyD",
+            "phase": "down",
+            "gesture_id": "gesture-4e2664f2-19ec-412d-af7a-25ad95084bec",
+            "reason": "pointer",
+            "source": "studio.cloud_terminal"
+          }
+        },
+        "upCount": 1
+      }
+    },
+    {
+      "id": "G05B-INPUT-CORRELATION",
+      "name": "main returns identities and Worker echoes input_action for exact correlation",
+      "passed": true,
+      "details": {
+        "identities": true,
+        "correlated": true
+      }
+    },
+    {
+      "id": "G05B-FINDING-GATE",
+      "name": "delivered-only finding does not notify, enter notes or reach sample rack",
+      "passed": true,
+      "details": {
+        "fieldFound": false,
+        "journal": "野外笔记：等待第一次发现",
+        "sampleCount": "0 件已呈现并入架",
+        "rack": false,
+        "notices": 0,
+        "frameId": "rover-session-64acdecd-dbb4-4711-af4b-4cd82a8aadae:frame:45"
+      }
+    },
+    {
+      "id": "G05B-FINDING-PRESENTED",
+      "name": "presented_findings releases notice, notes, map and physical sample rack",
+      "passed": true,
+      "details": {
+        "fieldFound": true,
+        "fieldText": "✓ 已呈现并入架",
+        "rack": true,
+        "notices": 1,
+        "goal": "rover-input-ae6b96d8-6c0e-4754-b452-0293c3a286c8"
+      }
+    },
+    {
+      "id": "G05B-TRACE-LIVE",
+      "name": "live trace follows a new accepted operation after the first goal",
+      "passed": true,
+      "details": {
+        "liveOperation": "rover-input-d758e742-5a0d-4077-8244-aefe8fef86b3",
+        "selected": "rover-input-d758e742-5a0d-4077-8244-aefe8fef86b3"
+      }
+    },
+    {
+      "id": "G05B-TRACE-PINNED",
+      "name": "pinned history operation is not stolen by new live operations",
+      "passed": true,
+      "details": {
+        "goal": "rover-input-ae6b96d8-6c0e-4754-b452-0293c3a286c8",
+        "newOperation": "rover-input-6d3a835a-2263-40b3-b772-667af8dd58aa"
+      }
+    },
+    {
+      "id": "G05B-TRACE-CONTROL",
+      "name": "trace exposes explicit live/pinned state and a follow-live control",
+      "passed": true
+    },
+    {
+      "id": "G05B-TRACE-RESUME",
+      "name": "follow-live resumes the newest accepted operation",
+      "passed": true,
+      "details": {
+        "pinnedNewOperation": "rover-input-6d3a835a-2263-40b3-b772-667af8dd58aa",
+        "selected": "rover-input-6d3a835a-2263-40b3-b772-667af8dd58aa"
+      }
+    },
+    {
+      "id": "G05B-GESTURE-PENDING",
+      "name": "new down cannot replace a gesture whose up is not Worker-accepted",
+      "passed": true,
+      "details": {
+        "inputs": [
+          {
+            "operationId": "contract-input-1",
+            "action": {
+              "code": "KeyW",
+              "phase": "down",
+              "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+              "reason": null,
+              "source": "studio.cloud_terminal"
+            }
+          },
+          {
+            "operationId": "contract-input-2",
+            "action": {
+              "code": "KeyW",
+              "phase": "up",
+              "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+              "reason": null,
+              "source": "studio.cloud_terminal"
+            }
+          }
+        ],
+        "selected": "contract-input-1"
+      }
+    },
+    {
+      "id": "G05B-GESTURE-RENEW",
+      "name": "accepted up releases identity and permits a fresh later gesture",
+      "passed": true,
+      "details": [
+        {
+          "operationId": "contract-input-1",
+          "action": {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        },
+        {
+          "operationId": "contract-input-2",
+          "action": {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        },
+        {
+          "operationId": "contract-input-3",
+          "action": {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e454f928-5d5b-436e-be78-03acbfeed12d",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G05B-GESTURE-BLUR",
+      "name": "blur clears desired input and sends only one pending release",
+      "passed": true,
+      "details": [
+        {
+          "code": "KeyW",
+          "phase": "down",
+          "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "up",
+          "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "down",
+          "gesture_id": "gesture-e454f928-5d5b-436e-be78-03acbfeed12d",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "up",
+          "gesture_id": "gesture-e454f928-5d5b-436e-be78-03acbfeed12d",
+          "reason": "window_blur",
+          "source": "studio.cloud_terminal"
+        }
+      ]
+    },
+    {
+      "id": "G05B-GESTURE-OP-CAPACITY",
+      "name": "operation-full rejection keeps the release pending without exceeding capacity",
+      "passed": true,
+      "details": {
+        "inputCount": 6,
+        "actions": [
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e454f928-5d5b-436e-be78-03acbfeed12d",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-e454f928-5d5b-436e-be78-03acbfeed12d",
+            "reason": "window_blur",
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-906b365c-68f2-4ae5-a776-2cd8ce1cc6ca",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-906b365c-68f2-4ae5-a776-2cd8ce1cc6ca",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05B-GESTURE-OP-RETRY",
+      "name": "capacity recovery retries the same gesture without replacing it",
+      "passed": true,
+      "details": {
+        "inputCount": 7,
+        "actions": [
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-c081601f-6a25-4bc8-a2f2-40cafb4b307b",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e454f928-5d5b-436e-be78-03acbfeed12d",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-e454f928-5d5b-436e-be78-03acbfeed12d",
+            "reason": "window_blur",
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-906b365c-68f2-4ae5-a776-2cd8ce1cc6ca",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-906b365c-68f2-4ae5-a776-2cd8ce1cc6ca",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-906b365c-68f2-4ae5-a776-2cd8ce1cc6ca",
+            "reason": "retry_release",
+            "source": "studio.cloud_terminal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05B-FRAME-GETTERS",
+      "name": "drawn and visibly acked frames remain distinct while panel is hidden",
+      "passed": true,
+      "details": {
+        "callbacks": [
+          "contract-frame-1"
+        ],
+        "presented": "contract-frame-1",
+        "drawn": "contract-frame-2"
+      }
+    },
+    {
+      "id": "G05B-FRAME-REACK",
+      "name": "showing the panel acks the already drawn latest frame",
+      "passed": true,
+      "details": {
+        "callbacks": [
+          "contract-frame-1",
+          "contract-frame-2"
+        ],
+        "presented": "contract-frame-2"
+      }
+    },
+    {
+      "id": "G05B-TRACE-EVENTS",
+      "name": "selected long-hold operation receives new timeline events and truncation is explicit",
+      "passed": true,
+      "details": {
+        "selected": "new-operation",
+        "mode": "live",
+        "timeline": "new-operation · gesture —Guest 应用变化长按运动新增事件tick 2 · guest → display",
+        "tabs": "W 前进 · 按下 · acceptedSpace 调查 · 按下 · completed · 历史已截断",
+        "softwareEntry": "进入这次 W 的软件内部",
+        "experiment": "独立协议实验室"
+      }
+    },
+    {
+      "id": "G05B-LAB-LABEL",
+      "name": "actual-operation exploration and independent experiment have separate controls",
+      "passed": true,
+      "details": {
+        "softwareEntry": "进入这次 W 的软件内部",
+        "experiment": "独立协议实验室"
+      }
+    },
+    {
+      "id": "G05B-KNOWLEDGE-CURRENT",
+      "name": "source action follows the selected Rover event instead of historical G0.4",
+      "passed": true,
+      "details": {
+        "sourceRequest": "G05B-K-GUEST-INPUT-001"
+      }
+    },
+    {
+      "id": "G05B-WORKER-OP-CAPACITY",
+      "name": "real Worker classifies an exactly full legal release as retryable operation capacity",
+      "passed": true,
+      "details": {
+        "type": "rover_action",
+        "action": "input",
+        "input_action": {
+          "code": "KeyW",
+          "phase": "up",
+          "gesture_id": "gesture-worker-capacity",
+          "reason": "g05b_worker_capacity"
+        },
+        "operation_id": "rover-input-worker-capacity-first-up",
+        "accepted": false,
+        "retryable": true,
+        "retry_reason": "operation_capacity_full",
+        "reason": "会话未就绪、重复按键、手势不匹配、输入或操作容量已满、操作身份无效"
+      }
+    },
+    {
+      "id": "G05B-WORKER-OP-RECOVERY",
+      "name": "real Worker tick autonomously frees a slot and accepts the same gesture retry",
+      "passed": true,
+      "details": {
+        "recoveredOperations": 95,
+        "rejected": "rover-input-worker-capacity-first-up",
+        "retried": {
+          "type": "rover_action",
+          "action": "input",
+          "input_action": {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-worker-capacity",
+            "reason": "g05b_worker_capacity"
+          },
+          "operation_id": "rover-input-worker-capacity-retry-up",
+          "accepted": true,
+          "retryable": false,
+          "retry_reason": null,
+          "reason": null
+        }
+      }
+    },
+    {
+      "id": "G05B-WORKER-OP-RELEASE",
+      "name": "retried release reaches the Guest and clears the original gesture",
+      "passed": true,
+      "details": {
+        "gesture": null,
+        "held": false
+      }
+    }
+  ],
+  "scenario_errors": [],
+  "console_errors": [],
+  "visibility_scope": "DOM hidden, layout bounds and viewport intersection only; not human sight or production CTP scanout",
+  "human_playtest": "not_performed_automation_cannot_judge_fun",
+  "check_count": 32,
+  "passed_checks": 32,
+  "failed_checks": []
+}

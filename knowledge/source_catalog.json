@@ -390,8 +390,8 @@
         "binding_id": "g05b-rover-input-v1",
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["submitRoverInput", "input_gestures"]},
-          {"path": "game/rover_ui.js", "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
-          {"path": "game/main.js", "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c", "symbols": ["onInput", "operationId"]},
+          {"path": "game/rover_ui.js", "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
+          {"path": "game/main.js", "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb", "symbols": ["onInput", "operationId"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_input", "submitRoverInput", "operation_capacity_full"]}
         ]
       },
@@ -652,8 +652,8 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["display_frame_produced", "display_frame_delivered", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "transferToImageBitmap"]},
-          {"path": "game/rover_ui.js", "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
-          {"path": "game/main.js", "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c", "symbols": ["onFramePresented", "rover_presented"]},
+          {"path": "game/rover_ui.js", "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
+          {"path": "game/main.js", "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb", "symbols": ["onFramePresented", "rover_presented"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_presented", "presentRoverFrame"]}
         ]
       },
@@ -711,8 +711,8 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["business_goal_achieved", "presented_findings", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "ROVER_SITES"]},
-          {"path": "game/rover_ui.js", "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451", "symbols": ["updateFindings", "presented_findings"]},
-          {"path": "game/main.js", "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c", "symbols": ["updateRoverWorld", "presented_findings"]},
+          {"path": "game/rover_ui.js", "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159", "symbols": ["updateFindings", "presented_findings"]},
+          {"path": "game/main.js", "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb", "symbols": ["updateRoverWorld", "presented_findings"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_companion", "presented_findings"]}
         ]
       },
@@ -737,6 +737,466 @@
           "start_line": 376,
           "end_line": 405,
           "summary": "校验数据并逐通道调用 SendSplitDisplayPacket；仅为显示环节的静态参照。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-CLIENT-INPUT-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "一次 Rover W 意图与原生客户端键盘映射的边界",
+      "business_summary": "当前浏览器 W down/up 只形成 Rover 模型输入意图，Guest 消费前不改变车辆；原生 SDK 参照另行说明枚举、Set 1 make/break 与 KeyDown/Up 消息构造，二者不共享生产调用状态。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "SOFTWARE_ENTITIES、buildSoftwareExploration 和当前操作事件只描述 JavaScript 模型；InputModule 实体是静态参照，不是本次真实组件执行。",
+        "implementation": "game/software_world_model.js#SOFTWARE_ENTITIES/buildSoftwareExploration; game/software_world_ui.js#renderEntityDetail"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-client-input-v1",
+        "files": [
+          {"path": "game/software_world_model.js", "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "coverageFor", "G05B1-K-CLIENT-INPUT-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputModule::HandleKeyboardEvent"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "只读源码可见 CTPKBD_W 的顺序枚举、普通键 make/break 初始化以及 HandleKeyboardEvent 的消息构造；独立真实组件归档只执行缓冲区与公共结构，没有执行 InputModule。"
+      },
+      "unknowns": [
+        "真实 OS 键盘事件到 CTPKBD_W 的动态映射未执行，0x11/0x91 仍是 static_source_inspection 推导。",
+        "当前 Rover 操作没有调用生产 InputModule、InputChannel 或 socket，也没有生产端到端输入证据。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B1-S-CLIENT-KEYBOARD-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "InputModule::HandleKeyboardEvent",
+          "start_line": 212,
+          "end_line": 265,
+          "summary": "平台键码映射后分别构造 KeyDown/KeyUp，并只在 InputChannel 已连接时发送。"
+        },
+        {
+          "source_id": "G05B1-S-CLIENT-KEYBOARD-ENUM-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.h",
+          "sha256": "26229f6ff0a4fd6bf56c68104bfee47c9e33ecb0d87a6e60675693ff70755e92",
+          "symbol": "InputModule::CtpKeyBoard",
+          "start_line": 18,
+          "end_line": 148,
+          "summary": "顺序枚举中 CTPKBD_INVALID=0、CTPKBD_W=17；该值属于原生 CTP 枚举命名空间。"
+        },
+        {
+          "source_id": "G05B1-S-CLIENT-SCANCODE-TABLE-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "InputModule::init_scan_code_table",
+          "start_line": 638,
+          "end_line": 818,
+          "summary": "普通键 make=index、break=index|0x80，初始化 W，并由 make/break getter 读取；扩展键另有编码。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-MESSAGE-BUFFER-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "模型 InputMessage 与真实 CTP 缓冲、Proxy 帧的分层",
+      "business_summary": "Rover 的 message_id 和有界输入队列只标识模型消息；独立真实组件归档展示 CTP 头、4 字节 W payload 与 Proxy 头，不能把归档 serial 或 Proxy id 当作当前连接事实。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "当前操作通过 message_id、队列项与因果事件追踪模型 InputMessage；真实组件归档仅作并排比较。",
+        "implementation": "game/software_world_model.js#buildSoftwareExploration/buildByteFields; game/software_world_ui.js#renderExperiment"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-message-buffer-v1",
+        "files": [
+          {"path": "game/software_world_model.js", "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "buildByteFields", "G05B1-K-MESSAGE-BUFFER-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b", "symbols": ["createSoftwareWorldUi", "renderExperiment", "renderCoverage", "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "静态源码分别登记缓冲区创建、Proxy 头与 serial、Channel 发送以及公共布局；real_component 归档只覆盖直接执行的真实缓冲区与公共结构，不覆盖 Channel 或网络。"
+      },
+      "unknowns": [
+        "未执行 CCtpChannel::SendMsgToServerByProxy、TcpSocket::Send、真实 Proxy 或 Guest 接收，未证明生产传输。",
+        "归档 serial=1/2 与 Proxy id=7 是独立实验夹具事实，不属于当前 Rover 连接，也不是全局序列或真实分配值。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B1-S-MESSAGE-CREATE-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpMsgOutBuffer.cpp",
+          "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246",
+          "symbol": "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer",
+          "start_line": 9,
+          "end_line": 35,
+          "summary": "检查总缓冲上限，构造 CTP 头、获取下一 serial，并在有效输入时复制 payload。"
+        },
+        {
+          "source_id": "G05B1-S-MESSAGE-PROXY-SERIAL-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpMsgOutBuffer.cpp",
+          "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246",
+          "symbol": "CCtpMsgOutBuffer::AddProxyHeader",
+          "start_line": 132,
+          "end_line": 178,
+          "summary": "AddProxyHeader 写入 cmd/id/data_len 且拒绝重复添加；GetNextSerial 使用进程内静态原子计数。"
+        },
+        {
+          "source_id": "G05B1-S-MESSAGE-PROXY-SEND-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpChannel.cpp",
+          "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b",
+          "symbol": "CCtpChannel::SendMsgToServerByProxy",
+          "start_line": 443,
+          "end_line": 458,
+          "summary": "连接状态检查后添加 Proxy 头、加锁并调用 TcpSocket::Send；失败时更新通道状态。"
+        },
+        {
+          "source_id": "G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001",
+          "repository": "ctp_common",
+          "repo_root": "D:/prj/item/ctp/ctp_common",
+          "branch": "develop",
+          "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+          "relative_path": "protocol/ctp/protocol.h",
+          "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5",
+          "symbol": "CtpDataHeader",
+          "start_line": 137,
+          "end_line": 149,
+          "summary": "ProxyProtolHeader 与 packed CtpDataHeader 字段布局的静态定义；64 位 serial 在 JSON 中保持十进制字符串。"
+        },
+        {
+          "source_id": "G05B1-S-MESSAGE-KEY-LAYOUT-001",
+          "repository": "ctp_common",
+          "repo_root": "D:/prj/item/ctp/ctp_common",
+          "branch": "develop",
+          "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+          "relative_path": "protocol/ctp/message.h",
+          "sha256": "30bf47fda20361a749c427c64a92b50d685b32b92f2476b1387ab8798317f588",
+          "symbol": "CtpMsgcKeyDown",
+          "start_line": 50,
+          "end_line": 58,
+          "summary": "KeyDown/KeyUp 都只有一个 uint32_t code；哈希绑定含既有无关暂存改动的实际工作区文件。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-GUEST-WORKER-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "Rover Guest 消费与原生 Guest 工作线程、ServiceBus 边界",
+      "business_summary": "Rover 只有 Guest 消费模型消息后才改变虚拟车辆；原生 Guest 参照则展示 InputChannel 入队、工作线程锁外分派，以及 KeyDown/Up 向独立用户会话服务发布事件。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "guest_input_consumed 与 guest_application_changed 是当前模型事件；工作线程与 ServiceBus 卡片不宣称本次操作经过真实进程。",
+        "implementation": "game/software_world_model.js#buildSoftwareExploration; game/software_world_ui.js#renderEntityDetail"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-guest-worker-v1",
+        "files": [
+          {"path": "game/software_world_model.js", "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "coverageFor", "G05B1-K-GUEST-WORKER-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputThreadFunction"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "真实源码静态可见消息分派、输入回调入队、工作线程与唤醒，以及 press=true/false 的 ServiceBus JSON；这些函数均未在本条目中执行。"
+      },
+      "unknowns": [
+        "真实 Qt 调度、ServiceBus 交付、user_session 消费与 OS 注入结果未运行验证。",
+        "局部 KeyDown/Up 处理未展示的 body size 防御问题只能作为后续审计线索，不能在未复现前称为现网故障。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B1-S-GUEST-HANDLE-INPUT-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::HandleInputPacket",
+          "start_line": 308,
+          "end_line": 363,
+          "summary": "校验缓冲区、CTP 头和 body 后按消息类型分派 KeyDown/KeyUp 等处理函数。"
+        },
+        {
+          "source_id": "G05B1-S-GUEST-CHANNEL-PACKET-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::OnInputChannelPacket",
+          "start_line": 581,
+          "end_line": 593,
+          "summary": "记录到达时间、校验参数并调用 EnqueueInputMessage；不是 TCP recv 或业务注入本身。"
+        },
+        {
+          "source_id": "G05B1-S-GUEST-WORKER-ENQUEUE-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::InputThreadFunction",
+          "start_line": 1211,
+          "end_line": 1278,
+          "summary": "工作线程等待并出队，在锁外 HandleInputPacket；EnqueueInputMessage 入队后 wakeOne。"
+        },
+        {
+          "source_id": "G05B1-S-GUEST-KEY-HANDLERS-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/InputHandler.cpp",
+          "sha256": "12bc3d1f2167cf74541c869925e95e7ea74122d1a0b6e3db2934bc6c9a6ae51c",
+          "symbol": "HandleKeyDownEvent",
+          "start_line": 250,
+          "end_line": 344,
+          "summary": "KeyDown/Up 读取扫描码，分别形成 press=true/false JSON，并经 ServiceBus 发往 ctp-usr-svc。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-X11-INPUT-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "研究课题：原生 Guest 的 Set 1 到 X11 映射与保持键策略",
+      "business_summary": "Rover 用 down/up 表达持续控制；原生 X11 静态代码对普通 W 显示 KeyDown 内 press/release/flush、后续 KeyUp 再 release/flush。这是未做桌面动态复现的研究课题，不是现网确认故障。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "RESEARCH_TOPICS 与 X11 边界卡片只组织模型控制语义和待验证问题，不模拟 X Server、焦点应用或真实注入结果。",
+        "implementation": "game/software_world_model.js#RESEARCH_TOPICS/SOFTWARE_ENTITIES; game/software_world_ui.js#renderResearch"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-x11-input-v1",
+        "files": [
+          {"path": "game/software_world_model.js", "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6", "symbols": ["SOFTWARE_ENTITIES", "RESEARCH_TOPICS", "buildSoftwareExploration", "G05B1-K-X11-INPUT-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "Set 1 0x11"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "静态可见 user_session 的 down/up 分派、Set 1 普通 W=0x11 到 X11 keycode 25、HOLD_KEYS 不含 25，以及非保持键自动 release；没有目标桌面动态证据，因此不是现网确认故障。"
+      },
+      "unknowns": [
+        "尚未在目标 Linux X Server 与焦点应用采集同一 W 的 ServiceBus、XTEST、X Server 和应用轨迹，本课题不是现网确认故障。",
+        "静态 press/release 差异是否造成实际业务影响、是否受自动重复或部署配置影响仍未知，不得写成已复现缺陷。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B1-S-X11-PROCESSOR-KEYS-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/user_session/modules/main_service_module/processors/processor_input/InputProcessor.cpp",
+          "sha256": "4a0c223dc3f2c74d5ff383c3c4ccbea89000d22d641da5acfa8922102fdbd591",
+          "symbol": "CInputProcessor::HandleKeyDownSimulation",
+          "start_line": 206,
+          "end_line": 276,
+          "summary": "user_session 解析 down/up JSON、映射扫描码，并分别调用输入源 KeyDown/KeyUp；实际文件不在 main_service。"
+        },
+        {
+          "source_id": "G05B1-S-X11-SET1-MAP-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/system_abstraction/input/platforms/linux/CX11InputSource.cpp",
+          "sha256": "cefee0bf330305c05a9122fde3f7cc90fb7436045315e8e886c5c5c250ab2be2",
+          "symbol": "SET1_TO_X11_MAP",
+          "start_line": 20,
+          "end_line": 44,
+          "summary": "Set 1 到 X11 的局部映射表明确普通 W 为 0x11→25；该表属于 X11 系统抽象文件。"
+        },
+        {
+          "source_id": "G05B1-S-X11-HOLD-KEYS-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/system_abstraction/input/platforms/linux/CX11InputSource.cpp",
+          "sha256": "cefee0bf330305c05a9122fde3f7cc90fb7436045315e8e886c5c5c250ab2be2",
+          "symbol": "IsHoldKey",
+          "start_line": 195,
+          "end_line": 250,
+          "summary": "HOLD_KEYS 不含普通 W 的 X11 keycode 25；IsHoldKey 对未列入普通键返回 false。"
+        },
+        {
+          "source_id": "G05B1-S-X11-INJECTION-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/system_abstraction/input/platforms/linux/CX11InputSource.cpp",
+          "sha256": "cefee0bf330305c05a9122fde3f7cc90fb7436045315e8e886c5c5c250ab2be2",
+          "symbol": "CX11InputSource::MapScanCodeToKeyCode",
+          "start_line": 644,
+          "end_line": 814,
+          "summary": "规范化 Set 1 并查表；KeyDown 对非保持键 press 后立即 release 并 flush，KeyUp 再 release 并 flush。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-SESSION-READINESS-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "研究课题：Rover 双通道就绪与原生 Session 连接计数",
+      "business_summary": "Rover 显式要求 Input/Display ready 才开放驾驶；原生 Session 静态代码以 Proxy/Main/Display 计数进入 CONNECTED，Input 分支只记录日志。该模型/源码策略差异不是生产缺陷或现网确认故障。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "session-ready 研究卡片把 Rover 的显式游戏策略与原生参照分开；未在软件世界模型中执行真实 Session。",
+        "implementation": "game/software_world_model.js#RESEARCH_TOPICS; game/software_world_ui.js#renderResearch"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-session-readiness-v1",
+        "files": [
+          {"path": "game/software_world_model.js", "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6", "symbols": ["RESEARCH_TOPICS", "buildSoftwareExploration", "coverageFor", "G05B1-K-SESSION-READINESS-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "software-native-source"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "常量、Connect/Proxy 回调和 HandleChannelConnected 共同显示局部连接计数与分支；未运行鉴权、Qt 信号或完整 Session，不把策略差异称为现网故障。"
+      },
+      "unknowns": [
+        "真实鉴权、网络、Qt 时序、完整 Session 状态及部署就绪策略未执行验证，本课题不是现网确认故障。",
+        "Input 是否参与其他模块或部署层级的业务就绪门控不能仅由这些局部片段否定；Rover 双 ready 仍只是游戏策略。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B1-S-SESSION-CHANNEL-COUNT-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "NUM_MAIN_AND_PROXY_AND_DISPALY",
+          "start_line": 9,
+          "end_line": 10,
+          "summary": "局部常量名为 NUM_MAIN_AND_PROXY_AND_DISPALY，值为 3；保留源码中的 DISPALY 拼写。"
+        },
+        {
+          "source_id": "G05B1-S-SESSION-CONNECT-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "CCtpSession::Connect",
+          "start_line": 443,
+          "end_line": 488,
+          "summary": "Connect 初始化并连接 Proxy；Proxy 回调递增计数、初始化并连接 Main。"
+        },
+        {
+          "source_id": "G05B1-S-SESSION-CHANNEL-CONNECTED-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "CCtpSession::HandleChannelConnected",
+          "start_line": 490,
+          "end_line": 544,
+          "summary": "Main/Display 分支参与达到 3 的 CONNECTED 判断，Input 分支只记录局部日志；不是完整业务就绪证明。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-VDI-OWNERSHIP-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "研究课题：独立 VDI/GTK 输入链的 JSON 参数所有权",
+      "business_summary": "VDI 将临时 QByteArray 的 constData 传入 control_sdk，后者转发 GTK；VDI 自身 free 已注释而 GTK 末尾仍 free。该静态所有权风险候选未复现，不是现网确认故障，且 VDI/GTK 与原生 CTP 是独立实现链。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "vdi-ownership 研究卡片只展示待验证契约和两条独立链的对照，不模拟 QByteArray 生命周期、动态库身份或内存错误。",
+        "implementation": "game/software_world_model.js#RESEARCH_TOPICS; game/software_world_ui.js#renderResearch"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-vdi-ownership-v1",
+        "files": [
+          {"path": "game/software_world_model.js", "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6", "symbols": ["RESEARCH_TOPICS", "buildSoftwareExploration", "coverageFor", "G05B1-K-VDI-OWNERSHIP-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "G05B1-K-VDI-OWNERSHIP-001"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "三段只读代码覆盖 VDI forwardInputPayload、control_sdk 转发及 gtk_control_sdk 的末尾 free；没有动态复现或内存检查器结论，也不是原生 CTP Guest 链的后段。"
+      },
+      "unknowns": [
+        "跨层接口所有权契约、实际部署动态库身份与分配器匹配未知；未做受控动态复现或内存检查，本课题不是现网确认故障。",
+        "VDI/GTK 与原生 CTP 输入链相互独立，不得把 GTK/SPICE 发送拼到原生 CTP InputModule、ServiceBus 或 X11 链之后。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B1-S-VDI-FORWARD-INPUT-001",
+          "repository": "cutt_vdi",
+          "repo_root": "D:/prj/item/cutt/sdk_reform/cutt_vdi",
+          "branch": "dev_cutt_3.6.0",
+          "commit": "7f37ae991ac544e4d29e81e1c9835e8152ad7f0d",
+          "relative_path": "terminalLogin/source/spice-client-VDI/sdk/input_websocket_server.cpp",
+          "sha256": "c7f36def6ae8137225e30f8644a4c3f5b72e78738c4a9338d38db1e0edc7ddcc",
+          "symbol": "InputWebSocketServer::forwardInputPayload",
+          "start_line": 1433,
+          "end_line": 1505,
+          "summary": "整理 JSON payload 后以临时 QByteArray::constData 调用 control_sdk；只支持局部生命周期静态阅读。"
+        },
+        {
+          "source_id": "G05B1-S-VDI-CONTROL-SDK-001",
+          "repository": "cutt_vdi",
+          "repo_root": "D:/prj/item/cutt/sdk_reform/cutt_vdi",
+          "branch": "dev_cutt_3.6.0",
+          "commit": "7f37ae991ac544e4d29e81e1c9835e8152ad7f0d",
+          "relative_path": "terminalLogin/source/spice-client-VDI/cutt_sdk_interface.cpp",
+          "sha256": "6cb34ab835ac90040552651f52634eea2144d704f26fe47a3cb15e0e4b7e219f",
+          "symbol": "control_sdk",
+          "start_line": 521,
+          "end_line": 637,
+          "summary": "解析 JSON 后在 CTRL_INPUT 分支转发 gtk_control_sdk；末尾 free(jsonParam) 已注释并标注风险。"
+        },
+        {
+          "source_id": "G05B1-S-VDI-GTK-CONTROL-SDK-001",
+          "repository": "cutt_gtk",
+          "repo_root": "D:/prj/item/cutt/cutt_gtk",
+          "branch": "dev_cutt_3.6.0",
+          "commit": "27f812ef2a19621ee1af71f8edb9f2d7d06b4e70",
+          "relative_path": "spice-client/source/spice-gtk-0.22/gtk/cutt_sdk_interface.c",
+          "sha256": "cdca3301c93b6984ab718c5066cb236907481c509110f131f9fea65d73805a97",
+          "symbol": "gtk_control_sdk",
+          "start_line": 539,
+          "end_line": 725,
+          "summary": "GTK CTRL_INPUT 调用 ctrl_input_sdk，函数末尾 yyjson_doc_free 后仍 free((char*)jsonParam)；所有权契约待确认。"
         }
       ]
     }

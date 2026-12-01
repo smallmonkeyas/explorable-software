@@ -17,6 +17,14 @@ sys.path.insert(0, str(ROOT / "backend"))
 from server import make_server
 from source_service import SourceService, SourceServiceError
 
+sys.path.insert(0, str(ROOT / "tools"))
+from project_g05b1_coverage import (
+    KNOWLEDGE_IDS as G05B1_KNOWLEDGE_IDS,
+    project_coverage,
+    serialize as serialize_g05b1_coverage,
+    validate_public_document as validate_g05b1_public_document,
+)
+
 
 class SourceServiceFixture:
     def __init__(self, test: unittest.TestCase) -> None:
@@ -236,43 +244,148 @@ class SourceHttpApiTests(unittest.TestCase):
 
 
 class ProjectSourceCatalogTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.catalog_path = ROOT / "knowledge/source_catalog.json"
+        self.catalog = json.loads(self.catalog_path.read_text(encoding="utf-8"))
+        self.service = SourceService(self.catalog_path)
+
     def test_all_project_source_ranges_match_real_hashes_and_symbols(self) -> None:
-        service = SourceService(ROOT / "knowledge/source_catalog.json")
-        listing = service.list_knowledge()["knowledge"]
+        listing = self.catalog["knowledge"]
         identifiers = {item["knowledge_id"] for item in listing}
         self.assertEqual(6, len([item for item in identifiers if item.startswith("G04-")]))
         self.assertEqual(6, len([item for item in identifiers if item.startswith("G05B-")]))
+        self.assertEqual(6, len([item for item in identifiers if item.startswith("G05B1-")]))
         self.assertTrue(all(item["status"] == "historical" for item in listing if item["knowledge_id"].startswith("G04-")))
-        self.assertTrue(all(item["status"] == "current" and item.get("model_binding_id") for item in listing if item["knowledge_id"].startswith("G05B-")))
+        self.assertTrue(all(item["status"] == "current" and item.get("model_binding") for item in listing if item["knowledge_id"].startswith(("G05B-", "G05B1-"))))
         checked = 0
+        checked_g05b1 = 0
+        source_ids = set()
         for item in listing:
-            knowledge = service.get_knowledge(item["knowledge_id"])
-            for source in knowledge["sources"]:
+            for source in item["sources"]:
                 with self.subTest(source_id=source["source_id"]):
-                    content = service.get_content(item["knowledge_id"], source["source_id"])
+                    self.assertNotIn(source["source_id"], source_ids)
+                    source_ids.add(source["source_id"])
+                    # Source range validation is independent of legacy model binding refreshes.
+                    content = self.service.get_content(item["knowledge_id"], source["source_id"])
                     self.assertIn(source["symbol"].split("::")[-1], content["content"])
                     self.assertEqual(source["end_line"] - source["start_line"] + 1, content["line_count"])
+                    self.assertEqual("static_source_inspection", content["evidence_class"])
                     checked += 1
-        self.assertEqual(sum(item["source_count"] for item in listing), checked)
-        self.assertGreater(checked, 14)
+                    if item["knowledge_id"].startswith("G05B1-"):
+                        self.assertTrue(source["source_id"].startswith("G05B1-S-"))
+                        checked_g05b1 += 1
+        self.assertEqual(sum(len(item["sources"]) for item in listing), checked)
+        self.assertEqual(22, checked_g05b1)
 
-    def test_g04_and_g05b_registry_keep_model_static_and_personal_coverage_separate(self) -> None:
+    def test_g05b1_model_bindings_match_current_software_world(self) -> None:
+        for knowledge_id in G05B1_KNOWLEDGE_IDS:
+            with self.subTest(knowledge_id=knowledge_id):
+                knowledge = self.service.get_knowledge(knowledge_id)
+                self.assertEqual("current", knowledge["status"])
+                self.assertEqual("rover", knowledge["experience"])
+                validated = self.service.validate_model_bindings(knowledge_id)
+                self.assertEqual(1, len(validated))
+                self.assertEqual(knowledge["model_binding"]["binding_id"], validated[0]["binding_id"])
+                self.assertEqual(
+                    {"game/software_world_model.js", "game/software_world_ui.js"},
+                    {item["path"] for item in validated[0]["files"]},
+                )
+                for item in validated[0]["files"]:
+                    self.assertEqual(hashlib.sha256((ROOT / item["path"]).read_bytes()).hexdigest(), item["sha256"])
+
+    def test_g04_g05b_and_g05b1_registry_keep_evidence_and_personal_coverage_separate(self) -> None:
         registry = json.loads((ROOT / "knowledge/coverage_registry.json").read_text(encoding="utf-8"))
-        service = SourceService(ROOT / "knowledge/source_catalog.json")
         available = {
             source["source_id"]
-            for item in service.list_knowledge()["knowledge"]
-            for source in service.get_knowledge(item["knowledge_id"])["sources"]
+            for item in self.catalog["knowledge"]
+            for source in item["sources"]
         }
-        entries = [entry for entry in registry["entries"] if entry["id"].startswith(("G04-", "G05B-"))]
-        self.assertEqual(12, len(entries))
+        entries = [entry for entry in registry["entries"] if entry["id"].startswith(("G04-", "G05B-", "G05B1-"))]
+        self.assertEqual(18, len(entries))
+        self.assertEqual(6, len([entry for entry in entries if entry["id"].startswith("G04-")]))
         self.assertEqual(6, len([entry for entry in entries if entry["id"].startswith("G05B-")]))
+        self.assertEqual(6, len([entry for entry in entries if entry["id"].startswith("G05B1-")]))
         for entry in entries:
-            self.assertEqual("not_assessed_by_player", entry["personal_coverage"]["state"])
-            self.assertTrue(entry["personal_coverage"]["ai_may_not_set"])
-            self.assertEqual("simulation_model", entry["model_business_facts"]["evidence_class"])
-            self.assertEqual("static_source_inspection", entry["static_source_facts"]["evidence_class"])
-            self.assertTrue({ref["source_id"] for ref in entry["source_refs"]}.issubset(available))
+            with self.subTest(knowledge_id=entry["id"]):
+                self.assertEqual("not_assessed_by_player", entry["personal_coverage"]["state"])
+                self.assertIsNone(entry["personal_coverage"]["assessed_by"])
+                self.assertIsNone(entry["personal_coverage"]["evidence"])
+                self.assertTrue(entry["personal_coverage"]["ai_may_not_set"])
+                self.assertEqual("simulation_model", entry["model_business_facts"]["evidence_class"])
+                self.assertEqual("static_source_inspection", entry["static_source_facts"]["evidence_class"])
+                self.assertEqual("simulation_model", entry["world_implementation_coverage"]["evidence_class"])
+                self.assertTrue(entry["unknowns"])
+                self.assertTrue({ref["source_id"] for ref in entry["source_refs"]}.issubset(available))
+                for evidence in entry["knowledge_evidence"]:
+                    if evidence["type"] == "real_component_execution":
+                        self.assertEqual("real_component", evidence["evidence_class"])
+                    elif evidence["type"] == "simulation_model":
+                        self.assertEqual("simulation_model", evidence["evidence_class"])
+                    elif evidence["type"] == "static_source_inspection":
+                        self.assertEqual("static_source_inspection", evidence["evidence_class"])
+        for knowledge_id in (
+            "G05B1-K-X11-INPUT-001",
+            "G05B1-K-SESSION-READINESS-001",
+            "G05B1-K-VDI-OWNERSHIP-001",
+        ):
+            entry = next(item for item in entries if item["id"] == knowledge_id)
+            self.assertEqual("not_a_confirmed_production_incident", entry["engineering_coverage"]["research_status"])
+            self.assertTrue(any("不是现网确认故障" in unknown for unknown in entry["unknowns"]))
+        vdi = next(item for item in entries if item["id"] == "G05B1-K-VDI-OWNERSHIP-001")
+        self.assertTrue(any("独立" in unknown for unknown in vdi["unknowns"]))
+
+    def test_g05b1_public_projection_is_deterministic_and_strictly_sanitized(self) -> None:
+        registry = json.loads((ROOT / "knowledge/coverage_registry.json").read_text(encoding="utf-8"))
+        projected = project_coverage(registry)
+        validate_g05b1_public_document(projected)
+        self.assertEqual(projected, project_coverage(registry))
+        self.assertEqual(serialize_g05b1_coverage(projected), serialize_g05b1_coverage(project_coverage(registry)))
+        output_path = ROOT / "game/g05b1_coverage.json"
+        self.assertEqual(serialize_g05b1_coverage(projected), output_path.read_text(encoding="utf-8"))
+        public_text = output_path.read_text(encoding="utf-8")
+        self.assertEqual("ctp_world.g05b1-coverage.v1", projected["schema_version"])
+        self.assertEqual({"schema_version", "records"}, set(projected))
+        self.assertEqual(list(G05B1_KNOWLEDGE_IDS), [record["knowledge_id"] for record in projected["records"]])
+        for record in projected["records"]:
+            self.assertEqual(
+                {"knowledge_id", "engineering_coverage", "world_implementation_coverage", "unknowns"},
+                set(record),
+            )
+            internal = next(entry for entry in registry["entries"] if entry["id"] == record["knowledge_id"])
+            self.assertEqual(internal["unknowns"], record["unknowns"])
+        for forbidden in (
+            '"source_refs"', '"sources"', '"repository"', '"repo_root"', '"path"',
+            '"relative_path"', '"absolute_path"', '"sha256"', '"hash"', '"commit"',
+            '"knowledge_evidence"', '"personal_coverage"', '"assessed_by"', '"ai_may_not_set"',
+        ):
+            self.assertNotIn(forbidden, public_text)
+        self.assertNotIn("not_assessed_by_player", public_text)
+        self.assertNotIn("D:/prj", public_text)
+        self.assertNotIn("D:\\prj", public_text)
+
+    def test_g05b1_public_projection_rejects_sensitive_or_extra_fields(self) -> None:
+        registry = json.loads((ROOT / "knowledge/coverage_registry.json").read_text(encoding="utf-8"))
+        projected = project_coverage(registry)
+        mutations = []
+        with_source_refs = json.loads(json.dumps(projected))
+        with_source_refs["records"][0]["source_refs"] = []
+        mutations.append(with_source_refs)
+        with_repository = json.loads(json.dumps(projected))
+        with_repository["records"][0]["engineering_coverage"]["repository"] = "ctp_sdk_core"
+        mutations.append(with_repository)
+        with_personal = json.loads(json.dumps(projected))
+        with_personal["records"][0]["personal_coverage"] = {"state": "not_assessed_by_player"}
+        mutations.append(with_personal)
+        with_absolute_path = json.loads(json.dumps(projected))
+        with_absolute_path["records"][0]["unknowns"][0] = "D:/prj/private/source.cpp"
+        mutations.append(with_absolute_path)
+        with_posix_path = json.loads(json.dumps(projected))
+        with_posix_path["records"][0]["unknowns"][0] = "see /tmp/private/source.cpp"
+        mutations.append(with_posix_path)
+        for mutation in mutations:
+            with self.subTest(mutation=mutation):
+                with self.assertRaises(ValueError):
+                    validate_g05b1_public_document(mutation)
 
 
 if __name__ == "__main__":

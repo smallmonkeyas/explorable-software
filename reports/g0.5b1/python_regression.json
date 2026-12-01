@@ -1,0 +1,118 @@
+{
+  "schema_version": "ctp_world.g05b1-python-regression.v1",
+  "generated_at": "2026-12-01T20:54:27.013Z",
+  "result": "passed",
+  "execution_class": "local_test_regression",
+  "command": "python tools/test_python_regression.py",
+  "git_commit": "2d511ae9125e714e701cad5939a7de5559593282",
+  "git_worktree_dirty": true,
+  "tests_run": 47,
+  "discovered_tests": 47,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "test_ids": [
+    "test_evidence_tools.EvidenceToolTests.test_evolution_report_binds_each_variant_case",
+    "test_evidence_tools.EvidenceToolTests.test_failure_reports_overwrite_output_and_record_error",
+    "test_evidence_tools.EvidenceToolTests.test_protocol_checks_are_scoped_and_unique",
+    "test_evidence_tools.EvidenceToolTests.test_relative_artifacts_resolve_from_workspace_not_cwd",
+    "test_evidence_tools.EvidenceToolTests.test_validation_has_real_schema_runtime_and_unique_names",
+    "test_protocol_service.HttpApiTests.test_cancel_requires_explicit_source_variant",
+    "test_protocol_service.HttpApiTests.test_loopback_http_roundtrip_uses_real_component",
+    "test_protocol_service.ProcessControlTests.test_component_process_failure_is_not_reported_as_success",
+    "test_protocol_service.ProcessControlTests.test_executable_change_during_execution_rejects_result",
+    "test_protocol_service.ProcessControlTests.test_executable_identity_is_refreshed_after_rebuild",
+    "test_protocol_service.ProcessControlTests.test_interrupted_request_is_recovered_as_failure_without_reexecution",
+    "test_protocol_service.ProcessControlTests.test_running_duplicate_and_cancellation",
+    "test_protocol_service.ProcessControlTests.test_timeout_does_not_wait_for_inherited_output_handles",
+    "test_protocol_service.ProcessControlTests.test_timeout_is_terminal_and_recorded",
+    "test_protocol_service.RealProtocolServiceTests.test_duplicate_is_replayed_and_conflicting_id_is_rejected",
+    "test_protocol_service.RealProtocolServiceTests.test_invalid_player_inputs_fail_before_component_execution",
+    "test_protocol_service.RealProtocolServiceTests.test_isolated_65534_variant_is_real_and_not_current_reference",
+    "test_protocol_service.RealProtocolServiceTests.test_real_boundaries_generate_distinct_protocol_objects",
+    "test_public_review.PublicReviewEncodingTests.test_actual_bundle_scan_rejects_an_internal_source_identity",
+    "test_public_review.PublicReviewEncodingTests.test_browser_experiment_archive_matches_the_internal_allowlisted_projection",
+    "test_public_review.PublicReviewEncodingTests.test_every_hash_bound_public_report_is_in_the_build_gate",
+    "test_public_review.PublicReviewEncodingTests.test_html_reader_declares_utf8_and_escapes_source_text",
+    "test_public_review.PublicReviewEncodingTests.test_legacy_plain_text_alias_has_utf8_bom_without_changing_content",
+    "test_public_review.PublicReviewEncodingTests.test_non_utf8_input_fails_instead_of_publishing_mojibake",
+    "test_public_review.PublicReviewEncodingTests.test_public_change_index_compares_sanitized_charter_to_sanitized_baseline",
+    "test_public_review.PublicReviewEncodingTests.test_public_coverage_is_release_bound_and_withholds_source_locations",
+    "test_public_review.PublicReviewEncodingTests.test_public_coverage_refuses_stale_model_bindings",
+    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05b1",
+    "test_public_review.PublicReviewEncodingTests.test_reader_navigation_targets_the_project_at_any_directory_depth",
+    "test_public_review.PublicReviewEncodingTests.test_review_zip_contains_only_review_play_and_verified_manifest",
+    "test_public_review.PublicReviewEncodingTests.test_runtime_projection_is_current_and_contains_no_engineering_source_identity",
+    "test_source_service.ProjectSourceCatalogTests.test_all_project_source_ranges_match_real_hashes_and_symbols",
+    "test_source_service.ProjectSourceCatalogTests.test_g04_g05b_and_g05b1_registry_keep_evidence_and_personal_coverage_separate",
+    "test_source_service.ProjectSourceCatalogTests.test_g05b1_model_bindings_match_current_software_world",
+    "test_source_service.ProjectSourceCatalogTests.test_g05b1_public_projection_is_deterministic_and_strictly_sanitized",
+    "test_source_service.ProjectSourceCatalogTests.test_g05b1_public_projection_rejects_sensitive_or_extra_fields",
+    "test_source_service.SourceHttpApiTests.test_api_rejects_client_path_line_and_command_parameters",
+    "test_source_service.SourceHttpApiTests.test_content_requires_exact_single_identifiers",
+    "test_source_service.SourceHttpApiTests.test_list_metadata_and_content_roundtrip",
+    "test_source_service.SourceHttpApiTests.test_loopback_restriction_and_old_make_server_signature",
+    "test_source_service.SourceServiceTests.test_catalog_traversal_cannot_escape_repository_root",
+    "test_source_service.SourceServiceTests.test_cross_knowledge_source_is_rejected",
+    "test_source_service.SourceServiceTests.test_current_model_binding_checks_hash_and_symbols",
+    "test_source_service.SourceServiceTests.test_hash_drift_is_an_explicit_stale_error_not_old_evidence",
+    "test_source_service.SourceServiceTests.test_model_symbol_drift_is_stale_even_when_hash_is_refreshed",
+    "test_source_service.SourceServiceTests.test_reads_only_the_registered_hash_pinned_snippet",
+    "test_source_service.SourceServiceTests.test_unknown_knowledge_and_source_are_rejected"
+  ],
+  "failure_details": [],
+  "error_details": [],
+  "source_files": [
+    {
+      "path": "backend/protocol_service.py",
+      "sha256": "1c0155ac10eaa0a7f527219772d98b17ee99b00cdd2f5733152ebf8b63ca72af"
+    },
+    {
+      "path": "backend/server.py",
+      "sha256": "5d8316ab8d6bd0ccd197e4570992729a952832251bd6b748dd8e9d8794f8df6a"
+    },
+    {
+      "path": "backend/source_service.py",
+      "sha256": "6d80fa41b1f8fad6dce565a3b7e18fc29511dabfd637681a09e0b094c0cbf1e2"
+    },
+    {
+      "path": "tests/test_evidence_tools.py",
+      "sha256": "92c1d246e86590f18df19fc5df4e40edf4e34cc76f858860972226e9858e2b54"
+    },
+    {
+      "path": "tests/test_protocol_service.py",
+      "sha256": "10a9d257501244bf31c4cd96f6a01b0dbeac807d724e612015d6ef9bda3d3742"
+    },
+    {
+      "path": "tests/test_public_review.py",
+      "sha256": "8751ab9306c2b2060648270f2bc9def970db8888432f528e4470387ffeeee53d"
+    },
+    {
+      "path": "tests/test_source_service.py",
+      "sha256": "1163c82c79e7e6188502feee8682d078bd30a46fdb87f0460a31e790188ed674"
+    },
+    {
+      "path": "tests/world_process_fixture.py",
+      "sha256": "0de9d8428e4c135a365a022ef14284201887044ef3c684e9f14e74cd5ee83000"
+    },
+    {
+      "path": "tools/build_public_review.py",
+      "sha256": "da63971ce56b903964e4cea341498023bd2b84b4caabcbb9d450a90513738d93"
+    },
+    {
+      "path": "tools/project_runtime_coverage.py",
+      "sha256": "b11a9a604c7304c15387e2bf9fbc7dcc1c4aad8eb9baab4ef9dd3e64ae7ec043"
+    },
+    {
+      "path": "tools/project_g05b1_coverage.py",
+      "sha256": "3d30ef1fc057cef599e76fbcf49184dcef215024d70303cd6746fd04c3051a31"
+    },
+    {
+      "path": "tools/test_python_regression.py",
+      "sha256": "73ea718aebff1cc4ce2284db1a76cfe76da2a1e88c6f203a6ec2f0f982fddddd"
+    }
+  ],
+  "human_playtest": "not_performed_automation_cannot_judge_product_experience"
+}

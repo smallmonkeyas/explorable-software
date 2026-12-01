@@ -479,6 +479,162 @@
       "engineering_coverage": {"state": "simulation_closed_loop_real_end_to_end_and_human_acceptance_unverified"},
       "world_implementation_coverage": {"state": "simulation_model_business_goal_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/rover_model.js"},
       "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B1-K-CLIENT-INPUT-001",
+      "title": "一次 Rover W 意图与原生客户端键盘映射的边界",
+      "categories": ["business", "input", "protocol", "simulation_model", "static_source_inspection", "real_component"],
+      "engineering_area": "software_world/client_input_and_native_sdk",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B1-S-CLIENT-KEYBOARD-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/input_module/InputModule.cpp", "lines": "212-265", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-CLIENT-KEYBOARD-ENUM-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/input_module/InputModule.h", "lines": "18-148", "sha256": "26229f6ff0a4fd6bf56c68104bfee47c9e33ecb0d87a6e60675693ff70755e92", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-CLIENT-SCANCODE-TABLE-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/input_module/InputModule.cpp", "lines": "638-818", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "current_operation_identity_implemented", "result": "game/software_world_model.js#SOFTWARE_ENTITIES/buildSoftwareExploration"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "mapping_and_message_construction_read_only", "result": "knowledge/source_catalog.json#G05B1-K-CLIENT-INPUT-001"},
+        {"type": "real_component_execution", "evidence_class": "real_component", "status": "passed_buffer_archive_not_input_module", "result": "knowledge/g05b_input_experiment.json", "scope": "真实 CCtpMsgOutBuffer 与公共 W 结构的独立归档；InputModule、Channel、socket 均未执行。"}
+      ],
+      "verified_conclusions": ["独立 real_component 归档在限定 Windows/x64 范围输出 W down payload=11 00 00 00、up payload=91 00 00 00；该结果不证明 InputModule 或生产输入链。"],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["浏览器 W 意图由 operation_id、gesture_id 和模型事件关联，Guest 消费前不直接改变车辆。", "InputModule 实体仅用于静态参照；当前 Rover 操作没有生产 InputModule 调用事实。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["InputModule.h 的顺序枚举给出 CTPKBD_W=17，普通键表静态推导 make=0x11、break=0x91。", "HandleKeyboardEvent 构造 KeyDown/KeyUp 并在 InputChannel 已连接时发送；本条目未执行该函数。"]},
+      "unknowns": ["真实 OS 键盘事件到 CTPKBD_W 的动态映射未执行，0x11/0x91 仍是 static_source_inspection 推导。", "当前 Rover 操作没有调用生产 InputModule、InputChannel 或 socket，也没有生产端到端输入证据。"],
+      "conflicts": [{"id": "G05B1-CONFLICT-MODEL-VS-NATIVE-INPUT", "description": "模型 W 意图与原生 InputModule 调用是不同证据类；独立缓冲区归档不得补写成当前生产调用。"}],
+      "next_verification": "在可截获真实 InputModule 输出的隔离环境采集 OS W、映射结果和消息字节，再分别验证 Channel 与 Guest；不得修改生产接口制造等价。",
+      "engineering_coverage": {"state": "static_mapping_validated_real_buffer_archived_input_module_unexecuted", "static_source_inspection": "three_hash_pinned_ranges_validated", "real_component": "archived_buffer_and_public_structures_only", "runtime_verification": "input_module_and_production_chain_unverified", "research_status": "not_applicable"},
+      "world_implementation_coverage": {"state": "simulation_model_observable_native_input_reference_only", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "production_component_execution": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B1-K-MESSAGE-BUFFER-001",
+      "title": "模型 InputMessage 与真实 CTP 缓冲、Proxy 帧的分层",
+      "categories": ["protocol", "dataflow", "capacity", "simulation_model", "static_source_inspection", "real_component"],
+      "engineering_area": "software_world/message_and_ctp_buffer_boundaries",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B1-S-MESSAGE-CREATE-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpMsgOutBuffer.cpp", "lines": "9-35", "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-MESSAGE-PROXY-SERIAL-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpMsgOutBuffer.cpp", "lines": "132-178", "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-MESSAGE-PROXY-SEND-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpChannel.cpp", "lines": "443-458", "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001", "repository": "ctp_common", "branch": "develop", "commit": "15bad086dc3d73735c219876c8fa1037967846ac", "path": "protocol/ctp/protocol.h", "lines": "137-149", "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-MESSAGE-KEY-LAYOUT-001", "repository": "ctp_common", "branch": "develop", "commit": "15bad086dc3d73735c219876c8fa1037967846ac", "path": "protocol/ctp/message.h", "lines": "50-58", "sha256": "30bf47fda20361a749c427c64a92b50d685b32b92f2476b1387ab8798317f588", "worktree_status": "staged_TOOL_DATA_changes_unrelated_to_W", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "message_identity_and_byte_comparison_implemented", "result": "game/software_world_model.js#buildSoftwareExploration/buildByteFields"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "buffer_proxy_channel_and_layout_read_only", "result": "knowledge/source_catalog.json#G05B1-K-MESSAGE-BUFFER-001"},
+        {"type": "real_component_execution", "evidence_class": "real_component", "status": "passed_38_checks_within_archive_scope", "result": "knowledge/g05b_input_experiment.json", "scope": "直接执行真实 CreateCtpMsgOutBuffer、Get* 与 AddProxyHeader；不是当前 Rover 发送，不覆盖 Channel 或网络。"}
+      ],
+      "verified_conclusions": ["独立归档真实 W 应用消息为 23 字节，测试 Proxy id=7 时完整帧为 27 字节；serial 在公开模型数据中保持十进制字符串。", "该 real_component 结果只覆盖真实缓冲区与公共结构，Channel、socket、Proxy 进程和 Guest 均未执行。"],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["模型 message_id、队列深度和真实归档 serial/Proxy id 属于不同身份域；界面并排比较而不合并。", "真实组件归档不是当前 Rover 操作的生产调用。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["CreateCtpMsgOutBuffer 构造 CTP 头并复制 payload，AddProxyHeader 写 Proxy 字段，GetNextSerial 是进程内静态原子计数。", "公共结构给出 Proxy、CTP 与 W payload 布局；Channel 发送仅是静态参照，未由归档执行。"]},
+      "unknowns": ["未执行 CCtpChannel::SendMsgToServerByProxy、TcpSocket::Send、真实 Proxy 或 Guest 接收，未证明生产传输。", "归档 serial=1/2 与 Proxy id=7 是独立实验夹具事实，不属于当前 Rover 连接，也不是全局序列或真实分配值。"],
+      "conflicts": [{"id": "G05B1-CONFLICT-MODEL-VS-REAL-MESSAGE", "description": "模型 InputMessage 与真实组件归档可以比较字段，但没有共享生产 serial、Proxy id、socket 或因果轨迹。"}],
+      "next_verification": "在真实 Channel/Proxy/Guest 环境采集同一消息的 serial、Proxy id、发送字节与接收事件，并用显式因果 ID 关联；保留模型消息为独立身份域。",
+      "engineering_coverage": {"state": "real_buffer_archive_verified_channel_and_network_unexecuted", "static_source_inspection": "five_hash_pinned_ranges_validated", "real_component": "create_get_add_proxy_and_public_layout_archive_passed", "runtime_verification": "channel_socket_proxy_and_guest_unverified", "research_status": "not_applicable"},
+      "world_implementation_coverage": {"state": "simulation_model_observable_real_component_archive_separate", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "production_component_execution": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B1-K-GUEST-WORKER-001",
+      "title": "Rover Guest 消费与原生 Guest 工作线程、ServiceBus 边界",
+      "categories": ["business", "input", "thread", "architecture", "simulation_model", "static_source_inspection"],
+      "engineering_area": "software_world/guest_and_native_worker_bus",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B1-S-GUEST-HANDLE-INPUT-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "lines": "308-363", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-GUEST-CHANNEL-PACKET-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "lines": "581-593", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-GUEST-WORKER-ENQUEUE-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "lines": "1211-1278", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-GUEST-KEY-HANDLERS-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/input_module/InputHandler.cpp", "lines": "250-344", "sha256": "12bc3d1f2167cf74541c869925e95e7ea74122d1a0b6e3db2934bc6c9a6ae51c", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "guest_only_state_change_implemented", "result": "game/software_world_model.js#buildSoftwareExploration"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "worker_queue_and_servicebus_read_only", "result": "knowledge/source_catalog.json#G05B1-K-GUEST-WORKER-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["只有 Guest 模型消费消息后才改变虚拟车辆状态，客户端不直接本地回显。", "原生工作线程与 ServiceBus 是独立静态参照，不是本次模型事件的执行线程或真实进程轨迹。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["OnInputChannelPacket 入队，InputThreadFunction 等待出队并在锁外 HandleInputPacket，EnqueueInputMessage 唤醒一个等待线程。", "HandleKeyDownEvent/HandleKeyUpEvent 形成 press=true/false JSON 并向 ctp-usr-svc 发布；真实交付与后续注入未执行。"]},
+      "unknowns": ["真实 Qt 调度、ServiceBus 交付、user_session 消费与 OS 注入结果未运行验证。", "局部 KeyDown/Up 处理未展示的 body size 防御问题只能作为后续审计线索，不能在未复现前称为现网故障。"],
+      "conflicts": [{"id": "G05B1-CONFLICT-MODEL-VS-GUEST-THREAD", "description": "模型 tick 与真实 Qt 工作线程没有调度等价关系；模型消费事件不得冒充 HandleInputPacket 运行。"}],
+      "next_verification": "在隔离真实 Guest 环境关联同一输入的队列、工作线程、ServiceBus、user_session 和输入源轨迹，并验证异常长度的实际消费者约束。",
+      "engineering_coverage": {"state": "statically_inspected_guest_runtime_unverified", "static_source_inspection": "four_hash_pinned_ranges_validated", "real_component": "not_executed", "runtime_verification": "qt_servicebus_user_session_and_injection_unverified", "research_status": "not_applicable"},
+      "world_implementation_coverage": {"state": "simulation_model_observable_native_worker_reference_only", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "production_component_execution": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B1-K-X11-INPUT-001",
+      "title": "研究课题：原生 Guest 的 Set 1 到 X11 映射与保持键策略",
+      "categories": ["input", "architecture", "research_topic", "not_confirmed_production_incident", "simulation_model", "static_source_inspection"],
+      "engineering_area": "software_world/native_user_session_x11_research",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B1-S-X11-PROCESSOR-KEYS-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/user_session/modules/main_service_module/processors/processor_input/InputProcessor.cpp", "lines": "206-276", "sha256": "4a0c223dc3f2c74d5ff383c3c4ccbea89000d22d641da5acfa8922102fdbd591", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-X11-SET1-MAP-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/system_abstraction/input/platforms/linux/CX11InputSource.cpp", "lines": "20-44", "sha256": "cefee0bf330305c05a9122fde3f7cc90fb7436045315e8e886c5c5c250ab2be2", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-X11-HOLD-KEYS-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/system_abstraction/input/platforms/linux/CX11InputSource.cpp", "lines": "195-250", "sha256": "cefee0bf330305c05a9122fde3f7cc90fb7436045315e8e886c5c5c250ab2be2", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-X11-INJECTION-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/system_abstraction/input/platforms/linux/CX11InputSource.cpp", "lines": "644-814", "sha256": "cefee0bf330305c05a9122fde3f7cc90fb7436045315e8e886c5c5c250ab2be2", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "research_question_presented_without_x11_execution", "result": "game/software_world_model.js#RESEARCH_TOPICS/x11-hold"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "difference_candidate_not_reproduced_not_confirmed_incident", "result": "knowledge/source_catalog.json#G05B1-K-X11-INPUT-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["Rover down/up 持续控制是显式游戏语义，X11 研究卡片只用于对照，不推断真实应用效果。", "界面明确标记未做桌面动态复现，不把静态差异候选显示为现网故障。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["普通 W 的 Set 1 0x11 静态映射到 X11 keycode 25，HOLD_KEYS 不含 25。", "KeyDown 对非保持键 press 后立即 release 并 flush，KeyUp 再 release 并 flush；这是静态差异，不是动态故障结论。"]},
+      "unknowns": ["尚未在目标 Linux X Server 与焦点应用采集同一 W 的 ServiceBus、XTEST、X Server 和应用轨迹，本课题不是现网确认故障。", "静态 press/release 差异是否造成实际业务影响、是否受自动重复或部署配置影响仍未知，不得写成已复现缺陷。"],
+      "conflicts": [{"id": "G05B1-RESEARCH-X11-HOLD-NOT-INCIDENT", "description": "Rover 持续控制与原生普通键自动释放存在静态语义差异；缺少真实桌面轨迹，保留为研究课题而非现网确认故障。"}],
+      "next_verification": "在隔离 Linux 桌面记录同一 W 的 ServiceBus、XTEST、X Server 与焦点应用轨迹，区分自动重复、原始 up 和业务影响；不得直接在生产环境触发。",
+      "engineering_coverage": {"state": "static_difference_candidate_not_runtime_reproduced", "static_source_inspection": "four_hash_pinned_ranges_validated", "real_component": "not_executed", "runtime_verification": "xserver_and_focused_application_unverified", "research_status": "not_a_confirmed_production_incident"},
+      "world_implementation_coverage": {"state": "simulation_model_research_observable_x11_unexecuted", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "production_component_execution": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B1-K-SESSION-READINESS-001",
+      "title": "研究课题：Rover 双通道就绪与原生 Session 连接计数",
+      "categories": ["lifecycle", "architecture", "research_topic", "not_confirmed_production_incident", "simulation_model", "static_source_inspection"],
+      "engineering_area": "software_world/session_readiness_research",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B1-S-SESSION-CHANNEL-COUNT-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "9-10", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-SESSION-CONNECT-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "443-488", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-SESSION-CHANNEL-CONNECTED-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "490-544", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "policy_difference_presented_without_session_execution", "result": "game/software_world_model.js#RESEARCH_TOPICS/session-ready"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "policy_difference_not_production_defect_not_confirmed_incident", "result": "knowledge/source_catalog.json#G05B1-K-SESSION-READINESS-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["Rover 要求 Input/Display 双 ready 是显式游戏门控，不宣称与原生 Session 算法等价。", "研究卡片把策略差异与生产缺陷结论分开，未执行真实 Session。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["局部常量 NUM_MAIN_AND_PROXY_AND_DISPALY=3；Connect 进入 Proxy，Proxy 回调进入 Main。", "Main/Display 分支参与 CONNECTED 计数，Input 分支只有局部日志；这不否定其他模块或部署层级的 Input 业务门控。"]},
+      "unknowns": ["真实鉴权、网络、Qt 时序、完整 Session 状态及部署就绪策略未执行验证，本课题不是现网确认故障。", "Input 是否参与其他模块或部署层级的业务就绪门控不能仅由这些局部片段否定；Rover 双 ready 仍只是游戏策略。"],
+      "conflicts": [{"id": "G05B1-RESEARCH-SESSION-READY-NOT-INCIDENT", "description": "Rover 双 ready 与原生局部连接计数是不同策略；没有真实完整状态轨迹，不形成生产缺陷或现网故障结论。"}],
+      "next_verification": "在真实 SDK/Qt 环境采集 Proxy/Main/Input/Display 建链、Session 状态和业务门控轨迹，再逐项比较模型策略与部署行为。",
+      "engineering_coverage": {"state": "static_policy_difference_not_production_defect", "static_source_inspection": "three_hash_pinned_ranges_validated", "real_component": "not_executed", "runtime_verification": "session_qt_and_deployed_readiness_unverified", "research_status": "not_a_confirmed_production_incident"},
+      "world_implementation_coverage": {"state": "simulation_model_policy_observable_native_session_unexecuted", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "production_component_execution": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B1-K-VDI-OWNERSHIP-001",
+      "title": "研究课题：独立 VDI/GTK 输入链的 JSON 参数所有权",
+      "categories": ["input", "lifecycle", "memory_ownership", "research_topic", "not_confirmed_production_incident", "simulation_model", "static_source_inspection"],
+      "engineering_area": "software_world/independent_vdi_gtk_ownership_research",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B1-S-VDI-FORWARD-INPUT-001", "repository": "cutt_vdi", "branch": "dev_cutt_3.6.0", "commit": "7f37ae991ac544e4d29e81e1c9835e8152ad7f0d", "path": "terminalLogin/source/spice-client-VDI/sdk/input_websocket_server.cpp", "lines": "1433-1505", "sha256": "c7f36def6ae8137225e30f8644a4c3f5b72e78738c4a9338d38db1e0edc7ddcc", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-VDI-CONTROL-SDK-001", "repository": "cutt_vdi", "branch": "dev_cutt_3.6.0", "commit": "7f37ae991ac544e4d29e81e1c9835e8152ad7f0d", "path": "terminalLogin/source/spice-client-VDI/cutt_sdk_interface.cpp", "lines": "521-637", "sha256": "6cb34ab835ac90040552651f52634eea2144d704f26fe47a3cb15e0e4b7e219f", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B1-S-VDI-GTK-CONTROL-SDK-001", "repository": "cutt_gtk", "branch": "dev_cutt_3.6.0", "commit": "27f812ef2a19621ee1af71f8edb9f2d7d06b4e70", "path": "spice-client/source/spice-gtk-0.22/gtk/cutt_sdk_interface.c", "lines": "539-725", "sha256": "cdca3301c93b6984ab718c5066cb236907481c509110f131f9fea65d73805a97", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "ownership_question_presented_without_vdi_execution", "result": "game/software_world_model.js#RESEARCH_TOPICS/vdi-ownership"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "ownership_risk_candidate_not_reproduced_not_confirmed_incident", "result": "knowledge/source_catalog.json#G05B1-K-VDI-OWNERSHIP-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["模型只展示 VDI/GTK 独立研究课题，不模拟 QByteArray 生命周期、动态库身份或内存行为。", "VDI/GTK 与原生 CTP 分栏对照，不能拼成同一次生产端到端调用，也不显示为现网确认故障。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["VDI forwardInputPayload 将临时 QByteArray::constData 传给 control_sdk，control_sdk 在 CTRL_INPUT 分支转发 gtk_control_sdk。", "VDI control_sdk 的 free(jsonParam) 已注释，GTK gtk_control_sdk 末尾仍 free；是否错误取决于尚未确认的跨层所有权契约。"]},
+      "unknowns": ["跨层接口所有权契约、实际部署动态库身份与分配器匹配未知；未做受控动态复现或内存检查，本课题不是现网确认故障。", "VDI/GTK 与原生 CTP 输入链相互独立，不得把 GTK/SPICE 发送拼到原生 CTP InputModule、ServiceBus 或 X11 链之后。"],
+      "conflicts": [{"id": "G05B1-RESEARCH-VDI-OWNERSHIP-NOT-INCIDENT", "description": "调用方临时缓冲、注释掉的 VDI free 与 GTK 末尾 free 构成静态所有权风险候选；缺少契约和动态证据，不称为现网故障。"}, {"id": "G05B1-BOUNDARY-VDI-VS-NATIVE-CTP", "description": "VDI/GTK 与原生 CTP 是独立实现链，禁止交叉拼接输入、ServiceBus、X11 或 SPICE 阶段。"}],
+      "next_verification": "先由接口负责人确认 jsonParam 所有权、分配器和动态库契约，再在隔离用例中以内存检查器验证；不得直接在生产环境触发，也不得借原生 CTP 源码补链。",
+      "engineering_coverage": {"state": "static_ownership_risk_candidate_not_runtime_reproduced", "static_source_inspection": "three_hash_pinned_ranges_validated_across_independent_vdi_gtk", "real_component": "not_executed", "runtime_verification": "ownership_contract_dynamic_libraries_and_memory_unverified", "research_status": "not_a_confirmed_production_incident"},
+      "world_implementation_coverage": {"state": "simulation_model_research_observable_independent_vdi_unexecuted", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "production_component_execution": false},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
     }
   ]
 }

@@ -25,7 +25,7 @@ export function createRoverUi(callbacks) {
   const panel = document.createElement('aside');
   panel.id = 'rover-panel'; panel.className = 'rover-panel'; panel.dataset.driving = 'false'; panel.dataset.traceMode = 'live';
   panel.innerHTML = `
-    <header class="rover-heading"><div><span class="eyebrow">YOUR FIELD STATION · G0.5b</span><h2>雾溪谷远程勘察</h2><p>从自己的工作室，去看看谷地里尚未记录的地方。</p></div><span class="model-badge">模型世界</span></header>
+    <header class="rover-heading"><div><span class="eyebrow">YOUR FIELD STATION · G0.5b.1</span><h2>雾溪谷远程勘察</h2><p>从自己的工作室，去看看谷地里尚未记录的地方。</p></div><span class="model-badge">模型世界</span></header>
     <div class="rover-layout">
       <section class="rover-screen-column">
         <div class="rover-screen-shell">
@@ -50,7 +50,7 @@ export function createRoverUi(callbacks) {
       </section>
     </div>
     <details class="rover-trace" id="rover-trace"><summary><span>运行透视 · 追踪一次实际操作</span><small>观察不会暂停业务</small></summary>
-      <div class="rover-trace-actions"><button id="rover-open-source">相关源码与证据</button><button id="rover-follow-live">跟随实时</button><button id="enter-software-world">独立协议实验室（非当前业务里世界）</button></div>
+      <div class="rover-trace-actions"><button id="rover-open-source">相关源码与证据</button><button id="rover-follow-live">跟随实时</button><button id="enter-software-world" class="primary">进入这次 W 的软件内部</button><button id="enter-protocol-lab">独立协议实验室</button></div>
       <p class="trace-boundary">当前链条是 simulation_model；真实 C++ 协议实验仍在隔离空间，二者不会互相冒充。</p>
       <div class="rover-operation-tabs" id="rover-operation-tabs"><span>连接后可选择实际操作。</span></div>
       <div class="rover-timeline" id="rover-timeline"><p>每次按键、Guest 变化和 Frame 交付都在这里留下记录。</p></div>
@@ -68,6 +68,7 @@ export function createRoverUi(callbacks) {
   let driveRequested = false;
   let selectedOperationId = null;
   let traceSignature = '';
+  let softwareExploration = false;
   const desiredKeys = new Set();
   const gestures = new Map();
   const pendingInputs = new Map();
@@ -155,7 +156,7 @@ export function createRoverUi(callbacks) {
 
   function syncPresentation() {
     if (!latestDrawnFrame || latestPresentedFrame?.frame_id === latestDrawnFrame.frame_id) return false;
-    if (panel.hidden || document.hidden || document.visibilityState === 'hidden' || !canvas.isConnected) return false;
+    if (softwareExploration || panel.hidden || document.hidden || document.visibilityState === 'hidden' || !canvas.isConnected) return false;
     if (typeof callbacks.onFramePresented !== 'function') return false;
     const rect = canvas.getBoundingClientRect();
     const style = getComputedStyle(canvas);
@@ -225,6 +226,9 @@ export function createRoverUi(callbacks) {
     }
     const selected = allOperations.find(operation => operation.operation_id === selectedOperationId);
     const events = rover.events.filter(event => event.operation_id === selectedOperationId);
+    const enterSoftware = byId('enter-software-world');
+    enterSoftware.disabled = !(selected?.kind === 'rover_input' && selected.action?.code === 'KeyW');
+    enterSoftware.title = enterSoftware.disabled ? '先选择一次仍保留的 W down/up 操作' : `进入 ${selected.operation_id} 对应的软件内部`;
     const signature = `${panel.dataset.traceMode}|${selectedOperationId}|${operations.map(operation => `${operation.operation_id}:${operation.status}:${operation.history_truncated === true}`).join('|')}|${events.map(event => event.event_id).join('|')}`;
     if (signature === traceSignature) return;
     traceSignature = signature;
@@ -301,7 +305,12 @@ export function createRoverUi(callbacks) {
     if (event) callbacks.onOpenSource(event.knowledge_id);
     else callbacks.onNotice?.('当前操作尚无已登记的当前知识入口；请先选择一条 Rover 操作事件。', 'research');
   };
-  byId('enter-software-world').onclick = () => {leave('view_change'); callbacks.onShowTechnical();};
+  byId('enter-software-world').onclick = () => {
+    const selected = latestState?.rover.operations.find(operation => operation.operation_id === selectedOperationId);
+    if (selected?.kind === 'rover_input' && selected.action?.code === 'KeyW') callbacks.onEnterSoftwareWorld?.(selectedOperationId);
+    else callbacks.onNotice?.('先选择一次你实际执行的 W down/up，再进入对应的软件内部。', 'hint');
+  };
+  byId('enter-protocol-lab').onclick = () => {leave('view_change'); callbacks.onShowTechnical();};
   byId('rover-follow-live').onclick = () => {
     selectOperation(latestState?.rover.operations.at(-1)?.operation_id || null, 'live');
     if (latestState) updateTrace(latestState.rover);
@@ -349,6 +358,8 @@ export function createRoverUi(callbacks) {
       if (message.accepted && message.action === 'connect') driveRequested = true;
     },
     isDriving: () => driving,
+    isSoftwareExplorationObscured: () => softwareExploration,
+    setSoftwareExploration(value) {softwareExploration = Boolean(value); if (!softwareExploration) syncPresentation();},
     releaseAll,
     getSelectedOperation: () => selectedOperationId,
     getPresentedFrame: () => latestPresentedFrame ? {...latestPresentedFrame} : null,

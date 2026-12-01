@@ -1,0 +1,165 @@
+{
+  "schema_version": "ctp_world.g05b1.w-component-archive.v1",
+  "capture_id": "g05b1-w-20261201T124910495199Z",
+  "captured_at": "2026-12-01T12:49:10.495199Z",
+  "evidence_class": "real_component",
+  "presentation": "archived_real_component_capture_not_current_rover_execution",
+  "status": "passed_within_declared_scope",
+  "checks": {
+    "passed": 38,
+    "total": 38
+  },
+  "process": {
+    "exit_code": 0,
+    "timeout_seconds": 30
+  },
+  "artifact_sha256": {
+    "executable": "1326a18e4f25fa4b9f403dc156566de35cdfed401bc6d44cba4ba75b03d61efc",
+    "harness": "12113d6dc817457a31ef7010e94e6ad56d55bbbb99d0bf52e460fe2fb2c487b2"
+  },
+  "source_files": [
+    {
+      "repository": "ctp_sdk_core",
+      "relative_path": "src/framework/CCtpMsgOutBuffer.cpp",
+      "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246",
+      "role": "executed_real_component"
+    },
+    {
+      "repository": "ctp_common",
+      "relative_path": "protocol/ctp/message.h",
+      "sha256": "30bf47fda20361a749c427c64a92b50d685b32b92f2476b1387ab8798317f588",
+      "role": "executed_public_structure"
+    },
+    {
+      "repository": "ctp_common",
+      "relative_path": "protocol/ctp/protocol.h",
+      "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5",
+      "role": "executed_protocol_layout"
+    },
+    {
+      "repository": "ctp_sdk_core",
+      "relative_path": "src/modules/input_module/InputModule.cpp",
+      "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+      "role": "static_mapping_reference_only"
+    }
+  ],
+  "evidence_flags": {
+    "real_component": "CCtpMsgOutBuffer+ctp_common_key_messages",
+    "input_module_executed": "false",
+    "w_mapping_provenance": "static_source_inspection",
+    "network_send_executed": "false",
+    "byte_order": "little_endian"
+  },
+  "layouts": {
+    "CtpMsgcKeyDown": {
+      "sizeof": 4,
+      "code_offset": 0
+    },
+    "CtpMsgcKeyUp": {
+      "sizeof": 4,
+      "code_offset": 0
+    },
+    "CtpDataHeader": {
+      "sizeof": 19,
+      "serial_offset": 0,
+      "type_offset": 8,
+      "size_offset": 10,
+      "sub_list_offset": 14,
+      "is_encrypted_offset": 18
+    },
+    "ProxyProtolHeader": {
+      "sizeof": 4,
+      "cmd_offset": 0,
+      "id_offset": 1,
+      "data_len_offset": 2
+    }
+  },
+  "messages": {
+    "down": {
+      "application": {
+        "type": 101,
+        "serial": "1",
+        "size": 4,
+        "data_size": 23,
+        "sub_list": 0,
+        "is_encrypted": 0,
+        "has_proxy": 0
+      },
+      "proxy": {
+        "cmd": 10,
+        "id": 7,
+        "data_len": 23,
+        "frame_size": 27,
+        "ctp_type": 101,
+        "ctp_serial": "1",
+        "ctp_size": 4
+      },
+      "payload_hex": "11 00 00 00",
+      "application_hex": "01 00 00 00 00 00 00 00 65 00 04 00 00 00 00 00 00 00 00 11 00 00 00",
+      "frame_hex": "0a 07 17 00 01 00 00 00 00 00 00 00 65 00 04 00 00 00 00 00 00 00 00 11 00 00 00"
+    },
+    "up": {
+      "application": {
+        "type": 102,
+        "serial": "2",
+        "size": 4,
+        "data_size": 23,
+        "sub_list": 0,
+        "is_encrypted": 0,
+        "has_proxy": 0
+      },
+      "proxy": {
+        "cmd": 10,
+        "id": 7,
+        "data_len": 23,
+        "frame_size": 27,
+        "ctp_type": 102,
+        "ctp_serial": "2",
+        "ctp_size": 4
+      },
+      "payload_hex": "91 00 00 00",
+      "application_hex": "02 00 00 00 00 00 00 00 66 00 04 00 00 00 00 00 00 00 00 91 00 00 00",
+      "frame_hex": "0a 07 17 00 02 00 00 00 00 00 00 00 66 00 04 00 00 00 00 00 00 00 00 91 00 00 00"
+    }
+  },
+  "key_namespaces": [
+    {
+      "name": "native_ctp_enum",
+      "value": 17,
+      "evidence_class": "static_source_inspection"
+    },
+    {
+      "name": "set1_make",
+      "value": "0x11",
+      "evidence_class": "static_source_inspection"
+    },
+    {
+      "name": "set1_break",
+      "value": "0x91",
+      "evidence_class": "static_source_inspection"
+    },
+    {
+      "name": "windows_vk",
+      "value": 87,
+      "evidence_class": "static_source_inspection"
+    },
+    {
+      "name": "x11_keycode",
+      "value": 25,
+      "evidence_class": "static_source_inspection"
+    }
+  ],
+  "fixtures": {
+    "proxy_id": 7,
+    "serial_down": "1",
+    "serial_up": "2",
+    "byte_order": "little_endian"
+  },
+  "limitations": [
+    "归档只证明本次独立进程直接执行真实 CCtpMsgOutBuffer 与公共 W 结构，不是当前 Rover 操作的生产调用。",
+    "InputModule 未执行；W 映射仍是 static_source_inspection。",
+    "Channel、TcpSocket、CAG、Guest、生产 Display 和端到端业务均未执行。",
+    "serial=1/2 与 Proxy id=7 是实验夹具值，不属于玩家当前连接。",
+    "布局仅绑定所列实际文件哈希和既有 Windows/x64 小端实验边界，其他 ABI 未验证。"
+  ]
+}

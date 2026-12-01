@@ -188,7 +188,7 @@ def main() -> int:
     if variant_path.is_file():
         services["isolated_65534"] = ProtocolExecutionService(variant_path, args.evidence_root / "isolated_65534", args.build_provenance, source_variant="isolated_65534")
     server = make_server(services, args.host, args.port, args.static_root)
-    print(json.dumps({"url": f"http://{args.host}:{args.port}", "variants": list(services), "static_root": str(server.static_root) if server.static_root else None}, ensure_ascii=False), flush=True)
+    print(json.dumps({"url": f"http://{server.server_address[0]}:{server.server_address[1]}", "variants": list(services), "static_root": str(server.static_root) if server.static_root else None}, ensure_ascii=False), flush=True)
     try:
         server.serve_forever(poll_interval=0.2)
     except KeyboardInterrupt:

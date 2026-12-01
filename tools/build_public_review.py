@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,9 +21,11 @@ from source_service import SourceService
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".js", ".mjs", ".css", ".html", ".py", ".yaml", ".yml", ".csv", ".xml"}
-PUBLIC_VERSION = "G0.5b"
-PACKAGE_VERSION = "0.5.0"
-RELEASE_PREFIX = "g05b"
+PUBLIC_VERSION = "G0.5b.1"
+PACKAGE_VERSION = "0.5.1"
+RELEASE_PREFIX = "g05b1"
+BASELINE_RELEASE_ID = "g05b-20261201T065931560Z-2d511ae912"
+BASELINE_SOURCE_COMMIT = "2d511ae9125e714e701cad5939a7de5559593282"
 CORE_FILES = [
     "README.md",
     "package.json",
@@ -40,6 +43,11 @@ CORE_FILES = [
     "game/rover_ui.js",
     "game/world_worker.js",
     "game/source_ui.js",
+    "game/software_world_model.js",
+    "game/software_world_ui.js",
+    "game/g05b_input_archive.json",
+    "game/g05b1_coverage.json",
+    "game/runtime_coverage.json",
     "game/ui.js",
     "game/styles.css",
     "spikes/g05-remote-frame/index.html",
@@ -53,8 +61,13 @@ CORE_FILES = [
     "tools/test_g05_spike.mjs",
     "tools/test_rover_model.mjs",
     "tools/test_g05_world.mjs",
+    "tools/test_g05b_model_risks.mjs",
+    "tools/test_g05b_browser_risks.mjs",
+    "tools/test_g05b1_software_model.mjs",
+    "tools/test_g05b1_browser.mjs",
+    "tools/project_runtime_coverage.py",
+    "tools/project_g05b1_coverage.py",
     "tools/capture_public_review.mjs",
-    "tests/test_source_service.py",
     "tests/test_public_review.py",
 ]
 EVIDENCE_FILES = [
@@ -66,8 +79,28 @@ EVIDENCE_FILES = [
     "reports/g0.5/public-expedition-finding.png",
     "reports/g0.5/public-static-source.png",
     "reports/g0.5/public-expedition.webm",
+    "reports/g0.5b/model_risks_after.json",
+    "reports/g0.5b/browser_risks_g05b1.json",
+    "reports/g0.5b/worker_capacity_g05b1.json",
+    "reports/g0.5b1/software_model.json",
+    "reports/g0.5b1/browser_path.json",
+    "reports/g0.5b1/browser_path_public.json",
+    "reports/g0.5b1/python_regression.json",
+    "reports/g0.5b1/ide_navigation.json",
     "reports/g0.4/world_acceptance.json",
     "reports/g0.4/business_acceptance.json",
+]
+SOURCE_BOUND_EVIDENCE_FILES = [
+    "reports/g0.5/spike/spike_acceptance.json",
+    "reports/g0.5/rover_model.json",
+    "reports/g0.5/world_acceptance.json",
+    "reports/g0.5b/model_risks_after.json",
+    "reports/g0.5b/browser_risks_g05b1.json",
+    "reports/g0.5b/worker_capacity_g05b1.json",
+    "reports/g0.5b1/software_model.json",
+    "reports/g0.5b1/browser_path.json",
+    "reports/g0.5b1/browser_path_public.json",
+    "reports/g0.5b1/python_regression.json",
 ]
 EVIDENCE_METHODS = {
     "reports/g0.5/spike/spike_acceptance.json": "browser_automation_remote_image_bitmap_spike",
@@ -78,12 +111,20 @@ EVIDENCE_METHODS = {
     "reports/g0.5/public-expedition-finding.png": "public_static_browser_screenshot",
     "reports/g0.5/public-static-source.png": "public_static_redacted_knowledge_screenshot",
     "reports/g0.5/public-expedition.webm": "public_static_browser_recording_with_decode_check",
+    "reports/g0.5b/model_risks_after.json": "deterministic_rover_model_risk_regression",
+    "reports/g0.5b/browser_risks_g05b1.json": "browser_visibility_input_trace_and_real_worker_regression",
+    "reports/g0.5b/worker_capacity_g05b1.json": "isolated_real_worker_capacity_recovery_contract",
+    "reports/g0.5b1/software_model.json": "same_operation_software_exploration_model_regression",
+    "reports/g0.5b1/browser_path.json": "local_same_operation_complete_player_path",
+    "reports/g0.5b1/browser_path_public.json": "public_static_complete_player_path_with_zero_internal_api",
+    "reports/g0.5b1/python_regression.json": "complete_local_python_unittest_discovery",
+    "reports/g0.5b1/ide_navigation.json": "local_vscode_protocol_and_goto_interaction_with_visual_line_limit",
     "reports/g0.4/world_acceptance.json": "historical_experience_browser_regression",
     "reports/g0.4/business_acceptance.json": "historical_business_model_regression",
 }
 FORBIDDEN_PATTERNS = [
     re.compile(r"[A-Za-z]:[\\/]+prj[\\/]+item[\\/]+", re.IGNORECASE),
-    re.compile(r"\b(?:cutt_vdi|cutt_gtk|ctp_client|sdk_reform|ctp-engineering)\b", re.IGNORECASE),
+    re.compile(r"\b(?:cutt_vdi|cutt_gtk|ctp_client|ctp_sdk_core|ctp_agent|ctp_common|sdk_reform|ctp-engineering)\b", re.IGNORECASE),
     re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----"),
     re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}\b"),
@@ -98,6 +139,7 @@ GENERATED_PUBLIC_PATHS = [
     "REVIEW.md",
     "CHANGELOG.md",
     "VERSION.txt",
+    "PUBLIC_CHANGE_INDEX.json",
 ]
 PUBLIC_WHITELIST = sorted(CORE_FILES + EVIDENCE_FILES + GENERATED_PUBLIC_PATHS)
 AUDIT_CANDIDATE_DIRS = {
@@ -109,6 +151,8 @@ AUDIT_CANDIDATE_DIRS = {
 def exclusion_reason(path: str) -> str:
     if path == "knowledge/source_catalog.json":
         return "内部源码登记，按公开边界不发布"
+    if path == "tests/test_source_service.py":
+        return "内部源码位置回归含工程身份，只公开完整套件的汇总证据"
     if path.startswith("knowledge/"):
         return "内部工程知识或个人认知账本，不公开"
     if path.startswith("experiments/"):
@@ -166,7 +210,82 @@ def sanitize_charter(data: bytes) -> bytes:
     return rendered.encode("utf-8")
 
 
+PUBLIC_ARCHIVE_FIELDS = (
+    "schema_version", "capture_id", "captured_at", "evidence_class",
+    "presentation", "status", "checks", "process", "evidence_flags",
+    "layouts", "messages", "key_namespaces", "fixtures", "limitations",
+)
+
+
+def validate_browser_projections() -> None:
+    """Internal archives may never become an implicit Vite data dependency."""
+    for script in ("project_runtime_coverage.py", "project_g05b1_coverage.py"):
+        subprocess.run(
+            [sys.executable, str(ROOT / "tools" / script), "--check"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    internal = read_json(ROOT / "knowledge/g05b_input_experiment.json")
+    public = read_json(ROOT / "game/g05b_input_archive.json")
+    expected = {key: internal[key] for key in PUBLIC_ARCHIVE_FIELDS}
+    if public != expected:
+        raise ValueError("game/g05b_input_archive.json is stale or exceeds its public DTO")
+    for forbidden_key in ("source_files", "artifact_sha256", "repo_root", "relative_path"):
+        if forbidden_key in public:
+            raise ValueError(f"Public experiment archive contains withheld field: {forbidden_key}")
+    check_public_text("game/g05b_input_archive.json", (ROOT / "game/g05b_input_archive.json").read_bytes())
+    check_public_text("game/g05b1_coverage.json", (ROOT / "game/g05b1_coverage.json").read_bytes())
+    check_public_text("game/runtime_coverage.json", (ROOT / "game/runtime_coverage.json").read_bytes())
+
+
+def scan_public_game_dist(directory: Path) -> None:
+    """Scan the actual browser payload, not only its source-level whitelist."""
+    if not directory.is_dir():
+        raise ValueError(f"Game distribution does not exist: {directory}")
+    catalog = read_json(ROOT / "knowledge/source_catalog.json")
+    sensitive = set()
+    for knowledge in catalog["knowledge"]:
+        for source in knowledge.get("sources", []):
+            sensitive.add(source["repo_root"])
+            sensitive.add(source["relative_path"])
+            sensitive.add(source["sha256"])
+    archive = read_json(ROOT / "knowledge/g05b_input_experiment.json")
+    sensitive.update(archive.get("artifact_sha256", {}).values())
+    for source in archive.get("source_files", []):
+        sensitive.add(source["relative_path"])
+        sensitive.add(source["sha256"])
+    scanned = 0
+    for path in directory.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in {".js", ".mjs", ".json", ".html", ".css", ".map"}:
+            continue
+        data = path.read_bytes()
+        relative = path.relative_to(directory).as_posix()
+        check_public_text(f"dist/{relative}", data)
+        text = data.decode("utf-8")
+        for literal in sensitive:
+            if literal and literal in text:
+                raise ValueError(f"Browser bundle contains internal source identity in {relative}")
+        scanned += 1
+    if not scanned:
+        raise ValueError("Game distribution has no text payload to scan")
+
+
+def redact_public_identities(value, replacements: list[tuple[str, str]]):
+    if isinstance(value, dict):
+        return {key: redact_public_identities(item, replacements) for key, item in value.items()}
+    if isinstance(value, list):
+        return [redact_public_identities(item, replacements) for item in value]
+    if isinstance(value, str):
+        for literal, replacement in replacements:
+            value = value.replace(literal, replacement)
+        return value
+    return value
+
+
 def public_coverage(release_id: str = "local-static") -> bytes:
+    validate_browser_projections()
     catalog_path = ROOT / "knowledge/source_catalog.json"
     SourceService(catalog_path).validate_model_bindings()
     source = read_json(catalog_path)
@@ -188,6 +307,17 @@ def public_coverage(release_id: str = "local-static") -> bytes:
             "source_records_withheld": len(record.get("sources", [])),
             "personal_coverage": {"state": "not_assessed_by_player", "ai_may_not_set": True},
         })
+    replacements = []
+    for knowledge in source["knowledge"]:
+        for source_record in knowledge.get("sources", []):
+            replacements.extend([
+                (source_record["repo_root"], "[内部工程根已隐藏]"),
+                (source_record["relative_path"], "[内部源码路径已隐藏]"),
+                (source_record["repository"], "[内部工程名已隐藏]"),
+                (source_record["sha256"], "[内部文件哈希已隐藏]"),
+            ])
+    replacements.sort(key=lambda item: len(item[0]), reverse=True)
+    records = redact_public_identities(records, replacements)
     payload = {
         "schema_version": "ctp_world.public-coverage-registry.v1",
         "release_id": release_id,
@@ -235,11 +365,118 @@ def report_summary(report: dict) -> tuple[int, int]:
     return sum(1 for item in checks if item.get("passed")), len(checks)
 
 
+def validate_evidence_source_bindings(paths: list[str]) -> None:
+    for report_path in paths:
+        report = read_json(ROOT / report_path)
+        for source in report.get("source_files", []):
+            current_path = ROOT / source["path"]
+            if not current_path.is_file() or sha256(current_path.read_bytes()) != source["sha256"]:
+                raise ValueError(f"Evidence source binding is stale: {report_path}: {source['path']}")
+
+
+def public_change_index(entries: list[dict], release_id: str, source_snapshot_sha256: str) -> bytes:
+    current = {entry["path"]: entry["sha256"] for entry in entries}
+    changes = []
+    for path in CORE_FILES:
+        baseline = subprocess.run(
+            ["git", "show", f"{BASELINE_SOURCE_COMMIT}:{path}"],
+            cwd=ROOT, capture_output=True, check=False,
+        )
+        if baseline.returncode == 0:
+            baseline_bytes = baseline.stdout
+            if path == "docs/PRODUCT_CHARTER.md":
+                baseline_bytes = sanitize_charter(baseline_bytes)
+            previous_sha256 = sha256(baseline_bytes)
+        elif baseline.returncode == 128:
+            previous_sha256 = None
+        else:
+            raise ValueError(f"Unable to read public baseline entry: {path}")
+        current_sha256 = current[path]
+        changes.append({
+            "path": path,
+            "status": "added" if previous_sha256 is None else "unchanged" if previous_sha256 == current_sha256 else "modified",
+            "baseline_sha256": previous_sha256,
+            "current_public_sha256": current_sha256,
+        })
+    payload = {
+        "schema_version": "ctp_world.g05b1-public-change-index.v1",
+        "release_id": release_id,
+        "baseline_release_id": BASELINE_RELEASE_ID,
+        "baseline_source_commit": BASELINE_SOURCE_COMMIT,
+        "baseline_source_snapshot_sha256": "5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505",
+        "current_source_snapshot_sha256": source_snapshot_sha256,
+        "scope": "public_core_files_only_no_internal_source_or_patch_content",
+        "summary": {
+            state: sum(1 for item in changes if item["status"] == state)
+            for state in ("added", "modified", "unchanged")
+        },
+        "files": changes,
+        "human_playtest": "not_judged_by_automation",
+    }
+    data = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    check_public_text("PUBLIC_CHANGE_INDEX.json", data)
+    return data
+
+
+def write_review_zip(output: Path, review_root: Path, game_root: Path, release_id: str, published_at: str, source_snapshot_sha256: str) -> dict:
+    output = output.resolve()
+    if not output.parent.is_dir():
+        raise ValueError("ZIP output parent must already exist")
+    if output.exists() or output.is_relative_to(review_root) or output.is_relative_to(game_root):
+        raise ValueError("ZIP output must be new and outside its input directories")
+    files = []
+    for root, prefix in ((review_root, "review"), (game_root, "play")):
+        for path in sorted(root.rglob("*")):
+            if path.is_symlink():
+                raise ValueError("Public review ZIP does not accept symbolic links")
+            if not path.is_file():
+                continue
+            relative = path.relative_to(root).as_posix()
+            archive_path = f"{prefix}/{relative}"
+            data = path.read_bytes()
+            if path.suffix.lower() in TEXT_SUFFIXES:
+                check_public_text(archive_path, data)
+            files.append((archive_path, data))
+    zip_manifest = {
+        "schema_version": "ctp_world.g05b1-review-zip-manifest.v1",
+        "release_id": release_id,
+        "version": PUBLIC_VERSION,
+        "package_version": PACKAGE_VERSION,
+        "published_at": published_at,
+        "source_snapshot_sha256": source_snapshot_sha256,
+        "entry_point": "review/index.html",
+        "static_entry_point": "review/review/INDEX.html",
+        "game_entry_point": "play/index.html",
+        "file_count_excluding_this_manifest": len(files),
+        "files": [
+            {"path": path, "size_bytes": str(len(data)), "sha256": sha256(data)}
+            for path, data in files
+        ],
+        "human_playtest": "not_judged_by_automation",
+    }
+    manifest_data = (json.dumps(zip_manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    check_public_text("ZIP_MANIFEST.json", manifest_data)
+    files.append(("ZIP_MANIFEST.json", manifest_data))
+    with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for path, data in files:
+            info = zipfile.ZipInfo(path, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data)
+    return {
+        "path": str(output),
+        "size_bytes": output.stat().st_size,
+        "sha256": sha256(output.read_bytes()),
+        "file_count": len(files),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build a whitelisted public review snapshot and matching game metadata.")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--game-dist", type=Path)
     parser.add_argument("--game-output-dir", type=Path)
+    parser.add_argument("--zip-output", type=Path)
     parser.add_argument("--public-sources-output", type=Path)
     parser.add_argument("--release-id")
     parser.add_argument("--published-at")
@@ -256,6 +493,7 @@ def main() -> None:
         if not output.parent.is_dir():
             raise ValueError("public sources output parent must already exist")
         output.write_bytes(public_coverage(static_release))
+        scan_public_game_dist(output.parent)
         print(json.dumps({"ok": True, "public_sources": str(output), "release_id": static_release}, ensure_ascii=False))
         return
     if not args.output_dir:
@@ -264,6 +502,8 @@ def main() -> None:
     game_base = args.game_base_url.rstrip("/")
     if bool(args.game_output_dir) != bool(args.game_dist):
         parser.error("--game-dist and --game-output-dir must be provided together")
+    if args.zip_output and not args.game_output_dir:
+        parser.error("--zip-output requires --game-dist and --game-output-dir")
 
     published_at = args.published_at or utc_now()
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -290,6 +530,13 @@ def main() -> None:
         "remote frame spike": ROOT / "reports/g0.5/spike/spike_acceptance.json",
         "Rover model": ROOT / "reports/g0.5/rover_model.json",
         "G0.5a world acceptance": ROOT / "reports/g0.5/world_acceptance.json",
+        "Rover model risks": ROOT / "reports/g0.5b/model_risks_after.json",
+        "browser and Worker risks": ROOT / "reports/g0.5b/browser_risks_g05b1.json",
+        "isolated Worker capacity": ROOT / "reports/g0.5b/worker_capacity_g05b1.json",
+        "software exploration model": ROOT / "reports/g0.5b1/software_model.json",
+        "local complete player path": ROOT / "reports/g0.5b1/browser_path.json",
+        "public static complete player path": ROOT / "reports/g0.5b1/browser_path_public.json",
+        "complete Python regression": ROOT / "reports/g0.5b1/python_regression.json",
         "public static capture": ROOT / "reports/g0.5/public-expedition.json",
         "historical G0.4 world acceptance": ROOT / "reports/g0.4/world_acceptance.json",
         "historical G0.4 business acceptance": ROOT / "reports/g0.4/business_acceptance.json",
@@ -297,6 +544,33 @@ def main() -> None:
     for name, report_path in gated_reports.items():
         if read_json(report_path).get("result") != "passed":
             raise ValueError(f"Refusing to publish failed {name}")
+    expected_check_counts = {
+        "reports/g0.5/rover_model.json": 15,
+        "reports/g0.5/world_acceptance.json": 33,
+        "reports/g0.5b/model_risks_after.json": 9,
+        "reports/g0.5b/browser_risks_g05b1.json": 32,
+        "reports/g0.5b/worker_capacity_g05b1.json": 3,
+        "reports/g0.5b1/software_model.json": 8,
+        "reports/g0.5b1/browser_path.json": 11,
+        "reports/g0.5b1/browser_path_public.json": 12,
+    }
+    for path, expected in expected_check_counts.items():
+        passed, total = report_summary(read_json(ROOT / path))
+        if (passed, total) != (expected, expected):
+            raise ValueError(f"Evidence check count mismatch: {path}: {passed}/{total}, expected {expected}/{expected}")
+    public_path = read_json(ROOT / "reports/g0.5b1/browser_path_public.json")
+    local_path = read_json(ROOT / "reports/g0.5b1/browser_path.json")
+    if not public_path.get("public_static") or public_path.get("internal_api_requests"):
+        raise ValueError("Public player path must be static and contain zero internal API requests")
+    if local_path.get("public_static"):
+        raise ValueError("Local player path evidence is incorrectly marked public static")
+    python_regression = read_json(ROOT / "reports/g0.5b1/python_regression.json")
+    if python_regression.get("tests_run") != 47 or python_regression.get("discovered_tests") != 47:
+        raise ValueError("Complete Python regression must contain exactly the reviewed 47 tests")
+    ide = read_json(ROOT / "reports/g0.5b1/ide_navigation.json")
+    if not ide.get("window_title_matched_registered_source_basename") or not ide.get("protocol_invocation_completed_without_os_error"):
+        raise ValueError("IDE evidence does not verify a real file open")
+    validate_evidence_source_bindings(SOURCE_BOUND_EVIDENCE_FILES)
     if public_capture.get("mode") != "public_static":
         raise ValueError("Refusing to publish capture that did not run against the static public game")
     if public_capture.get("internal_api_requests"):
@@ -356,7 +630,8 @@ def main() -> None:
         }
         if role == "evidence":
             entry["evidence_generated_at"] = evidence_times.get(path)
-            entry["execution_class"] = "simulation_model"
+            evidence_document = read_json(ROOT / path) if path.endswith(".json") else public_capture
+            entry["execution_class"] = evidence_document.get("execution_class", "simulation_model")
             entry["validation_method"] = EVIDENCE_METHODS[path]
         entries.append(entry)
 
@@ -381,6 +656,21 @@ def main() -> None:
     spike_passed, spike_total = report_summary(spike)
     rover_passed, rover_total = report_summary(rover)
     world_passed, world_total = report_summary(world)
+    current_rows = []
+    for label, path in (
+        ("Rover 模型风险", "reports/g0.5b/model_risks_after.json"),
+        ("浏览器风险与真实 Worker", "reports/g0.5b/browser_risks_g05b1.json"),
+        ("独立 Worker 容量恢复", "reports/g0.5b/worker_capacity_g05b1.json"),
+        ("软件探索模型", "reports/g0.5b1/software_model.json"),
+        ("本地完整玩家路径", "reports/g0.5b1/browser_path.json"),
+        ("公开静态完整玩家路径", "reports/g0.5b1/browser_path_public.json"),
+    ):
+        document = read_json(ROOT / path)
+        passed, total = report_summary(document)
+        current_rows.append(f"| {label} | {document['result']}，{passed}/{total} | {document.get('generated_at')} |")
+    current_rows.append(f"| 完整 Python 回归 | {python_regression['result']}，{python_regression['tests_run']}/{python_regression['discovered_tests']} | {python_regression.get('generated_at')} |")
+    experiment_archive = read_json(ROOT / "game/g05b_input_archive.json")
+    current_rows.append(f"| 独立真实 W 组件归档 | {experiment_archive['status']}，{experiment_archive['checks']['passed']}/{experiment_archive['checks']['total']} | {experiment_archive.get('captured_at')} |")
     values = {
         "RELEASE_ID": release_id,
         "PUBLISHED_AT": published_at,
@@ -403,6 +693,9 @@ def main() -> None:
         "WORLD_GENERATED_AT": str(world.get("generated_at")),
         "PUBLIC_CAPTURE_RESULT": str(public_capture.get("result")),
         "PUBLIC_CAPTURE_GENERATED_AT": str(public_capture.get("generated_at")),
+        "G05B1_EVIDENCE_TABLE": "\n".join(current_rows),
+        "REAL_COMPONENT_CAPTURE_ID": str(experiment_archive["capture_id"]),
+        "IDE_RESULT": str(ide["result"]),
     }
     add_file("reports/g0.5/PUBLIC_DELIVERY_REPORT.md", data=render_template((ROOT / "reports/g0.5/PUBLIC_DELIVERY_REPORT.md").read_text(encoding="utf-8"), values).encode("utf-8"), role="report")
     add_file("REVIEW.md", data=render_template((ROOT / "REVIEW.md").read_text(encoding="utf-8"), values).encode("utf-8"), role="review", root_copy=True)
@@ -418,6 +711,7 @@ def main() -> None:
         f"source_snapshot_sha256={source_snapshot_sha256}",
         f"static_index_url={file_base}/review/INDEX.html",
         f"manifest_url={file_base}/manifest.json",
+        f"change_index_url={file_base}/PUBLIC_CHANGE_INDEX.json",
         f"review_url={file_base}/REVIEW.md",
         f"game_url={game_base}/",
         f"game_version_url={game_base}/VERSION.txt",
@@ -426,6 +720,7 @@ def main() -> None:
         "",
     ]).encode("utf-8")
     add_file("VERSION.txt", data=version_text, role="metadata", root_copy=True)
+    add_file("PUBLIC_CHANGE_INDEX.json", data=public_change_index(entries, release_id, source_snapshot_sha256), role="metadata", root_copy=True)
 
     entries.sort(key=lambda item: item["path"])
     groups: dict[str, list[dict]] = defaultdict(list)
@@ -449,7 +744,7 @@ def main() -> None:
         script = '''<script>const filter=document.getElementById("filter");const rows=[...document.querySelectorAll("tbody tr")];filter.addEventListener("input",()=>{const q=filter.value.toLowerCase();for(const row of rows)row.hidden=!row.textContent.toLowerCase().includes(q);});</script>''' if dynamic else ""
         mode_link = f'{file_base}/review/INDEX.html' if dynamic else f'{file_base}/index.html'
         mode_text = "静态 INDEX" if dynamic else "动态过滤页面"
-        return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CTP World {PUBLIC_VERSION} · 在线评审</title><style>:root{{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334f;--text:#e7ecf6;--muted:#a7b5ce;--accent:#8bb7ff}}*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,sans-serif}}main{{max-width:1500px;margin:auto;padding:32px 22px 60px}}h1{{margin-bottom:6px}}h2{{margin-top:30px;font-size:18px;word-break:break-all}}p,td{{color:var(--muted)}}a{{color:var(--accent)}}nav{{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}}.release{{padding:12px;background:var(--panel);border-left:3px solid var(--accent);word-break:break-all}}table{{width:100%;border-collapse:collapse;background:var(--panel)}}th,td{{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}}th{{color:var(--text)}}td:first-child{{width:34%;word-break:break-all}}td.sha{{font:11px monospace;word-break:break-all}}td.actions{{white-space:nowrap}}td.actions a{{margin-right:12px}}@media(max-width:800px){{td.sha{{display:none}}th:nth-child(3){{display:none}}td.actions{{white-space:normal}}}}</style></head><body><main><h1>CTP World {PUBLIC_VERSION} · 在线评审</h1><p>白名单公开快照；所有文件路径、SHA-256、阅读和下载地址均已在初始 HTML 中，无需 JavaScript。</p><div class="release">发布 ID：{html.escape(release_id)}<br>版本：{PUBLIC_VERSION} / {PACKAGE_VERSION}<br>Git commit：{commit}（dirty={str(dirty).lower()}）<br>发布时间：{published_at}</div><nav><a href="{file_base}/VERSION.txt">VERSION.txt</a><a href="{file_base}/manifest.json">manifest.json</a><a href="{file_base}/read/REVIEW.md.html">REVIEW.md</a><a href="{file_base}/read/CHANGELOG.md.html">CHANGELOG.md</a><a href="{file_base}/file-list.txt">file-list.txt</a><a href="{file_base}/PUBLIC_AUDIT.json">PUBLIC_AUDIT.json</a><a href="{game_base}/">在线游戏</a><a href="{game_base}/VERSION.txt">游戏版本</a><a href="{mode_link}">{mode_text}</a></nav>{filter_ui}{''.join(sections)}<p>自动化证据不等于真人试玩；G0.4 真人结论尚未产生。公开快照不包含企业内部源码、内部源码登记、个人认知账本或本地执行接口。</p></main></body>{script}</html>'''
+        return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CTP World {PUBLIC_VERSION} · 在线评审</title><style>:root{{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334f;--text:#e7ecf6;--muted:#a7b5ce;--accent:#8bb7ff}}*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,sans-serif}}main{{max-width:1500px;margin:auto;padding:32px 22px 60px}}h1{{margin-bottom:6px}}h2{{margin-top:30px;font-size:18px;word-break:break-all}}p,td{{color:var(--muted)}}a{{color:var(--accent)}}nav{{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}}.release{{padding:12px;background:var(--panel);border-left:3px solid var(--accent);word-break:break-all}}table{{width:100%;border-collapse:collapse;background:var(--panel)}}th,td{{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}}th{{color:var(--text)}}td:first-child{{width:34%;word-break:break-all}}td.sha{{font:11px monospace;word-break:break-all}}td.actions{{white-space:nowrap}}td.actions a{{margin-right:12px}}@media(max-width:800px){{td.sha{{display:none}}th:nth-child(3){{display:none}}td.actions{{white-space:normal}}}}</style></head><body><main><h1>CTP World {PUBLIC_VERSION} · 在线评审</h1><p>白名单公开快照；所有文件路径、SHA-256、阅读和下载地址均已在初始 HTML 中，无需 JavaScript。</p><div class="release">发布 ID：{html.escape(release_id)}<br>版本：{PUBLIC_VERSION} / {PACKAGE_VERSION}<br>Git commit：{commit}（dirty={str(dirty).lower()}）<br>发布时间：{published_at}</div><nav><a href="{file_base}/VERSION.txt">VERSION.txt</a><a href="{file_base}/manifest.json">manifest.json</a><a href="{file_base}/read/REVIEW.md.html">REVIEW.md</a><a href="{file_base}/read/CHANGELOG.md.html">CHANGELOG.md</a><a href="{file_base}/file-list.txt">file-list.txt</a><a href="{file_base}/PUBLIC_AUDIT.json">PUBLIC_AUDIT.json</a><a href="{file_base}/PUBLIC_CHANGE_INDEX.json">PUBLIC_CHANGE_INDEX.json</a><a href="{game_base}/">在线游戏</a><a href="{game_base}/VERSION.txt">游戏版本</a><a href="{mode_link}">{mode_text}</a></nav>{filter_ui}{''.join(sections)}<p>自动化证据不等于真人试玩；G0.4 真人结论尚未产生。公开快照不包含企业内部源码、内部源码登记、个人认知账本或本地执行接口。</p></main></body>{script}</html>'''
 
     dynamic_page = page(True).encode("utf-8")
     static_page = page(False).encode("utf-8")
@@ -484,6 +779,9 @@ def main() -> None:
         "review_url": f"{file_base}/REVIEW.md",
         "changelog_url": f"{file_base}/CHANGELOG.md",
         "audit_url": f"{file_base}/PUBLIC_AUDIT.json",
+        "change_index_url": f"{file_base}/PUBLIC_CHANGE_INDEX.json",
+        "baseline_release_id": BASELINE_RELEASE_ID,
+        "baseline_source_commit": BASELINE_SOURCE_COMMIT,
         "game_url": f"{game_base}/",
         "game_version_url": f"{game_base}/VERSION.txt",
         "human_playtest": "not_judged_by_automation",
@@ -529,6 +827,7 @@ def main() -> None:
     (public_dir / "PUBLIC_AUDIT.json").write_bytes(audit_bytes)
 
     if args.game_output_dir:
+        scan_public_game_dist(args.game_dist.resolve())
         game_public = args.game_output_dir.resolve() / "public"
         if args.game_output_dir.resolve().exists() and any(args.game_output_dir.resolve().iterdir()):
             raise ValueError("game output directory must be empty")
@@ -537,6 +836,10 @@ def main() -> None:
             raise ValueError("game dist has no index.html")
         (game_public / "VERSION.txt").write_bytes(legacy_text_alias(version_text))
         (game_public / "public-sources.json").write_bytes(coverage_data)
+
+    zip_result = write_review_zip(
+        args.zip_output, public_dir, game_public, release_id, published_at, source_snapshot_sha256
+    ) if args.zip_output else None
 
     print(json.dumps({
         "ok": True,
@@ -551,6 +854,11 @@ def main() -> None:
         "spike_checks": f"{spike_passed}/{spike_total}",
         "rover_checks": f"{rover_passed}/{rover_total}",
         "world_checks": f"{world_passed}/{world_total}",
+        "g05b1_browser_checks": f"{report_summary(local_path)[0]}/{report_summary(local_path)[1]}",
+        "g05b1_public_browser_checks": f"{report_summary(public_path)[0]}/{report_summary(public_path)[1]}",
+        "python_tests": f"{python_regression['tests_run']}/{python_regression['discovered_tests']}",
+        "real_component_capture_id": experiment_archive["capture_id"],
+        "review_zip": zip_result,
         "audit_excluded": len(excluded_entries),
         "audit_redacted_internal": redacted_internal,
     }, ensure_ascii=False))

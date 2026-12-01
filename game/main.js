@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import registry from '../knowledge/coverage_registry.json';
+import registry from './runtime_coverage.json' with {type: 'json'};
 import {createGameUi} from './ui.js';
 import {createBusinessUi} from './business_ui.js';
 import {createRoverUi} from './rover_ui.js';
+import {createSoftwareWorldUi} from './software_world_ui.js';
 import {createSourceNavigator} from './source_ui.js';
 
 let businessExperience = new URLSearchParams(location.search).get('experience') === 'g04' ? 'g04' : 'rover';
@@ -651,6 +652,7 @@ worker.onmessage = event => {
     updateRoverWorld(latestState.rover);
     businessUi.update(latestState, businessExperience === 'g04');
     roverUi.update(latestState, businessExperience === 'rover');
+    softwareWorldUi.update(latestState);
     if (roverUi.isDriving()) keys.clear();
     if (!playerInitialized) {
       player.set(latestState.player.x, latestState.player.y, latestState.player.z);
@@ -725,7 +727,10 @@ worker.onmessage = event => {
 };
 
 const sourceNavigator = createSourceNavigator({
-  onNotice: (text, kind = 'research') => ui.notify(text, kind)
+  onNotice: (text, kind = 'research') => ui.notify(text, kind),
+  onClose({focusRestored}) {
+    if (!focusRestored && softwareWorldUi.isOpen()) softwareWorldUi.focus();
+  }
 });
 const businessUi = createBusinessUi({
   onConnect: () => worker.postMessage({
@@ -770,7 +775,22 @@ const roverUi = createRoverUi({
     worker.postMessage({type: 'set_mode', value: 'technical_lab'});
   },
   onShowLegacy() {setBusinessExperience('g04');},
+  onEnterSoftwareWorld(operationId) {softwareWorldUi.open(operationId);},
   onCompanion() {worker.postMessage({type: 'rover_companion'});},
+  onNotice(text, kind) {ui.notify(text, kind);}
+});
+const softwareWorldUi = createSoftwareWorldUi({
+  getState: () => latestState,
+  onEnter() {
+    keys.clear();
+    roverUi.leave('software_exploration');
+    roverUi.setSoftwareExploration(true);
+  },
+  onReturn() {
+    roverUi.setSoftwareExploration(false);
+    roverUi.show();
+  },
+  onOpenSource(knowledgeId) {sourceNavigator.open(knowledgeId);},
   onNotice(text, kind) {ui.notify(text, kind);}
 });
 deliveredFrameTexture = new THREE.CanvasTexture(roverUi.canvas);
@@ -1297,7 +1317,7 @@ ui.setKnowledgeFocus(id => {
 });
 
 addEventListener('keydown', event => {
-  if (roverUi.isDriving()) return;
+  if (roverUi.isDriving() || softwareWorldUi.isOpen()) return;
   if (event.code === 'Escape') {
     sourceNavigator.close();
     ui.closePanels();
@@ -1675,6 +1695,13 @@ window.__gameTest = {
   isRoverDriving: () => roverUi.isDriving(),
   getSelectedRoverOperation: () => roverUi.getSelectedOperation(),
   getRoverEvents: operationId => (latestState?.rover.events || []).filter(event => !operationId || event.operation_id === operationId),
+  isSoftwareWorldOpen: () => softwareWorldUi.isOpen(),
+  getSoftwareExploration: () => softwareWorldUi.getExploration(),
+  getSoftwareEntity: () => softwareWorldUi.getSelectedEntity(),
+  getSoftwareField: () => softwareWorldUi.getSelectedField(),
+  getSoftwareView: () => softwareWorldUi.getView(),
+  openSoftwareWorld: operationId => softwareWorldUi.open(operationId),
+  closeSoftwareWorld: () => softwareWorldUi.close(),
   getRoverProjection: () => ({
     studio_visible: roverStudio.visible,
     sample_findings: [...sampleMeshes].filter(([, mesh]) => mesh.visible).map(([id]) => id),
@@ -1683,5 +1710,6 @@ window.__gameTest = {
     terminal_texture_revision: deliveredFrameTexture?.version || 0
   }),
   openSource: knowledgeId => sourceNavigator.open(knowledgeId),
+  isSourceOpen: () => sourceNavigator.isOpen(),
   isPanelVisible: id => !document.getElementById(id).hidden
 };
