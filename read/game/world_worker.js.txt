@@ -1,5 +1,5 @@
 ﻿import {advanceBusiness, connectBusiness, createBusinessState, disconnectBusiness, restoreBusinessState, submitBusinessInput} from './business_model.js';
-import {advanceRover, connectRover, createRoverState, disconnectRover, presentRoverFrame, restoreRoverState, submitRoverInput} from './rover_model.js';
+import {ROVER_LIMITS, advanceRover, connectRover, createRoverState, disconnectRover, presentRoverFrame, restoreRoverState, submitRoverInput} from './rover_model.js';
 import {createRoverFrameRenderer} from './rover_frame_renderer.js';
 
 const BUILDING_SPECS = {
@@ -275,7 +275,16 @@ onmessage = event => {
   if (message.type === "rover_input") {
     const operationId = modelOperationId("rover-input", message.operation_id);
     const accepted = submitRoverInput(state.rover, state.tick, operationId, message.action, emitRoverEvent);
-    postMessage({type: "rover_action", action: "input", operation_id: operationId, accepted, reason: accepted ? null : "会话未就绪、重复按键、手势不匹配、队列已满或操作身份无效"});
+    const action = message.action;
+    const queueFull = state.rover.queues.input.length >= (state.rover.model_policy.input_queue_capacity || ROVER_LIMITS.input_queue);
+    const operationFull = state.rover.operations.length >= (state.rover.model_policy.operation_capacity || ROVER_LIMITS.operations);
+    const gestureMismatch = action?.phase === "up" && state.rover.input_gestures[action.code] !== action.gesture_id;
+    const retryReason = accepted || action?.phase !== "up" ? null : gestureMismatch ? "gesture_mismatch" : queueFull ? "input_queue_full" : operationFull ? "operation_capacity_full" : "not_retryable";
+    postMessage({
+      type: "rover_action", action: "input", input_action: action, operation_id: operationId, accepted,
+      retryable: !accepted && ["input_queue_full", "operation_capacity_full"].includes(retryReason), retry_reason: retryReason,
+      reason: accepted ? null : "会话未就绪、重复按键、手势不匹配、输入或操作容量已满、操作身份无效"
+    });
     if (accepted) emit();
   }
   if (message.type === "rover_disconnect") {
@@ -291,7 +300,7 @@ onmessage = event => {
   }
   if (message.type === "rover_companion") {
     const rover = state.rover;
-    const findings = rover.client.findings || [];
+    const findings = rover.client.presented_findings || [];
     const text = rover.session.state !== "ready"
       ? "先启动云电脑。你只能依据已经交付的图像驾驶；如果证据不足，我会直说。"
       : findings.length === 0

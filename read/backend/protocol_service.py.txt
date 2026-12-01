@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import threading
 import time
 from datetime import datetime, timezone
@@ -198,31 +199,36 @@ class ProtocolExecutionService:
         started = time.monotonic()
         record["status"] = "running"
         record["started_at"] = utc_now()
-        process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0)
-        record["process"] = process
-        outcome = "succeeded"
-        error_message = None
-        while process.poll() is None:
-            if record["cancel_event"].is_set():
-                outcome = "cancelled"
-                process.terminate()
-                break
-            if (time.monotonic() - started) * 1000 >= options["timeout_ms"]:
-                outcome = "timeout"
-                error_message = f"Real component exceeded {options['timeout_ms']} ms"
-                process.terminate()
-                break
-            time.sleep(0.01)
-        try:
-            stdout, stderr = process.communicate(timeout=2)
-        except subprocess.TimeoutExpired:
-            process.kill()
+        # Anonymous files avoid pipe EOF waits without exposing evidence files to inherited handles.
+        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+            process = subprocess.Popen(command, cwd=ROOT, stdout=stdout_file, stderr=stderr_file, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0)
+            record["process"] = process
+            outcome = "succeeded"
+            error_message = None
+            while process.poll() is None:
+                if record["cancel_event"].is_set():
+                    outcome = "cancelled"
+                    process.terminate()
+                    break
+                if (time.monotonic() - started) * 1000 >= options["timeout_ms"]:
+                    outcome = "timeout"
+                    error_message = f"Real component exceeded {options['timeout_ms']} ms"
+                    process.terminate()
+                    break
+                time.sleep(0.01)
             try:
-                stdout, stderr = process.communicate(timeout=2)
+                process.wait(timeout=2)
             except subprocess.TimeoutExpired:
-                outcome = "failed"
-                error_message = "Component process could not be reaped after kill"
-                stdout, stderr = "", error_message
+                process.kill()
+                try:
+                    process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    outcome = "failed"
+                    error_message = "Component process could not be reaped after kill"
+            stdout_file.seek(0)
+            stderr_file.seek(0)
+            stdout = stdout_file.read().decode("utf-8", errors="replace")
+            stderr = stderr_file.read().decode("utf-8", errors="replace")
         executable_sha256_after = sha256(self.executable)
         if outcome == "succeeded" and executable_sha256_after != executable_sha256:
             outcome = "failed"
@@ -254,7 +260,13 @@ class ProtocolExecutionService:
             "idempotent_replay": False,
             "error": error_message,
             "result": component_result,
-            "process": {"exit_code": process.returncode, "duration_ms": duration_ms, "model": "fresh_component_process_per_request"},
+            "process": {
+                "exit_code": process.returncode,
+                "duration_ms": duration_ms,
+                "model": "fresh_component_process_per_request",
+                "output_capture": "snapshot_at_component_exit",
+                "process_tree_tracking": "not_managed",
+            },
             "provenance": {
                 "executable_sha256": executable_sha256,
                 "executable_sha256_after": executable_sha256_after,

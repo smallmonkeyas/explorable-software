@@ -350,8 +350,8 @@ businessChain.forEach(([eventType, text], index) =&gt; {
   }
 });
 
-// G0.5a turns the same studio into a place with persistent, useful outcomes.
-// These meshes depend only on findings delivered to Client, never Guest state.
+// G0.5b turns the same studio into a place with persistent, useful outcomes.
+// These meshes depend only on findings whose delivered Frame was visibly acknowledged.
 const roverStudio = new THREE.Group();
 roverStudio.name = &#x27;rover.personal_field_station&#x27;;
 businessWorld.add(roverStudio);
@@ -383,7 +383,7 @@ const routeMapLight = part(routeTable, &#x27;map.completed_route&#x27;, new THRE
 label(&#x27;谷地地图 · 两处记录可补全旧路线&#x27;, [4.2, 1.65, -2.3], &#x27;#b9dce5&#x27;, 2.2, roverStudio);
 function updateRoverWorld(rover) {
   if (!rover) return;
-  const findings = Array.isArray(rover.client?.findings) ? rover.client.findings : [];
+  const findings = Array.isArray(rover.client?.presented_findings) ? rover.client.presented_findings : [];
   for (const [siteId, mesh] of sampleMeshes) mesh.visible = findings.includes(siteId);
   const complete = findings.includes(&#x27;moss_hollow&#x27;) &amp;&amp; findings.includes(&#x27;wind_tablet&#x27;);
   routeMapLight.material.color.setHex(complete ? 0x9be7b5 : 0x52686b);
@@ -642,7 +642,7 @@ function reconcileProtocolCache() {
   }
 }
 
-const worker = new Worker(new URL(&#x27;./world_worker.js&#x27;, import.meta.url));
+const worker = new Worker(new URL(&#x27;./world_worker.js&#x27;, import.meta.url), {type: &#x27;module&#x27;});
 worker.onmessage = event =&gt; {
   const message = event.data;
   if (message.type === &#x27;ready&#x27;) {
@@ -698,12 +698,7 @@ worker.onmessage = event =&gt; {
       if (deliveredFrameTexture) deliveredFrameTexture.needsUpdate = true;
       metrics.last_rover_frame_id = message.frame.frame_id;
       metrics.last_rover_frame_revision = message.frame.revision;
-      metrics.rover_presented_frames = (metrics.rover_presented_frames || 0) + 1;
-      worker.postMessage({
-        type: &#x27;rover_presented&#x27;,
-        frame_id: message.frame.frame_id,
-        operation_id: message.frame.operation_id || null
-      });
+      metrics.rover_drawn_frames = (metrics.rover_drawn_frames || 0) + 1;
     }
   }
   if (message.type === &#x27;rover_event&#x27;) {
@@ -763,7 +758,13 @@ const roverUi = createRoverUi({
     worker.postMessage({type: &#x27;rover_connect&#x27;, operation_id: `rover-connect-${crypto.randomUUID()}`});
   },
   onInput(action) {
-    worker.postMessage({type: &#x27;rover_input&#x27;, operation_id: `rover-input-${crypto.randomUUID()}`, action});
+    const operationId = `rover-input-${crypto.randomUUID()}`;
+    worker.postMessage({type: &#x27;rover_input&#x27;, operation_id: operationId, action});
+    return operationId;
+  },
+  onFramePresented(frame) {
+    metrics.rover_presented_frames = (metrics.rover_presented_frames || 0) + 1;
+    worker.postMessage({type: &#x27;rover_presented&#x27;, frame_id: frame.frame_id, operation_id: frame.operation_id || null});
   },
   onDisconnect() {
     worker.postMessage({type: &#x27;rover_disconnect&#x27;, operation_id: `rover-disconnect-${crypto.randomUUID()}`});

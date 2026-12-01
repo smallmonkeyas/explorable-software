@@ -36,14 +36,14 @@ export const ROVER_MODEL_POLICY = Object.freeze({
 });
 
 const CODES = new Set(['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space']);
-const TERMINAL_OPERATION_STATES = new Set(['completed', 'ready', 'disconnected', 'terminated']);
+const TERMINAL_OPERATION_STATES = new Set(['completed', 'ready', 'disconnected', 'terminated', 'superseded']);
 const KNOWLEDGE = {
-  session: 'G04-K-SESSION-001',
-  input: 'G04-K-INPUT-001',
-  proxy: 'G04-K-PROXY-001',
-  guest: 'G04-K-GUEST-INPUT-001',
-  display: 'G04-K-DISPLAY-001',
-  business: 'G04-K-BUSINESS-001'
+  session: 'G05B-K-SESSION-001',
+  input: 'G05B-K-INPUT-001',
+  proxy: 'G05B-K-INPUT-QUEUE-001',
+  guest: 'G05B-K-GUEST-INPUT-001',
+  display: 'G05B-K-DISPLAY-001',
+  business: 'G05B-K-BUSINESS-001'
 };
 
 function freshHeldControls() {
@@ -112,38 +112,103 @@ function operationFor(state, operationId) {
   return state.operations.find(operation => operation.operation_id === operationId) || null;
 }
 
+function protectedOperationIds(state) {
+  const protectedIds = new Set([
+    state.goal?.operation_id,
+    state.connection?.operation_id,
+    state.guest?.last_operation_id,
+    state.client?.frame_metadata?.operation_id
+  ]);
+  for (const operationId of Object.values(state.guest?.control_operations || {})) protectedIds.add(operationId);
+  for (const input of state.queues?.input || []) protectedIds.add(input.operation_id);
+  for (const frame of state.queues?.display || []) protectedIds.add(frame.operation_id);
+  if (state.client?.frame_id) {
+    for (const operation of state.operations) {
+      if (operation.frame_ids?.includes(state.client.frame_id)) protectedIds.add(operation.operation_id);
+    }
+  }
+  protectedIds.delete(null);
+  protectedIds.delete(undefined);
+  return protectedIds;
+}
+
+function historyEventRoots(state) {
+  const roots = [];
+  for (const operation of state.operations) roots.push(operation.last_event_id, operation.consumed_event_id);
+  for (const input of state.queues.input) roots.push(input.accepted_event_id, input.enqueued_event_id);
+  for (const frame of state.queues.display) roots.push(frame.produced_event_id);
+  for (const value of Object.values(state.connection || {})) {
+    if (typeof value === 'string' && value.startsWith('rover-event-')) roots.push(value);
+  }
+  roots.push(state.client.frame_metadata?.produced_event_id, state.client.frame_metadata?.delivered_event_id);
+  return roots.filter(Boolean);
+}
+
+function causalClosure(roots, byId) {
+  const required = new Set();
+  const missing = new Set();
+  function requireAncestry(eventId) {
+    if (!eventId || required.has(eventId)) return;
+    const event = byId.get(eventId);
+    if (!event) {
+      missing.add(eventId);
+      return;
+    }
+    required.add(eventId);
+    for (const parent of event.causal_event_ids || []) requireAncestry(parent);
+  }
+  for (const root of roots) requireAncestry(root);
+  return {required, missing};
+}
+
+function evictOldestTerminalOperation(state) {
+  const protectedIds = protectedOperationIds(state);
+  const index = state.operations.findIndex(operation =>
+    TERMINAL_OPERATION_STATES.has(operation.status) && !protectedIds.has(operation.operation_id)
+  );
+  if (index < 0) return false;
+  state.operations.splice(index, 1);
+  return true;
+}
+
 function trimOperations(state) {
   while (state.operations.length > ROVER_LIMITS.operations) {
-    const index = state.operations.findIndex(operation =>
-      TERMINAL_OPERATION_STATES.has(operation.status) && operation.operation_id !== state.goal.operation_id
-    );
-    if (index < 0) break;
-    state.operations.splice(index, 1);
+    if (!evictOldestTerminalOperation(state)) break;
+  }
+}
+
+function recoverOperationAdmissionSlot(state) {
+  // A rejected release emits no event, so event-driven trimming alone cannot
+  // recover an exactly full history when the world otherwise becomes idle.
+  if (state.operations.length >= ROVER_LIMITS.operations) {
+    evictOldestTerminalOperation(state);
+  }
+}
+
+function markTruncatedOperations(state, byId) {
+  for (const operation of state.operations) {
+    const {missing} = causalClosure([operation.last_event_id, operation.consumed_event_id], byId);
+    if (!missing.size) continue;
+    operation.history_truncated = true;
+    operation.history_truncated_missing_events = missing.size;
   }
 }
 
 function trimHistory(state) {
   trimOperations(state);
-  const byId = new Map(state.events.map(event => [event.event_id, event]));
-  const required = new Set();
-  function requireAncestry(eventId) {
-    if (!eventId || required.has(eventId)) return;
-    const event = byId.get(eventId);
-    if (!event) return;
-    required.add(eventId);
-    for (const parent of event.causal_event_ids || []) requireAncestry(parent);
+  let byId = new Map(state.events.map(event => [event.event_id, event]));
+  let {required} = causalClosure(historyEventRoots(state), byId);
+  while (required.size > ROVER_LIMITS.events && evictOldestTerminalOperation(state)) {
+    ({required} = causalClosure(historyEventRoots(state), byId));
   }
-  for (const operation of state.operations) requireAncestry(operation.last_event_id);
-  for (const input of state.queues.input) {
-    requireAncestry(input.accepted_event_id);
-    requireAncestry(input.enqueued_event_id);
-  }
-  for (const frame of state.queues.display) requireAncestry(frame.produced_event_id);
   const retained = new Set(required);
   for (let index = state.events.length - 1; index >= 0 && retained.size < ROVER_LIMITS.events; index -= 1) {
     retained.add(state.events[index].event_id);
   }
   state.events = state.events.filter(event => retained.has(event.event_id));
+  if (state.events.length > ROVER_LIMITS.events) state.events = state.events.slice(-ROVER_LIMITS.events);
+  byId = new Map(state.events.map(event => [event.event_id, event]));
+  markTruncatedOperations(state, byId);
 }
 
 function record(state, tick, operationId, type, knowledgeId, summary, details = {}, emit) {
@@ -364,10 +429,12 @@ function advanceConnection(state, tick, emit, produceFrame) {
 export function submitRoverInput(state, tick, operationId, action, emit) {
   if (state.session.state !== 'ready' || state.session.input_channel !== 'ready' || state.session.display_channel !== 'ready') return false;
   if (!validIdentity(operationId) || operationFor(state, operationId) || !action || !CODES.has(action.code) || !['down', 'up'].includes(action.phase) || !validIdentity(action.gesture_id)) return false;
-  if (state.queues.input.length >= ROVER_LIMITS.input_queue) return false;
   const activeGesture = state.input_gestures[action.code];
   if (action.phase === 'down' && activeGesture) return false;
   if (action.phase === 'up' && activeGesture !== action.gesture_id) return false;
+  const queueLimit = action.phase === 'down' ? ROVER_LIMITS.input_queue - CODES.size : ROVER_LIMITS.input_queue;
+  const operationLimit = action.phase === 'down' ? ROVER_LIMITS.operations - CODES.size : ROVER_LIMITS.operations;
+  if (state.queues.input.length >= queueLimit || state.operations.length >= operationLimit) return false;
   const normalized = {
     code: action.code,
     phase: action.phase,
@@ -431,6 +498,7 @@ function consumeInput(state, tick, input, emit) {
     held_controls: {...state.guest.held_controls},
     causal_event_ids: [consumed.event_id]
   }, emit);
+  supersedeStaleOperations(state, tick, emit);
   return changed.event_id;
 }
 
@@ -444,6 +512,32 @@ function activeControlOperations(state) {
     .filter(([code, held]) => held && code !== 'Space')
     .map(([code]) => state.guest.control_operations[code])
     .filter(Boolean))];
+}
+
+function supersedeStaleOperations(state, tick, emit) {
+  const protectedIds = protectedOperationIds(state);
+  for (const candidate of [...state.operations]) {
+    const operation = operationFor(state, candidate.operation_id);
+    if (!operation || protectedIds.has(operation.operation_id)) continue;
+    let reason = null;
+    if (operation.status === 'guest_changed' && operation.guest_revision < state.guest.revision &&
+        !state.queues.display.some(frame => frame.operation_id === operation.operation_id)) {
+      reason = 'guest_revision_superseded';
+    } else if (operation.status === 'delivered' && operation.delivered_frame_id &&
+        operation.delivered_frame_id !== state.client.frame_id) {
+      reason = 'display_frame_superseded';
+    }
+    if (!reason) continue;
+    operation.status = 'superseded';
+    operation.terminal_reason = reason;
+    record(state, tick, operation.operation_id, 'operation_superseded', reason === 'guest_revision_superseded' ? KNOWLEDGE.guest : KNOWLEDGE.display,
+      reason === 'guest_revision_superseded' ? '后续 Guest revision 已取代此操作，且它没有排队等待的 Display Frame' : '更新 Frame 已取代这个尚未呈现的 delivered Frame', {
+        source: reason === 'guest_revision_superseded' ? 'guest.rover_application' : 'client.display_sink',
+        target: 'studio.cloud_terminal', reason,
+        guest_revision: operation.guest_revision,
+        delivered_frame_id: operation.delivered_frame_id
+      }, emit);
+  }
 }
 
 function advanceGuest(state, tick, emit, produceFrame) {
@@ -511,6 +605,7 @@ function advanceGuest(state, tick, emit, produceFrame) {
       causal_event_ids: parents.length ? parents : undefined
     }, emit);
     applicationEventId = changed.event_id;
+    supersedeStaleOperations(state, tick, emit);
   }
   if (state.guest.blocked && !wasBlocked && applicationOperationId) {
     record(state, tick, applicationOperationId, 'rover_motion_blocked', KNOWLEDGE.guest, '岩石或谷地边界阻止当前移动；没有随机损坏', {
@@ -579,6 +674,7 @@ function advanceDisplay(state, tick, emit) {
     operation.delivered_revision = frame.revision;
     operation.delivered_frame_id = frame.frame_id;
   }
+  supersedeStaleOperations(state, tick, emit);
 }
 
 export function presentRoverFrame(state, tick, frameId, emit) {
@@ -623,6 +719,7 @@ export function advanceRover(state, tick, emit, produceFrame) {
   advanceInput(state, tick, emit);
   if (state.session.state === 'ready') advanceGuest(state, tick, emit, produceFrame);
   advanceDisplay(state, tick, emit);
+  recoverOperationAdmissionSlot(state);
 }
 
 export function disconnectRover(state, tick, operationId, emit) {

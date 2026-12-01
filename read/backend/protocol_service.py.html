@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import threading
 import time
 from datetime import datetime, timezone
@@ -205,31 +206,36 @@ class ProtocolExecutionService:
         started = time.monotonic()
         record[&quot;status&quot;] = &quot;running&quot;
         record[&quot;started_at&quot;] = utc_now()
-        process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == &quot;nt&quot; else 0)
-        record[&quot;process&quot;] = process
-        outcome = &quot;succeeded&quot;
-        error_message = None
-        while process.poll() is None:
-            if record[&quot;cancel_event&quot;].is_set():
-                outcome = &quot;cancelled&quot;
-                process.terminate()
-                break
-            if (time.monotonic() - started) * 1000 &gt;= options[&quot;timeout_ms&quot;]:
-                outcome = &quot;timeout&quot;
-                error_message = f&quot;Real component exceeded {options[&#x27;timeout_ms&#x27;]} ms&quot;
-                process.terminate()
-                break
-            time.sleep(0.01)
-        try:
-            stdout, stderr = process.communicate(timeout=2)
-        except subprocess.TimeoutExpired:
-            process.kill()
+        # Anonymous files avoid pipe EOF waits without exposing evidence files to inherited handles.
+        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+            process = subprocess.Popen(command, cwd=ROOT, stdout=stdout_file, stderr=stderr_file, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == &quot;nt&quot; else 0)
+            record[&quot;process&quot;] = process
+            outcome = &quot;succeeded&quot;
+            error_message = None
+            while process.poll() is None:
+                if record[&quot;cancel_event&quot;].is_set():
+                    outcome = &quot;cancelled&quot;
+                    process.terminate()
+                    break
+                if (time.monotonic() - started) * 1000 &gt;= options[&quot;timeout_ms&quot;]:
+                    outcome = &quot;timeout&quot;
+                    error_message = f&quot;Real component exceeded {options[&#x27;timeout_ms&#x27;]} ms&quot;
+                    process.terminate()
+                    break
+                time.sleep(0.01)
             try:
-                stdout, stderr = process.communicate(timeout=2)
+                process.wait(timeout=2)
             except subprocess.TimeoutExpired:
-                outcome = &quot;failed&quot;
-                error_message = &quot;Component process could not be reaped after kill&quot;
-                stdout, stderr = &quot;&quot;, error_message
+                process.kill()
+                try:
+                    process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    outcome = &quot;failed&quot;
+                    error_message = &quot;Component process could not be reaped after kill&quot;
+            stdout_file.seek(0)
+            stderr_file.seek(0)
+            stdout = stdout_file.read().decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+            stderr = stderr_file.read().decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
         executable_sha256_after = sha256(self.executable)
         if outcome == &quot;succeeded&quot; and executable_sha256_after != executable_sha256:
             outcome = &quot;failed&quot;
@@ -261,7 +267,13 @@ class ProtocolExecutionService:
             &quot;idempotent_replay&quot;: False,
             &quot;error&quot;: error_message,
             &quot;result&quot;: component_result,
-            &quot;process&quot;: {&quot;exit_code&quot;: process.returncode, &quot;duration_ms&quot;: duration_ms, &quot;model&quot;: &quot;fresh_component_process_per_request&quot;},
+            &quot;process&quot;: {
+                &quot;exit_code&quot;: process.returncode,
+                &quot;duration_ms&quot;: duration_ms,
+                &quot;model&quot;: &quot;fresh_component_process_per_request&quot;,
+                &quot;output_capture&quot;: &quot;snapshot_at_component_exit&quot;,
+                &quot;process_tree_tracking&quot;: &quot;not_managed&quot;,
+            },
             &quot;provenance&quot;: {
                 &quot;executable_sha256&quot;: executable_sha256,
                 &quot;executable_sha256_after&quot;: executable_sha256_after,

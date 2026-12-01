@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -12,6 +13,7 @@ SPEC = importlib.util.spec_from_file_location(
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+from source_service import SourceServiceError
 
 
 class PublicReviewEncodingTests(unittest.TestCase):
@@ -48,10 +50,15 @@ class PublicReviewEncodingTests(unittest.TestCase):
             MODULE.render_text_reader("bad.txt", b"\xff\xfe")
 
     def test_public_coverage_is_release_bound_and_withholds_source_locations(self) -> None:
-        raw = MODULE.public_coverage("g05a-unit-test")
+        raw = MODULE.public_coverage("g05b-unit-test")
         payload = json.loads(raw)
-        self.assertEqual(payload["release_id"], "g05a-unit-test")
-        self.assertTrue(any(record["knowledge_id"] == "G04-K-INPUT-001" for record in payload["records"]))
+        self.assertEqual(payload["release_id"], "g05b-unit-test")
+        historical = next(record for record in payload["records"] if record["knowledge_id"] == "G04-K-INPUT-001")
+        current = next(record for record in payload["records"] if record["knowledge_id"] == "G05B-K-INPUT-001")
+        self.assertEqual(("g04", "historical"), (historical["experience"], historical["status"]))
+        self.assertEqual(("rover", "current"), (current["experience"], current["status"]))
+        self.assertEqual("g05b-rover-input-v1", current["model_binding"]["binding_id"])
+        self.assertTrue(any(item["path"] == "game/rover_model.js" for item in current["model_binding"]["files"]))
         withheld = {'"sources"', '"source_id"', '"absolute_path"', '"repo_root"', '"relative_path"', '"content"'}
         serialized = json.dumps(payload, ensure_ascii=False)
         self.assertFalse(any(key in serialized for key in withheld))
@@ -60,10 +67,19 @@ class PublicReviewEncodingTests(unittest.TestCase):
             self.assertEqual(record["source_evidence"]["evidence_class"], "static_source_inspection")
             self.assertEqual(record["personal_coverage"], {"state": "not_assessed_by_player", "ai_may_not_set": True})
 
-    def test_public_release_metadata_and_whitelist_are_g05a(self) -> None:
-        self.assertEqual(MODULE.PUBLIC_VERSION, "G0.5a")
+    def test_public_coverage_refuses_stale_model_bindings(self) -> None:
+        with mock.patch.object(MODULE, "SourceService") as service_type:
+            service_type.return_value.validate_model_bindings.side_effect = SourceServiceError(
+                409, "stale_model", "model drift", path="game/rover_model.js"
+            )
+            with self.assertRaises(SourceServiceError) as raised:
+                MODULE.public_coverage("must-not-build")
+        self.assertEqual("stale_model", raised.exception.code)
+
+    def test_public_release_metadata_and_whitelist_are_g05b(self) -> None:
+        self.assertEqual(MODULE.PUBLIC_VERSION, "G0.5b")
         self.assertEqual(MODULE.PACKAGE_VERSION, "0.5.0")
-        self.assertEqual(MODULE.RELEASE_PREFIX, "g05a")
+        self.assertEqual(MODULE.RELEASE_PREFIX, "g05b")
         expected = {
             "game/rover_model.js",
             "game/rover_frame_renderer.js",

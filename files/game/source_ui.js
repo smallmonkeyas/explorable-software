@@ -86,10 +86,18 @@ export function createSourceNavigator({onNotice = () => {}} = {}) {
     return section;
   }
 
-  function renderEvidence(model, staticSource) {
+  function renderEvidence(model, staticSource, modelBinding = null) {
     evidencePolicy.replaceChildren();
     const modelCard = sectionWithTitle('业务模型证据 · simulation_model');
     modelCard.append(makeElement('p', '', model?.summary || '游戏业务链是仿真模型，不是 CTP 生产运行。'));
+    if (modelBinding?.binding_id) {
+      modelCard.append(makeElement('p', '', `模型绑定 ${modelBinding.binding_id} 已在本地知识读取或公开构建时通过文件 SHA-256 与必要符号校验；漂移会返回 stale_model 或阻断公开构建。`));
+      const bindings = makeElement('ul');
+      for (const file of modelBinding.files || []) {
+        bindings.append(makeElement('li', '', `${file.path} · SHA-256 ${file.sha256} · 符号 ${(file.symbols || []).join('、')}`));
+      }
+      modelCard.append(bindings);
+    }
     const staticCard = sectionWithTitle('源码证据 · static_source_inspection');
     staticCard.append(makeElement('p', '', staticSource?.summary || '仅静态阅读登记源码，不证明运行关系。'));
     const distinction = makeElement('p', '', '区别：simulation_model 描述游戏内虚拟业务状态；static_source_inspection 只核对指定版本的文本。二者都不是本次真实 CTP 端到端运行轨迹。');
@@ -206,8 +214,11 @@ export function createSourceNavigator({onNotice = () => {}} = {}) {
     business.replaceChildren();
     const businessCard = sectionWithTitle('这条业务知识说明什么');
     businessCard.append(makeElement('p', '', document.business_summary));
+    if (document.experience || document.status) {
+      businessCard.append(makeElement('p', '', `适用体验：${document.experience || '未标注'} · 条目状态：${document.status || '未标注'}`));
+    }
     business.append(businessCard);
-    renderEvidence(document.model_evidence, document.source_evidence);
+    renderEvidence(document.model_evidence, document.source_evidence, document.model_binding);
     renderUnknowns(document.unknowns);
     if (document.public_static) {
       sourceList.replaceChildren();

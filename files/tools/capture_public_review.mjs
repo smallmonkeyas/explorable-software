@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outputDir = resolve(root, 'reports/g0.5');
 mkdirSync(outputDir, { recursive: true });
-const baseURL = process.env.CTP_REVIEW_URL || 'http://127.0.0.1:8766/play/';
+const baseURL = process.env.CTP_REVIEW_URL || 'http://127.0.0.1:8766/explorable-software/play/';
 const reportPath = resolve(outputDir, 'public-expedition.json');
 const videoTarget = resolve(outputDir, 'public-expedition.webm');
 const internalApiRequests = [];

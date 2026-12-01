@@ -1,16 +1,19 @@
 {
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g05a-20261130T183038644Z-e75e0b1758",
+  "release_id": "g05b-20261201T065931560Z-2d511ae912",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
       "title": "云电脑会话与 Main/Input/Display 通道建立",
       "business_summary": "玩家先请求连接；模型依次建立 Main、Input、Display，全部就绪后才允许远程观测输入。模型 tick 延迟不是 CTP 实测时序。",
+      "experience": "g04",
+      "status": "historical",
       "model_evidence": {
         "evidence_class": "simulation_model",
         "summary": "session_requested、main_channel_ready、business_session_ready 等事件均来自游戏状态机。",
         "implementation": "game/business_model.js#connectBusiness/advanceConnection"
       },
+      "model_binding": null,
       "source_evidence": {
         "evidence_class": "static_source_inspection",
         "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
@@ -29,11 +32,14 @@
       "knowledge_id": "G04-K-INPUT-001",
       "title": "客户端鼠标键盘输入与 InputChannel 就绪",
       "business_summary": "客户端接受旋转或补光操作意图时，客户端已交付画面不会立即本地回显；模型先把操作交给输入链。",
+      "experience": "g04",
+      "status": "historical",
       "model_evidence": {
         "evidence_class": "simulation_model",
         "summary": "client_input_accepted 和 input_channel_ready 是模型事件，只操作虚拟观测站数据。",
         "implementation": "game/business_model.js#submitBusinessInput/advanceConnection"
       },
+      "model_binding": null,
       "source_evidence": {
         "evidence_class": "static_source_inspection",
         "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
@@ -52,11 +58,14 @@
       "knowledge_id": "G04-K-PROXY-001",
       "title": "客户端消息经 Proxy 头发送的静态边界",
       "business_summary": "模型把已接受输入放入待消费队列，形成可追踪边界；这个队列不是对真实 socket 或 Proxy 进程的模拟证明。",
+      "experience": "g04",
+      "status": "historical",
       "model_evidence": {
         "evidence_class": "simulation_model",
         "summary": "input_message_enqueued 只记录 JavaScript 模型队列深度和因果事件。",
         "implementation": "game/business_model.js#submitBusinessInput"
       },
+      "model_binding": null,
       "source_evidence": {
         "evidence_class": "static_source_inspection",
         "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
@@ -75,11 +84,14 @@
       "knowledge_id": "G04-K-GUEST-INPUT-001",
       "title": "Guest 输入入队、工作线程消费与应用变化",
       "business_summary": "Guest 模型消费一条输入后改变虚拟观测设备状态并递增修订；只有后续 Display 交付才会改变客户端呈现。",
+      "experience": "g04",
+      "status": "historical",
       "model_evidence": {
         "evidence_class": "simulation_model",
         "summary": "guest_input_consumed 与 guest_application_changed 是虚拟应用状态变更，不是真实 Guest 进程轨迹。",
         "implementation": "game/business_model.js#advanceInput"
       },
+      "model_binding": null,
       "source_evidence": {
         "evidence_class": "static_source_inspection",
         "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
@@ -98,11 +110,14 @@
       "knowledge_id": "G04-K-DISPLAY-001",
       "title": "Guest Display 发送与客户端显示消息回调",
       "business_summary": "Guest 虚拟应用变化产生显示修订，经过模型交付队列后才更新客户端；无本地回显伪造远端结果。",
+      "experience": "g04",
+      "status": "historical",
       "model_evidence": {
         "evidence_class": "simulation_model",
         "summary": "display_frame_produced、display_frame_delivered、client_view_presented 全是 simulation_model 事件。",
         "implementation": "game/business_model.js#queueDisplay/advanceDisplay"
       },
+      "model_binding": null,
       "source_evidence": {
         "evidence_class": "static_source_inspection",
         "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
@@ -121,11 +136,14 @@
       "knowledge_id": "G04-K-BUSINESS-001",
       "title": "第一条远程观测业务目标及其证据边界",
       "business_summary": "第一条业务链是客户端输入→Guest 虚拟观测应用变化→Display 交付→客户端呈现；目标完成只说明游戏模型完成闭环。",
+      "experience": "g04",
+      "status": "historical",
       "model_evidence": {
         "evidence_class": "simulation_model",
         "summary": "business_goal_achieved 在客户端收到匹配的显示修订后产生；所有相关事件 evidence_class=simulation_model。",
         "implementation": "game/business_model.js#advanceDisplay"
       },
+      "model_binding": null,
       "source_evidence": {
         "evidence_class": "static_source_inspection",
         "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
@@ -134,6 +152,366 @@
         "VDI/GTK 仅有有限文件检索，未建立与本次登记的 CTP SDK develop@9670afb2717647bd8252e0edaaab70ccf72ea8a8 和 ctp_agent ctp-base@db1d4e99e74196b47368ceebe79d0b2f76b0381a 的直接生产调用链。",
         "未建立从真实客户端输入到真实 Guest 应用、真实编码显示再回到客户端呈现的端到端运行证据。",
         "虚拟观测站不是工业控制实体；模型目标完成不可外推为生产远控能力。"
+      ],
+      "source_records_withheld": 1,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B-K-SESSION-001",
+      "title": "Rover 会话模型与原生 CTP Session 边界",
+      "business_summary": "当前体验由玩家主动启动 Rover 会话；模型在 Main、Input、Display 都就绪后开放驾驶输入。这是显式游戏策略，不是生产 CTP 的已验证就绪算法。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "session_requested、main_channel_ready、input_channel_ready、display_channel_ready 和 rover_session_ready 均描述当前 Rover JavaScript 模型。",
+        "implementation": "game/rover_model.js#connectRover/advanceRover"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-session-v1",
+        "files": [
+          {
+            "path": "game/rover_model.js",
+            "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091",
+            "symbols": [
+              "createRoverState",
+              "connectRover",
+              "advanceRover"
+            ]
+          },
+          {
+            "path": "game/world_worker.js",
+            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "symbols": [
+              "rover_connect",
+              "connectRover"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "真实网络、鉴权、Qt 信号时序和 Session 完整就绪条件未运行验证。",
+        "该 SDK 的 Session 连接计数涉及 Proxy、Main、Display；Input 分支的局部日志不等于 Rover 的 Input/Display 双就绪策略。"
+      ],
+      "source_records_withheld": 2,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B-K-INPUT-001",
+      "title": "Rover W 键手势与原生 CTP 键盘消息",
+      "business_summary": "W down/up 在当前体验中共享 gesture_id，客户端只提交输入意图；Guest 消费前不在本地改变车辆状态。原生 SDK 参照另行展示真实键码映射和消息构造。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "client_input_accepted、gesture_id 和输入释放重试属于当前 Rover 模型及 UI 协议，不是浏览器按键直接进入生产 CTP。",
+        "implementation": "game/rover_model.js#submitRoverInput; game/rover_ui.js#sendKey/retryReleasedInputs"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-input-v1",
+        "files": [
+          {
+            "path": "game/rover_model.js",
+            "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091",
+            "symbols": [
+              "submitRoverInput",
+              "input_gestures"
+            ]
+          },
+          {
+            "path": "game/rover_ui.js",
+            "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451",
+            "symbols": [
+              "createRoverUi",
+              "sendKey",
+              "retryReleasedInputs"
+            ]
+          },
+          {
+            "path": "game/main.js",
+            "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
+            "symbols": [
+              "onInput",
+              "operationId"
+            ]
+          },
+          {
+            "path": "game/world_worker.js",
+            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "symbols": [
+              "rover_input",
+              "submitRoverInput",
+              "operation_capacity_full"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "本轮真实组件实验没有执行 InputModule::HandleKeyboardEvent，因此 OS W 事件到 CTPKBD_W 的动态映射仍未验证。",
+        "Windows virtual key、Linux/evdev 键码、GTK 在线 JSON key 和原生 CTP 扫描码属于不同层次，不可直接互换。"
+      ],
+      "source_records_withheld": 5,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B-K-INPUT-QUEUE-001",
+      "title": "输入消息、模型队列、Proxy 帧与 TCP 输入块的分层",
+      "business_summary": "Rover 的 input_message_enqueued 只表示有界 JavaScript 模型队列；它不是真实 Proxy 发送、TCP 接收或 Guest 业务交付。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "输入队列最多 64 项，down 为合法 KeyUp 预留五类按键容量；操作历史容量也参与释放准入和重试。",
+        "implementation": "game/rover_model.js#submitRoverInput; game/world_worker.js#rover_input"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-input-queue-v1",
+        "files": [
+          {
+            "path": "game/rover_model.js",
+            "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091",
+            "symbols": [
+              "ROVER_LIMITS",
+              "submitRoverInput",
+              "input_message_enqueued"
+            ]
+          },
+          {
+            "path": "game/world_worker.js",
+            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "symbols": [
+              "queueFull",
+              "operationFull",
+              "retryReason"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "未执行 CCtpChannel::SendMsgToServerByProxy、TcpSocket::Send、真实 Proxy 或 Guest Transport。",
+        "一条完整 Proxy 帧不自动等于应用分片重组或业务交付；这些责任仍需真实消费者证据。",
+        "既有服务端分片组件没有被强接为客户端 W 输入实现。"
+      ],
+      "source_records_withheld": 4,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B-K-GUEST-INPUT-001",
+      "title": "Rover Guest 消费与真实 Guest 输入线程/ServiceBus 参照",
+      "business_summary": "当前模型只有消费输入后才改变 Rover Guest 状态；真实 Guest 参照则分别呈现 InputChannel 入队、工作线程、消息分派和 ServiceBus 发送。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "guest_input_consumed 和 guest_application_changed 是 Rover 虚拟应用事件；持续运动会引用保持该控制的 operation_id。",
+        "implementation": "game/rover_model.js#advanceRover"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-guest-input-v1",
+        "files": [
+          {
+            "path": "game/rover_model.js",
+            "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091",
+            "symbols": [
+              "guest_input_consumed",
+              "guest_application_changed",
+              "control_operations"
+            ]
+          },
+          {
+            "path": "game/rover_frame_renderer.js",
+            "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c",
+            "symbols": [
+              "createRoverFrameRenderer",
+              "render"
+            ]
+          },
+          {
+            "path": "game/world_worker.js",
+            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "symbols": [
+              "advanceRover",
+              "createRoverFrameRenderer"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "真实 Qt/ModuleBus 调度、user_session 消费和 X11 注入未在本条目中运行验证。",
+        "HandleInputPacket 的 W 分支没有在所读局部代码中显示 body size 显式校验；这只是静态风险候选，未做畸形输入复现。",
+        "不得把原生 CTP Guest 后段拼到 VDI/GTK 的 SPICE 发送函数之后。"
+      ],
+      "source_records_withheld": 4,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B-K-DISPLAY-001",
+      "title": "Rover 模型图像交付、实际绘制与可见呈现确认",
+      "business_summary": "Guest 产生模型图像 Frame，经显示队列交付后由 Client 绘制；只有 Canvas 在 DOM、布局和视口中可见时才发送呈现确认。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "display_frame_produced、display_frame_delivered 与 client_view_presented 分离；技术视图中可持续生产和绘制，但不得确认可见呈现。",
+        "implementation": "game/rover_frame_renderer.js#createRoverFrameRenderer; game/rover_ui.js#presentFrame/syncPresentation"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-display-v1",
+        "files": [
+          {
+            "path": "game/rover_model.js",
+            "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091",
+            "symbols": [
+              "display_frame_produced",
+              "display_frame_delivered",
+              "presentRoverFrame"
+            ]
+          },
+          {
+            "path": "game/rover_frame_renderer.js",
+            "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c",
+            "symbols": [
+              "createRoverFrameRenderer",
+              "transferToImageBitmap"
+            ]
+          },
+          {
+            "path": "game/rover_ui.js",
+            "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451",
+            "symbols": [
+              "presentFrame",
+              "syncPresentation",
+              "getBoundingClientRect"
+            ]
+          },
+          {
+            "path": "game/main.js",
+            "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
+            "symbols": [
+              "onFramePresented",
+              "rover_presented"
+            ]
+          },
+          {
+            "path": "game/world_worker.js",
+            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "symbols": [
+              "rover_presented",
+              "presentRoverFrame"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "真实编码、网络、解码、GPU 渲染和生产上屏未在本条目中形成运行轨迹。",
+        "DOM/视口可见检查不是人眼可见性证明，drawImage 成功也不等于真实 CTP 帧已显示。",
+        "某次 W 输入与某帧生产变化的真实协议级因果仍未知。"
+      ],
+      "source_records_withheld": 2,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B-K-BUSINESS-001",
+      "title": "雾溪谷首个远程勘察成果的交付与呈现边界",
+      "business_summary": "玩家通过已交付的 Rover 图像驾驶并调查；发现只有在客户端实际可见呈现后才进入样本架、野外笔记和谷地地图。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "client.findings 表示已交付，client.presented_findings 才驱动已呈现成果；business_goal_achieved 仅说明游戏业务闭环。",
+        "implementation": "game/rover_model.js#presentRoverFrame; game/main.js#updateRoverWorld"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-business-v1",
+        "files": [
+          {
+            "path": "game/rover_model.js",
+            "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091",
+            "symbols": [
+              "business_goal_achieved",
+              "presented_findings",
+              "presentRoverFrame"
+            ]
+          },
+          {
+            "path": "game/rover_frame_renderer.js",
+            "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c",
+            "symbols": [
+              "createRoverFrameRenderer",
+              "ROVER_SITES"
+            ]
+          },
+          {
+            "path": "game/rover_ui.js",
+            "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451",
+            "symbols": [
+              "updateFindings",
+              "presented_findings"
+            ]
+          },
+          {
+            "path": "game/main.js",
+            "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
+            "symbols": [
+              "updateRoverWorld",
+              "presented_findings"
+            ]
+          },
+          {
+            "path": "game/world_worker.js",
+            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "symbols": [
+              "rover_companion",
+              "presented_findings"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "真实客户端输入到 Guest 应用、编码显示和客户端呈现的端到端运行证据尚未建立。",
+        "Rover 是可执行虚拟业务模型，不是工业控制实体；真人试玩和产品体验验收仍未完成。"
       ],
       "source_records_withheld": 1,
       "personal_coverage": {

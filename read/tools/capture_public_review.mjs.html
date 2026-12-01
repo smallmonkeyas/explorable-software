@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from &#x27;node:url&#x27;;
 const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
 const outputDir = resolve(root, &#x27;reports/g0.5&#x27;);
 mkdirSync(outputDir, { recursive: true });
-const baseURL = process.env.CTP_REVIEW_URL || &#x27;http://127.0.0.1:8766/play/&#x27;;
+const baseURL = process.env.CTP_REVIEW_URL || &#x27;http://127.0.0.1:8766/explorable-software/play/&#x27;;
 const reportPath = resolve(outputDir, &#x27;public-expedition.json&#x27;);
 const videoTarget = resolve(outputDir, &#x27;public-expedition.webm&#x27;);
 const internalApiRequests = [];

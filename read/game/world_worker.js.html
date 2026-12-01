@@ -6,7 +6,7 @@
 </head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
 <main><h1>game/world_worker.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>import {advanceBusiness, connectBusiness, createBusinessState, disconnectBusiness, restoreBusinessState, submitBusinessInput} from &#x27;./business_model.js&#x27;;
-import {advanceRover, connectRover, createRoverState, disconnectRover, presentRoverFrame, restoreRoverState, submitRoverInput} from &#x27;./rover_model.js&#x27;;
+import {ROVER_LIMITS, advanceRover, connectRover, createRoverState, disconnectRover, presentRoverFrame, restoreRoverState, submitRoverInput} from &#x27;./rover_model.js&#x27;;
 import {createRoverFrameRenderer} from &#x27;./rover_frame_renderer.js&#x27;;
 
 const BUILDING_SPECS = {
@@ -282,7 +282,16 @@ onmessage = event =&gt; {
   if (message.type === &quot;rover_input&quot;) {
     const operationId = modelOperationId(&quot;rover-input&quot;, message.operation_id);
     const accepted = submitRoverInput(state.rover, state.tick, operationId, message.action, emitRoverEvent);
-    postMessage({type: &quot;rover_action&quot;, action: &quot;input&quot;, operation_id: operationId, accepted, reason: accepted ? null : &quot;会话未就绪、重复按键、手势不匹配、队列已满或操作身份无效&quot;});
+    const action = message.action;
+    const queueFull = state.rover.queues.input.length &gt;= (state.rover.model_policy.input_queue_capacity || ROVER_LIMITS.input_queue);
+    const operationFull = state.rover.operations.length &gt;= (state.rover.model_policy.operation_capacity || ROVER_LIMITS.operations);
+    const gestureMismatch = action?.phase === &quot;up&quot; &amp;&amp; state.rover.input_gestures[action.code] !== action.gesture_id;
+    const retryReason = accepted || action?.phase !== &quot;up&quot; ? null : gestureMismatch ? &quot;gesture_mismatch&quot; : queueFull ? &quot;input_queue_full&quot; : operationFull ? &quot;operation_capacity_full&quot; : &quot;not_retryable&quot;;
+    postMessage({
+      type: &quot;rover_action&quot;, action: &quot;input&quot;, input_action: action, operation_id: operationId, accepted,
+      retryable: !accepted &amp;&amp; [&quot;input_queue_full&quot;, &quot;operation_capacity_full&quot;].includes(retryReason), retry_reason: retryReason,
+      reason: accepted ? null : &quot;会话未就绪、重复按键、手势不匹配、输入或操作容量已满、操作身份无效&quot;
+    });
     if (accepted) emit();
   }
   if (message.type === &quot;rover_disconnect&quot;) {
@@ -298,7 +307,7 @@ onmessage = event =&gt; {
   }
   if (message.type === &quot;rover_companion&quot;) {
     const rover = state.rover;
-    const findings = rover.client.findings || [];
+    const findings = rover.client.presented_findings || [];
     const text = rover.session.state !== &quot;ready&quot;
       ? &quot;先启动云电脑。你只能依据已经交付的图像驾驶；如果证据不足，我会直说。&quot;
       : findings.length === 0

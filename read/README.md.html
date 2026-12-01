@@ -7,13 +7,13 @@
 <main><h1>README.md</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre># Explorable Software / CTP World
 
-这是一个从真实业务问题出发探索软件实现的游戏工作区。当前默认入口是 **G0.5a《雾溪谷远程勘察》**：在个人工作室启动云电脑，驾驶 Guest 中独立运行的虚拟探索车，自由调查光苔洼和风蚀碑，再按需追踪一次实际操作。
+这是一个从真实业务问题出发探索软件实现的游戏工作区。当前公开快照为 **G0.5b 可探索软件准备阶段**；默认体验仍是《雾溪谷远程勘察》：在个人工作室启动云电脑，驾驶 Guest 中独立运行的虚拟探索车，自由调查光苔洼和风蚀碑，再按需追踪一次实际操作。
 
-- **当前交付：**[G0.5a 试玩交付报告](reports/g0.5/DELIVERY_REPORT.md)与 [G0.5 纵切片设计](docs/G05_VERTICAL_SLICE_DESIGN.md)。
+- **当前交付：**[G0.5b 软件探索设计](docs/G05B_SOFTWARE_EXPLORATION_DESIGN.md)、[G0.5a 试玩交付报告](reports/g0.5/DELIVERY_REPORT.md)与 [G0.5 纵切片设计](docs/G05_VERTICAL_SLICE_DESIGN.md)。
 - **历史入口：**`http://127.0.0.1:8765/?experience=g04` 打开 [G0.4 远程观测闭环](reports/g0.4/DELIVERY_REPORT.md)；G0.3 独立技术实验从历史界面进入。
 - **公开评审：**[GitHub Pages 文件目录](https://smallmonkeyas.github.io/explorable-software/review/INDEX.html)；[在线游戏](https://smallmonkeyas.github.io/explorable-software/play/)；[发布手册](docs/PUBLIC_DEPLOYMENT.md)。当前公开版本与不可变 `release_id` 以 [VERSION.txt](https://smallmonkeyas.github.io/explorable-software/VERSION.txt) 为准。
 - **历史基线：**[G0.2 交付报告](reports/g0.2/DELIVERY_REPORT.md)与 [G0.3 交付报告](reports/g0.3/DELIVERY_REPORT.md)。G0.2 自动化技术证据继续有效，但 G0.2、G0.3 产品体验均由用户明确判定不通过。
-- **真人门禁：**G0.5a 技术功能验证已通过，真人产品体验尚未执行；G0.4 真人门禁也尚未判定。自动化测试、截图和录像均不能代替玩家结论。
+- **真人门禁：**G0.5a 技术纵切片曾获得有条件通过；G0.5b 的自动化、发布与局部真实组件实验不代表真人产品体验通过。G0.4 真人门禁也尚未判定。
 
 ## 公开评审镜像
 
@@ -34,7 +34,7 @@ GitHub Pages 镜像供外部评审方和智能体直接读取，不需要预开�
 - 真实协议组件构建使用本机 MSVC、CMake 与 Ninja，具体路径和版本见 `baseline/baseline.json`。
 - 前端依赖版本由 `package-lock.json` 固定。可选的 Python 校验环境使用 `requirements.txt`，依赖只安装到项目隔离环境。
 
-## 启动 G0.5a 试玩版
+## 启动当前试玩版
 
 在本工作区根目录执行：
 
@@ -58,7 +58,7 @@ npm start
 5. 展开“运行透视”选择一次真实按键，查看输入、Guest 消费、Frame 生产/交付与 Client 上屏记录；可打开“相关源码与证据”或与林博士交谈。
 6. **Esc** 离开驾驶焦点，**P** 才是显式暂停/恢复。切换视图和阅读源码不暂停 Rover；“进入里世界”打开的是隔离技术实验。
 
-当前源码按钮提供已登记的 Input 相关静态源码，但**尚未形成这条 Rover W 键操作对应的真实 CTP 全链源码下钻**。探索车、Session、Input、Display 和 Frame 都是明确模型；未压缩 `ImageBitmap` 不是 H.264，也不是生产 CTP 视频链路。
+当前源码按钮按所选 Rover 操作进入已登记的 Session、Input、Display 或业务知识；当前条目绑定游戏实现哈希，静态源码参照按原生 CTP 与 VDI/GTK 基线分别整理。**这些证据尚未形成生产端到端运行轨迹**。探索车、Session、Input、Display 和 Frame 都是明确模型；未压缩 `ImageBitmap` 不是 H.264，也不是生产 CTP 视频链路。
 
 存档保存在当前浏览器 localStorage，只保存有界元数据而不保存位图；恢复后 Guest 生成新 Frame，已交付成果保留。世界 Worker 只在活跃页面内运行，不是全天候服务器。
 
@@ -67,23 +67,26 @@ npm start
 | 项目 | 当前结果 | 边界 |
 |---|---:|---|
 | G0.5 远程 Frame Spike | **11/11** | `simulation_model`；验证 Worker 图像、队列与 Client 上屏 |
-| G0.5a Rover 纯模型 | **15/15** | 输入、因果、背压、成果、断开、恢复与有界历史 |
-| G0.5a 浏览器与录像验收 | **33/33** | 含两个自主地点、持续世界、源码观察和恢复后新 Frame |
+| Rover 纯模型保留回归 | **15/15** | 输入、因果、背压、成果、断开、恢复与有界历史 |
+| G0.5a 浏览器与录像保留验收 | **33/33** | 含两个自主地点、持续世界、源码观察和恢复后新 Frame |
 | G0.5a 非预期浏览器错误 | **0** | 当前验收报告 |
-| G0.5a 操作录像 | **56.56 秒** | 浏览器解码并播放至 `ended`，不等于真人观看或验收 |
-| G0.5a 公开静态专用采集 | **15/15** | 静态子路径、一次探索成果、脱敏知识说明、内部 API 请求 0、录像可解码 |
-| G0.5a 真人产品试玩 | **未执行** | 不判定清晰、好玩或愿意回访 |
+| G0.5a 操作录像 | **58.72 秒** | 浏览器解码并播放至 `ended`，不等于真人观看或验收 |
+| G0.5b 公开静态专用采集 | **15/15** | 静态子路径、一次探索成果、脱敏知识说明、内部 API 请求 0、录像可解码 |
+| G0.5b 模型风险同集红绿回归 | **8/9 → 9/9** | 仅满载恢复项由红转绿，其余八项保持通过 |
+| G0.5b 真实 Worker / 浏览器风险回归 | **3/3；32/32** | 容量分类、自主恢复、同 gesture 重试及显示边界 |
+| 局部真实 C++ 输入缓冲实验 | **38/38** | `real_component`；不是 InputModule、网络、Guest 或生产端到端 |
+| G0.5b 真人产品试玩 | **未执行** | 不判定清晰、好玩或愿意回访 |
 | G0.4 纯业务模型 / 历史浏览器模式 | **80/80；36/36** | 显式 `?experience=g04`，仍是 `simulation_model` |
-| 完整 Python 测试 | **34/34** | 含 Source Navigator 专项 11/11、公开阅读/脱敏与版本白名单 6/6 |
-| G0.3 完整技术回归 / 综合世界当前复验 | **67/67；41/41** | 当前技术结果；不推翻用户作出的产品体验不通过裁决 |
+| 完整 Python 测试 | **38/38** | 含 Source Navigator、模型漂移、公开白名单及进程超时/继承输出句柄；5 个全新进程复跑均通过 |
+| G0.3 完整技术回归 / 综合世界当前复验 | **67/67；41/41** | 历史技术结果；不推翻用户作出的产品体验不通过裁决 |
 
-当前 G0.5a 权威入口为 `reports/g0.5/DELIVERY_REPORT.md` 和 `reports/g0.5/world_acceptance.json`。内部完整验收录像为 `reports/g0.5/g05a-first-expedition.webm`，13,264,079 字节，SHA-256 为 `2043de8b3cf02f308a388ead8e4946b760ecd102d1211cf68d03fca4b9f31993`。4 倍速解码核验记录 1,414 个 presented frames、24 个 dropped frames；这只证明文件可读取并播放至结尾，不等于人工逐帧观看或无损校验。
+当前 G0.5b 设计入口为 `docs/G05B_SOFTWARE_EXPLORATION_DESIGN.md` 和 `docs/G05B_CTP_W_INPUT_CHAIN.md`；G0.5a 保留验收入口为 `reports/g0.5/DELIVERY_REPORT.md` 和 `reports/g0.5/world_acceptance.json`。内部完整验收录像为 `reports/g0.5/g05a-first-expedition.webm`，15,654,774 字节，SHA-256 为 `2b8306934ab8b868127a16b21b3a2454ddf10e192b717bb9573410263d9e08fa`。4 倍速解码核验记录 1,468 个 presented frames、26 个 dropped frames；这只证明文件可读取并播放至结尾，不等于人工逐帧观看或无损校验。
 
-公开专用媒体为 `public-expedition-entry.png`、`public-expedition-finding.png`、`public-static-source.png` 和 `public-expedition.webm`。三张截图及录像的五个代表帧已目检；录像首帧存在录制初始化空白，随后为正常游戏与脱敏说明，没有内部路径、源码原文或 IDE 画面。公开录像 19.88 秒、4,122,618 字节，SHA-256 为 `7fa8365503abe872e440dcd03ae2fb7cf55ef7d9c7d785cd5cdbf1cb4ab25309`。
+公开专用媒体为 `public-expedition-entry.png`、`public-expedition-finding.png`、`public-static-source.png` 和 `public-expedition.webm`。本轮三张截图及浏览器实际解码的六个录像代表帧已检查；首帧存在录制初始化空白，随后为正常游戏与脱敏说明，没有内部路径、源码原文或 IDE 画面。公开录像 17.56 秒、4,017,816 字节，SHA-256 为 `c9c8e00129716ffde08f7776888d4cb8124cac1445f2ceae7b3ddc0bc91b81bb`。
 
-G0.5 三份关键报告均记录生成时的 `git_commit=ca197cd9642ddc04070cf12169a5e8f6472f0967`、`git_worktree_dirty=true`、源码快照 SHA-256 和逐文件哈希。dirty 是证据生成现场，不表示后续工作树一直处于该状态。当前 Spike、Rover 模型和世界验收快照分别为 `372a56f2ad333ba6929ba35a2ce6c7dbcb66e678e917b4ee3b382dffc4c57213`、`462f1d32753328da35326219e51dba4ce9fc0855dc29cb8a35656a2649687992`、`6bfa28eaa0653193894a91436d269995c861633bbe6ce43c7ca91022eae1a4fc`。
+证据报告保留各自生成时的 commit、dirty 状态、源码快照 SHA-256 和逐文件哈希。本轮 Rover 与 G0.5a 保留验收在源码提交前生成，因此其原始记录保留 `git_worktree_dirty=true`；正式发布清单在提交后单独生成并记录新的源码 commit 与 `git_worktree_dirty=false`，不会回写或伪装历史证据现场。
 
-Source Navigator 只读取 `knowledge/source_catalog.json` 登记且 SHA-256 匹配的源码范围，证据类别是 `static_source_inspection`。它不接受客户端传入任意路径、行号或命令，也不证明这些源码已经组成一条经过生产运行验证的调用链。VDI/GTK 目前仅有有限检索，未与登记的 CTP 版本建立直接生产调用关系。
+Source Navigator 只读取 `knowledge/source_catalog.json` 登记且 SHA-256 匹配的源码范围，证据类别是 `static_source_inspection`。当前 Rover 条目还绑定游戏实现文件和必要符号，漂移时显式返回 `409 stale_model`。原生 CTP 与 VDI/GTK 静态链分别核查，不拼接成未经验证的生产链；所有静态证据都不证明真实客户端到 Guest、显示再回到客户端的端到端运行。
 
 ### 复核命令
 

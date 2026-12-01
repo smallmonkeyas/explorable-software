@@ -38,6 +38,7 @@ class SourceService:
 
     def __init__(self, catalog_path: Path) -&gt; None:
         self.catalog_path = Path(catalog_path)
+        self.workspace_root = self.catalog_path.resolve().parent.parent
         try:
             document = json.loads(self.catalog_path.read_text(encoding=&quot;utf-8&quot;))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -63,6 +64,9 @@ class SourceService:
                 raise ValueError(f&quot;{knowledge_id} must declare static_source_inspection evidence separately&quot;)
             if not isinstance(entry.get(&quot;unknowns&quot;), list) or not all(isinstance(item, str) for item in entry[&quot;unknowns&quot;]):
                 raise ValueError(f&quot;{knowledge_id} unknowns must be a string list&quot;)
+            binding = entry.get(&quot;model_binding&quot;)
+            if binding is not None:
+                self._validate_model_binding_schema(knowledge_id, binding)
             sources = entry.get(&quot;sources&quot;)
             if not isinstance(sources, list):
                 raise ValueError(f&quot;{knowledge_id} sources must be a list&quot;)
@@ -96,7 +100,114 @@ class SourceService:
         if start &lt; 1 or end &lt; start or end - start + 1 &gt; MAX_SOURCE_SNIPPET_LINES:
             raise ValueError(f&quot;Source range for {source_id} exceeds the allowed snippet limits&quot;)
 
+    def _validate_model_binding_schema(self, knowledge_id: str, binding: Any) -&gt; None:
+        if not isinstance(binding, dict):
+            raise ValueError(f&quot;{knowledge_id} model_binding must be an object&quot;)
+        self._required_string(binding, &quot;binding_id&quot;)
+        files = binding.get(&quot;files&quot;)
+        if not isinstance(files, list) or not files:
+            raise ValueError(f&quot;{knowledge_id} model_binding files must be a non-empty list&quot;)
+        paths: set[str] = set()
+        for item in files:
+            if not isinstance(item, dict):
+                raise ValueError(f&quot;{knowledge_id} model binding files must be objects&quot;)
+            path = self._required_string(item, &quot;path&quot;)
+            if path in paths:
+                raise ValueError(f&quot;Duplicate model binding path for {knowledge_id}: {path}&quot;)
+            paths.add(path)
+            relative = PurePosixPath(path)
+            if (
+                relative.is_absolute()
+                or path != relative.as_posix()
+                or &quot;\\&quot; in path
+                or &quot;:&quot; in path
+                or any(part in (&quot;&quot;, &quot;.&quot;, &quot;..&quot;) for part in relative.parts)
+            ):
+                raise ValueError(f&quot;Invalid model binding path for {knowledge_id}: {path}&quot;)
+            sha256 = self._required_string(item, &quot;sha256&quot;)
+            if not SHA256.fullmatch(sha256):
+                raise ValueError(f&quot;Invalid model binding SHA-256 for {knowledge_id}: {path}&quot;)
+            symbols = item.get(&quot;symbols&quot;)
+            if (
+                not isinstance(symbols, list)
+                or not symbols
+                or not all(isinstance(symbol, str) and symbol for symbol in symbols)
+            ):
+                raise ValueError(f&quot;Model binding symbols for {knowledge_id}: {path} must be a non-empty string list&quot;)
+
+    def validate_model_bindings(self, knowledge_id: str | None = None) -&gt; list[dict[str, Any]]:
+        entries = self._knowledge.values() if knowledge_id is None else [self._knowledge.get(knowledge_id)]
+        validated = []
+        for entry in entries:
+            if entry is None:
+                raise SourceServiceError(404, &quot;unknown_knowledge&quot;, &quot;未登记该 knowledge_id。&quot;)
+            binding = entry.get(&quot;model_binding&quot;)
+            if binding is None:
+                continue
+            files = [self._validate_model_file(entry[&quot;knowledge_id&quot;], item) for item in binding[&quot;files&quot;]]
+            validated.append({&quot;binding_id&quot;: binding[&quot;binding_id&quot;], &quot;files&quot;: files})
+        return validated
+
+    def _validate_model_file(self, knowledge_id: str, item: dict[str, Any]) -&gt; dict[str, Any]:
+        path = item[&quot;path&quot;]
+        candidate = self.workspace_root.joinpath(*PurePosixPath(path).parts)
+        try:
+            target = candidate.resolve(strict=True)
+        except OSError as error:
+            raise SourceServiceError(
+                409,
+                &quot;stale_model&quot;,
+                &quot;当前模型实现文件不可读取；知识条目已失效。&quot;,
+                knowledge_id=knowledge_id,
+                path=path,
+                reason=&quot;model_file_unavailable&quot;,
+            ) from error
+        if not target.is_relative_to(self.workspace_root) or target != candidate or not target.is_file():
+            raise SourceServiceError(
+                409,
+                &quot;stale_model&quot;,
+                &quot;当前模型实现路径不再匹配登记边界；知识条目已失效。&quot;,
+                knowledge_id=knowledge_id,
+                path=path,
+                reason=&quot;invalid_model_path&quot;,
+            )
+        data = target.read_bytes()
+        actual_sha256 = hashlib.sha256(data).hexdigest()
+        if not hmac.compare_digest(actual_sha256, item[&quot;sha256&quot;]):
+            raise SourceServiceError(
+                409,
+                &quot;stale_model&quot;,
+                &quot;当前模型实现的 SHA-256 已漂移；拒绝继续沿用旧知识。&quot;,
+                knowledge_id=knowledge_id,
+                path=path,
+                expected_sha256=item[&quot;sha256&quot;],
+                actual_sha256=actual_sha256,
+            )
+        try:
+            text = data.decode(&quot;utf-8&quot;)
+        except UnicodeDecodeError as error:
+            raise SourceServiceError(
+                409,
+                &quot;stale_model&quot;,
+                &quot;当前模型实现不是可校验的 UTF-8 文本。&quot;,
+                knowledge_id=knowledge_id,
+                path=path,
+                reason=&quot;model_not_utf8&quot;,
+            ) from error
+        missing_symbols = [symbol for symbol in item[&quot;symbols&quot;] if symbol not in text]
+        if missing_symbols:
+            raise SourceServiceError(
+                409,
+                &quot;stale_model&quot;,
+                &quot;当前模型实现缺少知识绑定的必要符号；拒绝继续沿用旧知识。&quot;,
+                knowledge_id=knowledge_id,
+                path=path,
+                missing_symbols=missing_symbols,
+            )
+        return {&quot;path&quot;: path, &quot;sha256&quot;: actual_sha256, &quot;symbols&quot;: list(item[&quot;symbols&quot;])}
+
     def list_knowledge(self) -&gt; dict[str, Any]:
+        self.validate_model_bindings()
         return {
             &quot;schema_version&quot;: &quot;ctp_world.source-list.v1&quot;,
             &quot;knowledge&quot;: [
@@ -104,6 +215,15 @@ class SourceService:
                     &quot;knowledge_id&quot;: knowledge_id,
                     &quot;title&quot;: entry[&quot;title&quot;],
                     &quot;source_count&quot;: len(entry[&quot;sources&quot;]),
+                    **{
+                        key: entry[key]
+                        for key in (&quot;experience&quot;, &quot;status&quot;)
+                        if key in entry
+                    },
+                    **(
+                        {&quot;model_binding_id&quot;: entry[&quot;model_binding&quot;][&quot;binding_id&quot;]}
+                        if &quot;model_binding&quot; in entry else {}
+                    ),
                 }
                 for knowledge_id, entry in self._knowledge.items()
             ],
@@ -113,12 +233,25 @@ class SourceService:
         entry = self._knowledge.get(knowledge_id)
         if entry is None:
             raise SourceServiceError(404, &quot;unknown_knowledge&quot;, &quot;未登记该 knowledge_id。&quot;)
+        self.validate_model_bindings(knowledge_id)
         return {
             &quot;schema_version&quot;: &quot;ctp_world.source-knowledge.v1&quot;,
             &quot;knowledge_id&quot;: knowledge_id,
             &quot;title&quot;: entry[&quot;title&quot;],
             &quot;business_summary&quot;: entry[&quot;business_summary&quot;],
+            **{
+                key: entry[key]
+                for key in (&quot;experience&quot;, &quot;status&quot;)
+                if key in entry
+            },
             &quot;model_evidence&quot;: dict(entry[&quot;model_evidence&quot;]),
+            &quot;model_binding&quot;: (
+                {
+                    &quot;binding_id&quot;: entry[&quot;model_binding&quot;][&quot;binding_id&quot;],
+                    &quot;files&quot;: [dict(item) for item in entry[&quot;model_binding&quot;][&quot;files&quot;]],
+                }
+                if &quot;model_binding&quot; in entry else None
+            ),
             &quot;source_evidence&quot;: dict(entry[&quot;source_evidence&quot;]),
             &quot;unknowns&quot;: list(entry[&quot;unknowns&quot;]),
             &quot;sources&quot;: [self._location(source) for source in entry[&quot;sources&quot;]],

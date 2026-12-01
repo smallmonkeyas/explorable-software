@@ -93,10 +93,18 @@ export function createSourceNavigator({onNotice = () =&gt; {}} = {}) {
     return section;
   }
 
-  function renderEvidence(model, staticSource) {
+  function renderEvidence(model, staticSource, modelBinding = null) {
     evidencePolicy.replaceChildren();
     const modelCard = sectionWithTitle(&#x27;业务模型证据 · simulation_model&#x27;);
     modelCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, model?.summary || &#x27;游戏业务链是仿真模型，不是 CTP 生产运行。&#x27;));
+    if (modelBinding?.binding_id) {
+      modelCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, `模型绑定 ${modelBinding.binding_id} 已在本地知识读取或公开构建时通过文件 SHA-256 与必要符号校验；漂移会返回 stale_model 或阻断公开构建。`));
+      const bindings = makeElement(&#x27;ul&#x27;);
+      for (const file of modelBinding.files || []) {
+        bindings.append(makeElement(&#x27;li&#x27;, &#x27;&#x27;, `${file.path} · SHA-256 ${file.sha256} · 符号 ${(file.symbols || []).join(&#x27;、&#x27;)}`));
+      }
+      modelCard.append(bindings);
+    }
     const staticCard = sectionWithTitle(&#x27;源码证据 · static_source_inspection&#x27;);
     staticCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, staticSource?.summary || &#x27;仅静态阅读登记源码，不证明运行关系。&#x27;));
     const distinction = makeElement(&#x27;p&#x27;, &#x27;&#x27;, &#x27;区别：simulation_model 描述游戏内虚拟业务状态；static_source_inspection 只核对指定版本的文本。二者都不是本次真实 CTP 端到端运行轨迹。&#x27;);
@@ -213,8 +221,11 @@ export function createSourceNavigator({onNotice = () =&gt; {}} = {}) {
     business.replaceChildren();
     const businessCard = sectionWithTitle(&#x27;这条业务知识说明什么&#x27;);
     businessCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, document.business_summary));
+    if (document.experience || document.status) {
+      businessCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, `适用体验：${document.experience || &#x27;未标注&#x27;} · 条目状态：${document.status || &#x27;未标注&#x27;}`));
+    }
     business.append(businessCard);
-    renderEvidence(document.model_evidence, document.source_evidence);
+    renderEvidence(document.model_evidence, document.source_evidence, document.model_binding);
     renderUnknowns(document.unknowns);
     if (document.public_static) {
       sourceList.replaceChildren();

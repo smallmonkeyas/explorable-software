@@ -7,10 +7,10 @@
 <main><h1>reports/g0.5/world_acceptance.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>{
   &quot;schema_version&quot;: &quot;ctp_world.g05a-world-acceptance.v1&quot;,
-  &quot;generated_at&quot;: &quot;2026-11-30T17:49:35.278Z&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-01T05:25:32.325Z&quot;,
   &quot;result&quot;: &quot;passed&quot;,
   &quot;execution_class&quot;: &quot;simulation_model&quot;,
-  &quot;url&quot;: &quot;http://127.0.0.1:8765&quot;,
+  &quot;url&quot;: &quot;http://127.0.0.1:8893&quot;,
   &quot;checks&quot;: [
     {
       &quot;id&quot;: &quot;G05-WORLD-001&quot;,
@@ -37,11 +37,11 @@
       &quot;name&quot;: &quot;Guest creates and Client actually presents an identified 640x360 ImageBitmap frame&quot;,
       &quot;passed&quot;: true,
       &quot;details&quot;: {
-        &quot;frame_id&quot;: &quot;rover-session-9c1b91a2-d4ef-4e43-9931-d1c83108f421:frame:1&quot;,
+        &quot;frame_id&quot;: &quot;rover-session-2c347c9f-42a7-4eb2-81f7-d1e94e6ab724:frame:1&quot;,
         &quot;sequence&quot;: 1,
         &quot;revision&quot;: 0,
-        &quot;created_tick&quot;: 61,
-        &quot;operation_id&quot;: &quot;rover-connect-11fb81b6-cb7c-414b-b3b3-a766439ca2c8&quot;,
+        &quot;created_tick&quot;: 31,
+        &quot;operation_id&quot;: &quot;rover-connect-6d0208ef-f3fe-4f33-b716-ac1900c90d1b&quot;,
         &quot;width&quot;: 640,
         &quot;height&quot;: 360,
         &quot;format&quot;: &quot;ImageBitmap&quot;,
@@ -60,7 +60,7 @@
         &quot;payload_registered&quot;: true,
         &quot;renderer&quot;: &quot;OffscreenCanvas2D&quot;,
         &quot;produced_event_id&quot;: &quot;rover-event-9&quot;,
-        &quot;delivered_tick&quot;: 62,
+        &quot;delivered_tick&quot;: 32,
         &quot;bitmap&quot;: null
       }
     },
@@ -119,31 +119,38 @@
     },
     {
       &quot;id&quot;: &quot;G05-WORLD-015&quot;,
-      &quot;name&quot;: &quot;queued input Guest and Display continue while the technical world is presented&quot;,
+      &quot;name&quot;: &quot;technical view keeps delivery and drawing alive, pauses visible ack, then resumes the same drawn Frame&quot;,
       &quot;passed&quot;: true,
       &quot;details&quot;: {
         &quot;operation&quot;: {
-          &quot;operation_id&quot;: &quot;rover-input-36f24c75-6c55-4594-8306-81389383b6e7&quot;,
+          &quot;operation_id&quot;: &quot;rover-input-01f4382e-dbc1-4d0d-a589-c103b9968999&quot;,
           &quot;kind&quot;: &quot;rover_input&quot;,
           &quot;action&quot;: {
             &quot;code&quot;: &quot;KeyW&quot;,
             &quot;phase&quot;: &quot;down&quot;,
-            &quot;gesture_id&quot;: &quot;gesture-2ea35542-17bf-49e5-8555-b4297be627bc&quot;,
+            &quot;gesture_id&quot;: &quot;gesture-7eb88bdd-741f-4bfa-9739-3e490fb675e4&quot;,
             &quot;reason&quot;: null,
             &quot;source&quot;: &quot;studio.cloud_terminal&quot;
           },
-          &quot;gesture_id&quot;: &quot;gesture-2ea35542-17bf-49e5-8555-b4297be627bc&quot;,
-          &quot;status&quot;: &quot;guest_changed&quot;,
-          &quot;created_tick&quot;: 148,
-          &quot;guest_revision&quot;: 31,
+          &quot;gesture_id&quot;: &quot;gesture-7eb88bdd-741f-4bfa-9739-3e490fb675e4&quot;,
+          &quot;status&quot;: &quot;superseded&quot;,
+          &quot;created_tick&quot;: 114,
+          &quot;guest_revision&quot;: 29,
           &quot;delivered_revision&quot;: null,
           &quot;delivered_frame_id&quot;: null,
-          &quot;consumed_event_id&quot;: &quot;rover-event-100&quot;,
-          &quot;last_event_id&quot;: &quot;rover-event-101&quot;,
-          &quot;terminal_reason&quot;: null,
+          &quot;consumed_event_id&quot;: &quot;rover-event-95&quot;,
+          &quot;last_event_id&quot;: &quot;rover-event-99&quot;,
+          &quot;terminal_reason&quot;: &quot;guest_revision_superseded&quot;,
           &quot;frame_ids&quot;: []
         },
-        &quot;presented_frame_id&quot;: &quot;rover-session-9c1b91a2-d4ef-4e43-9931-d1c83108f421:frame:16&quot;
+        &quot;hidden_frame_id&quot;: &quot;rover-session-2c347c9f-42a7-4eb2-81f7-d1e94e6ab724:frame:15&quot;,
+        &quot;hidden_presented_frame_id&quot;: null,
+        &quot;restored_presented_frame_id&quot;: &quot;rover-session-2c347c9f-42a7-4eb2-81f7-d1e94e6ab724:frame:15&quot;,
+        &quot;hidden_metrics&quot;: {
+          &quot;drawn&quot;: 15,
+          &quot;presented&quot;: 14
+        },
+        &quot;restored_presented&quot;: 15
       }
     },
     {
@@ -153,7 +160,7 @@
     },
     {
       &quot;id&quot;: &quot;G05-WORLD-017&quot;,
-      &quot;name&quot;: &quot;source observation opens real pinned source without pausing the world&quot;,
+      &quot;name&quot;: &quot;source observation follows the selected operation, reads pinned current evidence and does not pause the world&quot;,
       &quot;passed&quot;: true
     },
     {
@@ -167,11 +174,11 @@
       &quot;passed&quot;: true,
       &quot;details&quot;: {
         &quot;site_id&quot;: &quot;moss_hollow&quot;,
-        &quot;frame_id&quot;: &quot;rover-session-9c1b91a2-d4ef-4e43-9931-d1c83108f421:frame:39&quot;,
-        &quot;discovered_tick&quot;: 287,
-        &quot;produced_tick&quot;: 287,
-        &quot;delivered_tick&quot;: 288,
-        &quot;presented_tick&quot;: 288,
+        &quot;frame_id&quot;: &quot;rover-session-2c347c9f-42a7-4eb2-81f7-d1e94e6ab724:frame:39&quot;,
+        &quot;discovered_tick&quot;: 210,
+        &quot;produced_tick&quot;: 210,
+        &quot;delivered_tick&quot;: 211,
+        &quot;presented_tick&quot;: 211,
         &quot;ordered_before_delivery&quot;: true
       }
     },
@@ -182,8 +189,17 @@
     },
     {
       &quot;id&quot;: &quot;G05-WORLD-021&quot;,
-      &quot;name&quot;: &quot;later operations do not steal the default trace from the achieved first goal&quot;,
-      &quot;passed&quot;: true
+      &quot;name&quot;: &quot;live follows new accepted operations, pinned history stays fixed, and follow-live resumes the newest operation&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;liveTraceOperation&quot;: &quot;rover-input-b7b5b9bc-9153-4799-99e8-7b2b446e2711&quot;,
+        &quot;goal&quot;: &quot;rover-input-8f1c7c6a-38d4-4314-a862-d8b12c75e71e&quot;,
+        &quot;pinnedNewOperation&quot;: &quot;rover-input-b31a69b6-5a53-4a94-bc89-b738749b4c7c&quot;,
+        &quot;liveFollowsLatest&quot;: true,
+        &quot;pinnedToGoal&quot;: true,
+        &quot;newOperationDidNotSteal&quot;: true,
+        &quot;resumedLive&quot;: true
+      }
     },
     {
       &quot;id&quot;: &quot;G05-WORLD-022&quot;,
@@ -191,11 +207,11 @@
       &quot;passed&quot;: true,
       &quot;details&quot;: {
         &quot;site_id&quot;: &quot;wind_tablet&quot;,
-        &quot;frame_id&quot;: &quot;rover-session-9c1b91a2-d4ef-4e43-9931-d1c83108f421:frame:109&quot;,
-        &quot;discovered_tick&quot;: 459,
-        &quot;produced_tick&quot;: 459,
-        &quot;delivered_tick&quot;: 460,
-        &quot;presented_tick&quot;: 461,
+        &quot;frame_id&quot;: &quot;rover-session-2c347c9f-42a7-4eb2-81f7-d1e94e6ab724:frame:123&quot;,
+        &quot;discovered_tick&quot;: 405,
+        &quot;produced_tick&quot;: 405,
+        &quot;delivered_tick&quot;: 406,
+        &quot;presented_tick&quot;: 407,
         &quot;ordered_before_delivery&quot;: true
       }
     },
@@ -250,8 +266,8 @@
       &quot;name&quot;: &quot;browser render loop remains active and records bounded frame timing&quot;,
       &quot;passed&quot;: true,
       &quot;details&quot;: {
-        &quot;rendered_frames&quot;: 150,
-        &quot;average_frame_ms&quot;: 67.11733333206175,
+        &quot;rendered_frames&quot;: 167,
+        &quot;average_frame_ms&quot;: 50.711976048475265,
         &quot;pixel_ratio&quot;: 1
       }
     },
@@ -267,9 +283,9 @@
       &quot;passed&quot;: true,
       &quot;details&quot;: {
         &quot;browser_reached_ended&quot;: true,
-        &quot;duration_s&quot;: 56.56,
-        &quot;presented_frames&quot;: 1414,
-        &quot;dropped_frames&quot;: 24,
+        &quot;duration_s&quot;: 58.72,
+        &quot;presented_frames&quot;: 1468,
+        &quot;dropped_frames&quot;: 26,
         &quot;media_error&quot;: null
       }
     }
@@ -283,18 +299,18 @@
     &quot;g05a-compact&quot;: &quot;reports/g0.5/g05a-compact.png&quot;
   },
   &quot;operations&quot;: {
-    &quot;first_key_down&quot;: &quot;rover-input-d062c8a9-916a-47a0-99d7-4dbdff872db3&quot;,
-    &quot;first_finding&quot;: &quot;rover-input-f4ca8b4a-6ef4-4f71-b898-5218d7cbc6fd&quot;
+    &quot;first_key_down&quot;: &quot;rover-input-d425f213-7d39-439b-86b4-104a0d23271d&quot;,
+    &quot;first_finding&quot;: &quot;rover-input-8f1c7c6a-38d4-4314-a862-d8b12c75e71e&quot;
   },
   &quot;video&quot;: {
     &quot;path&quot;: &quot;reports/g0.5/g05a-first-expedition.webm&quot;,
-    &quot;bytes&quot;: 13264079,
-    &quot;sha256&quot;: &quot;2043de8b3cf02f308a388ead8e4946b760ecd102d1211cf68d03fca4b9f31993&quot;,
+    &quot;bytes&quot;: 15654774,
+    &quot;sha256&quot;: &quot;2b8306934ab8b868127a16b21b3a2454ddf10e192b717bb9573410263d9e08fa&quot;,
     &quot;browser_decode_verified&quot;: true,
     &quot;browser_reached_ended&quot;: true,
-    &quot;duration_s&quot;: 56.56,
-    &quot;presented_frames&quot;: 1414,
-    &quot;dropped_frames&quot;: 24,
+    &quot;duration_s&quot;: 58.72,
+    &quot;presented_frames&quot;: 1468,
+    &quot;dropped_frames&quot;: 26,
     &quot;media_error&quot;: null
   },
   &quot;production_ctp_video_verified&quot;: false,
@@ -302,25 +318,25 @@
   &quot;test_driver_note&quot;: &quot;Playwright may read Guest diagnostics for navigation assertions; Client rendering consumes only delivered ImageBitmap frames.&quot;,
   &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_fun&quot;,
   &quot;final_state&quot;: {
-    &quot;tick&quot;: 661,
-    &quot;session_id&quot;: &quot;rover-session-699e5780-11fb-4eaf-a942-f6eaf6f862e6&quot;,
+    &quot;tick&quot;: 514,
+    &quot;session_id&quot;: &quot;rover-session-cc0a6996-ba72-4c87-b0fa-c43e629f02a3&quot;,
     &quot;findings&quot;: [
       &quot;moss_hollow&quot;,
       &quot;wind_tablet&quot;
     ],
-    &quot;frame_id&quot;: &quot;rover-session-699e5780-11fb-4eaf-a942-f6eaf6f862e6:frame:116&quot;,
-    &quot;rendered_frames&quot;: 150,
-    &quot;average_frame_ms&quot;: 67.11733333206175
+    &quot;frame_id&quot;: &quot;rover-session-cc0a6996-ba72-4c87-b0fa-c43e629f02a3:frame:131&quot;,
+    &quot;rendered_frames&quot;: 167,
+    &quot;average_frame_ms&quot;: 50.711976048475265
   },
   &quot;check_count&quot;: 33,
   &quot;passed_checks&quot;: 33,
-  &quot;git_commit&quot;: &quot;ca197cd9642ddc04070cf12169a5e8f6472f0967&quot;,
+  &quot;git_commit&quot;: &quot;e75e0b17586ae6c391df00d09941ffb17f308443&quot;,
   &quot;git_worktree_dirty&quot;: true,
-  &quot;source_snapshot_sha256&quot;: &quot;6bfa28eaa0653193894a91436d269995c861633bbe6ce43c7ca91022eae1a4fc&quot;,
+  &quot;source_snapshot_sha256&quot;: &quot;b12a151d7e66595bd3ece95da43efa3dc9d8d07e5df09773e8f61ff8131f1009&quot;,
   &quot;source_files&quot;: [
     {
       &quot;path&quot;: &quot;index.html&quot;,
-      &quot;sha256&quot;: &quot;f6fc5f3395b154d45656c5c8459997914be5e3065213dc5179f7a6cd204eea6a&quot;
+      &quot;sha256&quot;: &quot;05b35db96f79edd73bae2804fb5c121904e73c1f9e8167ffecfd437e998301e4&quot;
     },
     {
       &quot;path&quot;: &quot;game/business_ui.js&quot;,
@@ -328,7 +344,7 @@
     },
     {
       &quot;path&quot;: &quot;game/main.js&quot;,
-      &quot;sha256&quot;: &quot;ccd1ba963543fff43a1fb193489cdd9acc425e305df751d30aad90bc14a20307&quot;
+      &quot;sha256&quot;: &quot;722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c&quot;
     },
     {
       &quot;path&quot;: &quot;game/rover_frame_renderer.js&quot;,
@@ -336,15 +352,15 @@
     },
     {
       &quot;path&quot;: &quot;game/rover_model.js&quot;,
-      &quot;sha256&quot;: &quot;4097a701d8c70d87fa9ba3ce4a7ad3ba4ea8458686da8be9acc6234f1ea85039&quot;
+      &quot;sha256&quot;: &quot;681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091&quot;
     },
     {
       &quot;path&quot;: &quot;game/rover_ui.js&quot;,
-      &quot;sha256&quot;: &quot;b6318724a49b04ed80e84d6ddd0f16d1d997bccfa5b0b5e7481f551c424a91e1&quot;
+      &quot;sha256&quot;: &quot;7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451&quot;
     },
     {
       &quot;path&quot;: &quot;game/source_ui.js&quot;,
-      &quot;sha256&quot;: &quot;8d195f60653027e51fe37ed95f70137d4d44c182ab189a7456c8226f9a1b026b&quot;
+      &quot;sha256&quot;: &quot;fd0726123104a9a48007819f3b113505821a692c4e83489822b3ab61f1a804d5&quot;
     },
     {
       &quot;path&quot;: &quot;game/styles.css&quot;,
@@ -352,15 +368,15 @@
     },
     {
       &quot;path&quot;: &quot;game/ui.js&quot;,
-      &quot;sha256&quot;: &quot;6c3143c053ff6b6fbb7c0cbda2e96cddf0c6f88592bf62e917d2c0bf0230003c&quot;
+      &quot;sha256&quot;: &quot;3b75a80cf254c483e9d10d0bc194cfbbc04d3b2302152b0367911a81c0a1c97f&quot;
     },
     {
       &quot;path&quot;: &quot;game/world_worker.js&quot;,
-      &quot;sha256&quot;: &quot;17487f5cff9afba8351f1a7d1acda42cb0039c9365dd715d4ebc7b5f143057ad&quot;
+      &quot;sha256&quot;: &quot;4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f&quot;
     },
     {
       &quot;path&quot;: &quot;tools/test_g05_world.mjs&quot;,
-      &quot;sha256&quot;: &quot;fb00250c1cf58393ade68405a7c1407fb24d0dee95091319676809c57ca09ab9&quot;
+      &quot;sha256&quot;: &quot;edce2b0aac6c4f3694e943fa8c071455e19151c3af536f28a6a72fab15f7aca1&quot;
     }
   ]
 }
