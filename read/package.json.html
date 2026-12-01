@@ -7,13 +7,13 @@
 <main><h1>package.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>{
   &quot;name&quot;: &quot;ctp-world-genesis&quot;,
-  &quot;version&quot;: &quot;0.5.0&quot;,
+  &quot;version&quot;: &quot;0.5.1&quot;,
   &quot;private&quot;: true,
   &quot;type&quot;: &quot;module&quot;,
   &quot;scripts&quot;: {
     &quot;dev&quot;: &quot;vite --host 127.0.0.1&quot;,
-    &quot;build&quot;: &quot;vite build &amp;&amp; python tools/build_public_review.py --public-sources-output dist/public-sources.json&quot;,
-    &quot;build:public&quot;: &quot;vite build --base=/explorable-software/play/ &amp;&amp; python tools/build_public_review.py --public-sources-output dist/public-sources.json&quot;,
+    &quot;build&quot;: &quot;python tools/project_runtime_coverage.py &amp;&amp; python tools/project_g05b1_coverage.py &amp;&amp; vite build &amp;&amp; python tools/build_public_review.py --public-sources-output dist/public-sources.json&quot;,
+    &quot;build:public&quot;: &quot;python tools/project_runtime_coverage.py &amp;&amp; python tools/project_g05b1_coverage.py &amp;&amp; vite build --base=/explorable-software/play/ &amp;&amp; python tools/build_public_review.py --public-sources-output dist/public-sources.json&quot;,
     &quot;preview&quot;: &quot;vite preview --host 127.0.0.1&quot;,
     &quot;test:unit&quot;: &quot;python -m unittest discover -s tests -v&quot;,
     &quot;test:world&quot;: &quot;node tools/test_g02_world.mjs&quot;,
@@ -23,6 +23,8 @@
     &quot;test:g05spike&quot;: &quot;node tools/test_g05_spike.mjs&quot;,
     &quot;test:rover&quot;: &quot;node tools/test_rover_model.mjs&quot;,
     &quot;test:g05&quot;: &quot;node tools/test_g05_world.mjs&quot;,
+    &quot;test:g05b1:model&quot;: &quot;node tools/test_g05b1_software_model.mjs&quot;,
+    &quot;test:g05b1:browser&quot;: &quot;node tools/test_g05b1_browser.mjs&quot;,
     &quot;capture:public&quot;: &quot;node tools/capture_public_review.mjs&quot;,
     &quot;start&quot;: &quot;python backend/server.py&quot;
   },

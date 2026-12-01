@@ -1,0 +1,75 @@
+{
+  "schema_version": "ctp_world.g05b1-software-model.v1",
+  "generated_at": "2026-12-01T12:49:23.064Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "production_ctp_execution_verified": false,
+  "human_playtest": "not_performed_automation_cannot_judge_fun",
+  "checks": [
+    {
+      "id": "G05B1-MODEL-001",
+      "name": "queue and accepted/enqueued/consumed events resolve one exact message",
+      "passed": true
+    },
+    {
+      "id": "G05B1-MODEL-002",
+      "name": "consumed message remains identifiable after queue removal",
+      "passed": true
+    },
+    {
+      "id": "G05B1-MODEL-003",
+      "name": "causal projection includes downstream frame chain without unrelated operation events",
+      "passed": true
+    },
+    {
+      "id": "G05B1-MODEL-004",
+      "name": "conflicting message identities are exposed instead of silently choosing one",
+      "passed": true
+    },
+    {
+      "id": "G05B1-MODEL-005",
+      "name": "queue offers only still-retained W operations for this exploration",
+      "passed": true
+    },
+    {
+      "id": "G05B1-MODEL-006",
+      "name": "real Rover model preserves W identity and pairs the same gesture down/up",
+      "passed": true
+    },
+    {
+      "id": "G05B1-MODEL-007",
+      "name": "archived byte fields retain 64-bit serial as strings and expose exact offsets",
+      "passed": true
+    },
+    {
+      "id": "G05B1-MODEL-008",
+      "name": "K/W/P query defaults to unregistered until knowledge is explicitly catalogued",
+      "passed": true
+    }
+  ],
+  "source_files": [
+    {
+      "path": "game/rover_model.js",
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
+    },
+    {
+      "path": "game/software_world_model.js",
+      "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6"
+    },
+    {
+      "path": "knowledge/g05b_input_experiment.json",
+      "sha256": "87277f490ed775e9aca3d5b120f5b4a3e141f15983841b389a0afb6c2ed9c4d1"
+    },
+    {
+      "path": "tools/test_g05b1_software_model.mjs",
+      "sha256": "d56f4cde3bfe7229761ef652583d548968c207208af22b30379fd91b3ef20dec"
+    }
+  ],
+  "git_commit": "2d511ae9125e714e701cad5939a7de5559593282",
+  "git_worktree_dirty": true,
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0
+  }
+}

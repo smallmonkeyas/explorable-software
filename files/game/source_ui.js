@@ -24,7 +24,7 @@ async function responseJson(response) {
   return document;
 }
 
-export function createSourceNavigator({onNotice = () => {}} = {}) {
+export function createSourceNavigator({onNotice = () => {}, onClose = () => {}} = {}) {
   const overlay = makeElement('div', 'source-navigator-overlay');
   overlay.hidden = true;
   overlay.setAttribute('role', 'dialog');
@@ -61,11 +61,14 @@ export function createSourceNavigator({onNotice = () => {}} = {}) {
   let previousFocus = null;
 
   function close() {
+    if (overlay.hidden) return;
     sequence += 1;
     contentSequence += 1;
     overlay.hidden = true;
-    if (previousFocus?.isConnected && typeof previousFocus.focus === 'function') previousFocus.focus({preventScroll: true});
+    const focusRestored = Boolean(previousFocus?.isConnected && typeof previousFocus.focus === 'function');
+    if (focusRestored) previousFocus.focus({preventScroll: true});
     previousFocus = null;
+    onClose({focusRestored});
   }
 
   closeButton.addEventListener('click', close);
@@ -73,7 +76,7 @@ export function createSourceNavigator({onNotice = () => {}} = {}) {
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || overlay.hidden) return;
     event.preventDefault();
-    event.stopPropagation();
+    event.stopImmediatePropagation();
     close();
   }, true);
 
@@ -281,5 +284,5 @@ export function createSourceNavigator({onNotice = () => {}} = {}) {
     }
   }
 
-  return {open, close, element: overlay};
+  return {open, close, element: overlay, isOpen: () => !overlay.hidden};
 }

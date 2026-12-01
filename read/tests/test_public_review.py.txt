@@ -3,7 +3,9 @@
 import importlib.util
 import json
 from pathlib import Path
+import tempfile
 import unittest
+import zipfile
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,12 +65,15 @@ class PublicReviewEncodingTests(unittest.TestCase):
         serialized = json.dumps(payload, ensure_ascii=False)
         self.assertFalse(any(key in serialized for key in withheld))
         self.assertFalse(any(pattern.search(raw.decode("utf-8")) for pattern in MODULE.FORBIDDEN_PATTERNS))
+        catalog = json.loads((ROOT / "knowledge/source_catalog.json").read_text(encoding="utf-8"))
+        repositories = {source["repository"] for item in catalog["knowledge"] for source in item.get("sources", [])}
+        self.assertFalse(any(repository in serialized for repository in repositories))
         for record in payload["records"]:
             self.assertEqual(record["source_evidence"]["evidence_class"], "static_source_inspection")
             self.assertEqual(record["personal_coverage"], {"state": "not_assessed_by_player", "ai_may_not_set": True})
 
     def test_public_coverage_refuses_stale_model_bindings(self) -> None:
-        with mock.patch.object(MODULE, "SourceService") as service_type:
+        with mock.patch.object(MODULE, "validate_browser_projections"), mock.patch.object(MODULE, "SourceService") as service_type:
             service_type.return_value.validate_model_bindings.side_effect = SourceServiceError(
                 409, "stale_model", "model drift", path="game/rover_model.js"
             )
@@ -76,23 +81,135 @@ class PublicReviewEncodingTests(unittest.TestCase):
                 MODULE.public_coverage("must-not-build")
         self.assertEqual("stale_model", raised.exception.code)
 
-    def test_public_release_metadata_and_whitelist_are_g05b(self) -> None:
-        self.assertEqual(MODULE.PUBLIC_VERSION, "G0.5b")
-        self.assertEqual(MODULE.PACKAGE_VERSION, "0.5.0")
-        self.assertEqual(MODULE.RELEASE_PREFIX, "g05b")
+    def test_public_release_metadata_and_whitelist_are_g05b1(self) -> None:
+        self.assertEqual(MODULE.PUBLIC_VERSION, "G0.5b.1")
+        self.assertEqual(MODULE.PACKAGE_VERSION, "0.5.1")
+        self.assertEqual(MODULE.RELEASE_PREFIX, "g05b1")
         expected = {
             "game/rover_model.js",
             "game/rover_frame_renderer.js",
             "game/rover_ui.js",
+            "game/software_world_model.js",
+            "game/software_world_ui.js",
+            "game/g05b_input_archive.json",
+            "game/g05b1_coverage.json",
+            "game/runtime_coverage.json",
             "docs/G05_VERTICAL_SLICE_DESIGN.md",
             "reports/g0.5/world_acceptance.json",
             "reports/g0.5/public-expedition.json",
             "reports/g0.5/public-expedition.webm",
             "reports/g0.5/PUBLIC_DELIVERY_REPORT.md",
+            "reports/g0.5b/browser_risks_g05b1.json",
+            "reports/g0.5b/worker_capacity_g05b1.json",
+            "reports/g0.5b1/software_model.json",
+            "reports/g0.5b1/browser_path.json",
+            "reports/g0.5b1/browser_path_public.json",
+            "reports/g0.5b1/python_regression.json",
+            "reports/g0.5b1/ide_navigation.json",
+            "PUBLIC_CHANGE_INDEX.json",
+            "tools/test_g05b_browser_risks.mjs",
+            "tools/test_g05b_model_risks.mjs",
         }
         self.assertTrue(expected.issubset(set(MODULE.PUBLIC_WHITELIST)))
         self.assertNotIn("reports/g0.4/public-business-loop.webm", MODULE.PUBLIC_WHITELIST)
+        self.assertNotIn("tests/test_source_service.py", MODULE.PUBLIC_WHITELIST)
         self.assertEqual(len(MODULE.PUBLIC_WHITELIST), len(set(MODULE.PUBLIC_WHITELIST)))
+
+    def test_browser_experiment_archive_matches_the_internal_allowlisted_projection(self) -> None:
+        internal = json.loads((ROOT / "knowledge/g05b_input_experiment.json").read_text(encoding="utf-8"))
+        public = json.loads((ROOT / "game/g05b_input_archive.json").read_text(encoding="utf-8"))
+        self.assertEqual({key: internal[key] for key in MODULE.PUBLIC_ARCHIVE_FIELDS}, public)
+        self.assertNotIn("source_files", public)
+        self.assertNotIn("artifact_sha256", public)
+        self.assertIsInstance(public["messages"]["down"]["application"]["serial"], str)
+        self.assertRegex(public["messages"]["down"]["application"]["serial"], r"^\d+$")
+
+    def test_every_hash_bound_public_report_is_in_the_build_gate(self) -> None:
+        expected = {
+            path for path in MODULE.EVIDENCE_FILES
+            if path.endswith(".json") and MODULE.read_json(ROOT / path).get("source_files")
+        }
+        self.assertEqual(expected, set(MODULE.SOURCE_BOUND_EVIDENCE_FILES))
+        self.assertIn("reports/g0.5/spike/spike_acceptance.json", MODULE.SOURCE_BOUND_EVIDENCE_FILES)
+
+    def test_public_change_index_compares_sanitized_charter_to_sanitized_baseline(self) -> None:
+        charter = (ROOT / "docs/PRODUCT_CHARTER.md").read_bytes()
+        entries = [
+            {
+                "path": path,
+                "sha256": MODULE.sha256(
+                    MODULE.sanitize_charter(charter)
+                    if path == "docs/PRODUCT_CHARTER.md" else b"same baseline bytes"
+                ),
+            }
+            for path in MODULE.CORE_FILES
+        ]
+
+        def baseline_entry(command, **_kwargs):
+            path = command[2].split(":", 1)[1]
+            return mock.Mock(
+                returncode=0,
+                stdout=charter if path == "docs/PRODUCT_CHARTER.md" else b"same baseline bytes",
+            )
+
+        with mock.patch.object(MODULE.subprocess, "run", side_effect=baseline_entry):
+            result = json.loads(MODULE.public_change_index(entries, "unit-test", "a" * 64))
+        self.assertEqual({"added": 0, "modified": 0, "unchanged": len(MODULE.CORE_FILES)}, result["summary"])
+        charter_change = next(item for item in result["files"] if item["path"] == "docs/PRODUCT_CHARTER.md")
+        self.assertEqual("unchanged", charter_change["status"])
+        self.assertEqual(charter_change["baseline_sha256"], charter_change["current_public_sha256"])
+
+    def test_runtime_projection_is_current_and_contains_no_engineering_source_identity(self) -> None:
+        MODULE.validate_browser_projections()
+        runtime = json.loads((ROOT / "game/runtime_coverage.json").read_text(encoding="utf-8"))
+        self.assertEqual("ctp_world.runtime-coverage.v1", runtime["schema_version"])
+        self.assertTrue(any(entry["id"] == "G05B1-K-CLIENT-INPUT-001" for entry in runtime["entries"]))
+        serialized = json.dumps(runtime, ensure_ascii=False)
+        for forbidden in ('"source_refs"', '"repo_root"', '"relative_path"', '"knowledge_evidence"', '"ontology_baseline"'):
+            self.assertNotIn(forbidden, serialized)
+        for entry in runtime["entries"]:
+            self.assertEqual("not_assessed_by_player", entry["personal_coverage"]["state"])
+            self.assertTrue(entry["personal_coverage"]["ai_may_not_set"])
+    def test_review_zip_contains_only_review_play_and_verified_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            review = root / "review"
+            game = root / "game"
+            (review / "read").mkdir(parents=True)
+            (game / "assets").mkdir(parents=True)
+            (review / "index.html").write_text("<meta charset=\"utf-8\">评审", encoding="utf-8")
+            (review / "read" / "REVIEW.md.html").write_text("公开摘要", encoding="utf-8")
+            (game / "index.html").write_text("game", encoding="utf-8")
+            (game / "assets" / "game.js").write_text("const version = 1;\n", encoding="utf-8")
+            output = root / "review.zip"
+            result = MODULE.write_review_zip(output, review, game, "g05b1-test", "2026-12-01T00:00:00Z", "a" * 64)
+            self.assertEqual(5, result["file_count"])
+            with zipfile.ZipFile(output) as archive:
+                names = set(archive.namelist())
+                self.assertEqual({
+                    "review/index.html", "review/read/REVIEW.md.html",
+                    "play/index.html", "play/assets/game.js", "ZIP_MANIFEST.json",
+                }, names)
+                manifest = json.loads(archive.read("ZIP_MANIFEST.json"))
+                self.assertEqual("review/index.html", manifest["entry_point"])
+                self.assertEqual("play/index.html", manifest["game_entry_point"])
+                for entry in manifest["files"]:
+                    data = archive.read(entry["path"])
+                    self.assertEqual(str(len(data)), entry["size_bytes"])
+                    self.assertEqual(MODULE.sha256(data), entry["sha256"])
+                    self.assertFalse(any(part in {".venv", "runtime", "node_modules", "__pycache__"} for part in Path(entry["path"]).parts))
+            second = root / "review-second.zip"
+            MODULE.write_review_zip(second, review, game, "g05b1-test", "2026-12-01T00:00:00Z", "a" * 64)
+            self.assertEqual(output.read_bytes(), second.read_bytes())
+
+    def test_actual_bundle_scan_rejects_an_internal_source_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            dist = Path(temporary)
+            catalog = json.loads((ROOT / "knowledge/source_catalog.json").read_text(encoding="utf-8"))
+            internal_path = catalog["knowledge"][0]["sources"][0]["relative_path"]
+            (dist / "game.js").write_text(f"const leaked = {json.dumps(internal_path)};\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "internal source identity"):
+                MODULE.scan_public_game_dist(dist)
 
 
 if __name__ == "__main__":

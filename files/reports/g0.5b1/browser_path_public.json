@@ -1,0 +1,152 @@
+{
+  "schema_version": "ctp_world.g05b1-browser-path.v1",
+  "generated_at": "2026-12-01T13:24:04.245Z",
+  "result": "passed",
+  "execution_class": "simulation_model_with_archived_real_component_comparison",
+  "public_static": true,
+  "git_commit": "2d511ae9125e714e701cad5939a7de5559593282",
+  "source_files": [
+    {
+      "path": "game/main.js",
+      "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb"
+    },
+    {
+      "path": "game/rover_ui.js",
+      "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159"
+    },
+    {
+      "path": "game/software_world_model.js",
+      "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6"
+    },
+    {
+      "path": "game/software_world_ui.js",
+      "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b"
+    },
+    {
+      "path": "game/source_ui.js",
+      "sha256": "da50b49f22387783ce7f36596b03fcc816b1f0185ae6aea5430a61a5758553f4"
+    },
+    {
+      "path": "game/g05b_input_archive.json",
+      "sha256": "9bc92653c76fa2fa5682e28cc3184d008835bb55563496f4a1c29f5f392312e9"
+    },
+    {
+      "path": "game/g05b1_coverage.json",
+      "sha256": "2d9e8583b871bff401d4124aa11e7db0133ad44f18e84ac00304cad5d26ef5c9"
+    },
+    {
+      "path": "tools/test_g05b1_browser.mjs",
+      "sha256": "6c3abcae2aef67869c099d9986bf9fad461a6a22c525844d1c65a9d23ed86563"
+    }
+  ],
+  "url": "http://127.0.0.1:49291/?public=1",
+  "checks": [
+    {
+      "id": "G05B1-PATH-ENTER",
+      "name": "actual W down enters the same operation with resolved message identity",
+      "passed": true,
+      "details": {
+        "downId": "rover-input-79748277-2577-43ca-84f1-a6e75a2ab645",
+        "actual": "rover-input-79748277-2577-43ca-84f1-a6e75a2ab645",
+        "messageIntegrity": "resolved"
+      }
+    },
+    {
+      "id": "G05B1-PATH-COUNTERPART",
+      "name": "same gesture retains its independent W up operation and message",
+      "passed": true,
+      "details": {
+        "upId": "rover-input-9fb220b5-ec8e-4912-b0ca-5c2f4dc3eabf",
+        "counterpart": "rover-input-9fb220b5-ec8e-4912-b0ca-5c2f4dc3eabf"
+      }
+    },
+    {
+      "id": "G05B1-PATH-CONTINUOUS",
+      "name": "software exploration refreshes while the Rover world continues ticking",
+      "passed": true,
+      "details": {
+        "tickBefore": 254,
+        "tickAfter": 261
+      }
+    },
+    {
+      "id": "G05B1-PATH-OBSCURED",
+      "name": "covered Rover canvas is not falsely visibly acknowledged",
+      "passed": true,
+      "details": {
+        "presentedBefore": 93,
+        "drawn": "rover-session-eb7fd5a9-f2c6-459e-af1e-015a76755ce1:frame:94",
+        "presented": null
+      }
+    },
+    {
+      "id": "G05B1-PATH-SOURCE",
+      "name": "public static source view keeps knowledge but withholds internal source and IDE controls",
+      "passed": true,
+      "details": {
+        "withheld": 0,
+        "ideLinks": 0
+      }
+    },
+    {
+      "id": "G05B1-PATH-ESCAPE-TOP",
+      "name": "first Escape closes only the source navigator",
+      "passed": true
+    },
+    {
+      "id": "G05B1-PATH-BYTES",
+      "name": "selected W payload exposes real bytes and Set 1 namespace",
+      "passed": true,
+      "details": {
+        "section": "Payload",
+        "name": "code",
+        "section_offset": 0,
+        "size": 4,
+        "frame_offset": 23,
+        "measured_offset": "0",
+        "value": "0x11 · Set 1 make",
+        "hex": "11 00 00 00"
+      }
+    },
+    {
+      "id": "G05B1-PATH-ARCHIVE",
+      "name": "real component comparison is archive-labelled and all checks passed",
+      "passed": true,
+      "details": {
+        "capture": "g05b1-w-20261201T124910495199Z",
+        "checks": {
+          "passed": 38,
+          "total": 38
+        },
+        "presentation": "archived_real_component_capture_not_current_rover_execution"
+      }
+    },
+    {
+      "id": "G05B1-PATH-RESEARCH",
+      "name": "three research topics preserve static and unknown evidence boundaries",
+      "passed": true
+    },
+    {
+      "id": "G05B1-PATH-RETURN",
+      "name": "second Escape returns to the same live Rover world and resumes visible acknowledgement",
+      "passed": true
+    },
+    {
+      "id": "G05B1-PATH-NO-INTERNAL-API",
+      "name": "public static complete path never requests an internal API",
+      "passed": true,
+      "details": []
+    },
+    {
+      "id": "G05B1-PATH-CONSOLE",
+      "name": "complete player path produces no browser errors",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "console_errors": [],
+  "internal_api_requests": [],
+  "human_playtest": "not_performed_automation_cannot_judge_product_experience",
+  "passed": 12,
+  "total": 12
+}

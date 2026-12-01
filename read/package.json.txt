@@ -1,12 +1,12 @@
 ﻿{
   "name": "ctp-world-genesis",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
-    "build:public": "vite build --base=/explorable-software/play/ && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
+    "build": "python tools/project_runtime_coverage.py && python tools/project_g05b1_coverage.py && vite build && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
+    "build:public": "python tools/project_runtime_coverage.py && python tools/project_g05b1_coverage.py && vite build --base=/explorable-software/play/ && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
     "preview": "vite preview --host 127.0.0.1",
     "test:unit": "python -m unittest discover -s tests -v",
     "test:world": "node tools/test_g02_world.mjs",
@@ -16,6 +16,8 @@
     "test:g05spike": "node tools/test_g05_spike.mjs",
     "test:rover": "node tools/test_rover_model.mjs",
     "test:g05": "node tools/test_g05_world.mjs",
+    "test:g05b1:model": "node tools/test_g05b1_software_model.mjs",
+    "test:g05b1:browser": "node tools/test_g05b1_browser.mjs",
     "capture:public": "node tools/capture_public_review.mjs",
     "start": "python backend/server.py"
   },

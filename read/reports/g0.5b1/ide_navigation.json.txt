@@ -1,0 +1,23 @@
+﻿{
+  "schema_version": "ctp_world.g05b1-ide-navigation.v1",
+  "generated_at": "2026-12-01T13:26:44Z",
+  "result": "file_open_verified_visual_line_unverified",
+  "execution_class": "local_ide_interaction",
+  "knowledge_id": "G05B1-K-CLIENT-INPUT-001",
+  "source_id": "G05B1-S-CLIENT-KEYBOARD-001",
+  "source_identity_withheld_from_public_report": true,
+  "registered_start_line": 212,
+  "vscode_command_available": true,
+  "vscode_protocol_registered_for_current_user": true,
+  "goto_argument_included_file_and_line": true,
+  "goto_process_exit_code": 0,
+  "protocol_invocation_completed_without_os_error": true,
+  "window_title_matched_registered_source_basename": true,
+  "visual_cursor_line_verified": false,
+  "limitations": [
+    "The file open and registered line argument were exercised locally; the cursor row was not visually or accessibly confirmed.",
+    "A security policy blocked the attempted desktop accessibility read, so this report does not claim visual line verification.",
+    "This local IDE interaction is not present in the public static game."
+  ],
+  "human_playtest": "not_performed_automation_cannot_judge_product_experience"
+}

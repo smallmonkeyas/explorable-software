@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/software_world_model.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/software_world_model.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import archivedExperiment from &#x27;./g05b_input_archive.json&#x27; with {type: &#x27;json&#x27;};
+import coverageRegistry from &#x27;./g05b1_coverage.json&#x27; with {type: &#x27;json&#x27;};
+
+export const SOFTWARE_ENTITIES = [
+  {
+    id: &#x27;client-input&#x27;, name: &#x27;ClientInput&#x27;, zone: &#x27;客户端现场&#x27;, eventType: &#x27;client_input_accepted&#x27;,
+    knowledgeId: &#x27;G05B1-K-CLIENT-INPUT-001&#x27;, evidenceClass: &#x27;simulation_model&#x27;,
+    summary: &#x27;这次真实浏览器 W 意图被 Rover 模型接受的身份与边界。它不是生产 InputModule 调用。&#x27;
+  },
+  {
+    id: &#x27;input-module&#x27;, name: &#x27;InputModule 参照&#x27;, zone: &#x27;客户端现场&#x27;,
+    knowledgeId: &#x27;G05B1-K-CLIENT-INPUT-001&#x27;, evidenceClass: &#x27;static_source_inspection&#x27;,
+    summary: &#x27;只读核对 HandleKeyboardEvent、普通键表与 KeyDown/Up 构造；本次 Rover 没有执行它。&#x27;
+  },
+  {
+    id: &#x27;input-message&#x27;, name: &#x27;InputMessage&#x27;, zone: &#x27;消息舱&#x27;, eventType: &#x27;input_message_enqueued&#x27;,
+    knowledgeId: &#x27;G05B1-K-MESSAGE-BUFFER-001&#x27;, evidenceClass: &#x27;simulation_model&#x27;,
+    summary: &#x27;跟随当前操作实际生成的 message_id；即使已经出队，也能从保留事件继续研究。&#x27;
+  },
+  {
+    id: &#x27;send-buffer&#x27;, name: &#x27;发送缓冲与 Proxy 参照&#x27;, zone: &#x27;消息舱&#x27;,
+    knowledgeId: &#x27;G05B1-K-MESSAGE-BUFFER-001&#x27;, evidenceClass: &#x27;real_component&#x27;,
+    summary: &#x27;把模型动作与独立真实 C++ W 封包归档并排比较；serial 与 Proxy id 不属于本次 Rover 连接。&#x27;
+  },
+  {
+    id: &#x27;guest-input&#x27;, name: &#x27;Guest 输入处理&#x27;, zone: &#x27;Guest 现场&#x27;, eventType: &#x27;guest_input_consumed&#x27;,
+    knowledgeId: &#x27;G05B1-K-GUEST-WORKER-001&#x27;, evidenceClass: &#x27;simulation_model&#x27;,
+    summary: &#x27;只有 Guest 模型消费消息后才改变探索车控制；客户端不会直接本地回显。&#x27;
+  },
+  {
+    id: &#x27;worker-bus&#x27;, name: &#x27;工作线程与 ServiceBus&#x27;, zone: &#x27;Guest 现场&#x27;,
+    knowledgeId: &#x27;G05B1-K-GUEST-WORKER-001&#x27;, evidenceClass: &#x27;static_source_inspection&#x27;,
+    summary: &#x27;沿真实 Guest 的 InputThreadFunction、HandleInputPacket 与跨进程 ServiceBus 继续阅读。&#x27;
+  },
+  {
+    id: &#x27;x11-boundary&#x27;, name: &#x27;X11 已知边界&#x27;, zone: &#x27;系统边界&#x27;,
+    knowledgeId: &#x27;G05B1-K-X11-INPUT-001&#x27;, evidenceClass: &#x27;unknown&#x27;,
+    summary: &#x27;静态可见普通 W 的 press/release 行为；真实 X Server 与焦点应用效果仍待验证。&#x27;
+  }
+];
+
+export const RESEARCH_TOPICS = [
+  {
+    id: &#x27;x11-hold&#x27;, code: &#x27;课题 A&#x27;, title: &#x27;持续按键，还是立即 press/release？&#x27;,
+    knowledgeId: &#x27;G05B1-K-X11-INPUT-001&#x27;, status: &#x27;静态差异候选 · 未做桌面动态复现&#x27;,
+    question: &#x27;Rover 用 down/up 维持持续控制；当前 X11 普通键实现是否在 KeyDown 内立即释放？&#x27;,
+    known: &#x27;普通 W 不在 HOLD_KEYS。静态代码显示 KeyDown 内 press+release+flush，原始 KeyUp 随后再次 release+flush。&#x27;,
+    unknown: &#x27;尚未在目标 Linux X Server 和焦点应用中采集事件，不宣称现网故障或已确认业务影响。&#x27;,
+    next: &#x27;在隔离 Linux 桌面记录同一 W 的 ServiceBus、XTEST、X Server 与焦点应用轨迹。&#x27;
+  },
+  {
+    id: &#x27;session-ready&#x27;, code: &#x27;课题 B&#x27;, title: &#x27;Session 连接计数与 Rover 双通道就绪&#x27;,
+    knowledgeId: &#x27;G05B1-K-SESSION-READINESS-001&#x27;, status: &#x27;模型/源码策略差异 · 非生产缺陷结论&#x27;,
+    question: &#x27;“Input 与 Display 都 ready 才开放驾驶”是否是原生 CTP Session 的等价算法？&#x27;,
+    known: &#x27;Rover 显式要求 Input/Display ready；原生 Session 的局部分支与连接计数处理方式不同。&#x27;,
+    unknown: &#x27;真实鉴权、Qt 时序、完整 Session 状态和部署策略未执行验证。&#x27;,
+    next: &#x27;在真实 SDK/Qt 环境采集 Proxy/Main/Input/Display 建链轨迹，再逐项比较，不改称游戏策略为生产算法。&#x27;
+  },
+  {
+    id: &#x27;vdi-ownership&#x27;, code: &#x27;课题 C&#x27;, title: &#x27;QByteArray::constData() 的跨层所有权&#x27;,
+    knowledgeId: &#x27;G05B1-K-VDI-OWNERSHIP-001&#x27;, status: &#x27;静态风险候选 · 未复现&#x27;,
+    question: &#x27;VDI 临时 QByteArray 的指针经 control_sdk 进入 GTK 后，末尾 free 是否符合接口所有权契约？&#x27;,
+    known: &#x27;VDI 自身 free 已注释，GTK gtk_control_sdk 末尾仍 free((char*)jsonParam)。两条链与原生 CTP 分开登记。&#x27;,
+    unknown: &#x27;没有受控动态复现、内存检查器结果或实际部署动态库身份，不宣称部署已崩溃。&#x27;,
+    next: &#x27;先确认跨层所有权契约，再在隔离用例中验证；不得直接在生产环境触发。&#x27;
+  }
+];
+
+function eventOf(events, type) {
+  return events.find(event =&gt; event.type === type) || null;
+}
+
+export function operationEventClosure(allEvents, operationId) {
+  const reachable = new Set();
+  const selected = [];
+  for (const event of allEvents || []) {
+    const direct = event.operation_id === operationId;
+    const causedBySelection = (event.causal_event_ids || []).some(id =&gt; reachable.has(id));
+    if (!direct &amp;&amp; !causedBySelection) continue;
+    selected.push(event);
+    reachable.add(event.event_id);
+  }
+  return selected;
+}
+
+function resolveOperationMessage(events, queueItem) {
+  const candidates = new Set();
+  if (typeof queueItem?.message_id === &#x27;string&#x27;) candidates.add(queueItem.message_id);
+  for (const event of events) {
+    if ([&#x27;input_message_enqueued&#x27;, &#x27;guest_input_consumed&#x27;].includes(event.type) &amp;&amp; typeof event.message_id === &#x27;string&#x27;) candidates.add(event.message_id);
+  }
+  return {
+    messageId: candidates.size === 1 ? [...candidates][0] : null,
+    messageIntegrity: candidates.size === 0 ? &#x27;not_retained&#x27; : candidates.size === 1 ? &#x27;resolved&#x27; : &#x27;conflicted&#x27;
+  };
+}
+
+function entityStatus(id, events, queueItem) {
+  if (id === &#x27;client-input&#x27;) return eventOf(events, &#x27;client_input_accepted&#x27;) ? &#x27;accepted&#x27; : &#x27;not_observed&#x27;;
+  if (id === &#x27;input-message&#x27;) return queueItem ? &#x27;queued&#x27; : eventOf(events, &#x27;guest_input_consumed&#x27;) ? &#x27;consumed&#x27; : eventOf(events, &#x27;input_message_enqueued&#x27;) ? &#x27;recorded&#x27; : &#x27;not_observed&#x27;;
+  if (id === &#x27;guest-input&#x27;) return eventOf(events, &#x27;guest_application_changed&#x27;) ? &#x27;applied&#x27; : eventOf(events, &#x27;guest_input_consumed&#x27;) ? &#x27;consumed&#x27; : &#x27;waiting&#x27;;
+  if (id === &#x27;send-buffer&#x27;) return &#x27;archived_comparison&#x27;;
+  if (id === &#x27;x11-boundary&#x27;) return &#x27;known_boundary&#x27;;
+  return &#x27;reference_only&#x27;;
+}
+
+export function buildByteFields(archive, phase) {
+  const message = archive?.messages?.[phase];
+  if (!message) return [];
+  const frameBytes = String(message.frame_hex || &#x27;&#x27;).split(&#x27; &#x27;).filter(Boolean);
+  const proxyLayout = archive.layouts?.ProxyProtolHeader || {};
+  const ctpLayout = archive.layouts?.CtpDataHeader || {};
+  const keyLayout = archive.layouts?.[phase === &#x27;down&#x27; ? &#x27;CtpMsgcKeyDown&#x27; : &#x27;CtpMsgcKeyUp&#x27;] || {};
+  const proxySize = Number(proxyLayout.sizeof || 4);
+  const ctpSize = Number(ctpLayout.sizeof || 19);
+  const definitions = [
+    [&#x27;ProxyProtolHeader&#x27;, &#x27;cmd&#x27;, 0, 1, 0, message.proxy.cmd, &#x27;0&#x27;],
+    [&#x27;ProxyProtolHeader&#x27;, &#x27;id&#x27;, 1, 1, 1, message.proxy.id, &#x27;1&#x27;],
+    [&#x27;ProxyProtolHeader&#x27;, &#x27;data_len&#x27;, 2, 2, 2, message.proxy.data_len, &#x27;2&#x27;],
+    [&#x27;CtpDataHeader&#x27;, &#x27;serial&#x27;, 0, 8, proxySize, message.application.serial, &#x27;0&#x27;],
+    [&#x27;CtpDataHeader&#x27;, &#x27;type&#x27;, 8, 2, proxySize + 8, message.application.type, &#x27;8&#x27;],
+    [&#x27;CtpDataHeader&#x27;, &#x27;size&#x27;, 10, 4, proxySize + 10, message.application.size, &#x27;10&#x27;],
+    [&#x27;CtpDataHeader&#x27;, &#x27;sub_list&#x27;, 14, 4, proxySize + 14, message.application.sub_list, &#x27;14&#x27;],
+    [&#x27;CtpDataHeader&#x27;, &#x27;is_encrypted&#x27;, 18, 1, proxySize + 18, message.application.is_encrypted, &#x27;18&#x27;],
+    [&#x27;Payload&#x27;, &#x27;code&#x27;, Number(keyLayout.code_offset || 0), 4, proxySize + ctpSize + Number(keyLayout.code_offset || 0), phase === &#x27;down&#x27; ? &#x27;0x11 · Set 1 make&#x27; : &#x27;0x91 · Set 1 break&#x27;, String(keyLayout.code_offset || 0)]
+  ];
+  return definitions.map(([section, name, sectionOffset, size, frameOffset, value, measuredOffset]) =&gt; ({
+    section, name, section_offset: sectionOffset, size, frame_offset: frameOffset,
+    measured_offset: measuredOffset, value: String(value), hex: frameBytes.slice(frameOffset, frameOffset + size).join(&#x27; &#x27;)
+  }));
+}
+
+export function buildSoftwareExploration(state, operationId, archive = archivedExperiment) {
+  const rover = state?.rover;
+  const operation = rover?.operations?.find(item =&gt; item.operation_id === operationId);
+  if (!operation || operation.kind !== &#x27;rover_input&#x27; || operation.action?.code !== &#x27;KeyW&#x27;) return null;
+  const events = operationEventClosure(rover.events || [], operationId);
+  const queueItem = rover.queues?.input?.find(item =&gt; item.operation_id === operationId) || null;
+  const {messageId, messageIntegrity} = resolveOperationMessage(events, queueItem);
+  const counterpartOperation = rover.operations.find(item =&gt;
+    item.operation_id !== operationId &amp;&amp; item.kind === &#x27;rover_input&#x27; &amp;&amp; item.action?.code === &#x27;KeyW&#x27; &amp;&amp;
+    item.gesture_id === operation.gesture_id &amp;&amp; item.action?.phase !== operation.action?.phase
+  ) || null;
+  const counterpartEvents = counterpartOperation ? operationEventClosure(rover.events || [], counterpartOperation.operation_id) : [];
+  const counterpartMessage = counterpartOperation ? resolveOperationMessage(counterpartEvents, rover.queues?.input?.find(item =&gt; item.operation_id === counterpartOperation.operation_id)) : null;
+  const entities = SOFTWARE_ENTITIES.map(definition =&gt; ({
+    ...definition,
+    status: entityStatus(definition.id, events, queueItem),
+    event: definition.eventType ? eventOf(events, definition.eventType) : null
+  }));
+  const selectableQueue = (rover.queues?.input || []).filter(item =&gt; {
+    const queuedOperation = rover.operations.find(candidate =&gt; candidate.operation_id === item.operation_id);
+    return queuedOperation?.kind === &#x27;rover_input&#x27; &amp;&amp; item.action?.code === &#x27;KeyW&#x27;;
+  });
+  return {
+    worldTick: state.tick,
+    worldPaused: state.paused === true,
+    operation,
+    events,
+    eventScope: &#x27;direct_operation_or_reachable_causal_parent&#x27;,
+    messageId,
+    messageIntegrity,
+    queueItem,
+    entities,
+    counterpart: counterpartOperation ? {
+      operation: counterpartOperation,
+      messageId: counterpartMessage.messageId,
+      messageIntegrity: counterpartMessage.messageIntegrity,
+      events: counterpartEvents
+    } : null,
+    queue: selectableQueue.map(item =&gt; ({
+      ...item,
+      selected: item.operation_id === operationId,
+      phase: item.action?.phase || null,
+      code: item.action?.code || null
+    })),
+    capacities: {
+      input: rover.model_policy?.input_queue_capacity || 64,
+      operations: rover.model_policy?.operation_capacity || 96,
+      currentQueueDepth: rover.queues?.input?.length || 0,
+      selectableWOperations: selectableQueue.length,
+      currentOperations: rover.operations.length
+    },
+    archive,
+    byteFields: buildByteFields(archive, operation.action.phase),
+    historyTruncated: operation.history_truncated === true
+  };
+}
+
+export function coverageFor(knowledgeId) {
+  const entry = coverageRegistry.records?.find(item =&gt; item.knowledge_id === knowledgeId);
+  return {
+    knowledge: entry?.engineering_coverage?.state || &#x27;not_registered&#x27;,
+    world: entry?.world_implementation_coverage?.state || &#x27;not_registered&#x27;,
+    personal: {state: &#x27;not_assessed_by_player&#x27;, assessed_by: null, evidence: null, ai_may_not_set: true},
+    unknowns: entry?.unknowns || []
+  };
+}
+
+export function isSoftwareExplorationOpenForOperation(exploration, operationId) {
+  return exploration?.operation?.operation_id === operationId;
+}
+</pre></main></body></html>

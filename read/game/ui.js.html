@@ -21,7 +21,7 @@ export function createGameUi(registry) {
     &lt;canvas id=&quot;world&quot; tabindex=&quot;0&quot; aria-label=&quot;CTP World 远程观测与软件探索三维场景&quot;&gt;&lt;/canvas&gt;
     &lt;div class=&quot;hud&quot;&gt;
       &lt;header class=&quot;topbar&quot;&gt;
-        &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;brand-kicker&quot;&gt;CTP WORLD / GENESIS&lt;/span&gt;&lt;h1 id=&quot;brand-title&quot;&gt;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&lt;/h1&gt;&lt;p id=&quot;mode-description&quot;&gt;G0.5b · 从一次自主勘察进入软件内部&lt;/p&gt;&lt;/div&gt;
+        &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;brand-kicker&quot;&gt;CTP WORLD / GENESIS&lt;/span&gt;&lt;h1 id=&quot;brand-title&quot;&gt;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&lt;/h1&gt;&lt;p id=&quot;mode-description&quot;&gt;G0.5b.1 · 从一次自主勘察进入软件内部&lt;/p&gt;&lt;/div&gt;
         &lt;div class=&quot;top-actions&quot;&gt;
           &lt;label class=&quot;quality-control&quot; for=&quot;quality&quot;&gt;画质&lt;select id=&quot;quality&quot; aria-label=&quot;画质档位&quot;&gt;&lt;option value=&quot;performance&quot;&gt;流畅 · 1×&lt;/option&gt;&lt;option value=&quot;balanced&quot;&gt;均衡 · 1.5×&lt;/option&gt;&lt;option value=&quot;high&quot;&gt;清晰 · 2×&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
           &lt;button class=&quot;return-business technical-only&quot; id=&quot;return-business&quot;&gt;← 返回远程观测&lt;/button&gt;
@@ -172,7 +172,7 @@ export function createGameUi(registry) {
     const businessMode = state.mode !== &#x27;technical_lab&#x27;;
     document.body.dataset.mode = businessMode ? &#x27;business&#x27; : &#x27;technical_lab&#x27;;
     elements[&#x27;mode-description&#x27;].textContent = businessMode
-      ? experience === &#x27;rover&#x27; ? &#x27;G0.5b · 从一次自主勘察进入软件内部&#x27; : &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;
+      ? experience === &#x27;rover&#x27; ? &#x27;G0.5b.1 · 从一次自主勘察进入软件内部&#x27; : &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;
       : &#x27;独立技术实验 · 与正常业务状态隔离&#x27;;
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);

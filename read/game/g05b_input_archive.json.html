@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/g05b_input_archive.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/g05b_input_archive.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05b1.w-component-archive.v1&quot;,
+  &quot;capture_id&quot;: &quot;g05b1-w-20261201T124910495199Z&quot;,
+  &quot;captured_at&quot;: &quot;2026-12-01T12:49:10.495199Z&quot;,
+  &quot;evidence_class&quot;: &quot;real_component&quot;,
+  &quot;presentation&quot;: &quot;archived_real_component_capture_not_current_rover_execution&quot;,
+  &quot;status&quot;: &quot;passed_within_declared_scope&quot;,
+  &quot;checks&quot;: {
+    &quot;passed&quot;: 38,
+    &quot;total&quot;: 38
+  },
+  &quot;process&quot;: {
+    &quot;exit_code&quot;: 0,
+    &quot;timeout_seconds&quot;: 30
+  },
+  &quot;evidence_flags&quot;: {
+    &quot;real_component&quot;: &quot;CCtpMsgOutBuffer+ctp_common_key_messages&quot;,
+    &quot;input_module_executed&quot;: &quot;false&quot;,
+    &quot;w_mapping_provenance&quot;: &quot;static_source_inspection&quot;,
+    &quot;network_send_executed&quot;: &quot;false&quot;,
+    &quot;byte_order&quot;: &quot;little_endian&quot;
+  },
+  &quot;layouts&quot;: {
+    &quot;CtpMsgcKeyDown&quot;: {
+      &quot;sizeof&quot;: 4,
+      &quot;code_offset&quot;: 0
+    },
+    &quot;CtpMsgcKeyUp&quot;: {
+      &quot;sizeof&quot;: 4,
+      &quot;code_offset&quot;: 0
+    },
+    &quot;CtpDataHeader&quot;: {
+      &quot;sizeof&quot;: 19,
+      &quot;serial_offset&quot;: 0,
+      &quot;type_offset&quot;: 8,
+      &quot;size_offset&quot;: 10,
+      &quot;sub_list_offset&quot;: 14,
+      &quot;is_encrypted_offset&quot;: 18
+    },
+    &quot;ProxyProtolHeader&quot;: {
+      &quot;sizeof&quot;: 4,
+      &quot;cmd_offset&quot;: 0,
+      &quot;id_offset&quot;: 1,
+      &quot;data_len_offset&quot;: 2
+    }
+  },
+  &quot;messages&quot;: {
+    &quot;down&quot;: {
+      &quot;application&quot;: {
+        &quot;type&quot;: 101,
+        &quot;serial&quot;: &quot;1&quot;,
+        &quot;size&quot;: 4,
+        &quot;data_size&quot;: 23,
+        &quot;sub_list&quot;: 0,
+        &quot;is_encrypted&quot;: 0,
+        &quot;has_proxy&quot;: 0
+      },
+      &quot;proxy&quot;: {
+        &quot;cmd&quot;: 10,
+        &quot;id&quot;: 7,
+        &quot;data_len&quot;: 23,
+        &quot;frame_size&quot;: 27,
+        &quot;ctp_type&quot;: 101,
+        &quot;ctp_serial&quot;: &quot;1&quot;,
+        &quot;ctp_size&quot;: 4
+      },
+      &quot;payload_hex&quot;: &quot;11 00 00 00&quot;,
+      &quot;application_hex&quot;: &quot;01 00 00 00 00 00 00 00 65 00 04 00 00 00 00 00 00 00 00 11 00 00 00&quot;,
+      &quot;frame_hex&quot;: &quot;0a 07 17 00 01 00 00 00 00 00 00 00 65 00 04 00 00 00 00 00 00 00 00 11 00 00 00&quot;
+    },
+    &quot;up&quot;: {
+      &quot;application&quot;: {
+        &quot;type&quot;: 102,
+        &quot;serial&quot;: &quot;2&quot;,
+        &quot;size&quot;: 4,
+        &quot;data_size&quot;: 23,
+        &quot;sub_list&quot;: 0,
+        &quot;is_encrypted&quot;: 0,
+        &quot;has_proxy&quot;: 0
+      },
+      &quot;proxy&quot;: {
+        &quot;cmd&quot;: 10,
+        &quot;id&quot;: 7,
+        &quot;data_len&quot;: 23,
+        &quot;frame_size&quot;: 27,
+        &quot;ctp_type&quot;: 102,
+        &quot;ctp_serial&quot;: &quot;2&quot;,
+        &quot;ctp_size&quot;: 4
+      },
+      &quot;payload_hex&quot;: &quot;91 00 00 00&quot;,
+      &quot;application_hex&quot;: &quot;02 00 00 00 00 00 00 00 66 00 04 00 00 00 00 00 00 00 00 91 00 00 00&quot;,
+      &quot;frame_hex&quot;: &quot;0a 07 17 00 02 00 00 00 00 00 00 00 66 00 04 00 00 00 00 00 00 00 00 91 00 00 00&quot;
+    }
+  },
+  &quot;key_namespaces&quot;: [
+    {
+      &quot;name&quot;: &quot;native_ctp_enum&quot;,
+      &quot;value&quot;: 17,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;name&quot;: &quot;set1_make&quot;,
+      &quot;value&quot;: &quot;0x11&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;name&quot;: &quot;set1_break&quot;,
+      &quot;value&quot;: &quot;0x91&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;name&quot;: &quot;windows_vk&quot;,
+      &quot;value&quot;: 87,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;name&quot;: &quot;x11_keycode&quot;,
+      &quot;value&quot;: 25,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    }
+  ],
+  &quot;fixtures&quot;: {
+    &quot;proxy_id&quot;: 7,
+    &quot;serial_down&quot;: &quot;1&quot;,
+    &quot;serial_up&quot;: &quot;2&quot;,
+    &quot;byte_order&quot;: &quot;little_endian&quot;
+  },
+  &quot;limitations&quot;: [
+    &quot;归档只证明本次独立进程直接执行真实 CCtpMsgOutBuffer 与公共 W 结构，不是当前 Rover 操作的生产调用。&quot;,
+    &quot;InputModule 未执行；W 映射仍是 static_source_inspection。&quot;,
+    &quot;Channel、TcpSocket、CAG、Guest、生产 Display 和端到端业务均未执行。&quot;,
+    &quot;serial=1/2 与 Proxy id=7 是实验夹具值，不属于玩家当前连接。&quot;,
+    &quot;布局仅绑定所列实际文件哈希和既有 Windows/x64 小端实验边界，其他 ABI 未验证。&quot;
+  ]
+}
+</pre></main></body></html>

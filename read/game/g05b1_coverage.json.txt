@@ -1,0 +1,143 @@
+﻿{
+  "schema_version": "ctp_world.g05b1-coverage.v1",
+  "records": [
+    {
+      "knowledge_id": "G05B1-K-CLIENT-INPUT-001",
+      "engineering_coverage": {
+        "state": "static_mapping_validated_real_buffer_archived_input_module_unexecuted",
+        "static_source_inspection": "three_hash_pinned_ranges_validated",
+        "real_component": "archived_buffer_and_public_structures_only",
+        "runtime_verification": "input_module_and_production_chain_unverified",
+        "research_status": "not_applicable"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable_native_input_reference_only",
+        "evidence_class": "simulation_model",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false,
+        "production_component_execution": false
+      },
+      "unknowns": [
+        "真实 OS 键盘事件到 CTPKBD_W 的动态映射未执行，0x11/0x91 仍是 static_source_inspection 推导。",
+        "当前 Rover 操作没有调用生产 InputModule、InputChannel 或 socket，也没有生产端到端输入证据。"
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-MESSAGE-BUFFER-001",
+      "engineering_coverage": {
+        "state": "real_buffer_archive_verified_channel_and_network_unexecuted",
+        "static_source_inspection": "five_hash_pinned_ranges_validated",
+        "real_component": "create_get_add_proxy_and_public_layout_archive_passed",
+        "runtime_verification": "channel_socket_proxy_and_guest_unverified",
+        "research_status": "not_applicable"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable_real_component_archive_separate",
+        "evidence_class": "simulation_model",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false,
+        "production_component_execution": false
+      },
+      "unknowns": [
+        "未执行 CCtpChannel::SendMsgToServerByProxy、TcpSocket::Send、真实 Proxy 或 Guest 接收，未证明生产传输。",
+        "归档 serial=1/2 与 Proxy id=7 是独立实验夹具事实，不属于当前 Rover 连接，也不是全局序列或真实分配值。"
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-GUEST-WORKER-001",
+      "engineering_coverage": {
+        "state": "statically_inspected_guest_runtime_unverified",
+        "static_source_inspection": "four_hash_pinned_ranges_validated",
+        "real_component": "not_executed",
+        "runtime_verification": "qt_servicebus_user_session_and_injection_unverified",
+        "research_status": "not_applicable"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_observable_native_worker_reference_only",
+        "evidence_class": "simulation_model",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false,
+        "production_component_execution": false
+      },
+      "unknowns": [
+        "真实 Qt 调度、ServiceBus 交付、user_session 消费与 OS 注入结果未运行验证。",
+        "局部 KeyDown/Up 处理未展示的 body size 防御问题只能作为后续审计线索，不能在未复现前称为现网故障。"
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-X11-INPUT-001",
+      "engineering_coverage": {
+        "state": "static_difference_candidate_not_runtime_reproduced",
+        "static_source_inspection": "four_hash_pinned_ranges_validated",
+        "real_component": "not_executed",
+        "runtime_verification": "xserver_and_focused_application_unverified",
+        "research_status": "not_a_confirmed_production_incident"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_research_observable_x11_unexecuted",
+        "evidence_class": "simulation_model",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false,
+        "production_component_execution": false
+      },
+      "unknowns": [
+        "尚未在目标 Linux X Server 与焦点应用采集同一 W 的 ServiceBus、XTEST、X Server 和应用轨迹，本课题不是现网确认故障。",
+        "静态 press/release 差异是否造成实际业务影响、是否受自动重复或部署配置影响仍未知，不得写成已复现缺陷。"
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-SESSION-READINESS-001",
+      "engineering_coverage": {
+        "state": "static_policy_difference_not_production_defect",
+        "static_source_inspection": "three_hash_pinned_ranges_validated",
+        "real_component": "not_executed",
+        "runtime_verification": "session_qt_and_deployed_readiness_unverified",
+        "research_status": "not_a_confirmed_production_incident"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_policy_observable_native_session_unexecuted",
+        "evidence_class": "simulation_model",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false,
+        "production_component_execution": false
+      },
+      "unknowns": [
+        "真实鉴权、网络、Qt 时序、完整 Session 状态及部署就绪策略未执行验证，本课题不是现网确认故障。",
+        "Input 是否参与其他模块或部署层级的业务就绪门控不能仅由这些局部片段否定；Rover 双 ready 仍只是游戏策略。"
+      ]
+    },
+    {
+      "knowledge_id": "G05B1-K-VDI-OWNERSHIP-001",
+      "engineering_coverage": {
+        "state": "static_ownership_risk_candidate_not_runtime_reproduced",
+        "static_source_inspection": "three_hash_pinned_ranges_validated_across_independent_vdi_gtk",
+        "real_component": "not_executed",
+        "runtime_verification": "ownership_contract_dynamic_libraries_and_memory_unverified",
+        "research_status": "not_a_confirmed_production_incident"
+      },
+      "world_implementation_coverage": {
+        "state": "simulation_model_research_observable_independent_vdi_unexecuted",
+        "evidence_class": "simulation_model",
+        "observable": true,
+        "executable": true,
+        "experimentable": true,
+        "modifiable": false,
+        "production_component_execution": false
+      },
+      "unknowns": [
+        "跨层接口所有权契约、实际部署动态库身份与分配器匹配未知；未做受控动态复现或内存检查，本课题不是现网确认故障。",
+        "VDI/GTK 与原生 CTP 输入链相互独立，不得把 GTK/SPICE 发送拼到原生 CTP InputModule、ServiceBus 或 X11 链之后。"
+      ]
+    }
+  ]
+}

@@ -7,10 +7,11 @@
 <main><h1>game/main.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>import * as THREE from &#x27;three&#x27;;
 import {RoundedBoxGeometry} from &#x27;three/addons/geometries/RoundedBoxGeometry.js&#x27;;
-import registry from &#x27;../knowledge/coverage_registry.json&#x27;;
+import registry from &#x27;./runtime_coverage.json&#x27; with {type: &#x27;json&#x27;};
 import {createGameUi} from &#x27;./ui.js&#x27;;
 import {createBusinessUi} from &#x27;./business_ui.js&#x27;;
 import {createRoverUi} from &#x27;./rover_ui.js&#x27;;
+import {createSoftwareWorldUi} from &#x27;./software_world_ui.js&#x27;;
 import {createSourceNavigator} from &#x27;./source_ui.js&#x27;;
 
 let businessExperience = new URLSearchParams(location.search).get(&#x27;experience&#x27;) === &#x27;g04&#x27; ? &#x27;g04&#x27; : &#x27;rover&#x27;;
@@ -658,6 +659,7 @@ worker.onmessage = event =&gt; {
     updateRoverWorld(latestState.rover);
     businessUi.update(latestState, businessExperience === &#x27;g04&#x27;);
     roverUi.update(latestState, businessExperience === &#x27;rover&#x27;);
+    softwareWorldUi.update(latestState);
     if (roverUi.isDriving()) keys.clear();
     if (!playerInitialized) {
       player.set(latestState.player.x, latestState.player.y, latestState.player.z);
@@ -732,7 +734,10 @@ worker.onmessage = event =&gt; {
 };
 
 const sourceNavigator = createSourceNavigator({
-  onNotice: (text, kind = &#x27;research&#x27;) =&gt; ui.notify(text, kind)
+  onNotice: (text, kind = &#x27;research&#x27;) =&gt; ui.notify(text, kind),
+  onClose({focusRestored}) {
+    if (!focusRestored &amp;&amp; softwareWorldUi.isOpen()) softwareWorldUi.focus();
+  }
 });
 const businessUi = createBusinessUi({
   onConnect: () =&gt; worker.postMessage({
@@ -777,7 +782,22 @@ const roverUi = createRoverUi({
     worker.postMessage({type: &#x27;set_mode&#x27;, value: &#x27;technical_lab&#x27;});
   },
   onShowLegacy() {setBusinessExperience(&#x27;g04&#x27;);},
+  onEnterSoftwareWorld(operationId) {softwareWorldUi.open(operationId);},
   onCompanion() {worker.postMessage({type: &#x27;rover_companion&#x27;});},
+  onNotice(text, kind) {ui.notify(text, kind);}
+});
+const softwareWorldUi = createSoftwareWorldUi({
+  getState: () =&gt; latestState,
+  onEnter() {
+    keys.clear();
+    roverUi.leave(&#x27;software_exploration&#x27;);
+    roverUi.setSoftwareExploration(true);
+  },
+  onReturn() {
+    roverUi.setSoftwareExploration(false);
+    roverUi.show();
+  },
+  onOpenSource(knowledgeId) {sourceNavigator.open(knowledgeId);},
   onNotice(text, kind) {ui.notify(text, kind);}
 });
 deliveredFrameTexture = new THREE.CanvasTexture(roverUi.canvas);
@@ -1304,7 +1324,7 @@ ui.setKnowledgeFocus(id =&gt; {
 });
 
 addEventListener(&#x27;keydown&#x27;, event =&gt; {
-  if (roverUi.isDriving()) return;
+  if (roverUi.isDriving() || softwareWorldUi.isOpen()) return;
   if (event.code === &#x27;Escape&#x27;) {
     sourceNavigator.close();
     ui.closePanels();
@@ -1682,6 +1702,13 @@ window.__gameTest = {
   isRoverDriving: () =&gt; roverUi.isDriving(),
   getSelectedRoverOperation: () =&gt; roverUi.getSelectedOperation(),
   getRoverEvents: operationId =&gt; (latestState?.rover.events || []).filter(event =&gt; !operationId || event.operation_id === operationId),
+  isSoftwareWorldOpen: () =&gt; softwareWorldUi.isOpen(),
+  getSoftwareExploration: () =&gt; softwareWorldUi.getExploration(),
+  getSoftwareEntity: () =&gt; softwareWorldUi.getSelectedEntity(),
+  getSoftwareField: () =&gt; softwareWorldUi.getSelectedField(),
+  getSoftwareView: () =&gt; softwareWorldUi.getView(),
+  openSoftwareWorld: operationId =&gt; softwareWorldUi.open(operationId),
+  closeSoftwareWorld: () =&gt; softwareWorldUi.close(),
   getRoverProjection: () =&gt; ({
     studio_visible: roverStudio.visible,
     sample_findings: [...sampleMeshes].filter(([, mesh]) =&gt; mesh.visible).map(([id]) =&gt; id),
@@ -1690,6 +1717,7 @@ window.__gameTest = {
     terminal_texture_revision: deliveredFrameTexture?.version || 0
   }),
   openSource: knowledgeId =&gt; sourceNavigator.open(knowledgeId),
+  isSourceOpen: () =&gt; sourceNavigator.isOpen(),
   isPanelVisible: id =&gt; !document.getElementById(id).hidden
 };
 </pre></main></body></html>

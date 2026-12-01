@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5b1/software_model.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5b1/software_model.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05b1-software-model.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-01T12:49:23.064Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;production_ctp_execution_verified&quot;: false,
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_fun&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;G05B1-MODEL-001&quot;,
+      &quot;name&quot;: &quot;queue and accepted/enqueued/consumed events resolve one exact message&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-MODEL-002&quot;,
+      &quot;name&quot;: &quot;consumed message remains identifiable after queue removal&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-MODEL-003&quot;,
+      &quot;name&quot;: &quot;causal projection includes downstream frame chain without unrelated operation events&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-MODEL-004&quot;,
+      &quot;name&quot;: &quot;conflicting message identities are exposed instead of silently choosing one&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-MODEL-005&quot;,
+      &quot;name&quot;: &quot;queue offers only still-retained W operations for this exploration&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-MODEL-006&quot;,
+      &quot;name&quot;: &quot;real Rover model preserves W identity and pairs the same gesture down/up&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-MODEL-007&quot;,
+      &quot;name&quot;: &quot;archived byte fields retain 64-bit serial as strings and expose exact offsets&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-MODEL-008&quot;,
+      &quot;name&quot;: &quot;K/W/P query defaults to unregistered until knowledge is explicitly catalogued&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/rover_model.js&quot;,
+      &quot;sha256&quot;: &quot;681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/software_world_model.js&quot;,
+      &quot;sha256&quot;: &quot;d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6&quot;
+    },
+    {
+      &quot;path&quot;: &quot;knowledge/g05b_input_experiment.json&quot;,
+      &quot;sha256&quot;: &quot;87277f490ed775e9aca3d5b120f5b4a3e141f15983841b389a0afb6c2ed9c4d1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05b1_software_model.mjs&quot;,
+      &quot;sha256&quot;: &quot;d56f4cde3bfe7229761ef652583d548968c207208af22b30379fd91b3ef20dec&quot;
+    }
+  ],
+  &quot;git_commit&quot;: &quot;2d511ae9125e714e701cad5939a7de5559593282&quot;,
+  &quot;git_worktree_dirty&quot;: true,
+  &quot;summary&quot;: {
+    &quot;total&quot;: 8,
+    &quot;passed&quot;: 8,
+    &quot;failed&quot;: 0
+  }
+}
+</pre></main></body></html>

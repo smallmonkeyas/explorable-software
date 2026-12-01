@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5b1/browser_path_public.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5b1/browser_path_public.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05b1-browser-path.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-01T13:24:04.245Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model_with_archived_real_component_comparison&quot;,
+  &quot;public_static&quot;: true,
+  &quot;git_commit&quot;: &quot;2d511ae9125e714e701cad5939a7de5559593282&quot;,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/main.js&quot;,
+      &quot;sha256&quot;: &quot;8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/rover_ui.js&quot;,
+      &quot;sha256&quot;: &quot;6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/software_world_model.js&quot;,
+      &quot;sha256&quot;: &quot;d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/software_world_ui.js&quot;,
+      &quot;sha256&quot;: &quot;ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/source_ui.js&quot;,
+      &quot;sha256&quot;: &quot;da50b49f22387783ce7f36596b03fcc816b1f0185ae6aea5430a61a5758553f4&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/g05b_input_archive.json&quot;,
+      &quot;sha256&quot;: &quot;9bc92653c76fa2fa5682e28cc3184d008835bb55563496f4a1c29f5f392312e9&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/g05b1_coverage.json&quot;,
+      &quot;sha256&quot;: &quot;2d9e8583b871bff401d4124aa11e7db0133ad44f18e84ac00304cad5d26ef5c9&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05b1_browser.mjs&quot;,
+      &quot;sha256&quot;: &quot;6c3abcae2aef67869c099d9986bf9fad461a6a22c525844d1c65a9d23ed86563&quot;
+    }
+  ],
+  &quot;url&quot;: &quot;http://127.0.0.1:49291/?public=1&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-ENTER&quot;,
+      &quot;name&quot;: &quot;actual W down enters the same operation with resolved message identity&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;downId&quot;: &quot;rover-input-79748277-2577-43ca-84f1-a6e75a2ab645&quot;,
+        &quot;actual&quot;: &quot;rover-input-79748277-2577-43ca-84f1-a6e75a2ab645&quot;,
+        &quot;messageIntegrity&quot;: &quot;resolved&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-COUNTERPART&quot;,
+      &quot;name&quot;: &quot;same gesture retains its independent W up operation and message&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;upId&quot;: &quot;rover-input-9fb220b5-ec8e-4912-b0ca-5c2f4dc3eabf&quot;,
+        &quot;counterpart&quot;: &quot;rover-input-9fb220b5-ec8e-4912-b0ca-5c2f4dc3eabf&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-CONTINUOUS&quot;,
+      &quot;name&quot;: &quot;software exploration refreshes while the Rover world continues ticking&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;tickBefore&quot;: 254,
+        &quot;tickAfter&quot;: 261
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-OBSCURED&quot;,
+      &quot;name&quot;: &quot;covered Rover canvas is not falsely visibly acknowledged&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;presentedBefore&quot;: 93,
+        &quot;drawn&quot;: &quot;rover-session-eb7fd5a9-f2c6-459e-af1e-015a76755ce1:frame:94&quot;,
+        &quot;presented&quot;: null
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-SOURCE&quot;,
+      &quot;name&quot;: &quot;public static source view keeps knowledge but withholds internal source and IDE controls&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;withheld&quot;: 0,
+        &quot;ideLinks&quot;: 0
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-ESCAPE-TOP&quot;,
+      &quot;name&quot;: &quot;first Escape closes only the source navigator&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-BYTES&quot;,
+      &quot;name&quot;: &quot;selected W payload exposes real bytes and Set 1 namespace&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;section&quot;: &quot;Payload&quot;,
+        &quot;name&quot;: &quot;code&quot;,
+        &quot;section_offset&quot;: 0,
+        &quot;size&quot;: 4,
+        &quot;frame_offset&quot;: 23,
+        &quot;measured_offset&quot;: &quot;0&quot;,
+        &quot;value&quot;: &quot;0x11 · Set 1 make&quot;,
+        &quot;hex&quot;: &quot;11 00 00 00&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-ARCHIVE&quot;,
+      &quot;name&quot;: &quot;real component comparison is archive-labelled and all checks passed&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;capture&quot;: &quot;g05b1-w-20261201T124910495199Z&quot;,
+        &quot;checks&quot;: {
+          &quot;passed&quot;: 38,
+          &quot;total&quot;: 38
+        },
+        &quot;presentation&quot;: &quot;archived_real_component_capture_not_current_rover_execution&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-RESEARCH&quot;,
+      &quot;name&quot;: &quot;three research topics preserve static and unknown evidence boundaries&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-RETURN&quot;,
+      &quot;name&quot;: &quot;second Escape returns to the same live Rover world and resumes visible acknowledgement&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-NO-INTERNAL-API&quot;,
+      &quot;name&quot;: &quot;public static complete path never requests an internal API&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;G05B1-PATH-CONSOLE&quot;,
+      &quot;name&quot;: &quot;complete player path produces no browser errors&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: []
+    }
+  ],
+  &quot;console_errors&quot;: [],
+  &quot;internal_api_requests&quot;: [],
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_product_experience&quot;,
+  &quot;passed&quot;: 12,
+  &quot;total&quot;: 12
+}
+</pre></main></body></html>

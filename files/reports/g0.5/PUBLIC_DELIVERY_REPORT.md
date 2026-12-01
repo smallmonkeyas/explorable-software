@@ -1,54 +1,60 @@
-# CTP World G0.5b 公开交付摘要
+# CTP World G0.5b.1 公开交付摘要
 
-> 文档性质：面向公开评审的脱敏摘要，不是内部完整交付报告的镜像。
-> 发布 ID：`g05b-20261201T065931560Z-2d511ae912`
-> 版本：G0.5b / `0.5.0`
-> 发布时间：`2026-12-01T06:59:31.560Z`
-> 源码快照 SHA-256：`5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505`
+> 文档性质：面向公开评审的脱敏摘要，不是内部完整交付报告的镜像。  
+> 发布 ID：`g05b1-20261201T205729448Z-dce0885ad6`  
+> 版本：G0.5b.1 / `0.5.1`  
+> 发布时间：`2026-12-01T20:57:29.448Z`  
+> Git commit：`dce0885ad63d1531f7fb7e2a4bcdbb7fe332e99e`（dirty=false）  
+> 源码快照 SHA-256：`df79fa9cf5fea3a801faac9d32af73d778bb695df64dffcb40d494114e5f1ca9`
 
 ## 1. 当前结论
 
-G0.5b 准备阶段保留 G0.5a 已实现的个人研究基地、云电脑远程探索车、两处非强制调查目标、模型图像生成与交付、Client 上屏确认、操作因果追踪、成果用途和保存恢复，并补齐当前知识绑定、容量风险与组件超时回收修复。当前状态是**技术实现与自动化证据可供评审，真人产品试玩尚未执行**。
+G0.5b.1 已实现“驾驶探索车 → 选择自己真实的 W 操作 → 进入同一次操作的软件内部 → 选择具体消息 → 查看数据与登记源码 → 比较真实组件实验 → 返回持续运行的 Rover 世界”。入口使用本次 `operation_id`，同手势 W down/up 保留独立操作与消息身份，不是通用演示或旧实验室换名。
 
-G0.2/G0.3 真人试玩不通过结论继续有效。本公开摘要不把自动化通过、真实 C++ 独立技术实验、公开部署或 IDE 链接能力解释为产品体验通过。
+当前状态是**可玩纵切片与自动化证据可供评审，真人产品试玩尚未执行**。G0.2/G0.3 的真人否决继续有效；公开构建、测试数量、真实 C++ 独立实验和 IDE 能力均不等于产品体验通过。
 
-## 2. 本次自动化结果
+## 2. 当前自动化与真实组件结果
 
-| 范围 | 结果 | 生成时间 | 证据类别 |
-|---|---|---|---|
-| 远程 Frame Spike | passed，11/11 | 2026-11-30T17:44:05.976Z | 浏览器自动化 + `simulation_model` |
-| Rover 纯模型 | passed，15/15 | 2026-12-01T05:05:50.124Z | 确定性模型回归 |
-| G0.5a 世界与录像验收 | passed，33/33 | 2026-12-01T05:25:32.325Z | 浏览器自动化、位图交付、导航、恢复与录像解码 |
-| 公开静态专用采集 | passed | 2026-12-01T05:18:55.328Z | 静态公开构建中的真实页面操作与网络边界断言 |
+| 范围 | 结果 | 生成时间 |
+|---|---|---|
+| Rover 模型风险 | passed，9/9 | 2026-12-01T12:49:20.422Z |
+| 浏览器风险与真实 Worker | passed，32/32 | 2026-12-01T12:47:49.669Z |
+| 独立 Worker 容量恢复 | passed，3/3 | 2026-12-01T12:47:16.981Z |
+| 软件探索模型 | passed，8/8 | 2026-12-01T12:49:23.064Z |
+| 本地完整玩家路径 | passed，11/11 | 2026-12-01T13:23:43.381Z |
+| 公开静态完整玩家路径 | passed，12/12 | 2026-12-01T13:24:04.245Z |
+| 完整 Python 回归 | passed，47/47 | 2026-12-01T20:54:27.013Z |
+| 独立真实 W 组件归档 | passed_within_declared_scope，38/38 | 2026-12-01T12:49:10.495199Z |
 
-公开专用采集实际启动会话、驾驶探索车、完成至少一个调查目标，并打开公开静态知识说明。采集报告要求内部源码 API 请求数为零；公开录像不包含内部源码原文或 IDE 画面。
+历史基础回归同时保留：Rover 纯模型 passed，15/15；G0.5a 世界与录像验收 passed，33/33；公开专用采集 passed。本轮没有改写旧报告正文，manifest 重新绑定当前文件字节和原始生成时间。
 
-组件进程控制另以继承 stdout/stderr 的子进程复现旧实现的 `504 != 200` 误报；修复后保持 504/`timeout` 契约，完整 Python 回归为 38/38，并在 5 个全新解释器进程中复跑通过。该结果属于本地执行服务回归，不扩展为生产 CTP 端到端证据。
+本地 VS Code 实测结果为 `file_open_verified_visual_line_unverified`：登记文件已打开，协议调用由系统接受，起始行已作为 `--goto` 参数传入；安全策略阻止桌面辅助功能读取，因此不声称光标行已视觉确认。
 
-## 3. 公开核心入口
+## 3. 玩家与评审入口
 
-- Rover 模型与交互：`game/rover_model.js`、`game/rover_ui.js`。
-- Guest 图像生成：`game/rover_frame_renderer.js`。
-- 持续调度、Display 交付与位图转移：`game/world_worker.js`。
-- Client 实际上屏与工作室投影：`game/main.js`。
-- 公开知识降级：`game/source_ui.js` 和游戏目录中的 `public-sources.json`。
-- 最小 Spike：`spikes/g05-remote-frame/`。
-- 设计与测试：`docs/G05_VERTICAL_SLICE_DESIGN.md`、`tools/test_g05_spike.mjs`、`tools/test_rover_model.mjs`、`tools/test_g05_world.mjs`。
+- 同次操作探索模型：`game/software_world_model.js`。
+- 软件内部探索界面：`game/software_world_ui.js`。
+- Rover 操作选择与入口：`game/rover_ui.js`、`game/main.js`。
+- 真实组件公开归档：`game/g05b_input_archive.json`，capture ID 为 `g05b1-w-20261201T124910495199Z`。
+- 细粒度公开 K/W 投影：`game/g05b1_coverage.json`；P 不由 AI 代填。
+- 公开知识降级：`game/source_ui.js` 和 `public-sources.json`。
+- 完整玩家路径：`tools/test_g05b1_browser.mjs`；模型回归：`tools/test_g05b1_software_model.mjs`。
+- 文件站、manifest、差异索引、审计和版本信息：https://smallmonkeyas.github.io/explorable-software/index.html。
+- 可运行公开游戏：https://smallmonkeyas.github.io/explorable-software/play/。
 
-具体阅读及下载 URL、文件大小和 SHA-256 以本次 `manifest.json` 为准。
+专用 ZIP 的 `review/` 保存白名单源码、说明和证据，`play/` 保存可运行静态游戏，根目录 `ZIP_MANIFEST.json` 记录逐文件大小与 SHA-256。ZIP 仅复制两个已生成并扫描的公开目录，不包含 `.venv`、`node_modules`、无关 runtime、缓存或内部实验现场。
 
-## 4. 证据边界
+## 4. 真实性与未知边界
 
-- 当前 Frame 是 640×360 未压缩模型图像，`h264=false`、`production_ctp_video=false`。
-- 探索车只是 Guest 中的游戏应用，不代表 CTP 原生工业控制能力或现实车辆。
-- 建链、输入服务、移动速度、扫描 tick 和显示交付延迟均为显式模型策略，不是生产性能测量。
-- 公开静态知识只保留业务解释、模型证据、证据边界、未知项和内部源码登记数量，不提供内部路径或源码原文。
-- 本地独立真实协议实验不与 Rover Session、Input、Display、发现或收益混写。
-- 组件 stdout/stderr 是组件退出时的输出快照；执行服务只等待直接组件，不宣称管理或回收其可能派生的整个进程树。
-- G0.5a 技术纵切片曾获得有条件通过；G0.5b 准备阶段的自动化、局部真实组件实验和公开发布均不等于真人产品体验通过，也不表示后续正式技术空间已实施。
+- Rover、Session、Input、Display 和探索成果属于 `simulation_model`；640×360 图像不是 H.264、生产 CTP 视频或现实车辆控制。
+- `real_component` 归档只执行公共 KeyDown/Up 结构、协议头和客户端 `CCtpMsgOutBuffer`；没有执行 InputModule、Channel、Socket、CAG、Guest 或生产 Display。
+- down payload 为 `11 00 00 00`，up payload 为 `91 00 00 00`；原生枚举、Set 1、Windows VK、X11 与 Linux/evdev 数值不跨命名空间混用。64 位 serial 保持十进制字符串。
+- 实验 serial=1/2 与 Proxy id=7 是夹具，不属于当前 Rover 会话；归档与模型动作并排比较，不表示同一次生产调用。
+- X11 持续按键、Session 就绪与 VDI/GTK `QByteArray::constData()` 所有权均为静态研究课题，没有目标桌面动态复现、内存检查器或现网故障结论。
+- 公开静态知识只保留业务解释、模型证据、证据边界、未知项和内部登记数量；没有内部路径、源码原文、复制路径或 IDE 控件。公开完整路径已断言内部 API 请求为零。
 
-## 5. 发布一致性
+## 5. 发布一致性与审计
 
-文件站、在线游戏的 `VERSION.txt`、公开评审报告和证据清单使用同一发布 ID `g05b-20261201T065931560Z-2d511ae912`。历史证据正文不被重写；本次发布通过清单记录其原始 SHA-256、生成时间和证据类别。
+文件站、游戏 `VERSION.txt`、评审报告、manifest、差异索引和 ZIP 使用同一发布 ID `g05b1-20261201T205729448Z-dce0885ad6`。`PUBLIC_CHANGE_INDEX.json` 只比较白名单核心文件相对 G0.5b 基线的状态与哈希，不公开内部补丁内容。
 
-公开版本不包含企业内部 CTP、VDI、GTK 或 Ontology 源码，也不公开任意文件读取、IDE 启动或真实组件执行接口。
+构建门禁校验公开 DTO 与内部归档逐字段一致、K/W 投影无漂移、模型绑定与证据源码哈希无漂移、检查数符合本轮契约、实际 Vite 产物无内部源码身份，并要求公开路径 `public_static=true` 且内部 API 请求为空。所有自动 enforcement 仍不能替代人工代码审查和真人试玩。

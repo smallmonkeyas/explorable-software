@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/project_runtime_coverage.py · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/project_runtime_coverage.py</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / &quot;knowledge/coverage_registry.json&quot;
+OUTPUT = ROOT / &quot;game/runtime_coverage.json&quot;
+WORLD_FIELDS = (&quot;state&quot;, &quot;observable&quot;, &quot;executable&quot;, &quot;experimentable&quot;, &quot;modifiable&quot;)
+
+
+def project(document: dict) -&gt; dict:
+    &quot;&quot;&quot;Project only the fields consumed by the legacy studio UI and 3D nodes.&quot;&quot;&quot;
+    entries = []
+    identifiers = set()
+    for entry in document.get(&quot;entries&quot;, []):
+        knowledge_id = entry.get(&quot;id&quot;)
+        if not isinstance(knowledge_id, str) or not knowledge_id or knowledge_id in identifiers:
+            raise ValueError(&quot;Runtime coverage requires unique non-empty knowledge IDs&quot;)
+        identifiers.add(knowledge_id)
+        world = entry.get(&quot;world_implementation_coverage&quot;) or {}
+        entries.append({
+            &quot;id&quot;: knowledge_id,
+            &quot;title&quot;: entry.get(&quot;title&quot;) or knowledge_id,
+            &quot;engineering_coverage&quot;: {
+                &quot;state&quot;: (entry.get(&quot;engineering_coverage&quot;) or {}).get(&quot;state&quot;, &quot;registered&quot;),
+            },
+            &quot;world_implementation_coverage&quot;: {
+                key: world[key] for key in WORLD_FIELDS if key in world
+            },
+            &quot;personal_coverage&quot;: {
+                &quot;state&quot;: &quot;not_assessed_by_player&quot;,
+                &quot;assessed_by&quot;: None,
+                &quot;evidence&quot;: None,
+                &quot;ai_may_not_set&quot;: True,
+            },
+        })
+    return {
+        &quot;schema_version&quot;: &quot;ctp_world.runtime-coverage.v1&quot;,
+        &quot;scope&quot;: &quot;public_runtime_projection_not_engineering_evidence&quot;,
+        &quot;entries&quot;: entries,
+    }
+
+
+def serialized(document: dict) -&gt; bytes:
+    return (json.dumps(document, ensure_ascii=False, indent=2) + &quot;\n&quot;).encode(&quot;utf-8&quot;)
+
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser(description=&quot;Generate the browser-safe legacy knowledge projection.&quot;)
+    parser.add_argument(&quot;--check&quot;, action=&quot;store_true&quot;, help=&quot;Fail if the checked-in projection is stale&quot;)
+    args = parser.parse_args()
+    source = json.loads(SOURCE.read_text(encoding=&quot;utf-8&quot;))
+    expected = serialized(project(source))
+    if args.check:
+        if not OUTPUT.is_file() or OUTPUT.read_bytes() != expected:
+            raise SystemExit(&quot;game/runtime_coverage.json is stale; run tools/project_runtime_coverage.py&quot;)
+    else:
+        OUTPUT.write_bytes(expected)
+    print(json.dumps({&quot;ok&quot;: True, &quot;output&quot;: str(OUTPUT), &quot;records&quot;: len(source.get(&quot;entries&quot;, [])), &quot;check&quot;: args.check}, ensure_ascii=False))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></main></body></html>

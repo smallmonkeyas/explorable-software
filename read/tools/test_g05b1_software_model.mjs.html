@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b1_software_model.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b1_software_model.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import archivedExperiment from &#x27;../knowledge/g05b_input_experiment.json&#x27; with {type: &#x27;json&#x27;};
+import {advanceRover, connectRover, createRoverState, presentRoverFrame, submitRoverInput} from &#x27;../game/rover_model.js&#x27;;
+import {buildByteFields, buildSoftwareExploration, coverageFor, operationEventClosure} from &#x27;../game/software_world_model.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5b1&#x27;);
+mkdirSync(output, {recursive: true});
+const report = {
+  schema_version: &#x27;ctp_world.g05b1-software-model.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  production_ctp_execution_verified: false,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_fun&#x27;,
+  checks: []
+};
+
+function check(id, name, run) {
+  try {
+    const details = run();
+    report.checks.push({id, name, passed: true, ...(details === undefined ? {} : {details})});
+  } catch (error) {
+    report.checks.push({id, name, passed: false, error: String(error.stack || error)});
+  }
+}
+
+function syntheticOperation(operationId = &#x27;op-w&#x27;, messageId = &#x27;message-w&#x27;) {
+  const accepted = {event_id: &#x27;accepted-w&#x27;, sequence: 1, operation_id: operationId, type: &#x27;client_input_accepted&#x27;, causal_event_ids: []};
+  const enqueued = {event_id: &#x27;enqueued-w&#x27;, sequence: 2, operation_id: operationId, type: &#x27;input_message_enqueued&#x27;, message_id: messageId, causal_event_ids: [&#x27;accepted-w&#x27;]};
+  const consumed = {event_id: &#x27;consumed-w&#x27;, sequence: 3, operation_id: operationId, type: &#x27;guest_input_consumed&#x27;, message_id: messageId, causal_event_ids: [&#x27;enqueued-w&#x27;]};
+  const changed = {event_id: &#x27;changed-w&#x27;, sequence: 4, operation_id: operationId, type: &#x27;guest_application_changed&#x27;, causal_event_ids: [&#x27;consumed-w&#x27;]};
+  return {
+    operation: {operation_id: operationId, kind: &#x27;rover_input&#x27;, action: {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;, gesture_id: &#x27;gesture-w&#x27;}, gesture_id: &#x27;gesture-w&#x27;, status: &#x27;guest_changed&#x27;},
+    events: [accepted, enqueued, consumed, changed]
+  };
+}
+
+function stateFrom(fixture, events, queue = []) {
+  return {
+    tick: 20,
+    paused: false,
+    rover: {
+      operations: [fixture.operation],
+      events,
+      queues: {input: queue},
+      model_policy: {input_queue_capacity: 64, operation_capacity: 96}
+    }
+  };
+}
+
+check(&#x27;G05B1-MODEL-001&#x27;, &#x27;queue and accepted/enqueued/consumed events resolve one exact message&#x27;, () =&gt; {
+  const fixture = syntheticOperation();
+  const queueItem = {operation_id: &#x27;op-w&#x27;, message_id: &#x27;message-w&#x27;, action: fixture.operation.action, remaining_ticks: 1};
+  const exploration = buildSoftwareExploration(stateFrom(fixture, fixture.events, [queueItem]), &#x27;op-w&#x27;);
+  assert.equal(exploration.messageId, &#x27;message-w&#x27;);
+  assert.equal(exploration.messageIntegrity, &#x27;resolved&#x27;);
+  assert.equal(exploration.entities.find(item =&gt; item.id === &#x27;input-message&#x27;).status, &#x27;queued&#x27;);
+  assert.equal(exploration.queueItem, queueItem);
+});
+
+check(&#x27;G05B1-MODEL-002&#x27;, &#x27;consumed message remains identifiable after queue removal&#x27;, () =&gt; {
+  const fixture = syntheticOperation();
+  const exploration = buildSoftwareExploration(stateFrom(fixture, fixture.events), &#x27;op-w&#x27;);
+  assert.equal(exploration.queueItem, null);
+  assert.equal(exploration.messageId, &#x27;message-w&#x27;);
+  assert.equal(exploration.entities.find(item =&gt; item.id === &#x27;input-message&#x27;).status, &#x27;consumed&#x27;);
+});
+
+check(&#x27;G05B1-MODEL-003&#x27;, &#x27;causal projection includes downstream frame chain without unrelated operation events&#x27;, () =&gt; {
+  const fixture = syntheticOperation();
+  const produced = {event_id: &#x27;frame-w&#x27;, sequence: 5, operation_id: &#x27;op-w&#x27;, type: &#x27;display_frame_produced&#x27;, causal_event_ids: [&#x27;changed-w&#x27;]};
+  const unrelated = {event_id: &#x27;accepted-other&#x27;, sequence: 6, operation_id: &#x27;op-other&#x27;, type: &#x27;client_input_accepted&#x27;, causal_event_ids: []};
+  const delivered = {event_id: &#x27;delivered-w&#x27;, sequence: 7, operation_id: null, type: &#x27;display_frame_delivered&#x27;, causal_event_ids: [&#x27;frame-w&#x27;]};
+  const otherChanged = {event_id: &#x27;changed-other&#x27;, sequence: 8, operation_id: &#x27;op-other&#x27;, type: &#x27;guest_application_changed&#x27;, causal_event_ids: [&#x27;accepted-other&#x27;]};
+  const presented = {event_id: &#x27;presented-w&#x27;, sequence: 9, operation_id: null, type: &#x27;client_view_presented&#x27;, causal_event_ids: [&#x27;delivered-w&#x27;]};
+  const events = operationEventClosure([...fixture.events, produced, unrelated, delivered, otherChanged, presented], &#x27;op-w&#x27;);
+  assert.deepEqual(events.map(event =&gt; event.event_id), [&#x27;accepted-w&#x27;, &#x27;enqueued-w&#x27;, &#x27;consumed-w&#x27;, &#x27;changed-w&#x27;, &#x27;frame-w&#x27;, &#x27;delivered-w&#x27;, &#x27;presented-w&#x27;]);
+  assert.ok(!events.some(event =&gt; event.event_id === &#x27;accepted-other&#x27; || event.event_id === &#x27;changed-other&#x27;));
+});
+
+check(&#x27;G05B1-MODEL-004&#x27;, &#x27;conflicting message identities are exposed instead of silently choosing one&#x27;, () =&gt; {
+  const fixture = syntheticOperation();
+  fixture.events[2] = {...fixture.events[2], message_id: &#x27;different-message&#x27;};
+  const exploration = buildSoftwareExploration(stateFrom(fixture, fixture.events), &#x27;op-w&#x27;);
+  assert.equal(exploration.messageId, null);
+  assert.equal(exploration.messageIntegrity, &#x27;conflicted&#x27;);
+});
+
+check(&#x27;G05B1-MODEL-005&#x27;, &#x27;queue offers only still-retained W operations for this exploration&#x27;, () =&gt; {
+  const fixture = syntheticOperation();
+  const other = {operation_id: &#x27;op-a&#x27;, kind: &#x27;rover_input&#x27;, action: {code: &#x27;KeyA&#x27;, phase: &#x27;down&#x27;, gesture_id: &#x27;gesture-a&#x27;}, gesture_id: &#x27;gesture-a&#x27;, status: &#x27;input_queued&#x27;};
+  const state = stateFrom(fixture, fixture.events, [
+    {operation_id: &#x27;op-w&#x27;, message_id: &#x27;message-w&#x27;, action: fixture.operation.action, remaining_ticks: 1},
+    {operation_id: &#x27;op-a&#x27;, message_id: &#x27;message-a&#x27;, action: other.action, remaining_ticks: 1}
+  ]);
+  state.rover.operations.push(other);
+  const exploration = buildSoftwareExploration(state, &#x27;op-w&#x27;);
+  assert.deepEqual(exploration.queue.map(item =&gt; item.operation_id), [&#x27;op-w&#x27;]);
+  assert.equal(exploration.capacities.currentQueueDepth, 2);
+  assert.equal(exploration.capacities.selectableWOperations, 1);
+});
+
+check(&#x27;G05B1-MODEL-006&#x27;, &#x27;real Rover model preserves W identity and pairs the same gesture down/up&#x27;, () =&gt; {
+  const state = createReadyRover();
+  const events = [];
+  const payloads = new Map();
+  let tick = state.tick;
+  assert.ok(submitRoverInput(state, ++tick, &#x27;actual-w-down&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;, gesture_id: &#x27;actual-gesture&#x27;}, event =&gt; events.push(event)));
+  const queued = buildSoftwareExploration({tick, paused: false, rover: state}, &#x27;actual-w-down&#x27;);
+  assert.equal(queued.messageIntegrity, &#x27;resolved&#x27;);
+  assert.equal(queued.operation.operation_id, &#x27;actual-w-down&#x27;);
+  const actualMessage = queued.messageId;
+  assert.ok(actualMessage);
+  advance(state, ++tick, events, payloads);
+  advance(state, ++tick, events, payloads);
+  const consumed = buildSoftwareExploration({tick, paused: false, rover: state}, &#x27;actual-w-down&#x27;);
+  assert.equal(consumed.queueItem, null);
+  assert.equal(consumed.messageId, actualMessage);
+  assert.ok(consumed.events.some(event =&gt; event.type === &#x27;guest_input_consumed&#x27; &amp;&amp; event.message_id === actualMessage));
+  assert.ok(submitRoverInput(state, ++tick, &#x27;actual-w-up&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;up&#x27;, gesture_id: &#x27;actual-gesture&#x27;}, event =&gt; events.push(event)));
+  const paired = buildSoftwareExploration({tick, paused: false, rover: state}, &#x27;actual-w-up&#x27;);
+  assert.equal(paired.counterpart.operation.operation_id, &#x27;actual-w-down&#x27;);
+  assert.equal(paired.counterpart.messageId, actualMessage);
+  assert.ok(consumed.events.some(event =&gt; [&#x27;display_frame_produced&#x27;, &#x27;display_frame_delivered&#x27;, &#x27;client_view_presented&#x27;].includes(event.type)));
+});
+
+check(&#x27;G05B1-MODEL-007&#x27;, &#x27;archived byte fields retain 64-bit serial as strings and expose exact offsets&#x27;, () =&gt; {
+  const fields = buildByteFields(archivedExperiment, &#x27;down&#x27;);
+  const serial = fields.find(field =&gt; field.name === &#x27;serial&#x27;);
+  const payload = fields.find(field =&gt; field.section === &#x27;Payload&#x27;);
+  assert.equal(typeof archivedExperiment.messages.down.application.serial, &#x27;string&#x27;);
+  assert.equal(serial.value, &#x27;1&#x27;);
+  assert.equal(serial.hex, &#x27;01 00 00 00 00 00 00 00&#x27;);
+  assert.equal(payload.hex, &#x27;11 00 00 00&#x27;);
+  assert.equal(payload.frame_offset, 23);
+  assert.equal(fields.reduce((sum, field) =&gt; sum + field.size, 0), 27);
+});
+
+check(&#x27;G05B1-MODEL-008&#x27;, &#x27;K/W/P query defaults to unregistered until knowledge is explicitly catalogued&#x27;, () =&gt; {
+  const coverage = coverageFor(&#x27;G05B1-K-TEST-NOT-REGISTERED&#x27;);
+  assert.equal(coverage.knowledge, &#x27;not_registered&#x27;);
+  assert.equal(coverage.world, &#x27;not_registered&#x27;);
+  assert.equal(coverage.personal.ai_may_not_set, true);
+});
+
+function createReadyRover() {
+  const state = createRoverState();
+  const events = [];
+  const payloads = new Map();
+  let tick = 0;
+  assert.ok(connectRover(state, tick, &#x27;connect-software&#x27;, &#x27;session-software&#x27;, event =&gt; events.push(event)));
+  while (!state.client.presented_frame_id &amp;&amp; tick &lt; 20) advance(state, ++tick, events, payloads);
+  assert.equal(state.session.state, &#x27;ready&#x27;);
+  state.tick = tick;
+  return state;
+}
+
+function advance(state, tick, events, payloads) {
+  advanceRover(state, tick, event =&gt; events.push(event), ({frame}) =&gt; {
+    payloads.set(frame.frame_id, {frame_id: frame.frame_id});
+    return {renderer: &#x27;metadata_only_test&#x27;, payload_registered: true};
+  });
+  for (const event of events.filter(item =&gt; item.tick === tick &amp;&amp; item.type === &#x27;display_frame_delivered&#x27; &amp;&amp; !item.presentation_acknowledged)) {
+    if (presentRoverFrame(state, tick, event.frame_id, presented =&gt; events.push(presented))) event.presentation_acknowledged = true;
+  }
+  state.tick = tick;
+}
+
+for (const sourcePath of [&#x27;game/rover_model.js&#x27;, &#x27;game/software_world_model.js&#x27;, &#x27;knowledge/g05b_input_experiment.json&#x27;, &#x27;tools/test_g05b1_software_model.mjs&#x27;]) {
+  const sha256 = createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, sourcePath))).digest(&#x27;hex&#x27;);
+  (report.source_files ||= []).push({path: sourcePath, sha256});
+}
+report.git_commit = execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim();
+report.git_worktree_dirty = true;
+report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
+report.result = report.summary.failed === 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+writeFileSync(resolve(output, &#x27;software_model.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+console.log(JSON.stringify({result: report.result, summary: report.summary, failures: report.checks.filter(item =&gt; !item.passed), report: &#x27;reports/g0.5b1/software_model.json&#x27;}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

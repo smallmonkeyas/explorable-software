@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/project_g05b1_coverage.py · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/project_g05b1_coverage.py</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>#!/usr/bin/env python3
+&quot;&quot;&quot;Deterministically project the six internal G0.5b.1 registry entries to public K/W data.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+from pathlib import Path
+import re
+import sys
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY_PATH = ROOT / &quot;knowledge/coverage_registry.json&quot;
+OUTPUT_PATH = ROOT / &quot;game/g05b1_coverage.json&quot;
+SCHEMA_VERSION = &quot;ctp_world.g05b1-coverage.v1&quot;
+KNOWLEDGE_IDS = (
+    &quot;G05B1-K-CLIENT-INPUT-001&quot;,
+    &quot;G05B1-K-MESSAGE-BUFFER-001&quot;,
+    &quot;G05B1-K-GUEST-WORKER-001&quot;,
+    &quot;G05B1-K-X11-INPUT-001&quot;,
+    &quot;G05B1-K-SESSION-READINESS-001&quot;,
+    &quot;G05B1-K-VDI-OWNERSHIP-001&quot;,
+)
+DOCUMENT_KEYS = {&quot;schema_version&quot;, &quot;records&quot;}
+RECORD_KEYS = {
+    &quot;knowledge_id&quot;,
+    &quot;engineering_coverage&quot;,
+    &quot;world_implementation_coverage&quot;,
+    &quot;unknowns&quot;,
+}
+ENGINEERING_COVERAGE_KEYS = {
+    &quot;state&quot;,
+    &quot;static_source_inspection&quot;,
+    &quot;real_component&quot;,
+    &quot;runtime_verification&quot;,
+    &quot;research_status&quot;,
+}
+WORLD_COVERAGE_KEYS = {
+    &quot;state&quot;,
+    &quot;evidence_class&quot;,
+    &quot;observable&quot;,
+    &quot;executable&quot;,
+    &quot;experimentable&quot;,
+    &quot;modifiable&quot;,
+    &quot;production_component_execution&quot;,
+}
+WORLD_BOOLEAN_KEYS = WORLD_COVERAGE_KEYS - {&quot;state&quot;, &quot;evidence_class&quot;}
+FORBIDDEN_NESTED_KEYS = {
+    &quot;source_refs&quot;,
+    &quot;sources&quot;,
+    &quot;source_id&quot;,
+    &quot;repository&quot;,
+    &quot;repo&quot;,
+    &quot;repo_root&quot;,
+    &quot;branch&quot;,
+    &quot;commit&quot;,
+    &quot;path&quot;,
+    &quot;relative_path&quot;,
+    &quot;absolute_path&quot;,
+    &quot;sha256&quot;,
+    &quot;hash&quot;,
+    &quot;symbol&quot;,
+    &quot;lines&quot;,
+    &quot;start_line&quot;,
+    &quot;end_line&quot;,
+    &quot;knowledge_evidence&quot;,
+    &quot;model_binding&quot;,
+    &quot;model_business_facts&quot;,
+    &quot;static_source_facts&quot;,
+    &quot;verified_conclusions&quot;,
+    &quot;personal_coverage&quot;,
+    &quot;personal&quot;,
+    &quot;assessed_by&quot;,
+    &quot;ai_may_not_set&quot;,
+}
+ABSOLUTE_PATH = re.compile(r&quot;(?:[A-Za-z]:[\\/]|\\\\|(?&lt;![\w])/(?:[^\s/]+/)*[^\s/]+)&quot;)
+COMMIT_OR_HASH = re.compile(r&quot;(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})&quot;)
+
+
+class ProjectionError(ValueError):
+    &quot;&quot;&quot;The registry cannot be represented by the strict public DTO.&quot;&quot;&quot;
+
+
+def _fail(message: str) -&gt; None:
+    raise ProjectionError(message)
+
+
+def _validate_public_scalars(value: Any, location: str = &quot;records&quot;) -&gt; None:
+    if isinstance(value, dict):
+        for key, nested in value.items():
+            normalized = str(key).lower()
+            if normalized in FORBIDDEN_NESTED_KEYS or &quot;personal&quot; in normalized:
+                _fail(f&quot;Forbidden public key at {location}: {key}&quot;)
+            if normalized.endswith((&quot;_path&quot;, &quot;_sha256&quot;, &quot;_hash&quot;)):
+                _fail(f&quot;Forbidden public identity key at {location}: {key}&quot;)
+            _validate_public_scalars(nested, f&quot;{location}.{key}&quot;)
+    elif isinstance(value, list):
+        for index, nested in enumerate(value):
+            _validate_public_scalars(nested, f&quot;{location}[{index}]&quot;)
+    elif isinstance(value, str):
+        if ABSOLUTE_PATH.search(value):
+            _fail(f&quot;Absolute path leaked at {location}&quot;)
+        if COMMIT_OR_HASH.search(value):
+            _fail(f&quot;Commit or hash leaked at {location}&quot;)
+        if value == &quot;not_assessed_by_player&quot;:
+            _fail(f&quot;Personal coverage state leaked at {location}&quot;)
+
+
+def validate_public_document(document: Any) -&gt; None:
+    if not isinstance(document, dict) or set(document) != DOCUMENT_KEYS:
+        _fail(&quot;Public document must contain only schema_version and records&quot;)
+    if document[&quot;schema_version&quot;] != SCHEMA_VERSION:
+        _fail(f&quot;Public schema must be {SCHEMA_VERSION}&quot;)
+    records = document[&quot;records&quot;]
+    if not isinstance(records, list) or len(records) != len(KNOWLEDGE_IDS):
+        _fail(&quot;Public records must contain exactly the six G0.5b.1 entries&quot;)
+    if tuple(record.get(&quot;knowledge_id&quot;) if isinstance(record, dict) else None for record in records) != KNOWLEDGE_IDS:
+        _fail(&quot;Public records must use the fixed six-knowledge-ID order&quot;)
+    for record in records:
+        knowledge_id = record[&quot;knowledge_id&quot;]
+        if set(record) != RECORD_KEYS:
+            _fail(f&quot;{knowledge_id} violates the public record whitelist&quot;)
+        engineering = record[&quot;engineering_coverage&quot;]
+        world = record[&quot;world_implementation_coverage&quot;]
+        unknowns = record[&quot;unknowns&quot;]
+        if not isinstance(engineering, dict) or set(engineering) != ENGINEERING_COVERAGE_KEYS:
+            _fail(f&quot;{knowledge_id} violates the engineering coverage whitelist&quot;)
+        if not all(isinstance(value, str) and value for value in engineering.values()):
+            _fail(f&quot;{knowledge_id} engineering coverage values must be non-empty strings&quot;)
+        if not isinstance(world, dict) or set(world) != WORLD_COVERAGE_KEYS:
+            _fail(f&quot;{knowledge_id} violates the world coverage whitelist&quot;)
+        if world[&quot;evidence_class&quot;] != &quot;simulation_model&quot;:
+            _fail(f&quot;{knowledge_id} world facts must remain simulation_model&quot;)
+        if not isinstance(world[&quot;state&quot;], str) or not world[&quot;state&quot;]:
+            _fail(f&quot;{knowledge_id} world state must be a non-empty string&quot;)
+        if any(type(world[key]) is not bool for key in WORLD_BOOLEAN_KEYS):
+            _fail(f&quot;{knowledge_id} world capability flags must be booleans&quot;)
+        if not isinstance(unknowns, list) or not unknowns or not all(isinstance(item, str) and item for item in unknowns):
+            _fail(f&quot;{knowledge_id} unknowns must be a non-empty string list&quot;)
+        _validate_public_scalars(record, knowledge_id)
+
+
+def project_coverage(registry: Any) -&gt; dict[str, Any]:
+    if not isinstance(registry, dict) or not isinstance(registry.get(&quot;entries&quot;), list):
+        _fail(&quot;Coverage registry must contain an entries list&quot;)
+    selected: dict[str, dict[str, Any]] = {}
+    for entry in registry[&quot;entries&quot;]:
+        if not isinstance(entry, dict) or entry.get(&quot;id&quot;) not in KNOWLEDGE_IDS:
+            continue
+        knowledge_id = entry[&quot;id&quot;]
+        if knowledge_id in selected:
+            _fail(f&quot;Duplicate internal registry entry: {knowledge_id}&quot;)
+        selected[knowledge_id] = entry
+    if set(selected) != set(KNOWLEDGE_IDS):
+        missing = sorted(set(KNOWLEDGE_IDS) - set(selected))
+        _fail(f&quot;Missing internal registry entries: {missing}&quot;)
+    records = []
+    for knowledge_id in KNOWLEDGE_IDS:
+        entry = selected[knowledge_id]
+        record = {
+            &quot;knowledge_id&quot;: knowledge_id,
+            &quot;engineering_coverage&quot;: copy.deepcopy(entry.get(&quot;engineering_coverage&quot;)),
+            &quot;world_implementation_coverage&quot;: copy.deepcopy(entry.get(&quot;world_implementation_coverage&quot;)),
+            &quot;unknowns&quot;: copy.deepcopy(entry.get(&quot;unknowns&quot;)),
+        }
+        records.append(record)
+    document = {&quot;schema_version&quot;: SCHEMA_VERSION, &quot;records&quot;: records}
+    validate_public_document(document)
+    return document
+
+
+def serialize(document: dict[str, Any]) -&gt; str:
+    validate_public_document(document)
+    return json.dumps(document, ensure_ascii=False, indent=2) + &quot;\n&quot;
+
+
+def load_and_project(registry_path: Path) -&gt; str:
+    registry = json.loads(registry_path.read_text(encoding=&quot;utf-8&quot;))
+    return serialize(project_coverage(registry))
+
+
+def main(argv: list[str] | None = None) -&gt; int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;--registry&quot;, type=Path, default=REGISTRY_PATH)
+    parser.add_argument(&quot;--output&quot;, type=Path, default=OUTPUT_PATH)
+    parser.add_argument(&quot;--check&quot;, action=&quot;store_true&quot;, help=&quot;Fail instead of writing when output differs&quot;)
+    arguments = parser.parse_args(argv)
+    try:
+        projected = load_and_project(arguments.registry)
+        if arguments.check:
+            if not arguments.output.is_file() or arguments.output.read_text(encoding=&quot;utf-8&quot;) != projected:
+                _fail(f&quot;Public projection is stale or missing: {arguments.output}&quot;)
+        elif not arguments.output.is_file() or arguments.output.read_text(encoding=&quot;utf-8&quot;) != projected:
+            arguments.output.parent.mkdir(parents=True, exist_ok=True)
+            arguments.output.write_text(projected, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ProjectionError) as error:
+        print(f&quot;G0.5b.1 coverage projection failed: {error}&quot;, file=sys.stderr)
+        return 1
+    print(json.dumps({&quot;result&quot;: &quot;passed&quot;, &quot;records&quot;: len(KNOWLEDGE_IDS), &quot;check_only&quot;: arguments.check}))
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</pre></main></body></html>

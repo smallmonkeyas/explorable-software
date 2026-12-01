@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b1_browser.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b1_browser.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {execFileSync, spawn} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5b1&#x27;);
+mkdirSync(output, {recursive: true});
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+const sourcePaths = [&#x27;game/main.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/software_world_model.js&#x27;, &#x27;game/software_world_ui.js&#x27;, &#x27;game/source_ui.js&#x27;, &#x27;game/g05b_input_archive.json&#x27;, &#x27;game/g05b1_coverage.json&#x27;, &#x27;tools/test_g05b1_browser.mjs&#x27;];
+const publicStatic = process.env.PUBLIC_STATIC === &#x27;1&#x27;;
+const report = {
+  schema_version: &#x27;ctp_world.g05b1-browser-path.v1&#x27;, generated_at: new Date().toISOString(), result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model_with_archived_real_component_comparison&#x27;,
+  public_static: publicStatic,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
+  url: process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;, checks: [], console_errors: [], internal_api_requests: [],
+  human_playtest: &#x27;not_performed_automation_cannot_judge_product_experience&#x27;
+};
+function check(id, name, condition, details) {
+  const passed = Boolean(condition);
+  report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}${details === undefined ? &#x27;&#x27; : ` ${JSON.stringify(details)}`}`);
+}
+const localServer = process.env.GAME_URL ? null : spawn(&#x27;python&#x27;, [&#x27;backend/server.py&#x27;, &#x27;--port&#x27;, &#x27;0&#x27;], {cwd: root, stdio: [&#x27;ignore&#x27;, &#x27;pipe&#x27;, &#x27;pipe&#x27;]});
+if (localServer) {
+  report.url = await new Promise((resolveUrl, reject) =&gt; {
+    let stderr = &#x27;&#x27;;
+    localServer.stderr.on(&#x27;data&#x27;, chunk =&gt; {stderr += chunk;});
+    localServer.once(&#x27;error&#x27;, reject);
+    localServer.once(&#x27;exit&#x27;, code =&gt; reject(new Error(`local server exited ${code}: ${stderr}`)));
+    localServer.stdout.on(&#x27;data&#x27;, chunk =&gt; {
+      for (const line of String(chunk).split(/\r?\n/)) {
+        if (!line.startsWith(&#x27;{&#x27;)) continue;
+        try {resolveUrl(JSON.parse(line).url);} catch { /* wait for the startup record */ }
+      }
+    });
+  });
+}
+const entryUrl = new URL(report.url);
+if (publicStatic) entryUrl.searchParams.set(&#x27;public&#x27;, &#x27;1&#x27;);
+report.url = entryUrl.toString();
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+try {
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+  page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
+  page.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#x27;) report.console_errors.push(`console: ${message.text()}`);});
+  page.on(&#x27;request&#x27;, request =&gt; {
+    const pathname = new URL(request.url()).pathname;
+    if (pathname.startsWith(&#x27;/api/&#x27;)) report.internal_api_requests.push(`${request.method()} ${pathname}`);
+  });
+  await page.goto(report.url, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await page.waitForFunction(() =&gt; window.__gameReady === true);
+  await page.locator(&#x27;#rover-connect&#x27;).click();
+  await page.waitForFunction(() =&gt; {const rover = window.__gameTest.getState().rover; return rover.session.state === &#x27;ready&#x27; &amp;&amp; rover.client.presented_frame_id;});
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.waitForFunction(() =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === true);
+  const downId = await page.evaluate(() =&gt; window.__gameTest.getState().rover.operations.filter(item =&gt; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;down&#x27;).at(-1)?.operation_id);
+  await page.locator(&#x27;#rover-trace&#x27;).evaluate(element =&gt; {element.open = true;});
+  await page.locator(`#rover-operation-tabs [data-operation-id=&quot;${downId}&quot;]`).click();
+  await page.locator(&#x27;#enter-software-world&#x27;).click();
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  await page.waitForFunction(() =&gt; window.__gameTest.isSoftwareWorldOpen());
+  await page.waitForFunction(() =&gt; {const exploration = window.__gameTest.getSoftwareExploration(); return exploration?.counterpart?.operation?.action?.phase === &#x27;up&#x27; &amp;&amp; exploration.counterpart.messageIntegrity === &#x27;resolved&#x27; &amp;&amp; !window.__gameTest.getState().rover.guest.held_controls.KeyW;});
+  const entered = await page.evaluate(() =&gt; window.__gameTest.getSoftwareExploration());
+  const upId = entered?.counterpart?.operation?.operation_id;
+  check(&#x27;G05B1-PATH-ENTER&#x27;, &#x27;actual W down enters the same operation with resolved message identity&#x27;, entered?.operation?.operation_id === downId &amp;&amp; entered?.messageIntegrity === &#x27;resolved&#x27; &amp;&amp; typeof entered?.messageId === &#x27;string&#x27;, {downId, actual: entered?.operation?.operation_id, messageIntegrity: entered?.messageIntegrity});
+  check(&#x27;G05B1-PATH-COUNTERPART&#x27;, &#x27;same gesture retains its independent W up operation and message&#x27;, typeof upId === &#x27;string&#x27; &amp;&amp; entered?.counterpart?.messageIntegrity === &#x27;resolved&#x27; &amp;&amp; entered?.counterpart?.messageId !== entered?.messageId, {upId, counterpart: entered?.counterpart?.operation?.operation_id});
+  const tickBefore = entered.worldTick;
+  await page.waitForFunction(tick =&gt; window.__gameTest.getState().tick &gt; tick &amp;&amp; window.__gameTest.getSoftwareExploration().worldTick &gt; tick, tickBefore);
+  check(&#x27;G05B1-PATH-CONTINUOUS&#x27;, &#x27;software exploration refreshes while the Rover world continues ticking&#x27;, true, {tickBefore, tickAfter: await page.evaluate(() =&gt; window.__gameTest.getSoftwareExploration().worldTick)});
+  const presentedBefore = await page.evaluate(() =&gt; window.__g05bPresentedCount = window.__gameTest.getState().rover.metrics.presented_frames);
+  await page.waitForFunction(() =&gt; {const rover = window.__gameTest.getState().rover; return document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId &amp;&amp; document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId !== rover.client.presented_frame_id;});
+  const obscured = await page.evaluate(() =&gt; ({drawn: document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId, presented: window.__gameTest.getState().rover.client.presented_frame_id}));
+  check(&#x27;G05B1-PATH-OBSCURED&#x27;, &#x27;covered Rover canvas is not falsely visibly acknowledged&#x27;, obscured.drawn !== obscured.presented, {presentedBefore, ...obscured});
+
+  await page.locator(&#x27;#software-entity-source&#x27;).click();
+  await page.waitForFunction(() =&gt; window.__gameTest.isSourceOpen());
+  if (publicStatic) {
+    const publicSource = await page.locator(&#x27;.source-navigator-overlay&#x27;).textContent();
+    const withheld = await page.locator(&#x27;.source-navigator-sources [data-source-id]&#x27;).count();
+    const ideLinks = await page.locator(&#x27;.source-navigator-sources a[href^=&quot;vscode:&quot;]&#x27;).count();
+    check(&#x27;G05B1-PATH-SOURCE&#x27;, &#x27;public static source view keeps knowledge but withholds internal source and IDE controls&#x27;, publicSource.includes(&#x27;公开静态说明&#x27;) &amp;&amp; publicSource.includes(&#x27;3 条内部源码登记&#x27;) &amp;&amp; publicSource.includes(&#x27;未读取内部源码&#x27;) &amp;&amp; withheld === 0 &amp;&amp; ideLinks === 0, {withheld, ideLinks});
+  } else {
+    await page.locator(&#x27;.source-navigator-sources [data-source-id]&#x27;).first().click();
+    await page.waitForFunction(() =&gt; document.querySelector(&#x27;.source-navigator-viewer&#x27;)?.textContent.includes(&#x27;HandleKeyboardEvent&#x27;));
+    check(&#x27;G05B1-PATH-SOURCE&#x27;, &#x27;selected software entity opens its registered real function snippet&#x27;, true);
+  }
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  check(&#x27;G05B1-PATH-ESCAPE-TOP&#x27;, &#x27;first Escape closes only the source navigator&#x27;, await page.evaluate(() =&gt; !window.__gameTest.isSourceOpen() &amp;&amp; window.__gameTest.isSoftwareWorldOpen()));
+  await page.locator(&#x27;[data-software-view=&quot;experiment&quot;]&#x27;).click();
+  await page.locator(&#x27;.software-byte-field&#x27;).nth(8).click();
+  const field = await page.evaluate(() =&gt; window.__gameTest.getSoftwareField());
+  check(&#x27;G05B1-PATH-BYTES&#x27;, &#x27;selected W payload exposes real bytes and Set 1 namespace&#x27;, field?.name === &#x27;code&#x27; &amp;&amp; field?.hex === (entered.operation.action.phase === &#x27;down&#x27; ? &#x27;11 00 00 00&#x27; : &#x27;91 00 00 00&#x27;) &amp;&amp; field?.value.includes(&#x27;Set 1&#x27;), field);
+  const archive = await page.evaluate(() =&gt; {const value = window.__gameTest.getSoftwareExploration().archive; return {capture: value.capture_id, checks: value.checks, presentation: value.presentation};});
+  check(&#x27;G05B1-PATH-ARCHIVE&#x27;, &#x27;real component comparison is archive-labelled and all checks passed&#x27;, archive.presentation === &#x27;archived_real_component_capture_not_current_rover_execution&#x27; &amp;&amp; archive.checks.passed === archive.checks.total, archive);
+  await page.locator(&#x27;[data-software-view=&quot;research&quot;]&#x27;).click();
+  const topics = await page.locator(&#x27;#software-research-topics&#x27;).textContent();
+  check(&#x27;G05B1-PATH-RESEARCH&#x27;, &#x27;three research topics preserve static and unknown evidence boundaries&#x27;, [&#x27;持续按键&#x27;, &#x27;Session&#x27;, &#x27;QByteArray::constData()&#x27;, &#x27;未复现&#x27;].every(text =&gt; topics.includes(text)) &amp;&amp; !topics.includes(&#x27;现网已确认故障&#x27;));
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  await page.waitForFunction(() =&gt; !window.__gameTest.isSoftwareWorldOpen());
+  await page.waitForFunction(frame =&gt; window.__gameTest.getState().rover.client.presented_frame_id === frame, obscured.drawn);
+  check(&#x27;G05B1-PATH-RETURN&#x27;, &#x27;second Escape returns to the same live Rover world and resumes visible acknowledgement&#x27;, await page.evaluate(() =&gt; window.__gameTest.getState().rover.session.state === &#x27;ready&#x27;));
+  if (publicStatic) {
+    check(&#x27;G05B1-PATH-NO-INTERNAL-API&#x27;, &#x27;public static complete path never requests an internal API&#x27;, report.internal_api_requests.length === 0, report.internal_api_requests);
+  }
+  check(&#x27;G05B1-PATH-CONSOLE&#x27;, &#x27;complete player path produces no browser errors&#x27;, report.console_errors.length === 0, report.console_errors);
+} catch (error) {
+  report.scenario_error = String(error.stack || error);
+  console.error(error);
+} finally {
+  report.result = report.checks.length &gt; 0 &amp;&amp; report.checks.every(item =&gt; item.passed) &amp;&amp; !report.scenario_error ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+  report.passed = report.checks.filter(item =&gt; item.passed).length;
+  report.total = report.checks.length;
+  const reportName = publicStatic ? &#x27;browser_path_public.json&#x27; : &#x27;browser_path.json&#x27;;
+  writeFileSync(resolve(output, reportName), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+  await browser.close();
+  localServer?.kill();
+}
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

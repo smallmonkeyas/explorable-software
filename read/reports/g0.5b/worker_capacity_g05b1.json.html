@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5b/worker_capacity_g05b1.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5b/worker_capacity_g05b1.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05b-browser-risks.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-01T12:47:16.981Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;requested_baseline_head&quot;: &quot;e75e0b17586ae6c391df00d09941ffb17f308443&quot;,
+  &quot;git_commit&quot;: &quot;2d511ae9125e714e701cad5939a7de5559593282&quot;,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/main.js&quot;,
+      &quot;sha256&quot;: &quot;8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/rover_ui.js&quot;,
+      &quot;sha256&quot;: &quot;6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/world_worker.js&quot;,
+      &quot;sha256&quot;: &quot;4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/rover_model.js&quot;,
+      &quot;sha256&quot;: &quot;681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05_world.mjs&quot;,
+      &quot;sha256&quot;: &quot;edce2b0aac6c4f3694e943fa8c071455e19151c3af536f28a6a72fab15f7aca1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05b_browser_risks.mjs&quot;,
+      &quot;sha256&quot;: &quot;8ee6392dc470714134e806cb04e9b8e8fae49c2128fb936355b8228410bf03c5&quot;
+    }
+  ],
+  &quot;rover_model_changed_from_head&quot;: false,
+  &quot;url&quot;: &quot;http://127.0.0.1:49291&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;G05B-WORKER-OP-CAPACITY&quot;,
+      &quot;name&quot;: &quot;real Worker classifies an exactly full legal release as retryable operation capacity&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;type&quot;: &quot;rover_action&quot;,
+        &quot;action&quot;: &quot;input&quot;,
+        &quot;input_action&quot;: {
+          &quot;code&quot;: &quot;KeyW&quot;,
+          &quot;phase&quot;: &quot;up&quot;,
+          &quot;gesture_id&quot;: &quot;gesture-worker-capacity&quot;,
+          &quot;reason&quot;: &quot;g05b_worker_capacity&quot;
+        },
+        &quot;operation_id&quot;: &quot;rover-input-worker-capacity-first-up&quot;,
+        &quot;accepted&quot;: false,
+        &quot;retryable&quot;: true,
+        &quot;retry_reason&quot;: &quot;operation_capacity_full&quot;,
+        &quot;reason&quot;: &quot;会话未就绪、重复按键、手势不匹配、输入或操作容量已满、操作身份无效&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-WORKER-OP-RECOVERY&quot;,
+      &quot;name&quot;: &quot;real Worker tick autonomously frees a slot and accepts the same gesture retry&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;recoveredOperations&quot;: 95,
+        &quot;rejected&quot;: &quot;rover-input-worker-capacity-first-up&quot;,
+        &quot;retried&quot;: {
+          &quot;type&quot;: &quot;rover_action&quot;,
+          &quot;action&quot;: &quot;input&quot;,
+          &quot;input_action&quot;: {
+            &quot;code&quot;: &quot;KeyW&quot;,
+            &quot;phase&quot;: &quot;up&quot;,
+            &quot;gesture_id&quot;: &quot;gesture-worker-capacity&quot;,
+            &quot;reason&quot;: &quot;g05b_worker_capacity&quot;
+          },
+          &quot;operation_id&quot;: &quot;rover-input-worker-capacity-retry-up&quot;,
+          &quot;accepted&quot;: true,
+          &quot;retryable&quot;: false,
+          &quot;retry_reason&quot;: null,
+          &quot;reason&quot;: null
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-WORKER-OP-RELEASE&quot;,
+      &quot;name&quot;: &quot;retried release reaches the Guest and clears the original gesture&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;gesture&quot;: null,
+        &quot;held&quot;: false
+      }
+    }
+  ],
+  &quot;scenario_errors&quot;: [],
+  &quot;console_errors&quot;: [],
+  &quot;visibility_scope&quot;: &quot;DOM hidden, layout bounds and viewport intersection only; not human sight or production CTP scanout&quot;,
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_fun&quot;,
+  &quot;check_count&quot;: 3,
+  &quot;passed_checks&quot;: 3,
+  &quot;failed_checks&quot;: []
+}
+</pre></main></body></html>

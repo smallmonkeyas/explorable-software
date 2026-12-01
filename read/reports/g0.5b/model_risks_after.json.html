@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5b/model_risks_after.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5b/model_risks_after.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05b-model-risks.v1&quot;,
+  &quot;phase&quot;: &quot;after&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-01T12:49:20.422Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;production_ctp_defect_claimed&quot;: false,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-001&quot;,
+      &quot;name&quot;: &quot;a full 64-message input queue retains five legal release slots&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;maxQueueDepth&quot;: 64,
+        &quot;releases&quot;: [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        &quot;consumed&quot;: 64,
+        &quot;legacy&quot;: {
+          &quot;finalDown&quot;: false,
+          &quot;finalUp&quot;: false,
+          &quot;queue&quot;: 0
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-002&quot;,
+      &quot;name&quot;: &quot;110 normally completed point taps respect both history bounds and root ancestry&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;operations&quot;: 68,
+        &quot;events&quot;: 480,
+        &quot;inputQueue&quot;: 0,
+        &quot;displayQueue&quot;: 0,
+        &quot;missingRootAncestors&quot;: []
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-003&quot;,
+      &quot;name&quot;: &quot;a held W operation survives point-tap history trimming and keeps continuous causality&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;operationId&quot;: &quot;input-gesture-held-history-w-down&quot;,
+        &quot;continuousEventId&quot;: &quot;rover-event-2109&quot;,
+        &quot;parents&quot;: [
+          &quot;rover-event-14&quot;
+        ],
+        &quot;operations&quot;: 80,
+        &quot;events&quot;: 480,
+        &quot;inputQueue&quot;: 0,
+        &quot;displayQueue&quot;: 0,
+        &quot;missingRootAncestors&quot;: []
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-004&quot;,
+      &quot;name&quot;: &quot;two queued input batches never exceed operation capacity&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;acceptedSecond&quot;: 30,
+        &quot;operations&quot;: 91,
+        &quot;events&quot;: 462,
+        &quot;inputQueue&quot;: 0,
+        &quot;displayQueue&quot;: 1,
+        &quot;missingRootAncestors&quot;: []
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-005&quot;,
+      &quot;name&quot;: &quot;restoring a newly generated bounded save preserves root ancestry without truncation markers&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;operations&quot;: 68,
+        &quot;events&quot;: 480,
+        &quot;inputQueue&quot;: 0,
+        &quot;displayQueue&quot;: 0,
+        &quot;missingRootAncestors&quot;: []
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-006&quot;,
+      &quot;name&quot;: &quot;restoring an old save with a missing parent explicitly marks the affected operation&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;operationId&quot;: &quot;input-gesture-legacy-broken-up&quot;,
+        &quot;missingParent&quot;: &quot;rover-event-27&quot;,
+        &quot;markedMissing&quot;: 1
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-007&quot;,
+      &quot;name&quot;: &quot;operation admission reserves capacity for at most five matching releases&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;downLimit&quot;: 91,
+        &quot;releaseLimit&quot;: 96
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-008&quot;,
+      &quot;name&quot;: &quot;stale unqueued Guest and unpresented delivered operations become explicitly superseded&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;guest&quot;: &quot;guest_revision_superseded&quot;,
+        &quot;display&quot;: &quot;display_frame_superseded&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B-MODEL-RISK-009&quot;,
+      &quot;name&quot;: &quot;an idle full history autonomously reclaims a terminal slot so the same W release can proceed&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;before&quot;: {
+          &quot;operations&quot;: 96,
+          &quot;inputQueue&quot;: 0,
+          &quot;gesture&quot;: &quot;gesture-capacity-autonomous&quot;
+        },
+        &quot;rejected&quot;: true,
+        &quot;recovered&quot;: {
+          &quot;operations&quot;: 95,
+          &quot;inputQueue&quot;: 0,
+          &quot;gesture&quot;: &quot;gesture-capacity-autonomous&quot;
+        },
+        &quot;retriedWithGesture&quot;: &quot;gesture-capacity-autonomous&quot;
+      }
+    }
+  ],
+  &quot;summary&quot;: {
+    &quot;total&quot;: 9,
+    &quot;passed&quot;: 9,
+    &quot;failed&quot;: 0
+  },
+  &quot;git_commit&quot;: &quot;2d511ae9125e714e701cad5939a7de5559593282&quot;,
+  &quot;git_worktree_dirty&quot;: true,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/rover_model.js&quot;,
+      &quot;sha256&quot;: &quot;681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05b_model_risks.mjs&quot;,
+      &quot;sha256&quot;: &quot;8d49254647078f377cc6a83a1cb0ccc314ffde90cffd39c4153322992ef44889&quot;
+    }
+  ]
+}
+</pre></main></body></html>

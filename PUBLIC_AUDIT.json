@@ -1,12 +1,13 @@
 {
   "schema_version": "ctp_world.public-completeness-audit.v1",
-  "release_id": "g05b-20261201T065931560Z-2d511ae912",
-  "published_at": "2026-12-01T06:59:31.560Z",
-  "git_commit": "2d511ae9125e714e701cad5939a7de5559593282",
+  "release_id": "g05b1-20261201T205729448Z-dce0885ad6",
+  "published_at": "2026-12-01T20:57:29.448Z",
+  "git_commit": "dce0885ad63d1531f7fb7e2a4bcdbb7fe332e99e",
   "git_worktree_dirty": false,
-  "included_count": 47,
+  "included_count": 66,
   "included_paths": [
     "CHANGELOG.md",
+    "PUBLIC_CHANGE_INDEX.json",
     "README.md",
     "REVIEW.md",
     "VERSION.txt",
@@ -19,10 +20,15 @@
     "docs/PRODUCT_CHARTER.md",
     "game/business_model.js",
     "game/business_ui.js",
+    "game/g05b1_coverage.json",
+    "game/g05b_input_archive.json",
     "game/main.js",
     "game/rover_frame_renderer.js",
     "game/rover_model.js",
     "game/rover_ui.js",
+    "game/runtime_coverage.json",
+    "game/software_world_model.js",
+    "game/software_world_ui.js",
     "game/source_ui.js",
     "game/styles.css",
     "game/ui.js",
@@ -41,20 +47,33 @@
     "reports/g0.5/rover_model.json",
     "reports/g0.5/spike/spike_acceptance.json",
     "reports/g0.5/world_acceptance.json",
+    "reports/g0.5b/browser_risks_g05b1.json",
+    "reports/g0.5b/model_risks_after.json",
+    "reports/g0.5b/worker_capacity_g05b1.json",
+    "reports/g0.5b1/browser_path.json",
+    "reports/g0.5b1/browser_path_public.json",
+    "reports/g0.5b1/ide_navigation.json",
+    "reports/g0.5b1/python_regression.json",
+    "reports/g0.5b1/software_model.json",
     "spikes/g05-remote-frame/index.html",
     "spikes/g05-remote-frame/spike.js",
     "spikes/g05-remote-frame/worker.js",
     "tests/test_public_review.py",
-    "tests/test_source_service.py",
     "tools/capture_public_review.mjs",
+    "tools/project_g05b1_coverage.py",
+    "tools/project_runtime_coverage.py",
     "tools/test_business_model.mjs",
     "tools/test_g04_world.mjs",
     "tools/test_g05_spike.mjs",
     "tools/test_g05_world.mjs",
+    "tools/test_g05b1_browser.mjs",
+    "tools/test_g05b1_software_model.mjs",
+    "tools/test_g05b_browser_risks.mjs",
+    "tools/test_g05b_model_risks.mjs",
     "tools/test_rover_model.mjs",
     "vite.config.js"
   ],
-  "excluded_count": 292,
+  "excluded_count": 296,
   "excluded": [
     {
       "path": ".gitignore",
@@ -250,6 +269,10 @@
     },
     {
       "path": "knowledge/coverage_registry.json",
+      "reason": "内部工程知识或个人认知账本，不公开"
+    },
+    {
+      "path": "knowledge/g05b_input_experiment.json",
       "reason": "内部工程知识或个人认知账本，不公开"
     },
     {
@@ -1053,10 +1076,6 @@
       "reason": "历史阶段证据，超出当前 G0.5b 公开评审范围"
     },
     {
-      "path": "reports/g0.5b/model_risks_after.json",
-      "reason": "历史阶段证据，超出当前 G0.5b 公开评审范围"
-    },
-    {
       "path": "reports/g0.5b/model_risks_before.json",
       "reason": "历史阶段证据，超出当前 G0.5b 公开评审范围"
     },
@@ -1082,6 +1101,18 @@
     },
     {
       "path": "reports/g0.5b/zhanlu_process_timeout_review.md",
+      "reason": "历史阶段证据，超出当前 G0.5b 公开评审范围"
+    },
+    {
+      "path": "reports/g0.5b1/opencode_g05b1_final_deep_review.md",
+      "reason": "历史阶段证据，超出当前 G0.5b 公开评审范围"
+    },
+    {
+      "path": "reports/g0.5b1/opencode_g05b1_final_review.md",
+      "reason": "历史阶段证据，超出当前 G0.5b 公开评审范围"
+    },
+    {
+      "path": "reports/g0.5b1/zhanlu_g05b1_final_review.md",
       "reason": "历史阶段证据，超出当前 G0.5b 公开评审范围"
     },
     {
@@ -1141,6 +1172,10 @@
       "reason": "未登记公开用途"
     },
     {
+      "path": "tests/test_source_service.py",
+      "reason": "内部源码位置回归含工程身份，只公开完整套件的汇总证据"
+    },
+    {
       "path": "tests/world_process_fixture.py",
       "reason": "未登记公开用途"
     },
@@ -1155,6 +1190,10 @@
     {
       "path": "tools/build_public_review.py",
       "reason": "公开发布流水线脚本，评审不需要"
+    },
+    {
+      "path": "tools/capture_g05b_input.py",
+      "reason": "未登记公开用途"
     },
     {
       "path": "tools/collect_baseline.py",
@@ -1205,11 +1244,7 @@
       "reason": "未登记公开用途"
     },
     {
-      "path": "tools/test_g05b_browser_risks.mjs",
-      "reason": "未登记公开用途"
-    },
-    {
-      "path": "tools/test_g05b_model_risks.mjs",
+      "path": "tools/test_python_regression.py",
       "reason": "未登记公开用途"
     },
     {

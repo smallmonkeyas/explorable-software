@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g05b-20261201T065931560Z-2d511ae912",
+  "release_id": "g05b1-20261201T205729448Z-dce0885ad6",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
@@ -149,7 +149,7 @@
         "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
       },
       "unknowns": [
-        "VDI/GTK 仅有有限文件检索，未建立与本次登记的 CTP SDK develop@9670afb2717647bd8252e0edaaab70ccf72ea8a8 和 ctp_agent ctp-base@db1d4e99e74196b47368ceebe79d0b2f76b0381a 的直接生产调用链。",
+        "VDI/GTK 仅有有限文件检索，未建立与本次登记的 CTP SDK develop@9670afb2717647bd8252e0edaaab70ccf72ea8a8 和 [内部工程名已隐藏] ctp-base@db1d4e99e74196b47368ceebe79d0b2f76b0381a 的直接生产调用链。",
         "未建立从真实客户端输入到真实 Guest 应用、真实编码显示再回到客户端呈现的端到端运行证据。",
         "虚拟观测站不是工业控制实体；模型目标完成不可外推为生产远控能力。"
       ],
@@ -230,7 +230,7 @@
           },
           {
             "path": "game/rover_ui.js",
-            "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451",
+            "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159",
             "symbols": [
               "createRoverUi",
               "sendKey",
@@ -239,7 +239,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
+            "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb",
             "symbols": [
               "onInput",
               "operationId"
@@ -408,7 +408,7 @@
           },
           {
             "path": "game/rover_ui.js",
-            "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451",
+            "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159",
             "symbols": [
               "presentFrame",
               "syncPresentation",
@@ -417,7 +417,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
+            "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb",
             "symbols": [
               "onFramePresented",
               "rover_presented"
@@ -481,7 +481,7 @@
           },
           {
             "path": "game/rover_ui.js",
-            "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451",
+            "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159",
             "symbols": [
               "updateFindings",
               "presented_findings"
@@ -489,7 +489,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
+            "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb",
             "symbols": [
               "updateRoverWorld",
               "presented_findings"
@@ -514,6 +514,306 @@
         "Rover 是可执行虚拟业务模型，不是工业控制实体；真人试玩和产品体验验收仍未完成。"
       ],
       "source_records_withheld": 1,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B1-K-CLIENT-INPUT-001",
+      "title": "一次 Rover W 意图与原生客户端键盘映射的边界",
+      "business_summary": "当前浏览器 W down/up 只形成 Rover 模型输入意图，Guest 消费前不改变车辆；原生 SDK 参照另行说明枚举、Set 1 make/break 与 KeyDown/Up 消息构造，二者不共享生产调用状态。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "SOFTWARE_ENTITIES、buildSoftwareExploration 和当前操作事件只描述 JavaScript 模型；InputModule 实体是静态参照，不是本次真实组件执行。",
+        "implementation": "game/software_world_model.js#SOFTWARE_ENTITIES/buildSoftwareExploration; game/software_world_ui.js#renderEntityDetail"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-client-input-v1",
+        "files": [
+          {
+            "path": "game/software_world_model.js",
+            "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6",
+            "symbols": [
+              "SOFTWARE_ENTITIES",
+              "buildSoftwareExploration",
+              "coverageFor",
+              "G05B1-K-CLIENT-INPUT-001"
+            ]
+          },
+          {
+            "path": "game/software_world_ui.js",
+            "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b",
+            "symbols": [
+              "createSoftwareWorldUi",
+              "renderEntityDetail",
+              "renderCoverage",
+              "InputModule::HandleKeyboardEvent"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "真实 OS 键盘事件到 CTPKBD_W 的动态映射未执行，0x11/0x91 仍是 static_source_inspection 推导。",
+        "当前 Rover 操作没有调用生产 InputModule、InputChannel 或 socket，也没有生产端到端输入证据。"
+      ],
+      "source_records_withheld": 3,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B1-K-MESSAGE-BUFFER-001",
+      "title": "模型 InputMessage 与真实 CTP 缓冲、Proxy 帧的分层",
+      "business_summary": "Rover 的 message_id 和有界输入队列只标识模型消息；独立真实组件归档展示 CTP 头、4 字节 W payload 与 Proxy 头，不能把归档 serial 或 Proxy id 当作当前连接事实。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "当前操作通过 message_id、队列项与因果事件追踪模型 InputMessage；真实组件归档仅作并排比较。",
+        "implementation": "game/software_world_model.js#buildSoftwareExploration/buildByteFields; game/software_world_ui.js#renderExperiment"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-message-buffer-v1",
+        "files": [
+          {
+            "path": "game/software_world_model.js",
+            "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6",
+            "symbols": [
+              "SOFTWARE_ENTITIES",
+              "buildSoftwareExploration",
+              "buildByteFields",
+              "G05B1-K-MESSAGE-BUFFER-001"
+            ]
+          },
+          {
+            "path": "game/software_world_ui.js",
+            "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b",
+            "symbols": [
+              "createSoftwareWorldUi",
+              "renderExperiment",
+              "renderCoverage",
+              "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "未执行 CCtpChannel::SendMsgToServerByProxy、TcpSocket::Send、真实 Proxy 或 Guest 接收，未证明生产传输。",
+        "归档 serial=1/2 与 Proxy id=7 是独立实验夹具事实，不属于当前 Rover 连接，也不是全局序列或真实分配值。"
+      ],
+      "source_records_withheld": 5,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B1-K-GUEST-WORKER-001",
+      "title": "Rover Guest 消费与原生 Guest 工作线程、ServiceBus 边界",
+      "business_summary": "Rover 只有 Guest 消费模型消息后才改变虚拟车辆；原生 Guest 参照则展示 InputChannel 入队、工作线程锁外分派，以及 KeyDown/Up 向独立用户会话服务发布事件。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "guest_input_consumed 与 guest_application_changed 是当前模型事件；工作线程与 ServiceBus 卡片不宣称本次操作经过真实进程。",
+        "implementation": "game/software_world_model.js#buildSoftwareExploration; game/software_world_ui.js#renderEntityDetail"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-guest-worker-v1",
+        "files": [
+          {
+            "path": "game/software_world_model.js",
+            "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6",
+            "symbols": [
+              "SOFTWARE_ENTITIES",
+              "buildSoftwareExploration",
+              "coverageFor",
+              "G05B1-K-GUEST-WORKER-001"
+            ]
+          },
+          {
+            "path": "game/software_world_ui.js",
+            "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b",
+            "symbols": [
+              "createSoftwareWorldUi",
+              "renderEntityDetail",
+              "renderCoverage",
+              "InputThreadFunction"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "真实 Qt 调度、ServiceBus 交付、user_session 消费与 OS 注入结果未运行验证。",
+        "局部 KeyDown/Up 处理未展示的 body size 防御问题只能作为后续审计线索，不能在未复现前称为现网故障。"
+      ],
+      "source_records_withheld": 4,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B1-K-X11-INPUT-001",
+      "title": "研究课题：原生 Guest 的 Set 1 到 X11 映射与保持键策略",
+      "business_summary": "Rover 用 down/up 表达持续控制；原生 X11 静态代码对普通 W 显示 KeyDown 内 press/release/flush、后续 KeyUp 再 release/flush。这是未做桌面动态复现的研究课题，不是现网确认故障。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "RESEARCH_TOPICS 与 X11 边界卡片只组织模型控制语义和待验证问题，不模拟 X Server、焦点应用或真实注入结果。",
+        "implementation": "game/software_world_model.js#RESEARCH_TOPICS/SOFTWARE_ENTITIES; game/software_world_ui.js#renderResearch"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-x11-input-v1",
+        "files": [
+          {
+            "path": "game/software_world_model.js",
+            "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6",
+            "symbols": [
+              "SOFTWARE_ENTITIES",
+              "RESEARCH_TOPICS",
+              "buildSoftwareExploration",
+              "G05B1-K-X11-INPUT-001"
+            ]
+          },
+          {
+            "path": "game/software_world_ui.js",
+            "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b",
+            "symbols": [
+              "createSoftwareWorldUi",
+              "renderResearch",
+              "renderCoverage",
+              "Set 1 0x11"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "尚未在目标 Linux X Server 与焦点应用采集同一 W 的 ServiceBus、XTEST、X Server 和应用轨迹，本课题不是现网确认故障。",
+        "静态 press/release 差异是否造成实际业务影响、是否受自动重复或部署配置影响仍未知，不得写成已复现缺陷。"
+      ],
+      "source_records_withheld": 4,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B1-K-SESSION-READINESS-001",
+      "title": "研究课题：Rover 双通道就绪与原生 Session 连接计数",
+      "business_summary": "Rover 显式要求 Input/Display ready 才开放驾驶；原生 Session 静态代码以 Proxy/Main/Display 计数进入 CONNECTED，Input 分支只记录日志。该模型/源码策略差异不是生产缺陷或现网确认故障。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "session-ready 研究卡片把 Rover 的显式游戏策略与原生参照分开；未在软件世界模型中执行真实 Session。",
+        "implementation": "game/software_world_model.js#RESEARCH_TOPICS; game/software_world_ui.js#renderResearch"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-session-readiness-v1",
+        "files": [
+          {
+            "path": "game/software_world_model.js",
+            "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6",
+            "symbols": [
+              "RESEARCH_TOPICS",
+              "buildSoftwareExploration",
+              "coverageFor",
+              "G05B1-K-SESSION-READINESS-001"
+            ]
+          },
+          {
+            "path": "game/software_world_ui.js",
+            "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b",
+            "symbols": [
+              "createSoftwareWorldUi",
+              "renderResearch",
+              "renderCoverage",
+              "software-native-source"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "真实鉴权、网络、Qt 时序、完整 Session 状态及部署就绪策略未执行验证，本课题不是现网确认故障。",
+        "Input 是否参与其他模块或部署层级的业务就绪门控不能仅由这些局部片段否定；Rover 双 ready 仍只是游戏策略。"
+      ],
+      "source_records_withheld": 3,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "G05B1-K-VDI-OWNERSHIP-001",
+      "title": "研究课题：独立 VDI/GTK 输入链的 JSON 参数所有权",
+      "business_summary": "VDI 将临时 QByteArray 的 constData 传入 control_sdk，后者转发 GTK；VDI 自身 free 已注释而 GTK 末尾仍 free。该静态所有权风险候选未复现，不是现网确认故障，且 VDI/GTK 与原生 CTP 是独立实现链。",
+      "experience": "rover",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "vdi-ownership 研究卡片只展示待验证契约和两条独立链的对照，不模拟 QByteArray 生命周期、动态库身份或内存错误。",
+        "implementation": "game/software_world_model.js#RESEARCH_TOPICS; game/software_world_ui.js#renderResearch"
+      },
+      "model_binding": {
+        "binding_id": "g05b1-vdi-ownership-v1",
+        "files": [
+          {
+            "path": "game/software_world_model.js",
+            "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6",
+            "symbols": [
+              "RESEARCH_TOPICS",
+              "buildSoftwareExploration",
+              "coverageFor",
+              "G05B1-K-VDI-OWNERSHIP-001"
+            ]
+          },
+          {
+            "path": "game/software_world_ui.js",
+            "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b",
+            "symbols": [
+              "createSoftwareWorldUi",
+              "renderResearch",
+              "renderCoverage",
+              "G05B1-K-VDI-OWNERSHIP-001"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "跨层接口所有权契约、实际部署动态库身份与分配器匹配未知；未做受控动态复现或内存检查，本课题不是现网确认故障。",
+        "VDI/GTK 与原生 CTP 输入链相互独立，不得把 GTK/SPICE 发送拼到原生 CTP InputModule、ServiceBus 或 X11 链之后。"
+      ],
+      "source_records_withheld": 3,
       "personal_coverage": {
         "state": "not_assessed_by_player",
         "ai_may_not_set": true

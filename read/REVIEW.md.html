@@ -5,11 +5,11 @@
 <style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
 </head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
 <main><h1>REVIEW.md</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
-<pre># CTP World G0.5b 在线评审
+<pre># CTP World G0.5b.1 在线评审
 
-&gt; 发布 ID：`g05b-20261201T065931560Z-2d511ae912`  
-&gt; 发布时间：`2026-12-01T06:59:31.560Z`  
-&gt; Git commit：`2d511ae9125e714e701cad5939a7de5559593282`（工作树快照，dirty=false）
+&gt; 发布 ID：`g05b1-20261201T205729448Z-dce0885ad6`  
+&gt; 发布时间：`2026-12-01T20:57:29.448Z`  
+&gt; Git commit：`dce0885ad63d1531f7fb7e2a4bcdbb7fe332e99e`（工作树快照，dirty=false）
 
 ## 评审入口
 
@@ -18,22 +18,25 @@
 - [VERSION.txt](https://smallmonkeyas.github.io/explorable-software/VERSION.txt)：版本、commit、发布 ID、发布时间和源码快照哈希。
 - [在线游戏](https://smallmonkeyas.github.io/explorable-software/play/)与[游戏 VERSION.txt](https://smallmonkeyas.github.io/explorable-software/play/VERSION.txt)：与文件站使用相同发布 ID。
 - [公开交付摘要](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5/PUBLIC_DELIVERY_REPORT.md.html)。
+- [公开差异索引](https://smallmonkeyas.github.io/explorable-software/PUBLIC_CHANGE_INDEX.json)：仅列出白名单核心文件相对 G0.5b 基线的新增、修改、未变状态与 SHA-256，不包含内部补丁或源码路径。
+- 专用评审 ZIP 同时包含 `review/`、`play/` 和逐文件 `ZIP_MANIFEST.json`；ZIP 只复制本次生成的公开目录，不扫描或打包 `.venv`、`node_modules`、运行时缓存及内部实验现场。
 
 ## 当前产品状态
 
-当前公开快照为 **G0.5b 可探索软件准备阶段**，默认业务仍是《雾溪谷远程勘察》。玩家在个人研究基地启动云电脑，驾驶 Guest 中独立运行的探索车，自主选择光苔洼或风蚀碑进行调查；已交付并实际呈现的成果会进入野外笔记、工作室样本架和旧勘察路线。本轮补齐当前操作的知识绑定、容量边界恢复和分基线源码研究，但没有扩张正式技术空间。
+当前公开快照为 **G0.5b.1 软件内部探索正式纵切片**。玩家从《雾溪谷远程勘察》的实际驾驶出发，选择自己刚刚发生的 W down，进入同一次 `operation_id` 对应的软件内部，追踪独立 `message_id`、同手势 W up、Guest/Display 因果事件、真实字段字节与登记源码，再返回仍在运行的 Rover 世界。该入口不是通用演示，也不是旧协议实验室换名。
 
-G0.5a 技术纵切片曾获得有条件通过；G0.5b 自动化和公开发布均不代表真人产品体验通过。**真人试玩尚未执行，不宣称好玩、清晰或愿意回访**。G0.2/G0.3 的真人否决仍然有效，G0.4 真人门禁也未由本发布补做。
+公开版保留同一次操作探索、字段与真实组件归档比较、三个研究课题及 K/W/P 边界；内部源码路径和原文改为脱敏说明。公开完整玩家路径已断言内部 API 请求为零。**真人试玩尚未执行，不宣称好玩、清晰或愿意回访**；G0.2/G0.3 的真人否决仍有效，自动化通过不替代产品验收。
 
 ## 核心变更
 
-1. Guest 在 Worker 内使用 `OffscreenCanvas` 生成 640×360 模型图像，经有界 Display 队列和 `ImageBitmap` 转移交付；Client 只绘制已交付 Frame。
-2. `operation_id`、`gesture_id` 和多父 `causal_event_ids` 关联输入、Guest 变化、Frame 生产/交付及 Client 实际上屏。
-3. 两处非强制探索目标可自由顺序完成，成果具有世界内用途；保存恢复后由 Guest 生成新 Frame，旧位图不冒充仍驻留。
-4. 视图切换和知识观察不隐式暂停业务；只有显式暂停、单步或实验故障注入改变执行状态。
-5. 公开版知识入口读取脱敏 `public-sources.json`，不请求内部源码 API，不显示内部路径、源码原文或 IDE 链接。
-6. 当前 Rover 知识按实际操作关联 Session、Input、Display 和业务条目；实现文件漂移会在公开构建前阻断为 `stale_model`。
-7. 操作历史满载时，世界推进可回收一个不受保护的终态操作；KeyUp 容量重试保留原 `gesture_id`，不伪造本地释放结果。
+1. 从保留的实际 Rover KeyW 操作进入软件内部；`operation_id`、`gesture_id`、`message_id` 分开呈现，同手势 down/up 不合并为一条消息。
+2. 操作因果闭包保留无 `operation_id` 的可达下游 Frame，同时排除同车无关操作；历史裁出后保留 evicted 研究快照，不静默换绑最新操作。
+3. 探索 Overlay 不拥有 Worker 调度权；世界继续 tick，遮挡期间只记录已绘制，不伪报玩家可见呈现，返回后确认同一 Frame。
+4. 实验页并排展示模型消息与独立真实 C++ W 组件归档：CTP/Proxy/Payload 偏移、真实字节、键码命名空间、38/38 检查和实验限制。
+5. X11 持续按键、Session 就绪、VDI/GTK 指针所有权均为静态研究课题，未标成现网已确认故障；原生 CTP/Guest 与 VDI/GTK 保持独立。
+6. 六条 `G05B1-K-*` 细粒度知识与 22 段本地登记源码闭合；公开 DTO 只投影白名单字段，P 始终由玩家本人评估。
+7. 保留 G0.5a 驾驶、调查、样本架、存档和 G0.5b 容量恢复；旧世界 33 项及浏览器/Worker 32 项已在当前源码复跑。
+8. 实际 Vite 产物执行内部路径、源码身份和哈希扫描；公开完整路径零内部 API，公开源码说明没有源码按钮、内部路径或 IDE 链接。
 
 ## 重要文件入口
 
@@ -47,8 +50,14 @@ G0.5a 技术纵切片曾获得有条件通过；G0.5b 自动化和公开发布�
 | Client 上屏与工作室投影 | [game/main.js](https://smallmonkeyas.github.io/explorable-software/read/game/main.js.html) |
 | 持续世界与 Display 交付 | [game/world_worker.js](https://smallmonkeyas.github.io/explorable-software/read/game/world_worker.js.html) |
 | 公开静态知识降级 | [game/source_ui.js](https://smallmonkeyas.github.io/explorable-software/read/game/source_ui.js.html) |
+| 同次操作探索模型 | [game/software_world_model.js](https://smallmonkeyas.github.io/explorable-software/read/game/software_world_model.js.html) |
+| 软件内部探索界面 | [game/software_world_ui.js](https://smallmonkeyas.github.io/explorable-software/read/game/software_world_ui.js.html) |
+| 真实组件公开 DTO | [game/g05b_input_archive.json](https://smallmonkeyas.github.io/explorable-software/read/game/g05b_input_archive.json.html) |
+| 细粒度公开 K/W 投影 | [game/g05b1_coverage.json](https://smallmonkeyas.github.io/explorable-software/read/game/g05b1_coverage.json.html) |
 | 脱敏知识登记 | [PUBLIC_COVERAGE_REGISTRY.json](https://smallmonkeyas.github.io/explorable-software/read/knowledge/PUBLIC_COVERAGE_REGISTRY.json.html) |
 | G0.5a 浏览器验收 | [test_g05_world.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05_world.mjs.html) |
+| G0.5b.1 完整玩家路径 | [test_g05b1_browser.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05b1_browser.mjs.html) |
+| 软件探索模型回归 | [test_g05b1_software_model.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05b1_software_model.mjs.html) |
 | 公开专用采集 | [capture_public_review.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/capture_public_review.mjs.html) |
 
 ## 游戏评审证据
@@ -61,13 +70,23 @@ G0.5a 技术纵切片曾获得有条件通过；G0.5b 自动化和公开发布�
 | 公开专用探索录像 | [WebM](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5/public-expedition.webm) | 静态公开构建中的真实页面操作 |
 | 同次采集与网络边界记录 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5/public-expedition.json.html) | 包含事件顺序和内部 API 零请求断言 |
 | G0.5a 完整世界验收 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5/world_acceptance.json.html) | 自动化结果，真人字段仍为未执行 |
-| Rover 纯模型回归 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5/rover_model.json.html) | 确定性模型测试 |
+| Rover 纯模型回归 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5/rover_model.json.html) | 确定性模型测试，15/15 |
+| G0.5b 模型风险 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b/model_risks_after.json.html) | 9/9，保留旧风险契约 |
+| 当前浏览器与 Worker 回归 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b/browser_risks_g05b1.json.html) | 32/32，含 Worker 3 项 |
+| 软件探索模型 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/software_model.json.html) | 8/8，同次 W 操作与消息身份 |
+| 本地完整玩家路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/browser_path.json.html) | 11/11，读取本地登记源码 |
+| 公开静态完整玩家路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/browser_path_public.json.html) | 12/12，内部 API 请求为 0 |
+| 完整 Python 回归 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/python_regression.json.html) | 47/47，含全部公开证据的源码绑定、安全门禁和差异索引测试 |
+| 本地 IDE 实测 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/ide_navigation.json.html) | 文件打开已核实；光标行未视觉确认 |
+| 真实 W 组件公开归档 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/game/g05b_input_archive.json.html) | `g05b1-w-20261201T124910495199Z`，38/38，独立归档 |
 | 远程 Frame Spike | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5/spike/spike_acceptance.json.html) | 最小技术验证，不是完整游戏验收 |
 
 ## 真实性与公开安全边界
 
 - Rover、Session、Input、Display 和探索成果均属于 `simulation_model`；图像为未压缩模型帧，**不是 H.264，不是真实 CTP 视频链路，也不是现实车辆控制**。
 - 本地授权版的 `static_source_inspection` 只证明登记版本的源码文本与静态关系，不证明生产调用链已运行。
+- `real_component` 归档实际执行公共 KeyDown/Up 结构、协议头和客户端缓冲区，但未执行 InputModule、Channel、Socket、CAG、Guest 或生产 Display；serial 与 Proxy id 是实验夹具，不属于当前 Rover 连接。
+- 三个研究课题只有静态差异或风险候选，没有目标桌面动态复现、内存检查器或现网故障结论。
 - 公开知识文件保留业务解释、模型证据、证据边界、未知项和内部登记数量；内部仓库路径、源码位置清单、源码原文、个人认知账本均已移除。
 - 公开快照不包含企业内部 CTP、VDI、GTK 或 Ontology 源码，不包含任意文件读取、真实组件执行或 IDE 启动接口。
 - 发布成功、自动化通过、截图和录像解码均不能替代真人产品体验验收。

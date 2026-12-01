@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b_model_risks.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b_model_risks.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {
+  ROVER_LIMITS,
+  advanceRover,
+  connectRover,
+  createRoverState,
+  presentRoverFrame,
+  restoreRoverState,
+  submitRoverInput
+} from &#x27;../game/rover_model.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const phase = process.argv.find(argument =&gt; argument.startsWith(&#x27;--phase=&#x27;))?.slice(&#x27;--phase=&#x27;.length) || &#x27;after&#x27;;
+if (![&#x27;before&#x27;, &#x27;after&#x27;].includes(phase)) throw new Error(`unsupported phase: ${phase}`);
+const reportName = process.argv.find(argument =&gt; argument.startsWith(&#x27;--report=&#x27;))?.slice(&#x27;--report=&#x27;.length) || `model_risks_${phase}.json`;
+if (!/^[a-z0-9_.-]+\.json$/i.test(reportName)) throw new Error(`unsupported report name: ${reportName}`);
+const output = resolve(root, &#x27;reports/g0.5b&#x27;);
+mkdirSync(output, {recursive: true});
+
+const report = {
+  schema_version: &#x27;ctp_world.g05b-model-risks.v1&#x27;,
+  phase,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  production_ctp_defect_claimed: false,
+  checks: []
+};
+
+const checks = [
+  [&#x27;G05B-MODEL-RISK-001&#x27;, &#x27;a full 64-message input queue retains five legal release slots&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    let maxQueueDepth = fixture.state.queues.input.length;
+    const submitBurst = (operationId, code, phase, gestureId) =&gt; {
+      const accepted = submitRoverInput(fixture.state, fixture.tick, operationId, keyAction(code, phase, gestureId), event =&gt; fixture.events.push(event));
+      maxQueueDepth = Math.max(maxQueueDepth, fixture.state.queues.input.length);
+      return accepted;
+    };
+    for (let index = 0; index &lt; 27; index += 1) {
+      assert.ok(submitBurst(`burst-pair-${index}-down`, &#x27;KeyW&#x27;, &#x27;down&#x27;, `gesture-burst-${index}`));
+      assert.ok(submitBurst(`burst-pair-${index}-up`, &#x27;KeyW&#x27;, &#x27;up&#x27;, `gesture-burst-${index}`));
+    }
+    const codes = [&#x27;KeyW&#x27;, &#x27;KeyA&#x27;, &#x27;KeyS&#x27;, &#x27;KeyD&#x27;, &#x27;Space&#x27;];
+    for (const code of codes) assert.ok(submitBurst(`burst-final-${code}-down`, code, &#x27;down&#x27;, `gesture-final-${code}`));
+    assert.equal(fixture.state.queues.input.length, 59);
+    const releases = codes.map(code =&gt; submitBurst(`burst-final-${code}-up`, code, &#x27;up&#x27;, `gesture-final-${code}`));
+    assert.equal(fixture.state.queues.input.length, 64);
+    assert.ok(releases.every(Boolean), `legal releases rejected at full queue: ${JSON.stringify(releases)}`);
+    assert.ok(maxQueueDepth &lt;= ROVER_LIMITS.input_queue);
+    run(fixture, 2, false);
+    assert.equal(fixture.state.queues.input.length, 0);
+    assert.ok(Object.values(fixture.state.guest.held_controls).every(held =&gt; held === false), JSON.stringify(fixture.state.guest.held_controls));
+    assert.deepEqual(fixture.state.input_gestures, {});
+
+    const legacy = readyFixture();
+    press(legacy, &#x27;KeyW&#x27;, &#x27;gesture-legacy-seed&#x27;);
+    assert.ok(submit(legacy, &#x27;KeyW&#x27;, &#x27;up&#x27;, &#x27;gesture-legacy-seed&#x27;));
+    for (let index = 0; index &lt; 31; index += 1) {
+      const gesture = `gesture-legacy-pair-${index}`;
+      if (submit(legacy, &#x27;KeyW&#x27;, &#x27;down&#x27;, gesture)) assert.ok(submit(legacy, &#x27;KeyW&#x27;, &#x27;up&#x27;, gesture));
+    }
+    const finalDown = submit(legacy, &#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-legacy-final&#x27;);
+    const finalUp = finalDown ? submit(legacy, &#x27;KeyW&#x27;, &#x27;up&#x27;, &#x27;gesture-legacy-final&#x27;) : false;
+    assert.ok(!finalDown || finalUp, &#x27;an accepted down occupied the last slot and its matching up was rejected&#x27;);
+    run(legacy, 2, false);
+    assert.ok(Object.values(legacy.state.guest.held_controls).every(held =&gt; held === false), JSON.stringify(legacy.state.guest.held_controls));
+    assert.deepEqual(legacy.state.input_gestures, {});
+    return {maxQueueDepth, releases, consumed: fixture.state.metrics.consumed_inputs, legacy: {finalDown, finalUp, queue: legacy.state.queues.input.length}};
+  }],
+  [&#x27;G05B-MODEL-RISK-002&#x27;, &#x27;110 normally completed point taps respect both history bounds and root ancestry&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    for (let index = 0; index &lt; 110; index += 1) tap(fixture, &#x27;KeyA&#x27;, `gesture-history-a-${index}`);
+    run(fixture, 2);
+    assert.ok(fixture.state.operations.length &lt;= ROVER_LIMITS.operations, `operations=${fixture.state.operations.length}`);
+    assert.ok(fixture.state.events.length &lt;= ROVER_LIMITS.events, `events=${fixture.state.events.length}`);
+    assertRootAncestry(fixture.state);
+    assertNoLiveTruncation(fixture.state);
+    return historySummary(fixture.state);
+  }],
+  [&#x27;G05B-MODEL-RISK-003&#x27;, &#x27;a held W operation survives point-tap history trimming and keeps continuous causality&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-held-history-w&#x27;);
+    const operationId = &#x27;input-gesture-held-history-w-down&#x27;;
+    for (let index = 0; index &lt; 110; index += 1) tap(fixture, &#x27;KeyA&#x27;, `gesture-held-a-${index}`);
+    assert.equal(fixture.state.guest.held_controls.KeyW, true);
+    assert.equal(fixture.state.guest.control_operations.KeyW, operationId);
+    const heldOperation = fixture.state.operations.find(operation =&gt; operation.operation_id === operationId);
+    assert.ok(heldOperation, &#x27;the active W control operation was trimmed&#x27;);
+    fixture.state.guest.rover.x = 6;
+    fixture.state.guest.rover.y = 23;
+    fixture.state.guest.rover.heading = -0.62;
+    fixture.state.guest.rover.speed = 0;
+    fixture.state.guest.blocked = false;
+    const eventOffset = fixture.events.length;
+    run(fixture, 1);
+    const continuous = fixture.events.slice(eventOffset).find(event =&gt; event.type === &#x27;guest_application_changed&#x27; &amp;&amp; event.operation_id === operationId);
+    assert.ok(continuous, &#x27;no new continuous W event was emitted&#x27;);
+    assert.ok(continuous.causal_event_ids.length &gt; 0, &#x27;continuous W event lost all causal parents&#x27;);
+    assertRootAncestry(fixture.state);
+    assert.ok(fixture.state.events.some(event =&gt; event.event_id === continuous.event_id), &#x27;continuous event was unexpectedly trimmed&#x27;);
+    return {operationId, continuousEventId: continuous.event_id, parents: continuous.causal_event_ids, ...historySummary(fixture.state)};
+  }],
+  [&#x27;G05B-MODEL-RISK-004&#x27;, &#x27;two queued input batches never exceed operation capacity&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    queuePointPairs(fixture, 32, &#x27;backlog-first&#x27;);
+    assert.ok(fixture.state.queues.input.length &lt;= ROVER_LIMITS.input_queue);
+    run(fixture, 2);
+    const acceptedSecond = queuePointPairs(fixture, 32, &#x27;backlog-second&#x27;);
+    assert.ok(fixture.state.operations.length &lt;= ROVER_LIMITS.operations, `operations=${fixture.state.operations.length}`);
+    assert.ok(fixture.state.queues.input.length &lt;= ROVER_LIMITS.input_queue);
+    run(fixture, 2, false);
+    assert.ok(Object.values(fixture.state.guest.held_controls).every(held =&gt; held === false));
+    assert.deepEqual(fixture.state.input_gestures, {});
+    assert.ok(fixture.state.events.length &lt;= ROVER_LIMITS.events);
+    assertRootAncestry(fixture.state);
+    return {acceptedSecond, ...historySummary(fixture.state)};
+  }],
+  [&#x27;G05B-MODEL-RISK-005&#x27;, &#x27;restoring a newly generated bounded save preserves root ancestry without truncation markers&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    for (let index = 0; index &lt; 110; index += 1) tap(fixture, &#x27;KeyA&#x27;, `gesture-restore-a-${index}`);
+    run(fixture, 2);
+    const restored = restoreRoverState(JSON.parse(JSON.stringify(fixture.state)));
+    assert.ok(restored.operations.length &lt;= ROVER_LIMITS.operations);
+    assert.ok(restored.events.length &lt;= ROVER_LIMITS.events);
+    assertRootAncestry(restored);
+    assertNoLiveTruncation(restored);
+    return historySummary(restored);
+  }],
+  [&#x27;G05B-MODEL-RISK-006&#x27;, &#x27;restoring an old save with a missing parent explicitly marks the affected operation&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-legacy-broken&#x27;);
+    release(fixture, &#x27;KeyW&#x27;, &#x27;gesture-legacy-broken&#x27;);
+    run(fixture, 2);
+    const saved = JSON.parse(JSON.stringify(fixture.state));
+    const operation = saved.operations.find(item =&gt; item.operation_id === &#x27;input-gesture-legacy-broken-up&#x27;);
+    assert.ok(operation?.last_event_id);
+    const byId = new Map(saved.events.map(event =&gt; [event.event_id, event]));
+    const last = byId.get(operation.last_event_id);
+    const missingParent = last?.causal_event_ids[0];
+    assert.ok(missingParent);
+    saved.events = saved.events.filter(event =&gt; event.event_id !== missingParent);
+    const restored = restoreRoverState(saved);
+    const affected = restored.operations.find(item =&gt; item.operation_id === operation.operation_id);
+    assert.ok(affected, &#x27;affected operation disappeared instead of being marked&#x27;);
+    assert.equal(affected.history_truncated, true);
+    assert.ok(Number.isInteger(affected.history_truncated_missing_events) &amp;&amp; affected.history_truncated_missing_events &gt;= 1);
+    const serialized = JSON.parse(JSON.stringify(restored));
+    assert.equal(serialized.operations.find(item =&gt; item.operation_id === operation.operation_id).history_truncated, true);
+    return {operationId: affected.operation_id, missingParent, markedMissing: affected.history_truncated_missing_events};
+  }],
+  [&#x27;G05B-MODEL-RISK-007&#x27;, &#x27;operation admission reserves capacity for at most five matching releases&#x27;, () =&gt; {
+    const downFixture = readyFixture();
+    fillNonterminalOperations(downFixture.state, 91);
+    const beforeDown = downFixture.state.operations.length;
+    assert.equal(submitRoverInput(downFixture.state, downFixture.tick, &#x27;capacity-down-rejected&#x27;, keyAction(&#x27;KeyA&#x27;, &#x27;down&#x27;, &#x27;gesture-capacity-down&#x27;)), false);
+    assert.equal(downFixture.state.operations.length, beforeDown);
+    assert.equal(downFixture.state.input_gestures.KeyA, undefined);
+
+    const releaseFixture = readyFixture();
+    assert.ok(submitRoverInput(releaseFixture.state, releaseFixture.tick, &#x27;capacity-release-down&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-capacity-release&#x27;)));
+    fillNonterminalOperations(releaseFixture.state, 91);
+    assert.ok(submitRoverInput(releaseFixture.state, releaseFixture.tick, &#x27;capacity-release-up&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;up&#x27;, &#x27;gesture-capacity-release&#x27;)));
+    assert.ok(releaseFixture.state.operations.length &lt;= ROVER_LIMITS.operations);
+    assert.equal(releaseFixture.state.input_gestures.KeyW, undefined);
+
+    const fullFixture = readyFixture();
+    assert.ok(submitRoverInput(fullFixture.state, fullFixture.tick, &#x27;capacity-full-down&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-capacity-full&#x27;)));
+    fillNonterminalOperations(fullFixture.state, 96);
+    assert.equal(submitRoverInput(fullFixture.state, fullFixture.tick, &#x27;capacity-full-up&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;up&#x27;, &#x27;gesture-capacity-full&#x27;)), false);
+    assert.equal(fullFixture.state.operations.length, 96);
+    assert.equal(fullFixture.state.input_gestures.KeyW, &#x27;gesture-capacity-full&#x27;);
+    return {downLimit: 91, releaseLimit: 96};
+  }],
+  [&#x27;G05B-MODEL-RISK-008&#x27;, &#x27;stale unqueued Guest and unpresented delivered operations become explicitly superseded&#x27;, () =&gt; {
+    const guestFixture = readyFixture();
+    submitRoverInput(guestFixture.state, guestFixture.tick, &#x27;supersede-w-down&#x27;, keyAction(&#x27;KeyW&#x27;, &#x27;down&#x27;, &#x27;gesture-supersede-w&#x27;), event =&gt; guestFixture.events.push(event));
+    submitRoverInput(guestFixture.state, guestFixture.tick, &#x27;supersede-a-down&#x27;, keyAction(&#x27;KeyA&#x27;, &#x27;down&#x27;, &#x27;gesture-supersede-a&#x27;), event =&gt; guestFixture.events.push(event));
+    submitRoverInput(guestFixture.state, guestFixture.tick, &#x27;supersede-a-up&#x27;, keyAction(&#x27;KeyA&#x27;, &#x27;up&#x27;, &#x27;gesture-supersede-a&#x27;), event =&gt; guestFixture.events.push(event));
+    run(guestFixture, 2, false);
+    const staleGuest = guestFixture.state.operations.find(operation =&gt; operation.operation_id === &#x27;supersede-a-down&#x27;);
+    assert.equal(staleGuest?.status, &#x27;superseded&#x27;);
+    assert.equal(staleGuest?.terminal_reason, &#x27;guest_revision_superseded&#x27;);
+    assert.ok(guestFixture.events.some(event =&gt; event.type === &#x27;operation_superseded&#x27; &amp;&amp; event.operation_id === staleGuest.operation_id));
+    assert.equal(guestFixture.state.operations.find(operation =&gt; operation.operation_id === &#x27;supersede-w-down&#x27;)?.status === &#x27;superseded&#x27;, false, &#x27;active W must not be superseded&#x27;);
+
+    const displayFixture = readyFixture();
+    displayFixture.state.model_policy.display_delivery_ticks = 1;
+    press(displayFixture, &#x27;KeyA&#x27;, &#x27;gesture-supersede-display&#x27;, false);
+    release(displayFixture, &#x27;KeyA&#x27;, &#x27;gesture-supersede-display&#x27;, false);
+    const staleDelivered = displayFixture.state.operations.find(operation =&gt; operation.operation_id === &#x27;input-gesture-supersede-display-down&#x27;);
+    assert.equal(staleDelivered?.status, &#x27;superseded&#x27;);
+    assert.equal(staleDelivered?.terminal_reason, &#x27;display_frame_superseded&#x27;);
+    assert.ok(displayFixture.events.some(event =&gt; event.type === &#x27;operation_superseded&#x27; &amp;&amp; event.operation_id === staleDelivered.operation_id));
+    return {guest: staleGuest.terminal_reason, display: staleDelivered.terminal_reason};
+  }],
+  [&#x27;G05B-MODEL-RISK-009&#x27;, &#x27;an idle full history autonomously reclaims a terminal slot so the same W release can proceed&#x27;, () =&gt; {
+    const fixture = readyFixture();
+    press(fixture, &#x27;KeyW&#x27;, &#x27;gesture-capacity-autonomous&#x27;);
+    fillTerminalOperations(fixture.state, 96);
+    const before = {
+      operations: fixture.state.operations.length,
+      inputQueue: fixture.state.queues.input.length,
+      gesture: fixture.state.input_gestures.KeyW
+    };
+    const rejected = !submitRoverInput(
+      fixture.state,
+      fixture.tick,
+      &#x27;capacity-autonomous-first-up&#x27;,
+      keyAction(&#x27;KeyW&#x27;, &#x27;up&#x27;, &#x27;gesture-capacity-autonomous&#x27;)
+    );
+    assert.ok(rejected, &#x27;the precondition requires a capacity-rejected release at exactly 96 operations&#x27;);
+    assert.equal(fixture.state.input_gestures.KeyW, &#x27;gesture-capacity-autonomous&#x27;);
+    run(fixture, 2);
+    const recovered = {
+      operations: fixture.state.operations.length,
+      inputQueue: fixture.state.queues.input.length,
+      gesture: fixture.state.input_gestures.KeyW
+    };
+    assert.ok(recovered.operations &lt; ROVER_LIMITS.operations,
+      `idle ticks did not reclaim an operation slot: ${JSON.stringify(recovered)}`);
+    assert.equal(recovered.gesture, &#x27;gesture-capacity-autonomous&#x27;);
+    assert.ok(submitRoverInput(
+      fixture.state,
+      fixture.tick,
+      &#x27;capacity-autonomous-retry-up&#x27;,
+      keyAction(&#x27;KeyW&#x27;, &#x27;up&#x27;, &#x27;gesture-capacity-autonomous&#x27;)
+    ), &#x27;the same gesture could not be released after autonomous capacity recovery&#x27;);
+    run(fixture, 2, false);
+    assert.equal(fixture.state.guest.held_controls.KeyW, false);
+    assert.equal(fixture.state.input_gestures.KeyW, undefined);
+    assertRootAncestry(fixture.state);
+    return {before, rejected, recovered, retriedWithGesture: &#x27;gesture-capacity-autonomous&#x27;};
+  }]
+];
+
+function keyAction(code, phase, gestureId) {
+  return {code, phase, gesture_id: gestureId, reason: &#x27;g05b_model_risk_test&#x27;};
+}
+
+function producer(payloads) {
+  return ({frame}) =&gt; {
+    payloads.set(frame.frame_id, {synthetic_test_payload: true, frame_id: frame.frame_id});
+    return {renderer: &#x27;metadata_only_test&#x27;, payload_registered: true};
+  };
+}
+
+function tickFixture(state, tick, events, payloads, autoPresent = true) {
+  advanceRover(state, tick, event =&gt; events.push(event), producer(payloads));
+  if (!autoPresent) return;
+  const delivered = events.filter(event =&gt; event.tick === tick &amp;&amp; event.type === &#x27;display_frame_delivered&#x27; &amp;&amp; !event.presentation_acknowledged);
+  for (const event of delivered) {
+    if (state.client.frame_id !== event.frame_id || state.client.presented_frame_id === event.frame_id) continue;
+    if (presentRoverFrame(state, tick, event.frame_id, presented =&gt; events.push(presented))) event.presentation_acknowledged = true;
+  }
+}
+
+function readyFixture() {
+  const state = createRoverState();
+  const events = [];
+  const payloads = new Map();
+  let tick = 0;
+  assert.ok(connectRover(state, tick, &#x27;connect-g05b-fixture&#x27;, &#x27;session-g05b-fixture&#x27;, event =&gt; events.push(event)));
+  while (!state.client.presented_frame_id &amp;&amp; tick &lt; 20) tickFixture(state, ++tick, events, payloads);
+  assert.equal(state.session.state, &#x27;ready&#x27;);
+  return {state, events, payloads, tick};
+}
+
+function run(fixture, count, autoPresent = true) {
+  for (let index = 0; index &lt; count; index += 1) tickFixture(fixture.state, ++fixture.tick, fixture.events, fixture.payloads, autoPresent);
+}
+
+function submit(fixture, code, phase, gesture) {
+  return submitRoverInput(fixture.state, fixture.tick, `input-${gesture}-${phase}`, keyAction(code, phase, gesture), event =&gt; fixture.events.push(event));
+}
+
+function press(fixture, code, gesture, autoPresent = true) {
+  assert.ok(submit(fixture, code, &#x27;down&#x27;, gesture));
+  run(fixture, 2, autoPresent);
+}
+
+function release(fixture, code, gesture, autoPresent = true) {
+  assert.ok(submit(fixture, code, &#x27;up&#x27;, gesture));
+  run(fixture, 2, autoPresent);
+}
+
+function tap(fixture, code, gesture) {
+  press(fixture, code, gesture);
+  release(fixture, code, gesture);
+}
+
+function queuePointPairs(fixture, count, stem) {
+  let accepted = 0;
+  for (let index = 0; index &lt; count; index += 1) {
+    const gesture = `gesture-${stem}-${index}`;
+    if (submit(fixture, &#x27;KeyW&#x27;, &#x27;down&#x27;, gesture)) accepted += 1;
+    if (submit(fixture, &#x27;KeyW&#x27;, &#x27;up&#x27;, gesture)) accepted += 1;
+  }
+  return accepted;
+}
+
+function fillNonterminalOperations(state, target) {
+  while (state.operations.length &lt; target) {
+    const index = state.operations.length;
+    state.operations.push({
+      operation_id: `capacity-fixture-${index}`,
+      kind: &#x27;capacity_fixture&#x27;,
+      action: null,
+      gesture_id: null,
+      status: &#x27;accepted&#x27;,
+      created_tick: 0,
+      guest_revision: null,
+      delivered_revision: null,
+      delivered_frame_id: null,
+      consumed_event_id: null,
+      last_event_id: null,
+      terminal_reason: null,
+      frame_ids: []
+    });
+  }
+}
+
+function fillTerminalOperations(state, target) {
+  while (state.operations.length &lt; target) {
+    const index = state.operations.length;
+    state.operations.push({
+      operation_id: `capacity-terminal-fixture-${index}`,
+      kind: &#x27;capacity_fixture&#x27;,
+      action: null,
+      gesture_id: null,
+      status: &#x27;completed&#x27;,
+      created_tick: 0,
+      guest_revision: null,
+      delivered_revision: null,
+      delivered_frame_id: null,
+      consumed_event_id: null,
+      last_event_id: null,
+      terminal_reason: null,
+      frame_ids: []
+    });
+  }
+}
+
+function eventRoots(state) {
+  const roots = [];
+  for (const operation of state.operations) roots.push(operation.last_event_id, operation.consumed_event_id);
+  for (const input of state.queues.input) roots.push(input.accepted_event_id, input.enqueued_event_id);
+  for (const frame of state.queues.display) roots.push(frame.produced_event_id);
+  for (const value of Object.values(state.connection || {})) {
+    if (typeof value === &#x27;string&#x27; &amp;&amp; value.startsWith(&#x27;rover-event-&#x27;)) roots.push(value);
+  }
+  roots.push(state.client.frame_metadata?.produced_event_id, state.client.frame_metadata?.delivered_event_id);
+  return roots.filter(Boolean);
+}
+
+function missingRootAncestors(state) {
+  const byId = new Map(state.events.map(event =&gt; [event.event_id, event]));
+  const missing = new Set();
+  const visited = new Set();
+  function visit(eventId) {
+    if (!eventId || visited.has(eventId)) return;
+    visited.add(eventId);
+    const event = byId.get(eventId);
+    if (!event) {
+      missing.add(eventId);
+      return;
+    }
+    for (const parent of event.causal_event_ids) visit(parent);
+  }
+  for (const root of eventRoots(state)) visit(root);
+  return [...missing];
+}
+
+function assertRootAncestry(state) {
+  assert.deepEqual(missingRootAncestors(state), []);
+}
+
+function assertNoLiveTruncation(state) {
+  assert.deepEqual(state.operations.filter(operation =&gt; operation.history_truncated).map(operation =&gt; operation.operation_id), []);
+}
+
+function historySummary(state) {
+  return {
+    operations: state.operations.length,
+    events: state.events.length,
+    inputQueue: state.queues.input.length,
+    displayQueue: state.queues.display.length,
+    missingRootAncestors: missingRootAncestors(state)
+  };
+}
+
+for (const [id, name, test] of checks) {
+  try {
+    const details = test();
+    report.checks.push({id, name, passed: true, details});
+  } catch (error) {
+    report.checks.push({id, name, passed: false, error: String(error.stack || error)});
+  }
+}
+
+report.summary = {
+  total: report.checks.length,
+  passed: report.checks.filter(check =&gt; check.passed).length,
+  failed: report.checks.filter(check =&gt; !check.passed).length
+};
+report.result = report.summary.failed === 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+const sourceFiles = [&#x27;game/rover_model.js&#x27;, &#x27;tools/test_g05b_model_risks.mjs&#x27;].map(path =&gt; ({
+  path,
+  sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)
+}));
+Object.assign(report, {
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+  source_files: sourceFiles
+});
+const reportPath = resolve(output, reportName);
+writeFileSync(reportPath, JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+console.log(JSON.stringify({result: report.result, summary: report.summary, failures: report.checks.filter(check =&gt; !check.passed).map(check =&gt; ({id: check.id, error: check.error?.split(&#x27;\n&#x27;)[0]})), report: `reports/g0.5b/${reportName}`}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b_browser_risks.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b_browser_risks.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5b&#x27;);
+mkdirSync(output, {recursive: true});
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+const sourcePaths = [&#x27;game/main.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/world_worker.js&#x27;, &#x27;game/rover_model.js&#x27;, &#x27;tools/test_g05_world.mjs&#x27;, &#x27;tools/test_g05b_browser_risks.mjs&#x27;];
+const sourceFiles = sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)}));
+const baselineModel = execFileSync(&#x27;git&#x27;, [&#x27;show&#x27;, &#x27;HEAD:game/rover_model.js&#x27;], {cwd: root});
+const report = {
+  schema_version: &#x27;ctp_world.g05b-browser-risks.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  requested_baseline_head: &#x27;e75e0b17586ae6c391df00d09941ffb17f308443&#x27;,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  source_files: sourceFiles,
+  rover_model_changed_from_head: createHash(&#x27;sha256&#x27;).update(baselineModel).digest(&#x27;hex&#x27;) !== sourceFiles.find(file =&gt; file.path === &#x27;game/rover_model.js&#x27;).sha256,
+  url: process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;,
+  checks: [], scenario_errors: [], console_errors: [],
+  visibility_scope: &#x27;DOM hidden, layout bounds and viewport intersection only; not human sight or production CTP scanout&#x27;,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_fun&#x27;
+};
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+const context = await browser.newContext({viewport: {width: 1440, height: 900}});
+await context.addInitScript(() =&gt; {
+  let simulatedHidden = false;
+  Object.defineProperty(document, &#x27;hidden&#x27;, {configurable: true, get: () =&gt; simulatedHidden});
+  Object.defineProperty(document, &#x27;visibilityState&#x27;, {configurable: true, get: () =&gt; simulatedHidden ? &#x27;hidden&#x27; : &#x27;visible&#x27;});
+  window.__g05bSetDocumentHidden = value =&gt; {
+    simulatedHidden = Boolean(value);
+    document.dispatchEvent(new Event(&#x27;visibilitychange&#x27;));
+  };
+  const sent = [];
+  const received = [];
+  const heldPresented = [];
+  let blockPresented = false;
+  let latestWorker = null;
+  const NativeWorker = window.Worker;
+  window.__g05bWorker = {
+    sent, received, heldPresented,
+    setBlockPresented(value) {blockPresented = Boolean(value);},
+    releasePresented() {
+      const pending = heldPresented.splice(0);
+      blockPresented = false;
+      for (const message of pending) NativeWorker.prototype.postMessage.call(latestWorker, message);
+      return pending.map(message =&gt; message.frame_id);
+    }
+  };
+  window.Worker = class extends NativeWorker {
+    constructor(...args) {
+      super(...args);
+      latestWorker = this;
+      this.addEventListener(&#x27;message&#x27;, event =&gt; {
+        const message = event.data;
+        if (message?.type === &#x27;rover_action&#x27;) received.push({...message});
+      });
+    }
+    postMessage(message, ...args) {
+      if (message?.type === &#x27;rover_presented&#x27; &amp;&amp; blockPresented) {
+        heldPresented.push({...message});
+        return;
+      }
+      sent.push(message?.type === &#x27;rover_input&#x27; ? {...message, action: {...message.action}} : {...message});
+      super.postMessage(message, ...args);
+    }
+  };
+  window.__g05bDiscoveryNotices = [];
+  const collectNotice = () =&gt; {
+    const notice = document.querySelector(&#x27;#notice&#x27;);
+    if (notice?.dataset.kind === &#x27;discovery&#x27; &amp;&amp; notice.textContent &amp;&amp; !window.__g05bDiscoveryNotices.includes(notice.textContent)) {
+      window.__g05bDiscoveryNotices.push(notice.textContent);
+    }
+  };
+  document.addEventListener(&#x27;DOMContentLoaded&#x27;, () =&gt; {
+    new MutationObserver(collectNotice).observe(document, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [&#x27;data-kind&#x27;]});
+  });
+});
+
+function check(id, name, condition, details) {
+  const passed = Boolean(condition);
+  report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}${details === undefined ? &#x27;&#x27; : ` ${JSON.stringify(details)}`}`);
+}
+async function scenario(name, run) {
+  if (process.env.G05B_SCENARIO &amp;&amp; process.env.G05B_SCENARIO !== name) return;
+  try {await run();} catch (error) {
+    report.scenario_errors.push({name, error: String(error.stack || error)});
+    console.error(`SCENARIO ${name}: ${error.stack || error}`);
+  }
+}
+async function wait(page, predicate, argument = null, timeout = 15000) {await page.waitForFunction(predicate, argument, {timeout});}
+const state = page =&gt; page.evaluate(() =&gt; window.__gameTest.getState());
+const metrics = page =&gt; page.evaluate(() =&gt; window.__gameTest.getMetrics());
+const settle = (page, ms = 350) =&gt; page.waitForTimeout(ms);
+const held = new Set();
+async function driveKey(page, code, wanted) {
+  if (wanted &amp;&amp; !held.has(code)) {held.add(code); await page.keyboard.down(code);}
+  if (!wanted &amp;&amp; held.has(code)) {held.delete(code); await page.keyboard.up(code);}
+}
+async function stopDriving(page) {
+  for (const code of [...held]) await driveKey(page, code, false);
+  await wait(page, () =&gt; Object.values(window.__gameTest.getState().rover.guest.held_controls).every(value =&gt; value === false));
+}
+async function driveTo(page, x, y) {
+  const deadline = Date.now() + 20000;
+  let distance = Infinity;
+  while (Date.now() &lt; deadline) {
+    const rover = await page.evaluate(() =&gt; window.__gameTest.getState().rover.guest.rover);
+    const dx = x - rover.x; const dy = y - rover.y;
+    distance = Math.hypot(dx, dy);
+    if (distance &lt;= 0.85) break;
+    const desired = Math.atan2(dy, dx);
+    const delta = Math.atan2(Math.sin(desired - rover.heading), Math.cos(desired - rover.heading));
+    await driveKey(page, &#x27;KeyA&#x27;, delta &lt; -0.09);
+    await driveKey(page, &#x27;KeyD&#x27;, delta &gt; 0.09);
+    await driveKey(page, &#x27;KeyW&#x27;, Math.abs(delta) &lt; 1.0);
+    await page.waitForTimeout(80);
+  }
+  await stopDriving(page);
+  if (distance &gt; 0.85) throw new Error(`driveTo ${x},${y} failed: ${distance}`);
+}
+
+const page = await context.newPage();
+page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
+page.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#x27;) report.console_errors.push(`console: ${message.text()}`);});
+
+await scenario(&#x27;real game visibility, input and presented findings&#x27;, async () =&gt; {
+  await page.goto(report.url, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await wait(page, () =&gt; window.__gameReady === true);
+  await page.locator(&#x27;#rover-connect&#x27;).click();
+  await wait(page, () =&gt; {const rover = window.__gameTest.getState().rover; return rover.session.state === &#x27;ready&#x27; &amp;&amp; rover.client.presented_frame_id;});
+  await page.locator(&#x27;#rover-display&#x27;).click();
+
+  async function visibilityCase(id, hide, restore) {
+    if (!(await state(page)).paused) {
+      await page.locator(&#x27;#pause&#x27;).click();
+      await wait(page, () =&gt; window.__gameTest.getState().paused === true);
+    }
+    await page.locator(&#x27;#rover-display&#x27;).click();
+    const before = await state(page);
+    const beforeFrame = before.rover.client.frame_id;
+    const beforeAcks = before.rover.metrics.presented_frames;
+    const beforePresented = before.rover.client.presented_frame_id;
+    await page.keyboard.down(&#x27;KeyW&#x27;);
+    await wait(page, () =&gt; window.__gameTest.getState().rover.queues.input.some(input =&gt; input.action.code === &#x27;KeyW&#x27; &amp;&amp; input.action.phase === &#x27;down&#x27;));
+    await hide();
+    await settle(page, 120);
+    const hiddenAckBaseline = await page.evaluate(() =&gt; window.__g05bWorker.sent.filter(message =&gt; message.type === &#x27;rover_presented&#x27;).length);
+    await page.evaluate(() =&gt; document.querySelector(&#x27;#pause&#x27;).click());
+    await wait(page, frame =&gt; window.__gameTest.getState().rover.client.frame_id !== frame &amp;&amp; document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId === window.__gameTest.getState().rover.client.frame_id, beforeFrame);
+    await settle(page);
+    const hidden = await state(page);
+    const drawnFrame = await page.locator(&#x27;#rover-panel&#x27;).getAttribute(&#x27;data-client-frame-id&#x27;);
+    const hiddenAcks = await page.evaluate(() =&gt; window.__g05bWorker.sent.filter(message =&gt; message.type === &#x27;rover_presented&#x27;).length);
+    check(`${id}-DRAW`, &#x27;delivered Frame continues to actual canvas draw while not visibly presentable&#x27;, drawnFrame &amp;&amp; drawnFrame !== beforeFrame, {beforeFrame, drawnFrame});
+    // A new delivery clears the model&#x27;s previous presented_frame_id; the hidden frame must remain unacknowledged.
+    check(`${id}-ACK`, &#x27;visible presentation acknowledgement pauses while hidden&#x27;, hidden.rover.metrics.presented_frames === beforeAcks &amp;&amp; hidden.rover.client.presented_frame_id !== drawnFrame &amp;&amp; hiddenAcks === hiddenAckBaseline, {beforeAcks, afterAcks: hidden.rover.metrics.presented_frames, beforePresented, afterPresented: hidden.rover.client.presented_frame_id, hiddenAckBaseline, hiddenAcks});
+    const deliveredBeforeRestore = hidden.rover.metrics.delivered_frames;
+    await restore();
+    await wait(page, frame =&gt; window.__gameTest.getState().rover.client.presented_frame_id === frame, drawnFrame);
+    const restored = await state(page);
+    check(`${id}-RESUME`, &#x27;return to visible business acks the same already drawn Frame without new delivery&#x27;, restored.rover.client.frame_id === drawnFrame &amp;&amp; restored.rover.metrics.delivered_frames === deliveredBeforeRestore, {drawnFrame, deliveredBeforeRestore, deliveredAfterRestore: restored.rover.metrics.delivered_frames});
+    await page.keyboard.up(&#x27;KeyW&#x27;);
+    await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === false);
+  }
+
+  await visibilityCase(&#x27;G05B-VIS-TECH&#x27;, async () =&gt; {
+    await page.evaluate(() =&gt; window.__gameTest.setWorldMode(&#x27;technical_lab&#x27;));
+    await wait(page, () =&gt; window.__gameTest.getState().mode === &#x27;technical_lab&#x27;);
+  }, async () =&gt; {
+    await page.evaluate(() =&gt; window.__gameTest.setWorldMode(&#x27;business&#x27;));
+    await wait(page, () =&gt; window.__gameTest.getState().mode === &#x27;business&#x27;);
+  });
+  await visibilityCase(&#x27;G05B-VIS-PANEL&#x27;, async () =&gt; {
+    await page.evaluate(() =&gt; window.__gameTest.setBusinessExperience(&#x27;g04&#x27;));
+    await wait(page, () =&gt; document.querySelector(&#x27;#rover-panel&#x27;).hidden);
+  }, async () =&gt; {
+    await page.evaluate(() =&gt; window.__gameTest.setBusinessExperience(&#x27;rover&#x27;));
+    await wait(page, () =&gt; !document.querySelector(&#x27;#rover-panel&#x27;).hidden);
+  });
+  await visibilityCase(&#x27;G05B-VIS-DOC&#x27;, async () =&gt; {
+    await page.evaluate(() =&gt; window.__g05bSetDocumentHidden(true));
+  }, async () =&gt; {
+    await page.evaluate(() =&gt; window.__g05bSetDocumentHidden(false));
+  });
+
+  const beforeRepeat = (await state(page)).rover.operations.filter(operation =&gt; operation.action?.code === &#x27;KeyW&#x27; &amp;&amp; operation.action?.phase === &#x27;down&#x27;).length;
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === true);
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await settle(page, 120);
+  const afterRepeat = (await state(page)).rover.operations.filter(operation =&gt; operation.action?.code === &#x27;KeyW&#x27; &amp;&amp; operation.action?.phase === &#x27;down&#x27;).length;
+  check(&#x27;G05B-INPUT-REPEAT&#x27;, &#x27;repeat keydown remains one accepted Guest gesture&#x27;, afterRepeat === beforeRepeat + 1, {beforeRepeat, afterRepeat});
+  await page.evaluate(() =&gt; window.dispatchEvent(new Event(&#x27;blur&#x27;)));
+  await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyW === false);
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  check(&#x27;G05B-INPUT-BLUR&#x27;, &#x27;blur releases the held Guest control&#x27;, true);
+
+  const pointerButton = page.locator(&#x27;[data-drive-key=&quot;KeyD&quot;]&#x27;);
+  await pointerButton.hover();
+  await page.mouse.down();
+  await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyD === true);
+  await page.mouse.up();
+  await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyD === false);
+  await pointerButton.dispatchEvent(&#x27;lostpointercapture&#x27;, {pointerId: 1});
+  const pointer = await page.evaluate(() =&gt; {
+    const sent = window.__g05bWorker.sent.filter(message =&gt; message.type === &#x27;rover_input&#x27; &amp;&amp; message.action.code === &#x27;KeyD&#x27;);
+    const lastDown = sent.findLast(message =&gt; message.action.phase === &#x27;down&#x27;);
+    return {down: lastDown, upCount: sent.filter(message =&gt; message.action.phase === &#x27;up&#x27; &amp;&amp; message.action.gesture_id === lastDown?.action.gesture_id).length};
+  });
+  check(&#x27;G05B-INPUT-POINTER&#x27;, &#x27;pointerup and lostpointercapture do not duplicate release&#x27;, Boolean(pointer.down?.operation_id) &amp;&amp; pointer.upCount === 1, pointer);
+  const inputProtocol = await page.evaluate(() =&gt; {
+    const sent = window.__g05bWorker.sent.filter(message =&gt; message.type === &#x27;rover_input&#x27;);
+    const replies = window.__g05bWorker.received.filter(message =&gt; message.action === &#x27;input&#x27;);
+    return {
+      identities: sent.every(message =&gt; typeof message.operation_id === &#x27;string&#x27; &amp;&amp; message.operation_id.length &gt; 8),
+      correlated: sent.every(message =&gt; replies.some(reply =&gt; reply.operation_id === message.operation_id &amp;&amp; reply.input_action?.code === message.action.code &amp;&amp; reply.input_action?.phase === message.action.phase &amp;&amp; reply.input_action?.gesture_id === message.action.gesture_id))
+    };
+  });
+  check(&#x27;G05B-INPUT-CORRELATION&#x27;, &#x27;main returns identities and Worker echoes input_action for exact correlation&#x27;, inputProtocol.identities &amp;&amp; inputProtocol.correlated, inputProtocol);
+
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await driveTo(page, 13, 18);
+  await page.evaluate(() =&gt; window.__g05bWorker.setBlockPresented(true));
+  const noticeCountBefore = await page.evaluate(() =&gt; window.__g05bDiscoveryNotices.length);
+  await page.keyboard.down(&#x27;Space&#x27;);
+  await wait(page, () =&gt; {const client = window.__gameTest.getState().rover.client; return client.findings.includes(&#x27;moss_hollow&#x27;) &amp;&amp; !client.presented_findings.includes(&#x27;moss_hollow&#x27;);});
+  await settle(page);
+  const deliveredOnly = await page.evaluate(() =&gt; ({
+    fieldFound: document.querySelector(&#x27;#field-moss_hollow&#x27;).dataset.found === &#x27;true&#x27;,
+    journal: document.querySelector(&#x27;#rover-journal&#x27;).textContent,
+    sampleCount: document.querySelector(&#x27;#rover-sample-count&#x27;).textContent,
+    rack: window.__gameTest.getRoverProjection().sample_findings.includes(&#x27;moss_hollow&#x27;),
+    notices: window.__g05bDiscoveryNotices.length,
+    frameId: window.__gameTest.getState().rover.client.frame_id
+  }));
+  check(&#x27;G05B-FINDING-GATE&#x27;, &#x27;delivered-only finding does not notify, enter notes or reach sample rack&#x27;, !deliveredOnly.fieldFound &amp;&amp; !deliveredOnly.rack &amp;&amp; deliveredOnly.notices === noticeCountBefore &amp;&amp; deliveredOnly.journal.includes(&#x27;等待&#x27;), deliveredOnly);
+  await page.keyboard.up(&#x27;Space&#x27;);
+  await wait(page, frame =&gt; window.__gameTest.getState().rover.client.frame_id !== frame &amp;&amp; !window.__gameTest.getState().rover.guest.held_controls.Space, deliveredOnly.frameId);
+  await settle(page);
+  await page.evaluate(() =&gt; window.__g05bWorker.releasePresented());
+  await wait(page, () =&gt; window.__gameTest.getState().rover.client.presented_findings.includes(&#x27;moss_hollow&#x27;));
+  await settle(page, 120);
+  const presented = await page.evaluate(() =&gt; ({
+    fieldFound: document.querySelector(&#x27;#field-moss_hollow&#x27;).dataset.found === &#x27;true&#x27;,
+    fieldText: document.querySelector(&#x27;#field-moss_hollow strong&#x27;).textContent,
+    rack: window.__gameTest.getRoverProjection().sample_findings.includes(&#x27;moss_hollow&#x27;),
+    notices: window.__g05bDiscoveryNotices.length,
+    goal: window.__gameTest.getState().rover.goal.operation_id
+  }));
+  check(&#x27;G05B-FINDING-PRESENTED&#x27;, &#x27;presented_findings releases notice, notes, map and physical sample rack&#x27;, presented.fieldFound &amp;&amp; presented.rack &amp;&amp; presented.notices &gt; noticeCountBefore &amp;&amp; presented.fieldText.includes(&#x27;已呈现&#x27;) &amp;&amp; presented.fieldText.includes(&#x27;入架&#x27;), presented);
+
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await page.keyboard.down(&#x27;KeyA&#x27;);
+  await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyA === true);
+  const liveOperation = await page.evaluate(() =&gt; window.__gameTest.getState().rover.operations.filter(operation =&gt; operation.action?.code === &#x27;KeyA&#x27; &amp;&amp; operation.action?.phase === &#x27;down&#x27;).at(-1)?.operation_id);
+  await settle(page, 120);
+  check(&#x27;G05B-TRACE-LIVE&#x27;, &#x27;live trace follows a new accepted operation after the first goal&#x27;, await page.evaluate(() =&gt; window.__gameTest.getSelectedRoverOperation()) === liveOperation, {liveOperation, selected: await page.evaluate(() =&gt; window.__gameTest.getSelectedRoverOperation())});
+  await page.keyboard.up(&#x27;KeyA&#x27;);
+  await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyA === false);
+  await page.locator(&#x27;#rover-trace&#x27;).evaluate(element =&gt; {element.open = true;});
+  await page.locator(`#rover-operation-tabs [data-operation-id=&quot;${presented.goal}&quot;]`).click();
+  await page.keyboard.down(&#x27;KeyD&#x27;);
+  await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyD === true);
+  const pinnedNewOperation = await page.evaluate(() =&gt; window.__gameTest.getState().rover.operations.filter(operation =&gt; operation.action?.code === &#x27;KeyD&#x27; &amp;&amp; operation.action?.phase === &#x27;down&#x27;).at(-1)?.operation_id);
+  check(&#x27;G05B-TRACE-PINNED&#x27;, &#x27;pinned history operation is not stolen by new live operations&#x27;, await page.evaluate(() =&gt; window.__gameTest.getSelectedRoverOperation()) === presented.goal, {goal: presented.goal, newOperation: pinnedNewOperation});
+  const follow = page.locator(&#x27;#rover-follow-live&#x27;);
+  check(&#x27;G05B-TRACE-CONTROL&#x27;, &#x27;trace exposes explicit live/pinned state and a follow-live control&#x27;, await follow.count() === 1 &amp;&amp; await page.locator(&#x27;#rover-panel&#x27;).getAttribute(&#x27;data-trace-mode&#x27;) === &#x27;pinned&#x27;);
+  if (await follow.count()) {
+    await follow.click();
+    check(&#x27;G05B-TRACE-RESUME&#x27;, &#x27;follow-live resumes the newest accepted operation&#x27;, await page.evaluate(() =&gt; window.__gameTest.getSelectedRoverOperation()) === pinnedNewOperation, {pinnedNewOperation, selected: await page.evaluate(() =&gt; window.__gameTest.getSelectedRoverOperation())});
+  }
+  await page.keyboard.up(&#x27;KeyD&#x27;);
+  await wait(page, () =&gt; window.__gameTest.getState().rover.guest.held_controls.KeyD === false);
+});
+
+await scenario(&#x27;isolated Rover UI contracts&#x27;, async () =&gt; {
+  const contract = await context.newPage();
+  const contractUrl = `${report.url}/__g05b_ui_contract`;
+  await contract.route(contractUrl, route =&gt; route.fulfill({contentType: &#x27;text/html&#x27;, body: &#x27;&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/game/styles.css&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;div id=&quot;app&quot;&gt;&lt;div class=&quot;hud&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;&#x27;}));
+  for (const modulePath of [&#x27;rover_ui.js&#x27;, &#x27;rover_model.js&#x27;]) {
+    await contract.route(`**/game/${modulePath}`, route =&gt; route.fulfill({contentType: &#x27;text/javascript&#x27;, body: readFileSync(resolve(root, &#x27;game&#x27;, modulePath), &#x27;utf8&#x27;)}));
+  }
+  await contract.goto(contractUrl, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await contract.evaluate(async () =&gt; {
+    const {createRoverUi} = await import(&#x27;/game/rover_ui.js&#x27;);
+    const inputs = [];
+    const notices = [];
+    const presented = [];
+    const sourceRequests = [];
+    let sequence = 0;
+    const rover = {session: {state: &#x27;ready&#x27;, session_id: &#x27;contract-session&#x27;}, client: {findings: [], presented_findings: []}, operations: [], events: [], goal: {achieved: true, operation_id: &#x27;goal-operation&#x27;}};
+    const state = {mode: &#x27;business&#x27;, rover};
+    const ui = createRoverUi({
+      onInput(action) {const operationId = `contract-input-${++sequence}`; inputs.push({operationId, action: {...action}}); return operationId;},
+      onNotice(text) {notices.push(text);}, onFramePresented(frame) {presented.push(frame.frame_id);},
+      onConnect() {}, onDisconnect() {}, onOpenSource(id) {sourceRequests.push(id);}, onShowTechnical() {}
+    });
+    ui.update(state, true);
+    ui.canvas.dispatchEvent(new PointerEvent(&#x27;pointerdown&#x27;, {bubbles: true, pointerId: 9}));
+    window.__contract = {ui, state, rover, inputs, notices, presented, sourceRequests,
+      accept(index, accepted = true, retryable = !accepted) {const input = inputs[index]; ui.onAction({accepted, action: &#x27;input&#x27;, operation_id: input.operationId, input_action: input.action, reason: accepted ? null : &#x27;retryable&#x27;, retryable});},
+      key(code, phase, repeat = false) {document.dispatchEvent(new KeyboardEvent(`key${phase}`, {code, bubbles: true, repeat}));},
+      async draw(frameId) {const source = document.createElement(&#x27;canvas&#x27;); source.width = 640; source.height = 360; const bitmap = await createImageBitmap(source); return ui.presentFrame({frame_id: frameId, bitmap, created_tick: 1, revision: 1, metadata: {}});}
+    };
+  });
+  await contract.evaluate(() =&gt; {window.__contract.key(&#x27;KeyW&#x27;, &#x27;down&#x27;); window.__contract.accept(0); window.__contract.key(&#x27;KeyW&#x27;, &#x27;up&#x27;); window.__contract.key(&#x27;KeyW&#x27;, &#x27;down&#x27;);});
+  const pending = await contract.evaluate(() =&gt; ({inputs: window.__contract.inputs.map(input =&gt; ({operationId: input.operationId, action: input.action})), selected: window.__contract.ui.getSelectedOperation()}));
+  check(&#x27;G05B-GESTURE-PENDING&#x27;, &#x27;new down cannot replace a gesture whose up is not Worker-accepted&#x27;, pending.inputs.length === 2 &amp;&amp; pending.inputs[1].action.phase === &#x27;up&#x27;, pending);
+  await contract.evaluate(() =&gt; {window.__contract.accept(1); window.__contract.key(&#x27;KeyW&#x27;, &#x27;down&#x27;);});
+  const renewed = await contract.evaluate(() =&gt; window.__contract.inputs.map(input =&gt; ({operationId: input.operationId, action: input.action})));
+  check(&#x27;G05B-GESTURE-RENEW&#x27;, &#x27;accepted up releases identity and permits a fresh later gesture&#x27;, pending.inputs.length === 2 &amp;&amp; renewed.length === 3 &amp;&amp; renewed[2].action.phase === &#x27;down&#x27; &amp;&amp; renewed[2].action.gesture_id !== renewed[0].action.gesture_id, renewed);
+  await contract.evaluate(() =&gt; {window.__contract.accept(2); window.dispatchEvent(new Event(&#x27;blur&#x27;)); window.dispatchEvent(new Event(&#x27;blur&#x27;));});
+  const blurred = await contract.evaluate(() =&gt; window.__contract.inputs.map(input =&gt; input.action));
+  check(&#x27;G05B-GESTURE-BLUR&#x27;, &#x27;blur clears desired input and sends only one pending release&#x27;, blurred.length === 4 &amp;&amp; blurred[3].phase === &#x27;up&#x27;, blurred);
+
+  await contract.evaluate(() =&gt; {
+    const c = window.__contract;
+    c.accept(3); c.key(&#x27;KeyW&#x27;, &#x27;down&#x27;); c.accept(4); c.key(&#x27;KeyW&#x27;, &#x27;up&#x27;);
+    c.rover.input_gestures = {KeyW: c.inputs[4].action.gesture_id};
+    c.rover.queues = {input: []};
+    c.rover.model_policy = {input_queue_capacity: 64, operation_capacity: 96};
+    c.rover.operations = Array.from({length: 96}, (_, index) =&gt; ({operation_id: `capacity-${index}`, kind: &#x27;rover_input&#x27;, action: {code: &#x27;KeyA&#x27;, phase: &#x27;down&#x27;}, status: &#x27;completed&#x27;}));
+    c.accept(5, false, true);
+    c.ui.update(c.state, true);
+  });
+  const capacityBlocked = await contract.evaluate(() =&gt; ({inputCount: window.__contract.inputs.length, actions: window.__contract.inputs.map(input =&gt; input.action)}));
+  check(&#x27;G05B-GESTURE-OP-CAPACITY&#x27;, &#x27;operation-full rejection keeps the release pending without exceeding capacity&#x27;, capacityBlocked.inputCount === 6, capacityBlocked);
+  await contract.evaluate(() =&gt; {
+    const c = window.__contract;
+    if (c.inputs.length &gt; 6) c.accept(c.inputs.length - 1, false, true);
+    c.rover.operations = c.rover.operations.slice(1);
+    c.ui.update(c.state, true);
+  });
+  const capacityReleased = await contract.evaluate(() =&gt; ({inputCount: window.__contract.inputs.length, actions: window.__contract.inputs.map(input =&gt; input.action)}));
+  check(&#x27;G05B-GESTURE-OP-RETRY&#x27;, &#x27;capacity recovery retries the same gesture without replacing it&#x27;, capacityReleased.inputCount === capacityBlocked.inputCount + 1 &amp;&amp; capacityReleased.actions.at(-1).phase === &#x27;up&#x27; &amp;&amp; capacityReleased.actions.at(-1).gesture_id === capacityReleased.actions[4].gesture_id, capacityReleased);
+
+  await contract.evaluate(async () =&gt; {await window.__contract.draw(&#x27;contract-frame-1&#x27;); window.__contract.ui.hide(); await window.__contract.draw(&#x27;contract-frame-2&#x27;);});
+  const hiddenFrame = await contract.evaluate(() =&gt; ({callbacks: window.__contract.presented.slice(), presented: window.__contract.ui.getPresentedFrame()?.frame_id, drawn: window.__contract.ui.getDrawnFrame?.()?.frame_id || null}));
+  check(&#x27;G05B-FRAME-GETTERS&#x27;, &#x27;drawn and visibly acked frames remain distinct while panel is hidden&#x27;, hiddenFrame.callbacks.length === 1 &amp;&amp; hiddenFrame.presented === &#x27;contract-frame-1&#x27; &amp;&amp; hiddenFrame.drawn === &#x27;contract-frame-2&#x27;, hiddenFrame);
+  await contract.evaluate(() =&gt; window.__contract.ui.show());
+  const shownFrame = await contract.evaluate(() =&gt; ({callbacks: window.__contract.presented.slice(), presented: window.__contract.ui.getPresentedFrame()?.frame_id}));
+  check(&#x27;G05B-FRAME-REACK&#x27;, &#x27;showing the panel acks the already drawn latest frame&#x27;, shownFrame.callbacks.at(-1) === &#x27;contract-frame-2&#x27; &amp;&amp; shownFrame.presented === &#x27;contract-frame-2&#x27;, shownFrame);
+
+  await contract.evaluate(() =&gt; {
+    const c = window.__contract;
+    c.rover.operations = [
+      {operation_id: &#x27;goal-operation&#x27;, kind: &#x27;rover_input&#x27;, action: {code: &#x27;Space&#x27;, phase: &#x27;down&#x27;}, status: &#x27;completed&#x27;, history_truncated: true},
+      {operation_id: &#x27;new-operation&#x27;, kind: &#x27;rover_input&#x27;, action: {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;}, status: &#x27;accepted&#x27;}
+    ];
+    c.rover.events = [{event_id: &#x27;event-new-1&#x27;, operation_id: &#x27;new-operation&#x27;, type: &#x27;guest_application_changed&#x27;, knowledge_id: &#x27;G05B-K-GUEST-INPUT-001&#x27;, summary: &#x27;长按运动新增事件&#x27;, tick: 2, source: &#x27;guest&#x27;, target: &#x27;display&#x27;}];
+    c.ui.update(c.state, true);
+  });
+  const trace = await contract.evaluate(() =&gt; ({selected: window.__contract.ui.getSelectedOperation(), mode: document.querySelector(&#x27;#rover-panel&#x27;).dataset.traceMode, timeline: document.querySelector(&#x27;#rover-timeline&#x27;).textContent, tabs: document.querySelector(&#x27;#rover-operation-tabs&#x27;).textContent, softwareEntry: document.querySelector(&#x27;#enter-software-world&#x27;).textContent, experiment: document.querySelector(&#x27;#enter-protocol-lab&#x27;).textContent}));
+  check(&#x27;G05B-TRACE-EVENTS&#x27;, &#x27;selected long-hold operation receives new timeline events and truncation is explicit&#x27;, trace.selected === &#x27;new-operation&#x27; &amp;&amp; trace.timeline.includes(&#x27;长按运动新增事件&#x27;) &amp;&amp; trace.tabs.includes(&#x27;历史&#x27;) &amp;&amp; trace.tabs.includes(&#x27;截&#x27;), trace);
+  check(&#x27;G05B-LAB-LABEL&#x27;, &#x27;actual-operation exploration and independent experiment have separate controls&#x27;, trace.softwareEntry.includes(&#x27;这次 W 的软件内部&#x27;) &amp;&amp; trace.experiment.includes(&#x27;独立协议实验室&#x27;), {softwareEntry: trace.softwareEntry, experiment: trace.experiment});
+  await contract.locator(&#x27;#rover-trace&#x27;).evaluate(element =&gt; {element.open = true;});
+  await contract.locator(&#x27;#rover-open-source&#x27;).click();
+  const sourceRequest = await contract.evaluate(() =&gt; window.__contract.sourceRequests.at(-1));
+  check(&#x27;G05B-KNOWLEDGE-CURRENT&#x27;, &#x27;source action follows the selected Rover event instead of historical G0.4&#x27;, sourceRequest === &#x27;G05B-K-GUEST-INPUT-001&#x27;, {sourceRequest});
+  await contract.close();
+});
+
+await scenario(&#x27;real Worker operation-capacity recovery&#x27;, async () =&gt; {
+  const workerPage = await context.newPage();
+  workerPage.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`worker pageerror: ${error.message}`));
+  workerPage.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#x27;) report.console_errors.push(`worker console: ${message.text()}`);});
+  const workerUrl = `${report.url}/__g05b_worker_contract`;
+  const fixtureHandler = `
+const __g05bProductionOnMessage = onmessage;
+onmessage = event =&gt; {
+  if (event.data?.type !== &quot;__g05b_fill_terminal_operations&quot;) {
+    __g05bProductionOnMessage(event);
+    return;
+  }
+  const target = Math.min(96, Math.max(state.rover.operations.length, event.data.target));
+  while (state.rover.operations.length &lt; target) {
+    const index = state.rover.operations.length;
+    state.rover.operations.push({
+      operation_id: &quot;worker-capacity-terminal-&quot; + index,
+      kind: &quot;capacity_fixture&quot;, action: null, gesture_id: null,
+      status: &quot;completed&quot;, created_tick: state.tick,
+      guest_revision: null, delivered_revision: null, delivered_frame_id: null,
+      consumed_event_id: null, last_event_id: null, terminal_reason: null, frame_ids: []
+    });
+  }
+  emit();
+};
+`;
+  // This contract deliberately exercises the current unbundled Worker source.
+  // Production pages use Vite&#x27;s hashed Worker asset, so route.fetch() would
+  // turn this explicit source contract into an unrelated static-server 404.
+  for (const modulePath of [&#x27;world_worker.js&#x27;, &#x27;business_model.js&#x27;, &#x27;rover_model.js&#x27;, &#x27;rover_frame_renderer.js&#x27;]) {
+    await workerPage.route(`**/game/${modulePath}`, route =&gt; route.fulfill({
+      contentType: &#x27;text/javascript&#x27;,
+      body: `${readFileSync(resolve(root, &#x27;game&#x27;, modulePath), &#x27;utf8&#x27;)}${modulePath === &#x27;world_worker.js&#x27; ? `\n${fixtureHandler}` : &#x27;&#x27;}`
+    }));
+  }
+  await workerPage.route(workerUrl, route =&gt; route.fulfill({contentType: &#x27;text/html&#x27;, body: &#x27;&lt;!doctype html&gt;&lt;html&gt;&lt;body&gt;Worker capacity contract&lt;/body&gt;&lt;/html&gt;&#x27;}));
+  await workerPage.goto(workerUrl, {waitUntil: &#x27;domcontentloaded&#x27;});
+  try {
+    const result = await workerPage.evaluate(async () =&gt; {
+      const messages = [];
+      const worker = new Worker(&#x27;/game/world_worker.js&#x27;, {type: &#x27;module&#x27;});
+      worker.addEventListener(&#x27;error&#x27;, event =&gt; messages.push({type: &#x27;test_worker_error&#x27;, message: event.message, filename: event.filename, lineno: event.lineno}));
+      worker.addEventListener(&#x27;messageerror&#x27;, event =&gt; messages.push({type: &#x27;test_worker_message_error&#x27;, message: String(event.data)}));
+      worker.addEventListener(&#x27;message&#x27;, event =&gt; {
+        const message = event.data;
+        messages.push(message?.type === &#x27;rover_frame&#x27; ? {...message, frame: {...message.frame, bitmap: undefined}} : message);
+        if (message?.type === &#x27;rover_frame&#x27;) {
+          message.frame.bitmap?.close();
+          worker.postMessage({type: &#x27;rover_presented&#x27;, frame_id: message.frame.frame_id});
+        }
+      });
+      const waitFor = async (predicate, label) =&gt; {
+        const deadline = Date.now() + 12000;
+        while (Date.now() &lt; deadline) {
+          const found = messages.find(predicate);
+          if (found) return found;
+          await new Promise(resolve =&gt; setTimeout(resolve, 10));
+        }
+        throw new Error(`Worker contract timeout: ${label}; messages=${JSON.stringify(messages.slice(-8))}`);
+      };
+      const action = (operationId, phase) =&gt; ({
+        type: &#x27;rover_input&#x27;, operation_id: operationId,
+        action: {code: &#x27;KeyW&#x27;, phase, gesture_id: &#x27;gesture-worker-capacity&#x27;, reason: &#x27;g05b_worker_capacity&#x27;}
+      });
+      try {
+        await waitFor(message =&gt; message?.type === &#x27;ready&#x27;, &#x27;ready&#x27;);
+        worker.postMessage({type: &#x27;init&#x27;, saved: null});
+        worker.postMessage({type: &#x27;rover_connect&#x27;, operation_id: &#x27;rover-connect-worker-capacity&#x27;});
+        await waitFor(message =&gt; message?.type === &#x27;snapshot&#x27; &amp;&amp; message.state.rover.session.state === &#x27;ready&#x27;, &#x27;session ready&#x27;);
+        worker.postMessage({type: &#x27;pause&#x27;, value: true});
+        await waitFor(message =&gt; message?.type === &#x27;snapshot&#x27; &amp;&amp; message.state.paused === true, &#x27;paused&#x27;);
+        worker.postMessage(action(&#x27;rover-input-worker-capacity-down&#x27;, &#x27;down&#x27;));
+        const down = await waitFor(message =&gt; message?.type === &#x27;rover_action&#x27; &amp;&amp; message.operation_id === &#x27;rover-input-worker-capacity-down&#x27;, &#x27;down&#x27;);
+        if (!down.accepted) throw new Error(`Worker rejected fixture down: ${JSON.stringify(down)}`);
+        worker.postMessage({type: &#x27;__g05b_fill_terminal_operations&#x27;, target: 96});
+        const full = await waitFor(message =&gt; message?.type === &#x27;snapshot&#x27; &amp;&amp; message.state.rover.operations.length === 96, &#x27;96 operations&#x27;);
+        worker.postMessage(action(&#x27;rover-input-worker-capacity-first-up&#x27;, &#x27;up&#x27;));
+        const rejected = await waitFor(message =&gt; message?.type === &#x27;rover_action&#x27; &amp;&amp; message.operation_id === &#x27;rover-input-worker-capacity-first-up&#x27;, &#x27;capacity rejection&#x27;);
+        worker.postMessage({type: &#x27;pause&#x27;, value: false});
+        const recovered = await waitFor(message =&gt; message?.type === &#x27;snapshot&#x27; &amp;&amp; message.state.tick &gt; full.state.tick &amp;&amp; message.state.rover.operations.length &lt; 96, &#x27;autonomous recovery&#x27;);
+        worker.postMessage(action(&#x27;rover-input-worker-capacity-retry-up&#x27;, &#x27;up&#x27;));
+        const retried = await waitFor(message =&gt; message?.type === &#x27;rover_action&#x27; &amp;&amp; message.operation_id === &#x27;rover-input-worker-capacity-retry-up&#x27;, &#x27;same-gesture retry&#x27;);
+        const released = await waitFor(message =&gt; message?.type === &#x27;snapshot&#x27; &amp;&amp; !message.state.rover.input_gestures.KeyW &amp;&amp; message.state.rover.guest.held_controls.KeyW === false, &#x27;Guest release&#x27;);
+        return {
+          fullOperations: full.state.rover.operations.length,
+          rejected,
+          recoveredOperations: recovered.state.rover.operations.length,
+          retried,
+          released: {
+            gesture: released.state.rover.input_gestures.KeyW || null,
+            held: released.state.rover.guest.held_controls.KeyW
+          }
+        };
+      } finally {
+        worker.terminate();
+      }
+    });
+    check(&#x27;G05B-WORKER-OP-CAPACITY&#x27;, &#x27;real Worker classifies an exactly full legal release as retryable operation capacity&#x27;, result.fullOperations === 96 &amp;&amp; result.rejected.accepted === false &amp;&amp; result.rejected.retryable === true &amp;&amp; result.rejected.retry_reason === &#x27;operation_capacity_full&#x27; &amp;&amp; result.rejected.input_action?.gesture_id === &#x27;gesture-worker-capacity&#x27;, result.rejected);
+    check(&#x27;G05B-WORKER-OP-RECOVERY&#x27;, &#x27;real Worker tick autonomously frees a slot and accepts the same gesture retry&#x27;, result.recoveredOperations &lt; 96 &amp;&amp; result.retried.accepted === true &amp;&amp; result.retried.input_action?.gesture_id === result.rejected.input_action?.gesture_id &amp;&amp; result.retried.operation_id !== result.rejected.operation_id, {recoveredOperations: result.recoveredOperations, rejected: result.rejected.operation_id, retried: result.retried});
+    check(&#x27;G05B-WORKER-OP-RELEASE&#x27;, &#x27;retried release reaches the Guest and clears the original gesture&#x27;, result.released.gesture === null &amp;&amp; result.released.held === false, result.released);
+  } finally {
+    await workerPage.close();
+  }
+});
+
+report.check_count = report.checks.length;
+report.passed_checks = report.checks.filter(item =&gt; item.passed).length;
+report.failed_checks = report.checks.filter(item =&gt; !item.passed).map(item =&gt; item.id);
+report.result = report.failed_checks.length === 0 &amp;&amp; report.scenario_errors.length === 0 &amp;&amp; report.console_errors.length === 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+report.generated_at = new Date().toISOString();
+const reportName = process.env.G05B_REPORT || &#x27;browser_risks_after.json&#x27;;
+writeFileSync(resolve(output, reportName), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+await context.close();
+await browser.close();
+console.log(JSON.stringify({result: report.result, check_count: report.check_count, passed_checks: report.passed_checks, failed_checks: report.failed_checks, scenario_errors: report.scenario_errors, console_errors: report.console_errors, report: `reports/g0.5b/${reportName}`}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>
