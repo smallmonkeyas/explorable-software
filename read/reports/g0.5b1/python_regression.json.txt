@@ -1,10 +1,10 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-01T20:54:27.013Z",
+  "generated_at": "2026-12-01T21:09:24.873Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "2d511ae9125e714e701cad5939a7de5559593282",
+  "git_commit": "dce0885ad63d1531f7fb7e2a4bcdbb7fe332e99e",
   "git_worktree_dirty": true,
   "tests_run": 47,
   "discovered_tests": 47,

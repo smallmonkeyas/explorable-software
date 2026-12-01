@@ -1,10 +1,10 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-public-change-index.v1",
-  "release_id": "g05b1-20261201T205729448Z-dce0885ad6",
+  "release_id": "g05b1-20261201T211016475Z-8ca684ebb9",
   "baseline_release_id": "g05b-20261201T065931560Z-2d511ae912",
   "baseline_source_commit": "2d511ae9125e714e701cad5939a7de5559593282",
   "baseline_source_snapshot_sha256": "5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505",
-  "current_source_snapshot_sha256": "df79fa9cf5fea3a801faac9d32af73d778bb695df64dffcb40d494114e5f1ca9",
+  "current_source_snapshot_sha256": "b28775c2aa35a9bc6f20a3bd7ded5d785ec5fe4bd770a69281ce6cb9efe1a1e2",
   "scope": "public_core_files_only_no_internal_source_or_patch_content",
   "summary": {
     "added": 9,
@@ -238,7 +238,7 @@
       "path": "tools/test_g05b1_browser.mjs",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "6c3abcae2aef67869c099d9986bf9fad461a6a22c525844d1c65a9d23ed86563"
+      "current_public_sha256": "cfc35cf339100b8d3b0dab3172c232bd07b38ee31f092cad92f0ed250be4d348"
     },
     {
       "path": "tools/project_runtime_coverage.py",

@@ -88,6 +88,10 @@ try {
   await page.locator(&#x27;#software-entity-source&#x27;).click();
   await page.waitForFunction(() =&gt; window.__gameTest.isSourceOpen());
   if (publicStatic) {
+    await page.waitForFunction(() =&gt; {
+      const overlay = document.querySelector(&#x27;.source-navigator-overlay&#x27;);
+      return overlay?.dataset.publicStatic === &#x27;true&#x27; &amp;&amp; overlay.textContent.includes(&#x27;公开静态说明已加载；未读取内部源码或本地 API。&#x27;);
+    });
     const publicSource = await page.locator(&#x27;.source-navigator-overlay&#x27;).textContent();
     const withheld = await page.locator(&#x27;.source-navigator-sources [data-source-id]&#x27;).count();
     const ideLinks = await page.locator(&#x27;.source-navigator-sources a[href^=&quot;vscode:&quot;]&#x27;).count();

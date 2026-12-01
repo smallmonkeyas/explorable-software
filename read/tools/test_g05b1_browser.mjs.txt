@@ -81,6 +81,10 @@ try {
   await page.locator('#software-entity-source').click();
   await page.waitForFunction(() => window.__gameTest.isSourceOpen());
   if (publicStatic) {
+    await page.waitForFunction(() => {
+      const overlay = document.querySelector('.source-navigator-overlay');
+      return overlay?.dataset.publicStatic === 'true' && overlay.textContent.includes('公开静态说明已加载；未读取内部源码或本地 API。');
+    });
     const publicSource = await page.locator('.source-navigator-overlay').textContent();
     const withheld = await page.locator('.source-navigator-sources [data-source-id]').count();
     const ideLinks = await page.locator('.source-navigator-sources a[href^="vscode:"]').count();
