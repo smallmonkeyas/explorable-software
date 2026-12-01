@@ -1,0 +1,149 @@
+{
+  "schema_version": "ctp_world.g05b-model-risks.v1",
+  "phase": "after",
+  "generated_at": "2026-12-01T00:40:04.813Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "production_ctp_defect_claimed": false,
+  "checks": [
+    {
+      "id": "G05B-MODEL-RISK-001",
+      "name": "a full 64-message input queue retains five legal release slots",
+      "passed": true,
+      "details": {
+        "maxQueueDepth": 64,
+        "releases": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "consumed": 64,
+        "legacy": {
+          "finalDown": false,
+          "finalUp": false,
+          "queue": 0
+        }
+      }
+    },
+    {
+      "id": "G05B-MODEL-RISK-002",
+      "name": "110 normally completed point taps respect both history bounds and root ancestry",
+      "passed": true,
+      "details": {
+        "operations": 68,
+        "events": 480,
+        "inputQueue": 0,
+        "displayQueue": 0,
+        "missingRootAncestors": []
+      }
+    },
+    {
+      "id": "G05B-MODEL-RISK-003",
+      "name": "a held W operation survives point-tap history trimming and keeps continuous causality",
+      "passed": true,
+      "details": {
+        "operationId": "input-gesture-held-history-w-down",
+        "continuousEventId": "rover-event-2109",
+        "parents": [
+          "rover-event-14"
+        ],
+        "operations": 80,
+        "events": 480,
+        "inputQueue": 0,
+        "displayQueue": 0,
+        "missingRootAncestors": []
+      }
+    },
+    {
+      "id": "G05B-MODEL-RISK-004",
+      "name": "two queued input batches never exceed operation capacity",
+      "passed": true,
+      "details": {
+        "acceptedSecond": 30,
+        "operations": 91,
+        "events": 462,
+        "inputQueue": 0,
+        "displayQueue": 1,
+        "missingRootAncestors": []
+      }
+    },
+    {
+      "id": "G05B-MODEL-RISK-005",
+      "name": "restoring a newly generated bounded save preserves root ancestry without truncation markers",
+      "passed": true,
+      "details": {
+        "operations": 68,
+        "events": 480,
+        "inputQueue": 0,
+        "displayQueue": 0,
+        "missingRootAncestors": []
+      }
+    },
+    {
+      "id": "G05B-MODEL-RISK-006",
+      "name": "restoring an old save with a missing parent explicitly marks the affected operation",
+      "passed": true,
+      "details": {
+        "operationId": "input-gesture-legacy-broken-up",
+        "missingParent": "rover-event-27",
+        "markedMissing": 1
+      }
+    },
+    {
+      "id": "G05B-MODEL-RISK-007",
+      "name": "operation admission reserves capacity for at most five matching releases",
+      "passed": true,
+      "details": {
+        "downLimit": 91,
+        "releaseLimit": 96
+      }
+    },
+    {
+      "id": "G05B-MODEL-RISK-008",
+      "name": "stale unqueued Guest and unpresented delivered operations become explicitly superseded",
+      "passed": true,
+      "details": {
+        "guest": "guest_revision_superseded",
+        "display": "display_frame_superseded"
+      }
+    },
+    {
+      "id": "G05B-MODEL-RISK-009",
+      "name": "an idle full history autonomously reclaims a terminal slot so the same W release can proceed",
+      "passed": true,
+      "details": {
+        "before": {
+          "operations": 96,
+          "inputQueue": 0,
+          "gesture": "gesture-capacity-autonomous"
+        },
+        "rejected": true,
+        "recovered": {
+          "operations": 95,
+          "inputQueue": 0,
+          "gesture": "gesture-capacity-autonomous"
+        },
+        "retriedWithGesture": "gesture-capacity-autonomous"
+      }
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "git_commit": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "git_worktree_dirty": true,
+  "source_files": [
+    {
+      "path": "game/rover_model.js",
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
+    },
+    {
+      "path": "tools/test_g05b_model_risks.mjs",
+      "sha256": "8d49254647078f377cc6a83a1cb0ccc314ffde90cffd39c4153322992ef44889"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g05-rover-model.v1",
-  "generated_at": "2026-11-30T17:44:12.481Z",
+  "generated_at": "2026-12-01T05:05:50.124Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_video_verified": false,
@@ -88,13 +88,13 @@
     "passed": 15,
     "failed": 0
   },
-  "git_commit": "ca197cd9642ddc04070cf12169a5e8f6472f0967",
+  "git_commit": "e75e0b17586ae6c391df00d09941ffb17f308443",
   "git_worktree_dirty": true,
-  "source_snapshot_sha256": "462f1d32753328da35326219e51dba4ce9fc0855dc29cb8a35656a2649687992",
+  "source_snapshot_sha256": "5eaab56d1d8a0d459593a226e92d43d7a252ec726a8659105093cd2ffd25e9e9",
   "source_files": [
     {
       "path": "game/rover_model.js",
-      "sha256": "4097a701d8c70d87fa9ba3ce4a7ad3ba4ea8458686da8be9acc6234f1ea85039"
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
     },
     {
       "path": "tools/test_rover_model.mjs",

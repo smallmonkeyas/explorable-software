@@ -1,0 +1,98 @@
+{
+  "schema_version": "ctp_world.g05b-browser-risks.v1",
+  "generated_at": "2026-12-01T00:46:40.955Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "git_commit": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "source_files": [
+    {
+      "path": "game/main.js",
+      "sha256": "7a055a1f2485fbc8bc72086165e3850c94d11ea2158846003bea98dacf066c7f"
+    },
+    {
+      "path": "game/rover_ui.js",
+      "sha256": "269a043b20c382ab4bb3a6a8f2982be9cc1e3c550ce16fc4197cd5291936bbd5"
+    },
+    {
+      "path": "game/world_worker.js",
+      "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f"
+    },
+    {
+      "path": "game/rover_model.js",
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
+    },
+    {
+      "path": "tools/test_g05_world.mjs",
+      "sha256": "f71893438a70e969dc4339cfe61be6ba8ab1b791e5e81a1b2593a3234490b22c"
+    },
+    {
+      "path": "tools/test_g05b_browser_risks.mjs",
+      "sha256": "e75a66bd46c653901a8d225841b1a1cfdf70b7dadfd6bbdf2caf09786d397223"
+    }
+  ],
+  "rover_model_changed_from_head": true,
+  "url": "http://127.0.0.1:8771",
+  "checks": [
+    {
+      "id": "G05B-WORKER-OP-CAPACITY",
+      "name": "real Worker classifies an exactly full legal release as retryable operation capacity",
+      "passed": true,
+      "details": {
+        "type": "rover_action",
+        "action": "input",
+        "input_action": {
+          "code": "KeyW",
+          "phase": "up",
+          "gesture_id": "gesture-worker-capacity",
+          "reason": "g05b_worker_capacity"
+        },
+        "operation_id": "rover-input-worker-capacity-first-up",
+        "accepted": false,
+        "retryable": true,
+        "retry_reason": "operation_capacity_full",
+        "reason": "会话未就绪、重复按键、手势不匹配、输入或操作容量已满、操作身份无效"
+      }
+    },
+    {
+      "id": "G05B-WORKER-OP-RECOVERY",
+      "name": "real Worker tick autonomously frees a slot and accepts the same gesture retry",
+      "passed": true,
+      "details": {
+        "recoveredOperations": 95,
+        "rejected": "rover-input-worker-capacity-first-up",
+        "retried": {
+          "type": "rover_action",
+          "action": "input",
+          "input_action": {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-worker-capacity",
+            "reason": "g05b_worker_capacity"
+          },
+          "operation_id": "rover-input-worker-capacity-retry-up",
+          "accepted": true,
+          "retryable": false,
+          "retry_reason": null,
+          "reason": null
+        }
+      }
+    },
+    {
+      "id": "G05B-WORKER-OP-RELEASE",
+      "name": "retried release reaches the Guest and clears the original gesture",
+      "passed": true,
+      "details": {
+        "gesture": null,
+        "held": false
+      }
+    }
+  ],
+  "scenario_errors": [],
+  "console_errors": [],
+  "visibility_scope": "DOM hidden, layout bounds and viewport intersection only; not human sight or production CTP scanout",
+  "human_playtest": "not_performed_automation_cannot_judge_fun",
+  "check_count": 3,
+  "passed_checks": 3,
+  "failed_checks": []
+}

@@ -90,7 +90,7 @@ try:
     public_dir = Path(publish["source_dir"]) / "public"
     RELEASE_ID = publish["release_id"]
     check("publish:release", bool(RELEASE_ID), RELEASE_ID)
-    check("publish:g05a-release-prefix", RELEASE_ID.startswith("g05a-"), RELEASE_ID)
+    check("publish:g05b-release-prefix", RELEASE_ID.startswith("g05b-"), RELEASE_ID)
 
     propagated = False
     deadline = time.time() + 600
@@ -107,7 +107,7 @@ try:
     check("manifest:http", status == 200, status)
     check("manifest:content-type", manifest_type.lower().startswith("application/json"), manifest_type)
     check("manifest:release", manifest["release_id"] == RELEASE_ID, manifest["release_id"])
-    check("manifest:g05a-version", manifest.get("version") == "G0.5a" and manifest.get("package_version") == "0.5.0", {"version": manifest.get("version"), "package_version": manifest.get("package_version")})
+    check("manifest:g05b-version", manifest.get("version") == "G0.5b" and manifest.get("package_version") == "0.5.0", {"version": manifest.get("version"), "package_version": manifest.get("package_version")})
     check("manifest:file-count", manifest["file_count"] == len(manifest["files"]), manifest["file_count"])
     expected_paths = set(build_module.PUBLIC_WHITELIST)
     manifest_paths = {entry["path"] for entry in manifest["files"]}
@@ -148,7 +148,7 @@ try:
     check("version:game-http", game_version[0] == 200 and game_version[1].lower().startswith("text/plain"), game_version[:2])
     check("version:identical", file_version[2] == game_version[2] and RELEASE_ID.encode() in file_version[2])
     version_text = file_version[2].decode("utf-8-sig")
-    check("version:g05a-metadata", "version=G0.5a" in version_text and "package_version=0.5.0" in version_text, version_text)
+    check("version:g05b-metadata", "version=G0.5b" in version_text and "package_version=0.5.0" in version_text, version_text)
 
     for name in ("REVIEW.md", "CHANGELOG.md"):
         status, content_type, body, _ = fetch(f"{FILE_BASE}/{name}")
@@ -190,7 +190,7 @@ try:
     game_parser.feed(game_body.decode("utf-8"))
     check("game:http", game_status == 200 and game_type.lower().startswith("text/html"), {"status": game_status, "content_type": game_type})
     check("game:entry-preserved", '<div id="app"></div>' in game_body.decode("utf-8") and game_parser.scripts > 0)
-    check("game:g05a-title", "G0.5a" in game_body.decode("utf-8") and "雾溪谷" in game_body.decode("utf-8"))
+    check("game:g05b-title", "G0.5b" in game_body.decode("utf-8") and "雾溪谷" in game_body.decode("utf-8"))
     check("game:subpath-assets", bool(game_parser.assets) and all(asset.startswith("/explorable-software/play/") for asset in game_parser.assets), game_parser.assets)
 
     sources_status, sources_type, sources_body, _ = fetch(f"{GAME_BASE}/public-sources.json")

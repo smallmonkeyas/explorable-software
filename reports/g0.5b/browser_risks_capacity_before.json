@@ -1,0 +1,327 @@
+{
+  "schema_version": "ctp_world.g05b-browser-risks.v1",
+  "generated_at": "2026-11-30T23:34:32.308Z",
+  "result": "failed",
+  "execution_class": "simulation_model",
+  "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "git_commit": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "source_files": [
+    {
+      "path": "game/main.js",
+      "sha256": "d936c97085ebb4124080ec40995f111381a786a5542778a87fd2991efe4a38f3"
+    },
+    {
+      "path": "game/rover_ui.js",
+      "sha256": "0dc53afffb1f749716225f9b772116a4f816eb0d3e32e4930148da239b45e09c"
+    },
+    {
+      "path": "game/world_worker.js",
+      "sha256": "020ad53afd83c4635eab982e0cfa1b1185c70ee458ffa90b23db9aa5014cb1b4"
+    },
+    {
+      "path": "game/rover_model.js",
+      "sha256": "68083e5e964944285c4ec2901cbaca5818a5ce16fdadd7470721eb340bfcf422"
+    },
+    {
+      "path": "tools/test_g05_world.mjs",
+      "sha256": "f71893438a70e969dc4339cfe61be6ba8ab1b791e5e81a1b2593a3234490b22c"
+    },
+    {
+      "path": "tools/test_g05b_browser_risks.mjs",
+      "sha256": "069d67377c2bc70900980a0bc08e3e8353da8aa67371a0be265b19ef2386a2df"
+    }
+  ],
+  "rover_model_changed_from_head": true,
+  "url": "http://127.0.0.1:8771",
+  "checks": [
+    {
+      "id": "G05B-GESTURE-PENDING",
+      "name": "new down cannot replace a gesture whose up is not Worker-accepted",
+      "passed": true,
+      "details": {
+        "inputs": [
+          {
+            "operationId": "contract-input-1",
+            "action": {
+              "code": "KeyW",
+              "phase": "down",
+              "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+              "reason": null,
+              "source": "studio.cloud_terminal"
+            }
+          },
+          {
+            "operationId": "contract-input-2",
+            "action": {
+              "code": "KeyW",
+              "phase": "up",
+              "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+              "reason": null,
+              "source": "studio.cloud_terminal"
+            }
+          }
+        ],
+        "selected": "contract-input-1"
+      }
+    },
+    {
+      "id": "G05B-GESTURE-RENEW",
+      "name": "accepted up releases identity and permits a fresh later gesture",
+      "passed": true,
+      "details": [
+        {
+          "operationId": "contract-input-1",
+          "action": {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        },
+        {
+          "operationId": "contract-input-2",
+          "action": {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        },
+        {
+          "operationId": "contract-input-3",
+          "action": {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e7cbe4f9-e28b-4ade-807f-88bc68a341e0",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G05B-GESTURE-BLUR",
+      "name": "blur clears desired input and sends only one pending release",
+      "passed": true,
+      "details": [
+        {
+          "code": "KeyW",
+          "phase": "down",
+          "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "up",
+          "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "down",
+          "gesture_id": "gesture-e7cbe4f9-e28b-4ade-807f-88bc68a341e0",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "up",
+          "gesture_id": "gesture-e7cbe4f9-e28b-4ade-807f-88bc68a341e0",
+          "reason": "window_blur",
+          "source": "studio.cloud_terminal"
+        }
+      ]
+    },
+    {
+      "id": "G05B-GESTURE-OP-CAPACITY",
+      "name": "operation-full rejection keeps the release pending without exceeding capacity",
+      "passed": false,
+      "details": {
+        "inputCount": 7,
+        "actions": [
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e7cbe4f9-e28b-4ade-807f-88bc68a341e0",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-e7cbe4f9-e28b-4ade-807f-88bc68a341e0",
+            "reason": "window_blur",
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-77eb6746-23ec-4e40-b3f0-1bff156aa02a",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-77eb6746-23ec-4e40-b3f0-1bff156aa02a",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-77eb6746-23ec-4e40-b3f0-1bff156aa02a",
+            "reason": "retry_release",
+            "source": "studio.cloud_terminal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05B-GESTURE-OP-RETRY",
+      "name": "capacity recovery retries the same gesture without replacing it",
+      "passed": true,
+      "details": {
+        "inputCount": 8,
+        "actions": [
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-e48a0186-bba6-46e5-93ae-0b927c332933",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-e7cbe4f9-e28b-4ade-807f-88bc68a341e0",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-e7cbe4f9-e28b-4ade-807f-88bc68a341e0",
+            "reason": "window_blur",
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-77eb6746-23ec-4e40-b3f0-1bff156aa02a",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-77eb6746-23ec-4e40-b3f0-1bff156aa02a",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-77eb6746-23ec-4e40-b3f0-1bff156aa02a",
+            "reason": "retry_release",
+            "source": "studio.cloud_terminal"
+          },
+          {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-77eb6746-23ec-4e40-b3f0-1bff156aa02a",
+            "reason": "retry_release",
+            "source": "studio.cloud_terminal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05B-FRAME-GETTERS",
+      "name": "drawn and visibly acked frames remain distinct while panel is hidden",
+      "passed": true,
+      "details": {
+        "callbacks": [
+          "contract-frame-1"
+        ],
+        "presented": "contract-frame-1",
+        "drawn": "contract-frame-2"
+      }
+    },
+    {
+      "id": "G05B-FRAME-REACK",
+      "name": "showing the panel acks the already drawn latest frame",
+      "passed": true,
+      "details": {
+        "callbacks": [
+          "contract-frame-1",
+          "contract-frame-2"
+        ],
+        "presented": "contract-frame-2"
+      }
+    },
+    {
+      "id": "G05B-TRACE-EVENTS",
+      "name": "selected long-hold operation receives new timeline events and truncation is explicit",
+      "passed": true,
+      "details": {
+        "selected": "new-operation",
+        "mode": "live",
+        "timeline": "new-operation · gesture —Guest 应用变化长按运动新增事件tick 2 · guest → display",
+        "tabs": "W 前进 · 按下 · acceptedSpace 调查 · 按下 · completed · 历史已截断",
+        "experiment": "独立协议实验室（非当前业务里世界）"
+      }
+    },
+    {
+      "id": "G05B-LAB-LABEL",
+      "name": "independent experiment is not mislabeled as the business inner world",
+      "passed": true,
+      "details": "独立协议实验室（非当前业务里世界）"
+    }
+  ],
+  "scenario_errors": [
+    {
+      "name": "real game visibility, input and presented findings",
+      "error": "page.waitForFunction: Timeout 15000ms exceeded.\n    at wait (d:\\prj\\explorable-software\\tools\\test_g05b_browser_risks.mjs:96:84)\n    at d:\\prj\\explorable-software\\tools\\test_g05b_browser_risks.mjs:134:9\n    at async scenario (d:\\prj\\explorable-software\\tools\\test_g05b_browser_risks.mjs:91:8)\n    at async file:///d:/prj/explorable-software/tools/test_g05b_browser_risks.mjs:132:1"
+    },
+    {
+      "name": "isolated Rover UI contracts",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#rover-open-source')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"rover-open-source\">相关源码与证据</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at d:\\prj\\explorable-software\\tools\\test_g05b_browser_risks.mjs:362:48\n    at async scenario (d:\\prj\\explorable-software\\tools\\test_g05b_browser_risks.mjs:91:8)\n    at async file:///d:/prj/explorable-software/tools/test_g05b_browser_risks.mjs:282:1"
+    }
+  ],
+  "console_errors": [
+    "pageerror: Cannot use import statement outside a module"
+  ],
+  "visibility_scope": "DOM hidden, layout bounds and viewport intersection only; not human sight or production CTP scanout",
+  "human_playtest": "not_performed_automation_cannot_judge_fun",
+  "check_count": 9,
+  "passed_checks": 8,
+  "failed_checks": [
+    "G05B-GESTURE-OP-CAPACITY"
+  ]
+}

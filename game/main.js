@@ -343,8 +343,8 @@ businessChain.forEach(([eventType, text], index) => {
   }
 });
 
-// G0.5a turns the same studio into a place with persistent, useful outcomes.
-// These meshes depend only on findings delivered to Client, never Guest state.
+// G0.5b turns the same studio into a place with persistent, useful outcomes.
+// These meshes depend only on findings whose delivered Frame was visibly acknowledged.
 const roverStudio = new THREE.Group();
 roverStudio.name = 'rover.personal_field_station';
 businessWorld.add(roverStudio);
@@ -376,7 +376,7 @@ const routeMapLight = part(routeTable, 'map.completed_route', new THREE.TorusGeo
 label('谷地地图 · 两处记录可补全旧路线', [4.2, 1.65, -2.3], '#b9dce5', 2.2, roverStudio);
 function updateRoverWorld(rover) {
   if (!rover) return;
-  const findings = Array.isArray(rover.client?.findings) ? rover.client.findings : [];
+  const findings = Array.isArray(rover.client?.presented_findings) ? rover.client.presented_findings : [];
   for (const [siteId, mesh] of sampleMeshes) mesh.visible = findings.includes(siteId);
   const complete = findings.includes('moss_hollow') && findings.includes('wind_tablet');
   routeMapLight.material.color.setHex(complete ? 0x9be7b5 : 0x52686b);
@@ -635,7 +635,7 @@ function reconcileProtocolCache() {
   }
 }
 
-const worker = new Worker(new URL('./world_worker.js', import.meta.url));
+const worker = new Worker(new URL('./world_worker.js', import.meta.url), {type: 'module'});
 worker.onmessage = event => {
   const message = event.data;
   if (message.type === 'ready') {
@@ -691,12 +691,7 @@ worker.onmessage = event => {
       if (deliveredFrameTexture) deliveredFrameTexture.needsUpdate = true;
       metrics.last_rover_frame_id = message.frame.frame_id;
       metrics.last_rover_frame_revision = message.frame.revision;
-      metrics.rover_presented_frames = (metrics.rover_presented_frames || 0) + 1;
-      worker.postMessage({
-        type: 'rover_presented',
-        frame_id: message.frame.frame_id,
-        operation_id: message.frame.operation_id || null
-      });
+      metrics.rover_drawn_frames = (metrics.rover_drawn_frames || 0) + 1;
     }
   }
   if (message.type === 'rover_event') {
@@ -756,7 +751,13 @@ const roverUi = createRoverUi({
     worker.postMessage({type: 'rover_connect', operation_id: `rover-connect-${crypto.randomUUID()}`});
   },
   onInput(action) {
-    worker.postMessage({type: 'rover_input', operation_id: `rover-input-${crypto.randomUUID()}`, action});
+    const operationId = `rover-input-${crypto.randomUUID()}`;
+    worker.postMessage({type: 'rover_input', operation_id: operationId, action});
+    return operationId;
+  },
+  onFramePresented(frame) {
+    metrics.rover_presented_frames = (metrics.rover_presented_frames || 0) + 1;
+    worker.postMessage({type: 'rover_presented', frame_id: frame.frame_id, operation_id: frame.operation_id || null});
   },
   onDisconnect() {
     worker.postMessage({type: 'rover_disconnect', operation_id: `rover-disconnect-${crypto.randomUUID()}`});

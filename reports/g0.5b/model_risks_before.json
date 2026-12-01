@@ -1,0 +1,75 @@
+{
+  "schema_version": "ctp_world.g05b-model-risks.v1",
+  "phase": "before",
+  "generated_at": "2026-11-30T22:51:38.104Z",
+  "result": "failed",
+  "execution_class": "simulation_model",
+  "production_ctp_defect_claimed": false,
+  "checks": [
+    {
+      "id": "G05B-MODEL-RISK-001",
+      "name": "a full 64-message input queue retains five legal release slots",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: an accepted down occupied the last slot and its matching up was rejected\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:67:12\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:337:21\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)"
+    },
+    {
+      "id": "G05B-MODEL-RISK-002",
+      "name": "110 normally completed point taps respect both history bounds and root ancestry",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: events=672\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:78:12\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:337:21\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)"
+    },
+    {
+      "id": "G05B-MODEL-RISK-003",
+      "name": "a held W operation survives point-tap history trimming and keeps continuous causality",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: the active W control operation was trimmed\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:91:12\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:337:21\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)"
+    },
+    {
+      "id": "G05B-MODEL-RISK-004",
+      "name": "two queued input batches never exceed operation capacity",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: operations=128\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:112:12\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:337:21\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)"
+    },
+    {
+      "id": "G05B-MODEL-RISK-005",
+      "name": "restoring a newly generated bounded save preserves root ancestry without truncation markers",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'rover-event-1014',\n+   'rover-event-1006',\n+   'rover-event-1021',\n+   'rover-event-1015',\n+   'rover-event-1030',\n+   'rover-event-1022',\n+   'rover-event-1037',\n+   'rover-event-1031',\n+   'rover-event-1046',\n+   'rover-event-1038',\n+   'rover-event-1053',\n+   'rover-event-1047',\n+   'rover-event-1062',\n+   'rover-event-1054',\n+   'rover-event-1069',\n+   'rover-event-1063',\n+   'rover-event-1078',\n+   'rover-event-1070',\n+   'rover-event-1085',\n+   'rover-event-1079',\n+   'rover-event-1094',\n+   'rover-event-1086',\n+   'rover-event-1101',\n+   'rover-event-1095',\n+   'rover-event-1110',\n+   'rover-event-1102',\n+   'rover-event-1117',\n+   'rover-event-1111',\n+   'rover-event-1126',\n+   'rover-event-1118',\n+   'rover-event-1133',\n+   'rover-event-1127',\n+   'rover-event-1142',\n+   'rover-event-1134',\n+   'rover-event-1149',\n+   'rover-event-1143',\n+   'rover-event-1158',\n+   'rover-event-1150',\n+   'rover-event-1165',\n+   'rover-event-1159',\n+   'rover-event-1174',\n+   'rover-event-1166',\n+   'rover-event-1181',\n+   'rover-event-1175',\n+   'rover-event-1190',\n+   'rover-event-1182',\n+   'rover-event-1197',\n+   'rover-event-1191',\n+   'rover-event-1206',\n+   'rover-event-1198',\n+   'rover-event-1213',\n+   'rover-event-1207',\n+   'rover-event-1222',\n+   'rover-event-1214',\n+   'rover-event-1223'\n+ ]\n- []\n\n    at assertRootAncestry (file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:318:10)\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:128:5\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:337:21\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)"
+    },
+    {
+      "id": "G05B-MODEL-RISK-006",
+      "name": "restoring an old save with a missing parent explicitly marks the affected operation",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- true\n\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:148:12\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:337:21\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)"
+    },
+    {
+      "id": "G05B-MODEL-RISK-007",
+      "name": "operation admission reserves capacity for at most five matching releases",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:158:12\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:337:21\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)"
+    },
+    {
+      "id": "G05B-MODEL-RISK-008",
+      "name": "stale unqueued Guest and unpresented delivered operations become explicitly superseded",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'guest_changed'\n- 'superseded'\n\n    at checks (file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:184:12)\n    at file:///D:/prj/explorable-software/reports/g0.5b/model-before-zfq2ar1s/tools/test_g05b_model_risks.mjs:337:21\n    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)"
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 0,
+    "failed": 8
+  },
+  "git_commit": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "git_worktree_dirty": true,
+  "source_files": [
+    {
+      "path": "game/rover_model.js",
+      "sha256": "4097a701d8c70d87fa9ba3ce4a7ad3ba4ea8458686da8be9acc6234f1ea85039"
+    },
+    {
+      "path": "tools/test_g05b_model_risks.mjs",
+      "sha256": "c81c99b18b7aaa5e261c00fa9ed92eae2b94a8bdfe2b7dd19d8f0e95775269dc"
+    }
+  ]
+}

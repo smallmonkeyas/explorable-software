@@ -24,8 +24,8 @@
 .venv\Scripts\python.exe tools\verify_public_pages.py
 ```
 
-1. `publish_public_pages.py`：执行公开子路径构建 → 构建 G0.5a 白名单与脱敏知识快照 → 对每个文本文件执行安全扫描 → 上传 gh-pages → 启用/更新 GitHub Pages → 输出发布报告 `tools/ctp-github-pages-publish.json`。
-2. `verify_public_pages.py`：非 JavaScript HTTP 验收，覆盖 G0.5a 版本、manifest 与白名单完整性、PUBLIC_AUDIT 一致性、静态 INDEX 原生链接、全部快照文件字节哈希、游戏子路径资产、`public-sources.json` 脱敏结构和安全 404 项，输出 `tools/ctp-github-pages-http-verification.json`。全数通过才算发布完成。
+1. `publish_public_pages.py`：执行公开子路径构建 → 构建 G0.5b 白名单与脱敏知识快照 → 对每个文本文件执行安全扫描 → 上传 gh-pages → 启用/更新 GitHub Pages → 输出发布报告 `tools/ctp-github-pages-publish.json`。
+2. `verify_public_pages.py`：非 JavaScript HTTP 验收，覆盖 G0.5b 版本、manifest 与白名单完整性、PUBLIC_AUDIT 一致性、静态 INDEX 原生链接、全部快照文件字节哈希、游戏子路径资产、`public-sources.json` 脱敏结构和安全 404 项，输出 `tools/ctp-github-pages-http-verification.json`。全数通过才算发布完成。
 3. 两个 JSON 是本地临时产物，已通过 `.gitignore` 排除，不进入版本库。
 
 ## 4. 新增文件如何进入发布

@@ -7,6 +7,8 @@
   "knowledge": [
     {
       "knowledge_id": "G04-K-SESSION-001",
+      "experience": "g04",
+      "status": "historical",
       "title": "云电脑会话与 Main/Input/Display 通道建立",
       "business_summary": "玩家先请求连接；模型依次建立 Main、Input、Display，全部就绪后才允许远程观测输入。模型 tick 延迟不是 CTP 实测时序。",
       "model_evidence": {
@@ -79,6 +81,8 @@
     },
     {
       "knowledge_id": "G04-K-INPUT-001",
+      "experience": "g04",
+      "status": "historical",
       "title": "客户端鼠标键盘输入与 InputChannel 就绪",
       "business_summary": "客户端接受旋转或补光操作意图时，客户端已交付画面不会立即本地回显；模型先把操作交给输入链。",
       "model_evidence": {
@@ -138,6 +142,8 @@
     },
     {
       "knowledge_id": "G04-K-PROXY-001",
+      "experience": "g04",
+      "status": "historical",
       "title": "客户端消息经 Proxy 头发送的静态边界",
       "business_summary": "模型把已接受输入放入待消费队列，形成可追踪边界；这个队列不是对真实 socket 或 Proxy 进程的模拟证明。",
       "model_evidence": {
@@ -171,6 +177,8 @@
     },
     {
       "knowledge_id": "G04-K-GUEST-INPUT-001",
+      "experience": "g04",
+      "status": "historical",
       "title": "Guest 输入入队、工作线程消费与应用变化",
       "business_summary": "Guest 模型消费一条输入后改变虚拟观测设备状态并递增修订；只有后续 Display 交付才会改变客户端呈现。",
       "model_evidence": {
@@ -230,6 +238,8 @@
     },
     {
       "knowledge_id": "G04-K-DISPLAY-001",
+      "experience": "g04",
+      "status": "historical",
       "title": "Guest Display 发送与客户端显示消息回调",
       "business_summary": "Guest 虚拟应用变化产生显示修订，经过模型交付队列后才更新客户端；无本地回显伪造远端结果。",
       "model_evidence": {
@@ -276,6 +286,8 @@
     },
     {
       "knowledge_id": "G04-K-BUSINESS-001",
+      "experience": "g04",
+      "status": "historical",
       "title": "第一条远程观测业务目标及其证据边界",
       "business_summary": "第一条业务链是客户端输入→Guest 虚拟观测应用变化→Display 交付→客户端呈现；目标完成只说明游戏模型完成闭环。",
       "model_evidence": {
@@ -305,6 +317,426 @@
           "start_line": 376,
           "end_line": 405,
           "summary": "校验数据并逐通道调用 SendSplitDisplayPacket；仅为业务链显示环节的静态参照。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B-K-SESSION-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "Rover 会话模型与原生 CTP Session 边界",
+      "business_summary": "当前体验由玩家主动启动 Rover 会话；模型在 Main、Input、Display 都就绪后开放驾驶输入。这是显式游戏策略，不是生产 CTP 的已验证就绪算法。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "session_requested、main_channel_ready、input_channel_ready、display_channel_ready 和 rover_session_ready 均描述当前 Rover JavaScript 模型。",
+        "implementation": "game/rover_model.js#connectRover/advanceRover"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-session-v1",
+        "files": [
+          {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["createRoverState", "connectRover", "advanceRover"]},
+          {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_connect", "connectRover"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "当前 SDK 源码显示 Connect 初始化 Proxy、Proxy 回调进入 Main，以及分通道连接处理；未在本条目中执行真实 Session。"
+      },
+      "unknowns": [
+        "真实网络、鉴权、Qt 信号时序和 Session 完整就绪条件未运行验证。",
+        "该 SDK 的 Session 连接计数涉及 Proxy、Main、Display；Input 分支的局部日志不等于 Rover 的 Input/Display 双就绪策略。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B-S-SESSION-CONNECT-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "CCtpSession::Connect",
+          "start_line": 443,
+          "end_line": 468,
+          "summary": "状态检查后初始化并连接 ProxyChannel。"
+        },
+        {
+          "source_id": "G05B-S-SESSION-CHANNEL-CONNECTED-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpSession.cpp",
+          "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec",
+          "symbol": "CCtpSession::HandleChannelConnected",
+          "start_line": 490,
+          "end_line": 544,
+          "summary": "分别处理 Main、Input、Display 等连接回调；静态代码不支持把游戏策略称为生产等价实现。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B-K-INPUT-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "Rover W 键手势与原生 CTP 键盘消息",
+      "business_summary": "W down/up 在当前体验中共享 gesture_id，客户端只提交输入意图；Guest 消费前不在本地改变车辆状态。原生 SDK 参照另行展示真实键码映射和消息构造。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "client_input_accepted、gesture_id 和输入释放重试属于当前 Rover 模型及 UI 协议，不是浏览器按键直接进入生产 CTP。",
+        "implementation": "game/rover_model.js#submitRoverInput; game/rover_ui.js#sendKey/retryReleasedInputs"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-input-v1",
+        "files": [
+          {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["submitRoverInput", "input_gestures"]},
+          {"path": "game/rover_ui.js", "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
+          {"path": "game/main.js", "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c", "symbols": ["onInput", "operationId"]},
+          {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_input", "submitRoverInput", "operation_capacity_full"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "当前 SDK 的 HandleKeyboardEvent 构造 CtpMsgcKeyDown/Up；普通 W 的 CTPKBD_W=17、make=0x11、break=0x91 是静态源码推导。"
+      },
+      "unknowns": [
+        "本轮真实组件实验没有执行 InputModule::HandleKeyboardEvent，因此 OS W 事件到 CTPKBD_W 的动态映射仍未验证。",
+        "Windows virtual key、Linux/evdev 键码、GTK 在线 JSON key 和原生 CTP 扫描码属于不同层次，不可直接互换。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B-S-INPUT-KEYBOARD-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "InputModule::HandleKeyboardEvent",
+          "start_line": 212,
+          "end_line": 265,
+          "summary": "平台键码映射后构造 KeyDown/KeyUp，并在 InputChannel 已连接时发送。"
+        },
+        {
+          "source_id": "G05B-S-INPUT-SCANCODE-INIT-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "InputModule::init_scan_code",
+          "start_line": 638,
+          "end_line": 643,
+          "summary": "普通键的 make_code=index，break_code=index|0x80。"
+        },
+        {
+          "source_id": "G05B-S-INPUT-MAKE-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "ctp_inputs_get_key_make_code",
+          "start_line": 799,
+          "end_line": 807,
+          "summary": "读取普通或扩展键的 make_code。"
+        },
+        {
+          "source_id": "G05B-S-INPUT-BREAK-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/input_module/InputModule.cpp",
+          "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79",
+          "symbol": "ctp_inputs_get_key_break_code",
+          "start_line": 810,
+          "end_line": 818,
+          "summary": "读取普通或扩展键的 break_code。"
+        },
+        {
+          "source_id": "G05B-S-INPUT-MESSAGE-LAYOUT-001",
+          "repository": "ctp_common",
+          "repo_root": "D:/prj/item/ctp/ctp_common",
+          "branch": "develop",
+          "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+          "relative_path": "protocol/ctp/message.h",
+          "sha256": "30bf47fda20361a749c427c64a92b50d685b32b92f2476b1387ab8798317f588",
+          "symbol": "CtpMsgcKeyDown",
+          "start_line": 50,
+          "end_line": 58,
+          "summary": "KeyDown/KeyUp 均只有一个 uint32_t code；哈希绑定包含用户已有 TOOL_DATA 暂存改动的实际工作区文件。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B-K-INPUT-QUEUE-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "输入消息、模型队列、Proxy 帧与 TCP 输入块的分层",
+      "business_summary": "Rover 的 input_message_enqueued 只表示有界 JavaScript 模型队列；它不是真实 Proxy 发送、TCP 接收或 Guest 业务交付。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "输入队列最多 64 项，down 为合法 KeyUp 预留五类按键容量；操作历史容量也参与释放准入和重试。",
+        "implementation": "game/rover_model.js#submitRoverInput; game/world_worker.js#rover_input"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-input-queue-v1",
+        "files": [
+          {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["ROVER_LIMITS", "submitRoverInput", "input_message_enqueued"]},
+          {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["queueFull", "operationFull", "retryReason"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "客户端 CCtpMsgOutBuffer 形成应用消息，Channel 添加 Proxy 头并调用发送；Guest TCP/Transport 静态代码则把任意 recv 块追加到接收缓冲并等待完整 Proxy 帧。"
+      },
+      "unknowns": [
+        "未执行 CCtpChannel::SendMsgToServerByProxy、TcpSocket::Send、真实 Proxy 或 Guest Transport。",
+        "一条完整 Proxy 帧不自动等于应用分片重组或业务交付；这些责任仍需真实消费者证据。",
+        "既有服务端分片组件没有被强接为客户端 W 输入实现。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B-S-INPUT-OUT-BUFFER-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpMsgOutBuffer.cpp",
+          "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246",
+          "symbol": "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer",
+          "start_line": 9,
+          "end_line": 17,
+          "summary": "真实客户端缓冲区创建入口；独立实验已直接执行此实现，但该运行事实不代表整个 Channel。"
+        },
+        {
+          "source_id": "G05B-S-INPUT-PROXY-SEND-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/framework/CCtpChannel.cpp",
+          "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b",
+          "symbol": "CCtpChannel::SendMsgToServerByProxy",
+          "start_line": 443,
+          "end_line": 458,
+          "summary": "连接状态检查、AddProxyHeader、加锁及 TcpSocket::Send 的局部静态实现。"
+        },
+        {
+          "source_id": "G05B-S-GUEST-TRANSPORT-PACKET-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/framework/CCtpTransport.cpp",
+          "sha256": "f02c051f863ffca430430a215cd4c0cdc8ccce8445590429b95a60a1a350acb2",
+          "symbol": "CCtpTransport::HandlePacket",
+          "start_line": 57,
+          "end_line": 185,
+          "summary": "追加任意 TCP 输入块，按 WAITING_HEADER/WAITING_BODY/MESSAGE_COMPLETE 等待完整 Proxy 帧。"
+        },
+        {
+          "source_id": "G05B-S-GUEST-INPUT-ARRIVAL-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::OnInputChannelPacket",
+          "start_line": 581,
+          "end_line": 593,
+          "summary": "InputChannel 数据到达后记录时间并进入 Guest 输入队列；不是 TCP recv 本身。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B-K-GUEST-INPUT-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "Rover Guest 消费与真实 Guest 输入线程/ServiceBus 参照",
+      "business_summary": "当前模型只有消费输入后才改变 Rover Guest 状态；真实 Guest 参照则分别呈现 InputChannel 入队、工作线程、消息分派和 ServiceBus 发送。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "guest_input_consumed 和 guest_application_changed 是 Rover 虚拟应用事件；持续运动会引用保持该控制的 operation_id。",
+        "implementation": "game/rover_model.js#advanceRover"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-guest-input-v1",
+        "files": [
+          {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["guest_input_consumed", "guest_application_changed", "control_operations"]},
+          {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "render"]},
+          {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["advanceRover", "createRoverFrameRenderer"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "当前 Guest 源码可见输入队列和线程分派；KeyDown/Up 解析 code 并向 ctp-usr-svc 的输入主题发送 JSON。未据此证明 OS 注入完成。"
+      },
+      "unknowns": [
+        "真实 Qt/ModuleBus 调度、user_session 消费和 X11 注入未在本条目中运行验证。",
+        "HandleInputPacket 的 W 分支没有在所读局部代码中显示 body size 显式校验；这只是静态风险候选，未做畸形输入复现。",
+        "不得把原生 CTP Guest 后段拼到 VDI/GTK 的 SPICE 发送函数之后。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B-S-GUEST-HANDLE-INPUT-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::HandleInputPacket",
+          "start_line": 308,
+          "end_line": 363,
+          "summary": "读取 CTP header/body 并分派 KeyDown/KeyUp 等输入消息。"
+        },
+        {
+          "source_id": "G05B-S-GUEST-INPUT-THREAD-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/CInputModule.cpp",
+          "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c",
+          "symbol": "CInputModule::InputThreadFunction",
+          "start_line": 1211,
+          "end_line": 1260,
+          "summary": "等待、出队，并在锁外调用 HandleInputPacket。"
+        },
+        {
+          "source_id": "G05B-S-GUEST-KEY-DOWN-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/InputHandler.cpp",
+          "sha256": "12bc3d1f2167cf74541c869925e95e7ea74122d1a0b6e3db2934bc6c9a6ae51c",
+          "symbol": "HandleKeyDownEvent",
+          "start_line": 250,
+          "end_line": 297,
+          "summary": "读取扫描码并通过 ServiceBus 发送 press=true 的输入事件。"
+        },
+        {
+          "source_id": "G05B-S-GUEST-KEY-UP-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/input_module/InputHandler.cpp",
+          "sha256": "12bc3d1f2167cf74541c869925e95e7ea74122d1a0b6e3db2934bc6c9a6ae51c",
+          "symbol": "HandleKeyUpEvent",
+          "start_line": 299,
+          "end_line": 344,
+          "summary": "读取扫描码并通过 ServiceBus 发送 press=false 的输入事件。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B-K-DISPLAY-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "Rover 模型图像交付、实际绘制与可见呈现确认",
+      "business_summary": "Guest 产生模型图像 Frame，经显示队列交付后由 Client 绘制；只有 Canvas 在 DOM、布局和视口中可见时才发送呈现确认。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "display_frame_produced、display_frame_delivered 与 client_view_presented 分离；技术视图中可持续生产和绘制，但不得确认可见呈现。",
+        "implementation": "game/rover_frame_renderer.js#createRoverFrameRenderer; game/rover_ui.js#presentFrame/syncPresentation"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-display-v1",
+        "files": [
+          {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["display_frame_produced", "display_frame_delivered", "presentRoverFrame"]},
+          {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "transferToImageBitmap"]},
+          {"path": "game/rover_ui.js", "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
+          {"path": "game/main.js", "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c", "symbols": ["onFramePresented", "rover_presented"]},
+          {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_presented", "presentRoverFrame"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "SDK Display 回调只提供真实显示消息分派的静态参照；Rover 的 OffscreenCanvas、RGBA8 和 ImageBitmap 不是生产 CTP H.264 或 scanout。"
+      },
+      "unknowns": [
+        "真实编码、网络、解码、GPU 渲染和生产上屏未在本条目中形成运行轨迹。",
+        "DOM/视口可见检查不是人眼可见性证明，drawImage 成功也不等于真实 CTP 帧已显示。",
+        "某次 W 输入与某帧生产变化的真实协议级因果仍未知。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B-S-DISPLAY-GUEST-SPLIT-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/display_module/CDisplayModule.cpp",
+          "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a",
+          "symbol": "CDisplayModule::SendSplitDisplayPacket",
+          "start_line": 346,
+          "end_line": 374,
+          "summary": "仅作为 Guest 显示分片发送的静态局部参照，不与 Rover 图像共用运行状态。"
+        },
+        {
+          "source_id": "G05B-S-DISPLAY-CLIENT-CALLBACK-001",
+          "repository": "ctp_sdk_core",
+          "repo_root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+          "branch": "develop",
+          "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+          "relative_path": "src/modules/display_module/DisplayModule.cpp",
+          "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df",
+          "symbol": "CDisplayModule::OnCtpChannelCallbackEX",
+          "start_line": 305,
+          "end_line": 382,
+          "summary": "真实 SDK 显示消息类型分派；未执行，也不证明 Rover 的 ImageBitmap 与其格式兼容。"
+        }
+      ]
+    },
+    {
+      "knowledge_id": "G05B-K-BUSINESS-001",
+      "experience": "rover",
+      "status": "current",
+      "title": "雾溪谷首个远程勘察成果的交付与呈现边界",
+      "business_summary": "玩家通过已交付的 Rover 图像驾驶并调查；发现只有在客户端实际可见呈现后才进入样本架、野外笔记和谷地地图。",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "client.findings 表示已交付，client.presented_findings 才驱动已呈现成果；business_goal_achieved 仅说明游戏业务闭环。",
+        "implementation": "game/rover_model.js#presentRoverFrame; game/main.js#updateRoverWorld"
+      },
+      "model_binding": {
+        "binding_id": "g05b-rover-business-v1",
+        "files": [
+          {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["business_goal_achieved", "presented_findings", "presentRoverFrame"]},
+          {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "ROVER_SITES"]},
+          {"path": "game/rover_ui.js", "sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451", "symbols": ["updateFindings", "presented_findings"]},
+          {"path": "game/main.js", "sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c", "symbols": ["updateRoverWorld", "presented_findings"]},
+          {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_companion", "presented_findings"]}
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "登记源码只提供生产显示发送的局部上下文；它不证明 Rover 业务是真实工业远控，也不替代真人产品体验验收。"
+      },
+      "unknowns": [
+        "真实客户端输入到 Guest 应用、编码显示和客户端呈现的端到端运行证据尚未建立。",
+        "Rover 是可执行虚拟业务模型，不是工业控制实体；真人试玩和产品体验验收仍未完成。"
+      ],
+      "sources": [
+        {
+          "source_id": "G05B-S-BUSINESS-DISPLAY-PACKET-001",
+          "repository": "ctp_agent",
+          "repo_root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+          "branch": "develop",
+          "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+          "relative_path": "src/services/main_service/modules/display_module/CDisplayModule.cpp",
+          "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a",
+          "symbol": "CDisplayModule::SendDisplayPacket",
+          "start_line": 376,
+          "end_line": 405,
+          "summary": "校验数据并逐通道调用 SendSplitDisplayPacket；仅为显示环节的静态参照。"
         }
       ]
     }

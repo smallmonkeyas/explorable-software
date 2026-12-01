@@ -10,15 +10,19 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
+import sys
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+from source_service import SourceService
+
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".js", ".mjs", ".css", ".html", ".py", ".yaml", ".yml", ".csv", ".xml"}
-PUBLIC_VERSION = "G0.5a"
+PUBLIC_VERSION = "G0.5b"
 PACKAGE_VERSION = "0.5.0"
-RELEASE_PREFIX = "g05a"
+RELEASE_PREFIX = "g05b"
 CORE_FILES = [
     "README.md",
     "package.json",
@@ -114,7 +118,7 @@ def exclusion_reason(path: str) -> str:
     if path.startswith("baseline/"):
         return "本机构建基线（含本机工具链路径），不公开"
     if path.startswith("reports/") and not path.startswith("reports/g0.5/"):
-        return "历史阶段证据，超出当前 G0.5a 公开评审范围"
+        return "历史阶段证据，超出当前 G0.5b 公开评审范围"
     if path.startswith("reports/g0.5/"):
         return "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
     if path in {"package-lock.json", "requirements.txt", "AGENTS.md", ".gitignore"}:
@@ -163,14 +167,19 @@ def sanitize_charter(data: bytes) -> bytes:
 
 
 def public_coverage(release_id: str = "local-static") -> bytes:
-    source = read_json(ROOT / "knowledge/source_catalog.json")
+    catalog_path = ROOT / "knowledge/source_catalog.json"
+    SourceService(catalog_path).validate_model_bindings()
+    source = read_json(catalog_path)
     records = []
     for record in source["knowledge"]:
         records.append({
             "knowledge_id": record["knowledge_id"],
             "title": record["title"],
             "business_summary": record["business_summary"],
+            "experience": record.get("experience"),
+            "status": record.get("status"),
             "model_evidence": record["model_evidence"],
+            "model_binding": record.get("model_binding"),
             "source_evidence": {
                 "evidence_class": "static_source_inspection",
                 "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。",
@@ -440,7 +449,7 @@ def main() -> None:
         script = '''<script>const filter=document.getElementById("filter");const rows=[...document.querySelectorAll("tbody tr")];filter.addEventListener("input",()=>{const q=filter.value.toLowerCase();for(const row of rows)row.hidden=!row.textContent.toLowerCase().includes(q);});</script>''' if dynamic else ""
         mode_link = f'{file_base}/review/INDEX.html' if dynamic else f'{file_base}/index.html'
         mode_text = "静态 INDEX" if dynamic else "动态过滤页面"
-        return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CTP World G0.5a · 在线评审</title><style>:root{{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334f;--text:#e7ecf6;--muted:#a7b5ce;--accent:#8bb7ff}}*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,sans-serif}}main{{max-width:1500px;margin:auto;padding:32px 22px 60px}}h1{{margin-bottom:6px}}h2{{margin-top:30px;font-size:18px;word-break:break-all}}p,td{{color:var(--muted)}}a{{color:var(--accent)}}nav{{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}}.release{{padding:12px;background:var(--panel);border-left:3px solid var(--accent);word-break:break-all}}table{{width:100%;border-collapse:collapse;background:var(--panel)}}th,td{{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}}th{{color:var(--text)}}td:first-child{{width:34%;word-break:break-all}}td.sha{{font:11px monospace;word-break:break-all}}td.actions{{white-space:nowrap}}td.actions a{{margin-right:12px}}@media(max-width:800px){{td.sha{{display:none}}th:nth-child(3){{display:none}}td.actions{{white-space:normal}}}}</style></head><body><main><h1>CTP World G0.5a · 在线评审</h1><p>白名单公开快照；所有文件路径、SHA-256、阅读和下载地址均已在初始 HTML 中，无需 JavaScript。</p><div class="release">发布 ID：{html.escape(release_id)}<br>版本：{PUBLIC_VERSION} / {PACKAGE_VERSION}<br>Git commit：{commit}（dirty={str(dirty).lower()}）<br>发布时间：{published_at}</div><nav><a href="{file_base}/VERSION.txt">VERSION.txt</a><a href="{file_base}/manifest.json">manifest.json</a><a href="{file_base}/read/REVIEW.md.html">REVIEW.md</a><a href="{file_base}/read/CHANGELOG.md.html">CHANGELOG.md</a><a href="{file_base}/file-list.txt">file-list.txt</a><a href="{file_base}/PUBLIC_AUDIT.json">PUBLIC_AUDIT.json</a><a href="{game_base}/">在线游戏</a><a href="{game_base}/VERSION.txt">游戏版本</a><a href="{mode_link}">{mode_text}</a></nav>{filter_ui}{''.join(sections)}<p>自动化证据不等于真人试玩；G0.4 真人结论尚未产生。公开快照不包含企业内部源码、内部源码登记、个人认知账本或本地执行接口。</p></main></body>{script}</html>'''
+        return f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CTP World {PUBLIC_VERSION} · 在线评审</title><style>:root{{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#26334f;--text:#e7ecf6;--muted:#a7b5ce;--accent:#8bb7ff}}*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,sans-serif}}main{{max-width:1500px;margin:auto;padding:32px 22px 60px}}h1{{margin-bottom:6px}}h2{{margin-top:30px;font-size:18px;word-break:break-all}}p,td{{color:var(--muted)}}a{{color:var(--accent)}}nav{{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}}.release{{padding:12px;background:var(--panel);border-left:3px solid var(--accent);word-break:break-all}}table{{width:100%;border-collapse:collapse;background:var(--panel)}}th,td{{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}}th{{color:var(--text)}}td:first-child{{width:34%;word-break:break-all}}td.sha{{font:11px monospace;word-break:break-all}}td.actions{{white-space:nowrap}}td.actions a{{margin-right:12px}}@media(max-width:800px){{td.sha{{display:none}}th:nth-child(3){{display:none}}td.actions{{white-space:normal}}}}</style></head><body><main><h1>CTP World {PUBLIC_VERSION} · 在线评审</h1><p>白名单公开快照；所有文件路径、SHA-256、阅读和下载地址均已在初始 HTML 中，无需 JavaScript。</p><div class="release">发布 ID：{html.escape(release_id)}<br>版本：{PUBLIC_VERSION} / {PACKAGE_VERSION}<br>Git commit：{commit}（dirty={str(dirty).lower()}）<br>发布时间：{published_at}</div><nav><a href="{file_base}/VERSION.txt">VERSION.txt</a><a href="{file_base}/manifest.json">manifest.json</a><a href="{file_base}/read/REVIEW.md.html">REVIEW.md</a><a href="{file_base}/read/CHANGELOG.md.html">CHANGELOG.md</a><a href="{file_base}/file-list.txt">file-list.txt</a><a href="{file_base}/PUBLIC_AUDIT.json">PUBLIC_AUDIT.json</a><a href="{game_base}/">在线游戏</a><a href="{game_base}/VERSION.txt">游戏版本</a><a href="{mode_link}">{mode_text}</a></nav>{filter_ui}{''.join(sections)}<p>自动化证据不等于真人试玩；G0.4 真人结论尚未产生。公开快照不包含企业内部源码、内部源码登记、个人认知账本或本地执行接口。</p></main></body>{script}</html>'''
 
     dynamic_page = page(True).encode("utf-8")
     static_page = page(False).encode("utf-8")
@@ -450,7 +459,7 @@ def main() -> None:
     (public_dir / "review").mkdir()
     (public_dir / "review" / "INDEX.html").write_bytes(static_page)
     list_lines = [
-        "CTP World G0.5a public review snapshot",
+        f"CTP World {PUBLIC_VERSION} public review snapshot",
         f"release_id={release_id}",
         f"published_at={published_at}",
         "Columns: path<TAB>size_bytes<TAB>sha256<TAB>actual_url<TAB>read_url<TAB>download_url",

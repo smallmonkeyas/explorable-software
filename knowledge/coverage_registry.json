@@ -330,6 +330,155 @@
       "engineering_coverage": {"state": "simulation_closed_loop_real_end_to_end_unverified"},
       "world_implementation_coverage": {"state": "simulation_model_business_goal_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/business_model.js"},
       "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B-K-SESSION-001",
+      "title": "Rover 会话模型与原生 CTP Session 边界",
+      "categories": ["business", "lifecycle", "simulation_model", "static_source_inspection"],
+      "engineering_area": "rover/session_and_ctp_sdk",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B-S-SESSION-CONNECT-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "443-468", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-SESSION-CHANNEL-CONNECTED-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpSession.cpp", "lines": "490-544", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "implemented_not_real_ctp_execution", "result": "game/rover_model.js#connectRover/advanceRover"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "read_only_not_executed", "result": "knowledge/source_catalog.json#G05B-K-SESSION-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["Rover 模型要求 Main、Input、Display 全就绪后开放驾驶。", "连接 tick 是游戏策略，不是生产时延或真实 Session 算法。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["当前 SDK Connect 和分通道连接处理已按实际文件哈希登记。", "Input 局部回调不等于 Rover 的双通道就绪策略已获生产验证。"]},
+      "unknowns": ["真实 Session 建链、鉴权、线程和完整就绪条件未运行验证。"],
+      "conflicts": [],
+      "next_verification": "在真实 SDK 环境采集 Proxy/Main/Input/Display 建链轨迹，再与模型策略比较。",
+      "engineering_coverage": {"state": "statically_inspected_runtime_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/rover_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B-K-INPUT-001",
+      "title": "Rover W 键手势与原生 CTP 键盘消息",
+      "categories": ["business", "input", "protocol", "simulation_model", "static_source_inspection", "real_component"],
+      "engineering_area": "rover/input_and_ctp_sdk",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B-S-INPUT-KEYBOARD-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/input_module/InputModule.cpp", "lines": "212-265", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-INPUT-SCANCODE-INIT-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/input_module/InputModule.cpp", "lines": "638-643", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-INPUT-MESSAGE-LAYOUT-001", "repository": "ctp_common", "branch": "develop", "commit": "15bad086dc3d73735c219876c8fa1037967846ac", "path": "protocol/ctp/message.h", "lines": "50-58", "sha256": "30bf47fda20361a749c427c64a92b50d685b32b92f2476b1387ab8798317f588", "worktree_status": "staged_TOOL_DATA_changes_unrelated_to_W", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "gesture_and_no_local_echo_implemented", "result": "game/rover_model.js#submitRoverInput"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "W_mapping_statically_derived", "result": "knowledge/source_catalog.json#G05B-K-INPUT-001"},
+        {"type": "real_component_execution", "evidence_class": "real_component", "status": "passed_limited_buffer_scope", "result": "experiments/g05b_input/RESULT.md", "scope": "真实客户端 CCtpMsgOutBuffer 和公共 KeyDown/Up 结构；W 映射仍只是 static_source_inspection，InputModule 和网络未执行。"}
+      ],
+      "verified_conclusions": ["限定 Windows/x64 实验中真实缓冲区输出 down payload=11 00 00 00、up payload=91 00 00 00。", "该结果不证明 InputModule、Channel、socket、Guest 或生产端到端。"],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["W down/up 通过 gesture_id 关联，Guest 消费前不在本地改变车辆。", "操作容量满时合法 KeyUp 保持待重试身份，容量释放后沿用同一 gesture_id。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["普通 W 枚举静态推导为 17，make/break 静态推导为 0x11/0x91。", "KeyDown/Up 公共结构均为 uint32_t code。"]},
+      "unknowns": ["真实 InputModule 动态映射和完整生产输入链未执行。"],
+      "conflicts": [],
+      "next_verification": "在不修改生产接口的前提下设计可截获真实 InputModule 输出的测试环境，并单独采集 Channel 与 Guest 轨迹。",
+      "engineering_coverage": {"state": "real_buffer_verified_input_module_and_system_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable_real_component_isolated", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/rover_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B-K-INPUT-QUEUE-001",
+      "title": "输入消息、模型队列、Proxy 帧与 TCP 输入块的分层",
+      "categories": ["protocol", "dataflow", "capacity", "simulation_model", "static_source_inspection", "real_component"],
+      "engineering_area": "rover/input_transport_boundaries",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B-S-INPUT-OUT-BUFFER-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpMsgOutBuffer.cpp", "lines": "9-17", "sha256": "5563d6d587dbd65738f3c9138dff2e1705870691fbb41adfd64ea99b3ffeb246", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-INPUT-PROXY-SEND-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/framework/CCtpChannel.cpp", "lines": "443-458", "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b", "worktree_status": "", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-GUEST-TRANSPORT-PACKET-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/framework/CCtpTransport.cpp", "lines": "57-185", "sha256": "f02c051f863ffca430430a215cd4c0cdc8ccce8445590429b95a60a1a350acb2", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "bounded_queue_and_release_capacity_tested", "result": "reports/g0.5b/model_risks_after.json"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "transport_layers_read_only", "result": "knowledge/source_catalog.json#G05B-K-INPUT-QUEUE-001"},
+        {"type": "real_component_execution", "evidence_class": "real_component", "status": "passed_message_and_proxy_header_only", "result": "experiments/g05b_input/RESULT.md", "scope": "真实客户端缓冲区与 AddProxyHeader；未执行 Channel 或 socket。"}
+      ],
+      "verified_conclusions": ["真实 W 应用消息为 23 字节，测试 Proxy id=7 时完整帧为 27 字节。", "模型输入队列、操作历史、Proxy 帧、TCP 输入块和业务交付不是同一事实。"],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["输入队列上限 64，操作历史上限 96，down 为合法 up 预留容量。", "容量拒绝和手势不匹配具有不同重试语义。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["Guest CCtpTransport 把任意 recv 块追加到接收缓冲并等待完整 Proxy 帧。", "Proxy 帧完整不自动等于应用分片重组或业务交付。"]},
+      "unknowns": ["生产 Proxy、真实 Transport 和业务重组未运行验证。"],
+      "conflicts": [],
+      "next_verification": "在适用真实 Qt/Transport 环境执行拆包和连续帧实验，并明确业务重组消费者。",
+      "engineering_coverage": {"state": "component_verified_transport_runtime_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable_real_component_isolated", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/rover_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B-K-GUEST-INPUT-001",
+      "title": "Rover Guest 消费与真实 Guest 输入线程/ServiceBus 参照",
+      "categories": ["business", "input", "thread", "simulation_model", "static_source_inspection"],
+      "engineering_area": "rover/guest_and_ctp_agent_input",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B-S-GUEST-HANDLE-INPUT-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "lines": "308-363", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-GUEST-INPUT-THREAD-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "lines": "1211-1260", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-GUEST-KEY-DOWN-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/input_module/InputHandler.cpp", "lines": "250-297", "sha256": "12bc3d1f2167cf74541c869925e95e7ea74122d1a0b6e3db2934bc6c9a6ae51c", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-GUEST-KEY-UP-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/input_module/InputHandler.cpp", "lines": "299-344", "sha256": "12bc3d1f2167cf74541c869925e95e7ea74122d1a0b6e3db2934bc6c9a6ae51c", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "guest_only_state_change_implemented", "result": "game/rover_model.js#advanceRover"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "read_only_not_executed", "result": "knowledge/source_catalog.json#G05B-K-GUEST-INPUT-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["只有 Guest 消费输入才改变 Rover 状态。", "持续控制的 operation_id 受历史裁剪保护。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["Guest InputThreadFunction 出队并在锁外处理。", "KeyDown/Up 通过 ServiceBus 向 ctp-usr-svc 发送 press=true/false JSON。"]},
+      "unknowns": ["真实 user_session 消费和 OS 注入未执行。", "局部 W 分支的 body size 校验缺口只是未复现的静态风险候选。"],
+      "conflicts": [],
+      "next_verification": "采集真实 ServiceBus、user_session 与 X11 输入轨迹；不得用 VDI/GTK 源码补链。",
+      "engineering_coverage": {"state": "statically_inspected_runtime_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/rover_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B-K-DISPLAY-001",
+      "title": "Rover 模型图像交付、实际绘制与可见呈现确认",
+      "categories": ["business", "display", "simulation_model", "static_source_inspection"],
+      "engineering_area": "rover/display_and_ctp_display_boundary",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B-S-DISPLAY-GUEST-SPLIT-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/display_module/CDisplayModule.cpp", "lines": "346-374", "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"},
+        {"source_id": "G05B-S-DISPLAY-CLIENT-CALLBACK-001", "repository": "ctp_sdk_core", "branch": "develop", "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8", "path": "src/modules/display_module/DisplayModule.cpp", "lines": "305-382", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df", "worktree_status": "", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "delivered_drawn_presented_separated", "result": "reports/g0.5b/browser_risks_after.json"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "display_context_only", "result": "knowledge/source_catalog.json#G05B-K-DISPLAY-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["Frame 交付、Canvas 绘制和 DOM/视口可见呈现是三种状态。", "技术视图中业务持续推进，但不发送隐藏 Canvas 的可见呈现确认。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["登记的 SDK Display 回调只是生产显示消息分派参照。", "Rover RGBA8/ImageBitmap 不是生产 H.264 或 scanout。"]},
+      "unknowns": ["真实编码、解码、GPU 上屏和 W 到显示变化的协议级因果未证明。"],
+      "conflicts": [],
+      "next_verification": "在真实显示链关联同一业务操作的输入、编码、交付、解码与呈现证据。",
+      "engineering_coverage": {"state": "simulation_visible_ack_tested_production_display_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/rover_frame_renderer.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
+    },
+    {
+      "id": "G05B-K-BUSINESS-001",
+      "title": "雾溪谷首个远程勘察成果的交付与呈现边界",
+      "categories": ["business", "dataflow", "simulation_model", "static_source_inspection"],
+      "engineering_area": "misty_valley_rover_business",
+      "ontology_refs": [],
+      "source_refs": [
+        {"source_id": "G05B-S-BUSINESS-DISPLAY-PACKET-001", "repository": "ctp_agent", "branch": "develop", "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd", "path": "src/services/main_service/modules/display_module/CDisplayModule.cpp", "lines": "376-405", "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a", "worktree_status": "repository_dirty_elsewhere_actual_file_hash_recorded", "evidence_class": "static_source_inspection"}
+      ],
+      "knowledge_evidence": [
+        {"type": "simulation_model", "evidence_class": "simulation_model", "status": "presented_findings_gate_implemented", "result": "game/rover_model.js#presentRoverFrame"},
+        {"type": "static_source_inspection", "evidence_class": "static_source_inspection", "status": "limited_display_context_not_end_to_end", "result": "knowledge/source_catalog.json#G05B-K-BUSINESS-001"}
+      ],
+      "verified_conclusions": [],
+      "model_business_facts": {"evidence_class": "simulation_model", "conclusions": ["已交付发现不会提前进入样本架；可见呈现后才更新笔记和地图。", "Rover 目标完成只说明游戏模型闭环，不是生产远控能力或真人体验通过。"]},
+      "static_source_facts": {"evidence_class": "static_source_inspection", "conclusions": ["SendDisplayPacket 只提供显示发送局部上下文，不构成业务端到端证明。"]},
+      "unknowns": ["真实跨进程业务闭环未建立。", "真人产品体验验收仍未完成。"],
+      "conflicts": [],
+      "next_verification": "等待真人试玩结论；真实业务验证必须另行采集同一操作的跨进程输入、应用、显示和呈现轨迹。",
+      "engineering_coverage": {"state": "simulation_closed_loop_real_end_to_end_and_human_acceptance_unverified"},
+      "world_implementation_coverage": {"state": "simulation_model_business_goal_observable", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": false, "observation": "game/rover_model.js"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true}
     }
   ]
 }

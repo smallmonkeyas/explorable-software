@@ -104,13 +104,28 @@ class ProcessControlTests(unittest.TestCase):
         self.fake = root / "fake_bridge.py"
         self.component = root / "fake_component.exe"
         self.component.write_bytes(b"initial-test-component")
+        child_code = (
+            "import pathlib, sys, time\n"
+            "ready = pathlib.Path(sys.argv[1])\n"
+            "release = pathlib.Path(sys.argv[2])\n"
+            "finished = pathlib.Path(sys.argv[3])\n"
+            "ready.write_text('ready', encoding='utf-8')\n"
+            "deadline = time.monotonic() + 10\n"
+            "while not release.exists() and time.monotonic() < deadline: time.sleep(0.01)\n"
+            "sys.stdout.close()\n"
+            "sys.stderr.close()\n"
+            "finished.write_text('done', encoding='utf-8')\n"
+        )
         self.fake.write_text(
-            "import json, pathlib, sys, time\n"
+            "import json, pathlib, subprocess, sys, time\n"
             "args = dict(zip(sys.argv[1::2], sys.argv[2::2]))\n"
             "out = pathlib.Path(args['--output-dir'])\n"
             "out.mkdir(parents=True, exist_ok=True)\n"
             "payload = (out / 'input.bin').read_bytes()\n"
             f"if payload == b'mutate-component': pathlib.Path({str(self.component)!r}).write_bytes(b'changed-during-test-execution')\n"
+            f"if args['--request-id'] == 'slow-inherited-output': subprocess.Popen([sys.executable, '-c', {child_code!r}, str(out / 'child-ready'), str(out / 'release-child'), str(out / 'child-finished')])\n"
+            "if args['--request-id'] == 'slow-inherited-output':\n"
+            "    while not (out / 'child-ready').exists(): time.sleep(0.01)\n"
             "if args['--request-id'].startswith('slow'): time.sleep(3)\n"
             "failed = args['--request-id'] == 'component-failure'\n"
             "(out / 'result.json').write_text(json.dumps({'request_id': args['--request-id'], 'status': 'failed' if failed else 'succeeded'}), encoding='utf-8')\n"
@@ -130,6 +145,22 @@ class ProcessControlTests(unittest.TestCase):
         self.assertEqual("timeout", response["status"])
         evidence = Path(response["evidence"]["directory"]) / "response.json"
         self.assertEqual("timeout", json.loads(evidence.read_text(encoding="utf-8"))["status"])
+
+    def test_timeout_does_not_wait_for_inherited_output_handles(self) -> None:
+        evidence = Path(self.temporary.name) / "evidence" / "slow-inherited-output"
+        try:
+            status, response = self.service.execute({"request_id": "slow-inherited-output", "payload_text": "x", "timeout_ms": 1000})
+            self.assertEqual(504, status)
+            self.assertEqual("timeout", response["status"])
+            self.assertLess(response["process"]["duration_ms"], 2500)
+            self.assertEqual("snapshot_at_component_exit", response["process"]["output_capture"])
+            self.assertEqual("not_managed", response["process"]["process_tree_tracking"])
+        finally:
+            (evidence / "release-child").write_text("release", encoding="utf-8")
+            deadline = time.monotonic() + 2
+            while not (evidence / "child-finished").is_file() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue((evidence / "child-finished").is_file())
 
     def test_running_duplicate_and_cancellation(self) -> None:
         outcome = []

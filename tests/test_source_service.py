@@ -26,10 +26,14 @@ class SourceServiceFixture:
         self.repo = self.base / "repo"
         self.source = self.repo / "src/demo.cpp"
         self.other = self.repo / "src/other.cpp"
+        self.model = self.base / "game/model.js"
         self.source.parent.mkdir(parents=True)
+        self.model.parent.mkdir(parents=True)
         self.source.write_bytes(b"// demo\nint answer() {\n  return 42;\n}\n")
         self.other.write_bytes(b"int other() {\n  return 7;\n}\n")
-        self.catalog_path = self.base / "catalog.json"
+        self.model.write_text("export function submitRoverInput() { return true; }\n", encoding="utf-8")
+        self.catalog_path = self.base / "knowledge/catalog.json"
+        self.catalog_path.parent.mkdir(parents=True)
         self.write_catalog()
 
     def cleanup(self) -> None:
@@ -60,6 +64,19 @@ class SourceServiceFixture:
             "unknowns": ["not executed"],
             "sources": sources,
         }
+
+    def bind_current_model(self, entry: dict) -> dict:
+        entry["experience"] = "rover"
+        entry["status"] = "current"
+        entry["model_binding"] = {
+            "binding_id": "fixture-rover-model-v1",
+            "files": [{
+                "path": "game/model.js",
+                "sha256": hashlib.sha256(self.model.read_bytes()).hexdigest(),
+                "symbols": ["submitRoverInput"],
+            }],
+        }
+        return entry
 
     def write_catalog(self, entries: list[dict] | None = None) -> None:
         if entries is None:
@@ -123,6 +140,38 @@ class SourceServiceTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.fixture.source.read_bytes()).hexdigest(), document["actual_sha256"])
         self.assertNotEqual(document["expected_sha256"], document["actual_sha256"])
         self.assertNotIn("content", document)
+
+    def test_current_model_binding_checks_hash_and_symbols(self) -> None:
+        entry = self.fixture.bind_current_model(self.fixture.knowledge_entry("K-ROVER", []))
+        self.fixture.write_catalog([entry])
+        self.service = self.fixture.service()
+        metadata = self.service.get_knowledge("K-ROVER")
+        self.assertEqual("rover", metadata["experience"])
+        self.assertEqual("current", metadata["status"])
+        self.assertEqual("fixture-rover-model-v1", metadata["model_binding"]["binding_id"])
+        self.assertEqual("game/model.js", metadata["model_binding"]["files"][0]["path"])
+        self.assertEqual("fixture-rover-model-v1", self.service.list_knowledge()["knowledge"][0]["model_binding_id"])
+
+        self.fixture.model.write_text("export function submitRoverInput() { return false; }\n", encoding="utf-8")
+        with self.assertRaises(SourceServiceError) as raised:
+            self.service.get_knowledge("K-ROVER")
+        self.assertEqual(409, raised.exception.status)
+        self.assertEqual("stale_model", raised.exception.code)
+        self.assertEqual("game/model.js", raised.exception.details["path"])
+        with self.assertRaises(SourceServiceError) as listing_error:
+            self.service.list_knowledge()
+        self.assertEqual("stale_model", listing_error.exception.code)
+
+    def test_model_symbol_drift_is_stale_even_when_hash_is_refreshed(self) -> None:
+        entry = self.fixture.bind_current_model(self.fixture.knowledge_entry("K-ROVER", []))
+        self.fixture.model.write_text("export function unrelatedImplementation() { return true; }\n", encoding="utf-8")
+        entry["model_binding"]["files"][0]["sha256"] = hashlib.sha256(self.fixture.model.read_bytes()).hexdigest()
+        self.fixture.write_catalog([entry])
+        self.service = self.fixture.service()
+        with self.assertRaises(SourceServiceError) as raised:
+            self.service.validate_model_bindings()
+        self.assertEqual("stale_model", raised.exception.code)
+        self.assertEqual(["submitRoverInput"], raised.exception.details["missing_symbols"])
 
 
 class SourceHttpApiTests(unittest.TestCase):
@@ -190,7 +239,11 @@ class ProjectSourceCatalogTests(unittest.TestCase):
     def test_all_project_source_ranges_match_real_hashes_and_symbols(self) -> None:
         service = SourceService(ROOT / "knowledge/source_catalog.json")
         listing = service.list_knowledge()["knowledge"]
-        self.assertEqual(6, len(listing))
+        identifiers = {item["knowledge_id"] for item in listing}
+        self.assertEqual(6, len([item for item in identifiers if item.startswith("G04-")]))
+        self.assertEqual(6, len([item for item in identifiers if item.startswith("G05B-")]))
+        self.assertTrue(all(item["status"] == "historical" for item in listing if item["knowledge_id"].startswith("G04-")))
+        self.assertTrue(all(item["status"] == "current" and item.get("model_binding_id") for item in listing if item["knowledge_id"].startswith("G05B-")))
         checked = 0
         for item in listing:
             knowledge = service.get_knowledge(item["knowledge_id"])
@@ -200,9 +253,10 @@ class ProjectSourceCatalogTests(unittest.TestCase):
                     self.assertIn(source["symbol"].split("::")[-1], content["content"])
                     self.assertEqual(source["end_line"] - source["start_line"] + 1, content["line_count"])
                     checked += 1
-        self.assertEqual(14, checked)
+        self.assertEqual(sum(item["source_count"] for item in listing), checked)
+        self.assertGreater(checked, 14)
 
-    def test_g04_registry_keeps_model_static_and_personal_coverage_separate(self) -> None:
+    def test_g04_and_g05b_registry_keep_model_static_and_personal_coverage_separate(self) -> None:
         registry = json.loads((ROOT / "knowledge/coverage_registry.json").read_text(encoding="utf-8"))
         service = SourceService(ROOT / "knowledge/source_catalog.json")
         available = {
@@ -210,8 +264,9 @@ class ProjectSourceCatalogTests(unittest.TestCase):
             for item in service.list_knowledge()["knowledge"]
             for source in service.get_knowledge(item["knowledge_id"])["sources"]
         }
-        entries = [entry for entry in registry["entries"] if entry["id"].startswith("G04-")]
-        self.assertEqual(6, len(entries))
+        entries = [entry for entry in registry["entries"] if entry["id"].startswith(("G04-", "G05B-"))]
+        self.assertEqual(12, len(entries))
+        self.assertEqual(6, len([entry for entry in entries if entry["id"].startswith("G05B-")]))
         for entry in entries:
             self.assertEqual("not_assessed_by_player", entry["personal_coverage"]["state"])
             self.assertTrue(entry["personal_coverage"]["ai_may_not_set"])

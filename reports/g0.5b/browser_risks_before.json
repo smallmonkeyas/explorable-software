@@ -1,0 +1,384 @@
+{
+  "schema_version": "ctp_world.g05b-browser-risks.v1",
+  "generated_at": "2026-11-30T22:55:31.406Z",
+  "result": "failed",
+  "execution_class": "simulation_model",
+  "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "git_commit": "e75e0b17586ae6c391df00d09941ffb17f308443",
+  "source_files": [
+    {
+      "path": "game/main.js",
+      "sha256": "ccd1ba963543fff43a1fb193489cdd9acc425e305df751d30aad90bc14a20307"
+    },
+    {
+      "path": "game/rover_ui.js",
+      "sha256": "b6318724a49b04ed80e84d6ddd0f16d1d997bccfa5b0b5e7481f551c424a91e1"
+    },
+    {
+      "path": "game/world_worker.js",
+      "sha256": "17487f5cff9afba8351f1a7d1acda42cb0039c9365dd715d4ebc7b5f143057ad"
+    },
+    {
+      "path": "game/rover_model.js",
+      "sha256": "68083e5e964944285c4ec2901cbaca5818a5ce16fdadd7470721eb340bfcf422"
+    },
+    {
+      "path": "tools/test_g05_world.mjs",
+      "sha256": "fb00250c1cf58393ade68405a7c1407fb24d0dee95091319676809c57ca09ab9"
+    }
+  ],
+  "rover_model_changed_from_head": true,
+  "url": "http://127.0.0.1:8770",
+  "checks": [
+    {
+      "id": "G05B-VIS-TECH-DRAW",
+      "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
+      "passed": true,
+      "details": {
+        "beforeFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:1",
+        "drawnFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:2"
+      }
+    },
+    {
+      "id": "G05B-VIS-TECH-ACK",
+      "name": "visible presentation acknowledgement pauses while hidden",
+      "passed": false,
+      "details": {
+        "beforeAcks": 1,
+        "afterAcks": 2,
+        "beforePresented": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:1",
+        "afterPresented": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:2"
+      }
+    },
+    {
+      "id": "G05B-VIS-TECH-RESUME",
+      "name": "return to visible business acks the same already drawn Frame without new delivery",
+      "passed": true,
+      "details": {
+        "drawnFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:2",
+        "deliveredBeforeRestore": 2,
+        "deliveredAfterRestore": 2
+      }
+    },
+    {
+      "id": "G05B-VIS-PANEL-DRAW",
+      "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
+      "passed": true,
+      "details": {
+        "beforeFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:2",
+        "drawnFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:3"
+      }
+    },
+    {
+      "id": "G05B-VIS-PANEL-ACK",
+      "name": "visible presentation acknowledgement pauses while hidden",
+      "passed": false,
+      "details": {
+        "beforeAcks": 2,
+        "afterAcks": 3,
+        "beforePresented": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:2",
+        "afterPresented": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:3"
+      }
+    },
+    {
+      "id": "G05B-VIS-PANEL-RESUME",
+      "name": "return to visible business acks the same already drawn Frame without new delivery",
+      "passed": true,
+      "details": {
+        "drawnFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:3",
+        "deliveredBeforeRestore": 3,
+        "deliveredAfterRestore": 3
+      }
+    },
+    {
+      "id": "G05B-VIS-DOC-DRAW",
+      "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
+      "passed": true,
+      "details": {
+        "beforeFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:3",
+        "drawnFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:4"
+      }
+    },
+    {
+      "id": "G05B-VIS-DOC-ACK",
+      "name": "visible presentation acknowledgement pauses while hidden",
+      "passed": false,
+      "details": {
+        "beforeAcks": 3,
+        "afterAcks": 4,
+        "beforePresented": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:3",
+        "afterPresented": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:4"
+      }
+    },
+    {
+      "id": "G05B-VIS-DOC-RESUME",
+      "name": "return to visible business acks the same already drawn Frame without new delivery",
+      "passed": true,
+      "details": {
+        "drawnFrame": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:4",
+        "deliveredBeforeRestore": 4,
+        "deliveredAfterRestore": 4
+      }
+    },
+    {
+      "id": "G05B-INPUT-REPEAT",
+      "name": "repeat keydown remains one accepted Guest gesture",
+      "passed": true,
+      "details": {
+        "beforeRepeat": 3,
+        "afterRepeat": 4
+      }
+    },
+    {
+      "id": "G05B-INPUT-BLUR",
+      "name": "blur releases the held Guest control",
+      "passed": true
+    },
+    {
+      "id": "G05B-INPUT-POINTER",
+      "name": "pointerup and lostpointercapture do not duplicate release",
+      "passed": true,
+      "details": {
+        "down": {
+          "type": "rover_input",
+          "operation_id": "rover-input-589a5349-7b9a-4721-a636-ad2e354ef89e",
+          "action": {
+            "code": "KeyD",
+            "phase": "down",
+            "gesture_id": "gesture-fc328952-248d-4bd8-a821-e6cfc934a760",
+            "reason": "pointer",
+            "source": "studio.cloud_terminal"
+          }
+        },
+        "upCount": 1
+      }
+    },
+    {
+      "id": "G05B-INPUT-CORRELATION",
+      "name": "main returns identities and Worker echoes input_action for exact correlation",
+      "passed": false,
+      "details": {
+        "identities": true,
+        "correlated": false
+      }
+    },
+    {
+      "id": "G05B-FINDING-GATE",
+      "name": "delivered-only finding does not notify, enter notes or reach sample rack",
+      "passed": false,
+      "details": {
+        "fieldFound": true,
+        "journal": "野外笔记：光苔洼",
+        "sampleCount": "1 件已交付成果",
+        "rack": true,
+        "notices": 1,
+        "frameId": "rover-session-0b7e46b2-9c9e-4aa3-80ee-4a2dd25e39cb:frame:49"
+      }
+    },
+    {
+      "id": "G05B-FINDING-PRESENTED",
+      "name": "presented_findings releases notice, notes, map and physical sample rack",
+      "passed": false,
+      "details": {
+        "fieldFound": true,
+        "fieldText": "✓ 已随显示交付回到工作室",
+        "rack": true,
+        "notices": 1,
+        "goal": "rover-input-358263cb-1823-48c4-9eeb-3181432de2ae"
+      }
+    },
+    {
+      "id": "G05B-TRACE-LIVE",
+      "name": "live trace follows a new accepted operation after the first goal",
+      "passed": false,
+      "details": {
+        "liveOperation": "rover-input-fd97dfc4-888f-4f06-9457-b876bf576cca",
+        "selected": "rover-input-358263cb-1823-48c4-9eeb-3181432de2ae"
+      }
+    },
+    {
+      "id": "G05B-TRACE-PINNED",
+      "name": "pinned history operation is not stolen by new live operations",
+      "passed": true,
+      "details": {
+        "goal": "rover-input-358263cb-1823-48c4-9eeb-3181432de2ae",
+        "newOperation": "rover-input-ba994b1e-a1f2-47a2-9454-dff1bc11f667"
+      }
+    },
+    {
+      "id": "G05B-TRACE-CONTROL",
+      "name": "trace exposes explicit live/pinned state and a follow-live control",
+      "passed": false
+    },
+    {
+      "id": "G05B-GESTURE-PENDING",
+      "name": "new down cannot replace a gesture whose up is not Worker-accepted",
+      "passed": false,
+      "details": {
+        "inputs": [
+          {
+            "operationId": "contract-input-1",
+            "action": {
+              "code": "KeyW",
+              "phase": "down",
+              "gesture_id": "gesture-af98830a-1384-4f93-9f4b-2c910435a016",
+              "reason": null,
+              "source": "studio.cloud_terminal"
+            }
+          },
+          {
+            "operationId": "contract-input-2",
+            "action": {
+              "code": "KeyW",
+              "phase": "up",
+              "gesture_id": "gesture-af98830a-1384-4f93-9f4b-2c910435a016",
+              "reason": null,
+              "source": "studio.cloud_terminal"
+            }
+          },
+          {
+            "operationId": "contract-input-3",
+            "action": {
+              "code": "KeyW",
+              "phase": "down",
+              "gesture_id": "gesture-d3142ca1-2e66-488c-a918-aba396dc94e5",
+              "reason": null,
+              "source": "studio.cloud_terminal"
+            }
+          }
+        ],
+        "selected": "goal-operation"
+      }
+    },
+    {
+      "id": "G05B-GESTURE-RENEW",
+      "name": "accepted up releases identity and permits a fresh later gesture",
+      "passed": false,
+      "details": [
+        {
+          "operationId": "contract-input-1",
+          "action": {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-af98830a-1384-4f93-9f4b-2c910435a016",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        },
+        {
+          "operationId": "contract-input-2",
+          "action": {
+            "code": "KeyW",
+            "phase": "up",
+            "gesture_id": "gesture-af98830a-1384-4f93-9f4b-2c910435a016",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        },
+        {
+          "operationId": "contract-input-3",
+          "action": {
+            "code": "KeyW",
+            "phase": "down",
+            "gesture_id": "gesture-d3142ca1-2e66-488c-a918-aba396dc94e5",
+            "reason": null,
+            "source": "studio.cloud_terminal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G05B-GESTURE-BLUR",
+      "name": "blur clears desired input and sends only one pending release",
+      "passed": true,
+      "details": [
+        {
+          "code": "KeyW",
+          "phase": "down",
+          "gesture_id": "gesture-af98830a-1384-4f93-9f4b-2c910435a016",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "up",
+          "gesture_id": "gesture-af98830a-1384-4f93-9f4b-2c910435a016",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "down",
+          "gesture_id": "gesture-d3142ca1-2e66-488c-a918-aba396dc94e5",
+          "reason": null,
+          "source": "studio.cloud_terminal"
+        },
+        {
+          "code": "KeyW",
+          "phase": "up",
+          "gesture_id": "gesture-d3142ca1-2e66-488c-a918-aba396dc94e5",
+          "reason": "window_blur",
+          "source": "studio.cloud_terminal"
+        }
+      ]
+    },
+    {
+      "id": "G05B-FRAME-GETTERS",
+      "name": "drawn and visibly acked frames remain distinct while panel is hidden",
+      "passed": false,
+      "details": {
+        "callbacks": [],
+        "presented": "contract-frame-2",
+        "drawn": null
+      }
+    },
+    {
+      "id": "G05B-FRAME-REACK",
+      "name": "showing the panel acks the already drawn latest frame",
+      "passed": false,
+      "details": {
+        "callbacks": [],
+        "presented": "contract-frame-2"
+      }
+    },
+    {
+      "id": "G05B-TRACE-EVENTS",
+      "name": "selected long-hold operation receives new timeline events and truncation is explicit",
+      "passed": false,
+      "details": {
+        "selected": "goal-operation",
+        "timeline": "goal-operation · gesture —每次按键、Guest 变化和 Frame 交付都在这里留下记录。",
+        "tabs": "W 前进 · 按下 · acceptedSpace 调查 · 按下 · completed",
+        "experiment": "进入里世界（独立实验）"
+      }
+    },
+    {
+      "id": "G05B-LAB-LABEL",
+      "name": "independent experiment is not mislabeled as the business inner world",
+      "passed": false,
+      "details": "进入里世界（独立实验）"
+    }
+  ],
+  "scenario_errors": [],
+  "console_errors": [],
+  "visibility_scope": "DOM hidden, layout bounds and viewport intersection only; not human sight or production CTP scanout",
+  "human_playtest": "not_performed_automation_cannot_judge_fun",
+  "check_count": 25,
+  "passed_checks": 11,
+  "failed_checks": [
+    "G05B-VIS-TECH-ACK",
+    "G05B-VIS-PANEL-ACK",
+    "G05B-VIS-DOC-ACK",
+    "G05B-INPUT-CORRELATION",
+    "G05B-FINDING-GATE",
+    "G05B-FINDING-PRESENTED",
+    "G05B-TRACE-LIVE",
+    "G05B-TRACE-CONTROL",
+    "G05B-GESTURE-PENDING",
+    "G05B-GESTURE-RENEW",
+    "G05B-FRAME-GETTERS",
+    "G05B-FRAME-REACK",
+    "G05B-TRACE-EVENTS",
+    "G05B-LAB-LABEL"
+  ]
+}
