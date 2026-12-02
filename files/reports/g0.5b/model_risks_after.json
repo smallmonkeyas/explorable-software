@@ -145,5 +145,15 @@
       "path": "tools/test_g05b_model_risks.mjs",
       "sha256": "8d49254647078f377cc6a83a1cb0ccc314ffde90cffd39c4153322992ef44889"
     }
-  ]
+  ],
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "55f0308dbd536662ad0494a75503562fe03ab5a0d2803c87d01e8f39b9aa011e",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
 }

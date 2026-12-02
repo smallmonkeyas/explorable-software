@@ -7,6 +7,8 @@
 <main><h1>tests/test_public_review.py</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>from __future__ import annotations
 
+import copy
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -185,6 +187,75 @@ class PublicReviewEncodingTests(unittest.TestCase):
         for entry in runtime[&quot;entries&quot;]:
             self.assertEqual(&quot;not_assessed_by_player&quot;, entry[&quot;personal_coverage&quot;][&quot;state&quot;])
             self.assertTrue(entry[&quot;personal_coverage&quot;][&quot;ai_may_not_set&quot;])
+    def test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings(self) -&gt; None:
+        original = {
+            &quot;result&quot;: &quot;passed&quot;,
+            &quot;summary&quot;: {&quot;total&quot;: 1, &quot;passed&quot;: 1, &quot;failed&quot;: 0},
+            &quot;source_files&quot;: [{&quot;path&quot;: &quot;game/main.js&quot;, &quot;sha256&quot;: &quot;a&quot; * 64}],
+            &quot;checks&quot;: [{
+                &quot;id&quot;: &quot;SOURCE-RETRY&quot;,
+                &quot;name&quot;: &quot;source retry&quot;,
+                &quot;passed&quot;: True,
+                &quot;details&quot;: {
+                    &quot;viewer&quot;: &quot;443 | internal enterprise source&quot;,
+                    &quot;safe_ui_text&quot;: &quot;本地证据已恢复&quot;,
+                    &quot;nested&quot;: {
+                        &quot;repo_root&quot;: &quot;D:/private/ctp&quot;,
+                        &quot;start_line&quot;: 443,
+                        &quot;stdout&quot;: &quot;raw process output&quot;,
+                        &quot;credentials&quot;: {&quot;token&quot;: &quot;not-for-publication&quot;},
+                    },
+                },
+            }],
+        }
+        before = copy.deepcopy(original)
+        raw = (json.dumps(original, ensure_ascii=False, indent=2) + &quot;\n&quot;).encode(&quot;utf-8&quot;)
+        payload, audit = MODULE.sanitize_public_report(&quot;reports/fixture.json&quot;, raw, source_texts=[])
+        public = json.loads(payload)
+        self.assertEqual(original, before)
+        self.assertEqual(original[&quot;result&quot;], public[&quot;result&quot;])
+        self.assertEqual(original[&quot;summary&quot;], public[&quot;summary&quot;])
+        self.assertEqual(original[&quot;source_files&quot;], public[&quot;source_files&quot;])
+        self.assertEqual(&quot;SOURCE-RETRY&quot;, public[&quot;checks&quot;][0][&quot;id&quot;])
+        self.assertTrue(public[&quot;checks&quot;][0][&quot;passed&quot;])
+        self.assertEqual(&quot;本地证据已恢复&quot;, public[&quot;checks&quot;][0][&quot;details&quot;][&quot;safe_ui_text&quot;])
+        details = public[&quot;checks&quot;][0][&quot;details&quot;]
+        self.assertEqual(MODULE.REDACTED if hasattr(MODULE, &quot;REDACTED&quot;) else &quot;[公开副本已隐藏内部敏感内容]&quot;, details[&quot;viewer&quot;])
+        self.assertEqual(details[&quot;nested&quot;][&quot;repo_root&quot;], details[&quot;viewer&quot;])
+        self.assertEqual(details[&quot;nested&quot;][&quot;stdout&quot;], details[&quot;viewer&quot;])
+        self.assertEqual(details[&quot;nested&quot;][&quot;credentials&quot;], details[&quot;viewer&quot;])
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), public[&quot;public_redaction&quot;][&quot;internal_report_sha256&quot;])
+        self.assertEqual(5, audit[&quot;redacted_field_count&quot;])
+        self.assertTrue(audit[&quot;conclusions_and_source_bindings_preserved&quot;])
+
+    def test_unlabelled_registered_source_excerpt_blocks_public_copy(self) -&gt; None:
+        source = &quot;\n&quot;.join([
+            &quot;bool AuthorizedChannel::DispatchPacket(const Packet&amp; packet) {&quot;,
+            &quot;    if (!packet.payload || packet.length &lt; sizeof(DataHeader)) {&quot;,
+            &quot;        return false;&quot;,
+            &quot;    }&quot;,
+            &quot;}&quot;,
+        ])
+        leaked = &quot;\n&quot;.join(f&quot;{443 + index} | {line}&quot; for index, line in enumerate(source.splitlines()))
+        document = {&quot;result&quot;: &quot;passed&quot;, &quot;checks&quot;: [], &quot;details&quot;: {&quot;unexpected&quot;: leaked}}
+        with self.assertRaises(MODULE.PublicEvidenceError) as raised:
+            MODULE.sanitize_public_report(&quot;reports/fixture.json&quot;, json.dumps(document).encode(&quot;utf-8&quot;), [source])
+        self.assertTrue(any(item[&quot;path&quot;] == &quot;details.unexpected&quot; for item in raised.exception.findings))
+
+    def test_every_public_evidence_json_has_a_safe_verified_public_copy(self) -&gt; None:
+        source_texts = MODULE.registered_source_texts()
+        self.assertGreater(len(source_texts), 0)
+        for path in MODULE.EVIDENCE_FILES:
+            if not path.endswith(&quot;.json&quot;):
+                continue
+            with self.subTest(path=path):
+                raw = (ROOT / path).read_bytes()
+                payload, audit = MODULE.sanitize_public_report(path, raw, source_texts)
+                public = json.loads(payload)
+                self.assertEqual(audit[&quot;internal_report_sha256&quot;], hashlib.sha256(raw).hexdigest())
+                self.assertEqual([], MODULE.inspect_public_json(public, source_texts))
+                self.assertEqual(0, public[&quot;public_redaction&quot;][&quot;sensitive_text_findings&quot;])
+
     def test_review_zip_contains_only_review_play_and_verified_manifest(self) -&gt; None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

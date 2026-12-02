@@ -327,5 +327,15 @@
     }
   ],
   "check_count": 80,
-  "passed_checks": 80
+  "passed_checks": 80,
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "aac659a8b0682d08df0762295a8f912b85bc630bf4d8311e6ea5405433ce214e",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
 }

@@ -1,8 +1,8 @@
 # CTP World G0.5b.2 在线评审
 
-> 发布 ID：`g05b2-20261202T121111475Z-4677cc2b67`  
-> 发布时间：`2026-12-02T12:11:11.475Z`  
-> Git commit：`4677cc2b679e0a2f9511aca79f641aa9efc1138a`（工作树快照，dirty=false）
+> 发布 ID：`g05b2-20261202T172450949Z-1ae54e5c25`  
+> 发布时间：`2026-12-02T17:24:50.949Z`  
+> Git commit：`1ae54e5c25b465b6bdff5389f6fecc54ce86a06d`（工作树快照，dirty=false）
 
 ## 评审入口
 

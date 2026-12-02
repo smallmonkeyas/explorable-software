@@ -71,5 +71,15 @@
     "total": 8,
     "passed": 8,
     "failed": 0
+  },
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "422f9d6ce0174e2481951733f8cea6407addc2450da7e57dd2d4b508868ed9b2",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
   }
 }

@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g05b2-20261202T121111475Z-4677cc2b67",
+  "release_id": "g05b2-20261202T172450949Z-1ae54e5c25",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",

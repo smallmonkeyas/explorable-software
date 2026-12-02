@@ -371,5 +371,15 @@
       "path": "tools/test_g05_world.mjs",
       "sha256": "edce2b0aac6c4f3694e943fa8c071455e19151c3af536f28a6a72fab15f7aca1"
     }
-  ]
+  ],
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "d64d17dd126ea37d07edf07882bc7a7b8bdcd7a438fa39a6c9b6d5592e80cefd",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
 }

@@ -152,5 +152,15 @@
   "internal_api_requests": [],
   "human_playtest": "not_performed_automation_cannot_judge_product_experience",
   "passed": 12,
-  "total": 12
+  "total": 12,
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "3ed3499b155c389e92fae763e257fd02057454d3a682f5c8ca83dc1b3cc94f18",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
 }

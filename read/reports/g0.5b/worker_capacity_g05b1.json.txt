@@ -94,5 +94,15 @@
   "human_playtest": "not_performed_automation_cannot_judge_fun",
   "check_count": 3,
   "passed_checks": 3,
-  "failed_checks": []
+  "failed_checks": [],
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "e5b50f5b8bfac85e54f471d4a798370bcb6b25bf4605cf3497884171cce3431b",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
 }

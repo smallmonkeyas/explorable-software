@@ -19,5 +19,15 @@
     "A security policy blocked the attempted desktop accessibility read, so this report does not claim visual line verification.",
     "This local IDE interaction is not present in the public static game."
   ],
-  "human_playtest": "not_performed_automation_cannot_judge_product_experience"
+  "human_playtest": "not_performed_automation_cannot_judge_product_experience",
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "4bb74ae362bf0339a4f5a1274f95340cbaa796678cb4c25ea1b03963a38e9b1b",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
 }

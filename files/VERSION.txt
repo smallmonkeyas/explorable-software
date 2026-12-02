@@ -1,11 +1,11 @@
 product=CTP World
 version=G0.5b.2
 package_version=0.5.2
-release_id=g05b2-20261202T121111475Z-4677cc2b67
-published_at=2026-12-02T12:11:11.475Z
-git_commit=4677cc2b679e0a2f9511aca79f641aa9efc1138a
+release_id=g05b2-20261202T172450949Z-1ae54e5c25
+published_at=2026-12-02T17:24:50.949Z
+git_commit=1ae54e5c25b465b6bdff5389f6fecc54ce86a06d
 git_worktree_dirty=false
-source_snapshot_sha256=fcfbd80ea0f94b8c8fbb1774454b267e0c2d44d3a0b717566aec8467bfe6bb60
+source_snapshot_sha256=43aebfbad9e947b1e251d4fe5f0a38b1151a665523c07e5ebfe11f791ed1c6f3
 static_index_url=https://smallmonkeyas.github.io/explorable-software/review/INDEX.html
 manifest_url=https://smallmonkeyas.github.io/explorable-software/manifest.json
 change_index_url=https://smallmonkeyas.github.io/explorable-software/PUBLIC_CHANGE_INDEX.json

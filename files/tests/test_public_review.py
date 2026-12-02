@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import copy
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -178,6 +180,75 @@ class PublicReviewEncodingTests(unittest.TestCase):
         for entry in runtime["entries"]:
             self.assertEqual("not_assessed_by_player", entry["personal_coverage"]["state"])
             self.assertTrue(entry["personal_coverage"]["ai_may_not_set"])
+    def test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings(self) -> None:
+        original = {
+            "result": "passed",
+            "summary": {"total": 1, "passed": 1, "failed": 0},
+            "source_files": [{"path": "game/main.js", "sha256": "a" * 64}],
+            "checks": [{
+                "id": "SOURCE-RETRY",
+                "name": "source retry",
+                "passed": True,
+                "details": {
+                    "viewer": "443 | internal enterprise source",
+                    "safe_ui_text": "本地证据已恢复",
+                    "nested": {
+                        "repo_root": "D:/private/ctp",
+                        "start_line": 443,
+                        "stdout": "raw process output",
+                        "credentials": {"token": "not-for-publication"},
+                    },
+                },
+            }],
+        }
+        before = copy.deepcopy(original)
+        raw = (json.dumps(original, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        payload, audit = MODULE.sanitize_public_report("reports/fixture.json", raw, source_texts=[])
+        public = json.loads(payload)
+        self.assertEqual(original, before)
+        self.assertEqual(original["result"], public["result"])
+        self.assertEqual(original["summary"], public["summary"])
+        self.assertEqual(original["source_files"], public["source_files"])
+        self.assertEqual("SOURCE-RETRY", public["checks"][0]["id"])
+        self.assertTrue(public["checks"][0]["passed"])
+        self.assertEqual("本地证据已恢复", public["checks"][0]["details"]["safe_ui_text"])
+        details = public["checks"][0]["details"]
+        self.assertEqual(MODULE.REDACTED if hasattr(MODULE, "REDACTED") else "[公开副本已隐藏内部敏感内容]", details["viewer"])
+        self.assertEqual(details["nested"]["repo_root"], details["viewer"])
+        self.assertEqual(details["nested"]["stdout"], details["viewer"])
+        self.assertEqual(details["nested"]["credentials"], details["viewer"])
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), public["public_redaction"]["internal_report_sha256"])
+        self.assertEqual(5, audit["redacted_field_count"])
+        self.assertTrue(audit["conclusions_and_source_bindings_preserved"])
+
+    def test_unlabelled_registered_source_excerpt_blocks_public_copy(self) -> None:
+        source = "\n".join([
+            "bool AuthorizedChannel::DispatchPacket(const Packet& packet) {",
+            "    if (!packet.payload || packet.length < sizeof(DataHeader)) {",
+            "        return false;",
+            "    }",
+            "}",
+        ])
+        leaked = "\n".join(f"{443 + index} | {line}" for index, line in enumerate(source.splitlines()))
+        document = {"result": "passed", "checks": [], "details": {"unexpected": leaked}}
+        with self.assertRaises(MODULE.PublicEvidenceError) as raised:
+            MODULE.sanitize_public_report("reports/fixture.json", json.dumps(document).encode("utf-8"), [source])
+        self.assertTrue(any(item["path"] == "details.unexpected" for item in raised.exception.findings))
+
+    def test_every_public_evidence_json_has_a_safe_verified_public_copy(self) -> None:
+        source_texts = MODULE.registered_source_texts()
+        self.assertGreater(len(source_texts), 0)
+        for path in MODULE.EVIDENCE_FILES:
+            if not path.endswith(".json"):
+                continue
+            with self.subTest(path=path):
+                raw = (ROOT / path).read_bytes()
+                payload, audit = MODULE.sanitize_public_report(path, raw, source_texts)
+                public = json.loads(payload)
+                self.assertEqual(audit["internal_report_sha256"], hashlib.sha256(raw).hexdigest())
+                self.assertEqual([], MODULE.inspect_public_json(public, source_texts))
+                self.assertEqual(0, public["public_redaction"]["sensitive_text_findings"])
+
     def test_review_zip_contains_only_review_play_and_verified_manifest(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -209,5 +209,15 @@
       "path": "tools/test_g05_spike.mjs",
       "sha256": "76f9001146ed5f49cd86069465e9b01c63cb2be3eac2e3a220988f0fc9440e4b"
     }
-  ]
+  ],
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "044e4955bc7b2ecb175d340b0d64792433c7458bfde17c33096278e4cce1471a",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
 }

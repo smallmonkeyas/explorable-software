@@ -185,5 +185,15 @@
   "production_ctp_video_verified": false,
   "h264_verified": false,
   "check_count": 15,
-  "passed_checks": 15
+  "passed_checks": 15,
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "0f5ecd9b0e4c1664f49ea8b498bb52f3a05d82102a4a47aa81d4943561ebfa1c",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
 }

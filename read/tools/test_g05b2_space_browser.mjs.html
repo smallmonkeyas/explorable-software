@@ -229,8 +229,19 @@ try {
     await page.unroute(staleRoute, staleHandler);
     await page.locator(&#x27;#source-navigator-retry-local&#x27;).click();
     await page.waitForFunction(() =&gt; document.querySelector(&#x27;.source-navigator-viewer pre code&#x27;)?.textContent.includes(&#x27;CtpDataHeader&#x27;));
-    const retryState = await page.evaluate(() =&gt; ({overlay: document.querySelector(&#x27;.source-navigator-overlay&#x27;).dataset.localEvidenceError, statusState: document.querySelector(&#x27;.source-navigator-status&#x27;).dataset.state || null, viewer: document.querySelector(&#x27;.source-navigator-viewer&#x27;).textContent}));
-    check(&#x27;G05B2-SOURCE-STALE-RETRY&#x27;, &#x27;retry reloads local evidence and clears the stale failure state&#x27;, retryState.overlay === &#x27;false&#x27; &amp;&amp; retryState.statusState !== &#x27;local_evidence_error&#x27; &amp;&amp; retryState.viewer.includes(&#x27;CtpDataHeader&#x27;) &amp;&amp; report.source_content_requests.at(-1)?.source_id === headerSourceId, retryState);
+    const retryState = await page.evaluate(() =&gt; {
+      const code = document.querySelector(&#x27;.source-navigator-viewer pre code&#x27;)?.textContent || &#x27;&#x27;;
+      return {
+        overlay: document.querySelector(&#x27;.source-navigator-overlay&#x27;).dataset.localEvidenceError,
+        statusState: document.querySelector(&#x27;.source-navigator-status&#x27;).dataset.state || null,
+        sourceVerification: {
+          expectedSymbolPresent: code.includes(&#x27;CtpDataHeader&#x27;),
+          renderedLineCount: code ? code.split(/\r?\n/).length : 0,
+          rawSourceRecorded: false
+        }
+      };
+    });
+    check(&#x27;G05B2-SOURCE-STALE-RETRY&#x27;, &#x27;retry reloads local evidence and clears the stale failure state without recording source text&#x27;, retryState.overlay === &#x27;false&#x27; &amp;&amp; retryState.statusState !== &#x27;local_evidence_error&#x27; &amp;&amp; retryState.sourceVerification.expectedSymbolPresent &amp;&amp; retryState.sourceVerification.renderedLineCount &gt; 0 &amp;&amp; report.source_content_requests.at(-1)?.source_id === headerSourceId, retryState);
     await page.locator(&#x27;[aria-label=&quot;关闭源码导航&quot;]&#x27;).click();
   } else {
     await page.locator(`#software-field-detail [data-source-id=&quot;${headerSourceId}&quot;]`).click();

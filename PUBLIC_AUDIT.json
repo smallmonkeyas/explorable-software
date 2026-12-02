@@ -1,8 +1,8 @@
 {
   "schema_version": "ctp_world.public-completeness-audit.v1",
-  "release_id": "g05b2-20261202T121111475Z-4677cc2b67",
-  "published_at": "2026-12-02T12:11:11.475Z",
-  "git_commit": "4677cc2b679e0a2f9511aca79f641aa9efc1138a",
+  "release_id": "g05b2-20261202T172450949Z-1ae54e5c25",
+  "published_at": "2026-12-02T17:24:50.949Z",
+  "git_commit": "1ae54e5c25b465b6bdff5389f6fecc54ce86a06d",
   "git_worktree_dirty": false,
   "included_count": 74,
   "included_paths": [
@@ -81,7 +81,7 @@
     "tools/test_rover_model.mjs",
     "vite.config.js"
   ],
-  "excluded_count": 298,
+  "excluded_count": 301,
   "excluded": [
     {
       "path": ".gitignore",
@@ -1196,6 +1196,10 @@
       "reason": "未登记公开用途"
     },
     {
+      "path": "tools/audit_public_history.py",
+      "reason": "未登记公开用途"
+    },
+    {
       "path": "tools/build_protocol_bridge.py",
       "reason": "未登记公开用途"
     },
@@ -1221,6 +1225,10 @@
     },
     {
       "path": "tools/diagnose_g03_experience.mjs",
+      "reason": "未登记公开用途"
+    },
+    {
+      "path": "tools/public_evidence_sanitizer.py",
       "reason": "未登记公开用途"
     },
     {
@@ -1274,8 +1282,14 @@
     {
       "path": "tools/verify_public_pages.py",
       "reason": "公开发布流水线脚本，评审不需要"
+    },
+    {
+      "path": "tools/verify_video_playback.mjs",
+      "reason": "未登记公开用途"
     }
   ],
   "redacted_internal_count": 0,
+  "public_evidence_json_count": 17,
+  "public_evidence_redacted_field_count": 0,
   "note": "excluded 列出 Git 跟踪但未进入本次公开快照的候选文件及排除原因；含内部特征的路径仅以计数保留。"
 }

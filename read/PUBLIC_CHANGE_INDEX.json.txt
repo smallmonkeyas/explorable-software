@@ -1,10 +1,10 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-public-change-index.v1",
-  "release_id": "g05b2-20261202T121111475Z-4677cc2b67",
+  "release_id": "g05b2-20261202T172450949Z-1ae54e5c25",
   "baseline_release_id": "g05b-20261201T065931560Z-2d511ae912",
   "baseline_source_commit": "2d511ae9125e714e701cad5939a7de5559593282",
   "baseline_source_snapshot_sha256": "5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505",
-  "current_source_snapshot_sha256": "fcfbd80ea0f94b8c8fbb1774454b267e0c2d44d3a0b717566aec8467bfe6bb60",
+  "current_source_snapshot_sha256": "43aebfbad9e947b1e251d4fe5f0a38b1151a665523c07e5ebfe11f791ed1c6f3",
   "scope": "public_core_files_only_no_internal_source_or_patch_content",
   "summary": {
     "added": 11,
@@ -250,7 +250,7 @@
       "path": "tools/test_g05b2_space_browser.mjs",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "0e5d0db98c12798e1d52823d2e74b67f9334d5c98f96b617c32194a4fce6cd8b"
+      "current_public_sha256": "87c758a4d9a59ada6a11b9b9181c54be86825c49817be45983ce3ad105706bba"
     },
     {
       "path": "tools/project_runtime_coverage.py",
@@ -274,7 +274,7 @@
       "path": "tests/test_public_review.py",
       "status": "modified",
       "baseline_sha256": "08f571c8f5c18566b5041743b525ef8a2e3a3d46d1507454ab4a98401efc1de2",
-      "current_public_sha256": "b684ba2b7200b3d44aa362e245bc9b5bed7fc5dd5d65bc806793dcae71191cb5"
+      "current_public_sha256": "d5294b92d782181632e5607827f633b2e80eba6bbdbf6678befd8a6b106eb45b"
     }
   ],
   "human_playtest": "not_judged_by_automation"
