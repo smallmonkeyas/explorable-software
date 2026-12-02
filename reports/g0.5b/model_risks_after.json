@@ -1,7 +1,7 @@
 {
   "schema_version": "ctp_world.g05b-model-risks.v1",
   "phase": "after",
-  "generated_at": "2026-12-01T12:49:20.422Z",
+  "generated_at": "2026-12-02T09:47:16.490Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_defect_claimed": false,
@@ -134,7 +134,7 @@
     "passed": 9,
     "failed": 0
   },
-  "git_commit": "2d511ae9125e714e701cad5939a7de5559593282",
+  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
   "git_worktree_dirty": true,
   "source_files": [
     {

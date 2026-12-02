@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g05b2-space-model.v1",
-  "generated_at": "2026-12-02T04:33:27.844Z",
+  "generated_at": "2026-12-02T11:22:55.648Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_execution_verified": false,
@@ -35,6 +35,31 @@
       "id": "G05B2-SPACE-MODEL-006",
       "name": "real Rover model preserves one spatial identity across queue removal and a separate up message",
       "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-007",
+      "name": "protocol inspection derives widths and attaches exact native catalog provenance and down/up comparison",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-008",
+      "name": "non-default synthetic sizeof and offsets drive field widths and frame slices",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-009",
+      "name": "missing, overlapping, out-of-range, inconsistent and untruthful layouts are rejected without fallback",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-010",
+      "name": "64-bit serial values above JavaScript safe integer range remain exact decimal strings",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-011",
+      "name": "software exploration exposes protocol status and model-only multi-operation capability matrix",
+      "passed": true
     }
   ],
   "source_files": [
@@ -44,18 +69,18 @@
     },
     {
       "path": "game/software_world_model.js",
-      "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5"
+      "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be"
     },
     {
       "path": "tools/test_g05b2_space_model.mjs",
-      "sha256": "93e4be03836e824bce845dbe59be81324c0ab2d9f72cf862fcd1138fdb86e939"
+      "sha256": "8b025db27c05f9190e6ccf92441e73d07abeed98f64b2048873a30804ad34db3"
     }
   ],
-  "git_commit": "8ca684ebb94840a434b3eb560b54a8892810213c",
+  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
   "git_worktree_dirty": true,
   "summary": {
-    "total": 6,
-    "passed": 6,
+    "total": 11,
+    "passed": 11,
     "failed": 0
   }
 }

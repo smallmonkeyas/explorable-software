@@ -391,7 +391,7 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["submitRoverInput", "input_gestures"]},
           {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
-          {"path": "game/main.js", "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1", "symbols": ["onInput", "operationId"]},
+          {"path": "game/main.js", "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f", "symbols": ["onInput", "operationId"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_input", "submitRoverInput", "operation_capacity_full"]}
         ]
       },
@@ -653,7 +653,7 @@
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["display_frame_produced", "display_frame_delivered", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "transferToImageBitmap"]},
           {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
-          {"path": "game/main.js", "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1", "symbols": ["onFramePresented", "rover_presented"]},
+          {"path": "game/main.js", "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f", "symbols": ["onFramePresented", "rover_presented"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_presented", "presentRoverFrame"]}
         ]
       },
@@ -712,7 +712,7 @@
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["business_goal_achieved", "presented_findings", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "ROVER_SITES"]},
           {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["updateFindings", "presented_findings"]},
-          {"path": "game/main.js", "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1", "symbols": ["updateRoverWorld", "presented_findings"]},
+          {"path": "game/main.js", "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f", "symbols": ["updateRoverWorld", "presented_findings"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_companion", "presented_findings"]}
         ]
       },
@@ -754,8 +754,8 @@
       "model_binding": {
         "binding_id": "g05b1-client-input-v1",
         "files": [
-          {"path": "game/software_world_model.js", "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "coverageFor", "G05B1-K-CLIENT-INPUT-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputModule::HandleKeyboardEvent"]}
+          {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "coverageFor", "G05B1-K-CLIENT-INPUT-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputModule::HandleKeyboardEvent"]}
         ]
       },
       "source_evidence": {
@@ -822,8 +822,8 @@
       "model_binding": {
         "binding_id": "g05b1-message-buffer-v1",
         "files": [
-          {"path": "game/software_world_model.js", "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "buildByteFields", "G05B1-K-MESSAGE-BUFFER-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf", "symbols": ["createSoftwareWorldUi", "renderExperiment", "renderCoverage", "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer"]}
+          {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "buildByteFields", "G05B1-K-MESSAGE-BUFFER-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderExperiment", "renderCoverage", "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer"]}
         ]
       },
       "source_evidence": {
@@ -916,8 +916,8 @@
       "model_binding": {
         "binding_id": "g05b1-guest-worker-v1",
         "files": [
-          {"path": "game/software_world_model.js", "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "coverageFor", "G05B1-K-GUEST-WORKER-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputThreadFunction"]}
+          {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "coverageFor", "G05B1-K-GUEST-WORKER-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputThreadFunction"]}
         ]
       },
       "source_evidence": {
@@ -997,8 +997,8 @@
       "model_binding": {
         "binding_id": "g05b1-x11-input-v1",
         "files": [
-          {"path": "game/software_world_model.js", "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5", "symbols": ["SOFTWARE_ENTITIES", "RESEARCH_TOPICS", "buildSoftwareExploration", "G05B1-K-X11-INPUT-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "Set 1 0x11"]}
+          {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["SOFTWARE_ENTITIES", "RESEARCH_TOPICS", "buildSoftwareExploration", "G05B1-K-X11-INPUT-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "Set 1 0x11"]}
         ]
       },
       "source_evidence": {
@@ -1078,8 +1078,8 @@
       "model_binding": {
         "binding_id": "g05b1-session-readiness-v1",
         "files": [
-          {"path": "game/software_world_model.js", "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5", "symbols": ["RESEARCH_TOPICS", "buildSoftwareExploration", "coverageFor", "G05B1-K-SESSION-READINESS-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "software-native-source"]}
+          {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["RESEARCH_TOPICS", "buildSoftwareExploration", "coverageFor", "G05B1-K-SESSION-READINESS-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "software-native-source"]}
         ]
       },
       "source_evidence": {
@@ -1146,8 +1146,8 @@
       "model_binding": {
         "binding_id": "g05b1-vdi-ownership-v1",
         "files": [
-          {"path": "game/software_world_model.js", "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5", "symbols": ["RESEARCH_TOPICS", "buildSoftwareExploration", "coverageFor", "G05B1-K-VDI-OWNERSHIP-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "G05B1-K-VDI-OWNERSHIP-001"]}
+          {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["RESEARCH_TOPICS", "buildSoftwareExploration", "coverageFor", "G05B1-K-VDI-OWNERSHIP-001"]},
+          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "G05B1-K-VDI-OWNERSHIP-001"]}
         ]
       },
       "source_evidence": {

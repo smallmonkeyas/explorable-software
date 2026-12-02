@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g05-rover-model.v1",
-  "generated_at": "2026-12-01T12:49:19.846Z",
+  "generated_at": "2026-12-02T09:47:16.190Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_video_verified": false,
@@ -88,7 +88,7 @@
     "passed": 15,
     "failed": 0
   },
-  "git_commit": "2d511ae9125e714e701cad5939a7de5559593282",
+  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
   "git_worktree_dirty": true,
   "source_snapshot_sha256": "5eaab56d1d8a0d459593a226e92d43d7a252ec726a8659105093cd2ffd25e9e9",
   "source_files": [
