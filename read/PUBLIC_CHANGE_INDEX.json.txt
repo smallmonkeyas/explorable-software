@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-public-change-index.v1",
-  "release_id": "g05b2-20261202T115305866Z-b33d0153a1",
+  "release_id": "g05b2-20261202T121111475Z-4677cc2b67",
   "baseline_release_id": "g05b-20261201T065931560Z-2d511ae912",
   "baseline_source_commit": "2d511ae9125e714e701cad5939a7de5559593282",
   "baseline_source_snapshot_sha256": "5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505",

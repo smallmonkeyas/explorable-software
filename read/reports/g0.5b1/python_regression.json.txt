@@ -1,11 +1,11 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-02T11:49:12.131Z",
+  "generated_at": "2026-12-02T12:09:22.668Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
   "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
-  "git_worktree_dirty": false,
+  "git_worktree_dirty": true,
   "tests_run": 47,
   "discovered_tests": 47,
   "failures": 0,
@@ -115,7 +115,7 @@
     },
     {
       "path": "tools/test_python_regression.py",
-      "sha256": "73ea718aebff1cc4ce2284db1a76cfe76da2a1e88c6f203a6ec2f0f982fddddd"
+      "sha256": "08a535a3f94ffb05c59d19989e7d64d2a693adaab9467c281dbb7a64734fb38a"
     }
   ],
   "human_playtest": "not_performed_automation_cannot_judge_product_experience"

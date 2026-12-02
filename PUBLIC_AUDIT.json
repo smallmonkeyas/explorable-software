@@ -1,9 +1,9 @@
 {
   "schema_version": "ctp_world.public-completeness-audit.v1",
-  "release_id": "g05b2-20261202T115305866Z-b33d0153a1",
-  "published_at": "2026-12-02T11:53:05.866Z",
-  "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
-  "git_worktree_dirty": true,
+  "release_id": "g05b2-20261202T121111475Z-4677cc2b67",
+  "published_at": "2026-12-02T12:11:11.475Z",
+  "git_commit": "4677cc2b679e0a2f9511aca79f641aa9efc1138a",
+  "git_worktree_dirty": false,
   "included_count": 74,
   "included_paths": [
     "CHANGELOG.md",
