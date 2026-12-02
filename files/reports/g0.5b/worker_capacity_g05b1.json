@@ -1,14 +1,14 @@
 {
   "schema_version": "ctp_world.g05b-browser-risks.v1",
-  "generated_at": "2026-12-02T04:58:10.998Z",
+  "generated_at": "2026-12-02T11:50:03.448Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
-  "git_commit": "389148f78246940ab119a3be47b94eb9c8766b36",
+  "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1"
+      "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f"
     },
     {
       "path": "game/rover_ui.js",

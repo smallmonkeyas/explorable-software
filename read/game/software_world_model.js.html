@@ -195,30 +195,361 @@ function entityStatus(id, events, queueItem) {
   return &#x27;reference_only&#x27;;
 }
 
-export function buildByteFields(archive, phase) {
+const PROTOCOL_KNOWLEDGE_ID = &#x27;G05B1-K-MESSAGE-BUFFER-001&#x27;;
+const PROTOCOL_HEADER_SOURCE_ID = &#x27;G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001&#x27;;
+const PROTOCOL_KEY_SOURCE_ID = &#x27;G05B1-S-MESSAGE-KEY-LAYOUT-001&#x27;;
+const PROXY_FIELDS = [&#x27;cmd&#x27;, &#x27;id&#x27;, &#x27;data_len&#x27;];
+const CTP_FIELDS = [&#x27;serial&#x27;, &#x27;type&#x27;, &#x27;size&#x27;, &#x27;sub_list&#x27;, &#x27;is_encrypted&#x27;];
+
+function protocolError(errors, phase, code, message, details = {}) {
+  errors.push({phase, code, message, ...details});
+}
+
+const PROTOCOL_SOURCES = Object.freeze({
+  [PROTOCOL_HEADER_SOURCE_ID]: {sourceSymbol: &#x27;CtpDataHeader / ProxyProtolHeader&#x27;},
+  [PROTOCOL_KEY_SOURCE_ID]: {sourceSymbol: &#x27;CtpMsgcKeyDown / CtpMsgcKeyUp&#x27;}
+});
+
+function protocolProvenance(sourceId) {
+  const source = PROTOCOL_SOURCES[sourceId];
+  if (!source) return null;
+  return {
+    knowledgeId: PROTOCOL_KNOWLEDGE_ID,
+    sourceId,
+    sourceSymbol: source.sourceSymbol,
+    chain: &#x27;native_ctp&#x27;
+  };
+}
+
+function normalizeProtocolLayout(archive, layoutName, fieldNames, phase, errors) {
+  const layout = archive?.layouts?.[layoutName];
+  if (!layout || typeof layout !== &#x27;object&#x27;) {
+    protocolError(errors, phase, &#x27;missing_layout&#x27;, `${layoutName} layout is required`, {layout: layoutName});
+    return null;
+  }
+  if (!Number.isSafeInteger(layout.sizeof) || layout.sizeof &lt;= 0) {
+    protocolError(errors, phase, &#x27;invalid_sizeof&#x27;, `${layoutName}.sizeof must be a positive safe integer`, {layout: layoutName});
+    return null;
+  }
+  const errorCount = errors.length;
+  const entries = [];
+  for (const name of fieldNames) {
+    const offset = layout[`${name}_offset`];
+    if (offset === undefined) {
+      protocolError(errors, phase, &#x27;missing_offset&#x27;, `${layoutName}.${name}_offset is required`, {layout: layoutName, field: name});
+      continue;
+    }
+    if (!Number.isSafeInteger(offset) || offset &lt; 0) {
+      protocolError(errors, phase, &#x27;invalid_offset&#x27;, `${layoutName}.${name}_offset must be a non-negative safe integer`, {layout: layoutName, field: name});
+      continue;
+    }
+    if (offset &gt;= layout.sizeof) {
+      protocolError(errors, phase, &#x27;field_out_of_bounds&#x27;, `${layoutName}.${name} starts outside sizeof=${layout.sizeof}`, {layout: layoutName, field: name});
+      continue;
+    }
+    const widths = [
+      layout[`${name}_size`],
+      layout[`${name}_width`],
+      layout.widths?.[name],
+      layout.fields?.[name]?.size,
+      layout.fields?.[name]?.width
+    ].filter(value =&gt; value !== undefined);
+    if (new Set(widths.map(String)).size &gt; 1) {
+      protocolError(errors, phase, &#x27;conflicting_width&#x27;, `${layoutName}.${name} has conflicting width metadata`, {layout: layoutName, field: name});
+      continue;
+    }
+    const declaredWidth = widths.length ? widths[0] : null;
+    if (declaredWidth !== null &amp;&amp; (!Number.isSafeInteger(declaredWidth) || declaredWidth &lt;= 0)) {
+      protocolError(errors, phase, &#x27;invalid_width&#x27;, `${layoutName}.${name} width must be a positive safe integer`, {layout: layoutName, field: name});
+      continue;
+    }
+    entries.push({name, offset, declaredWidth});
+  }
+  entries.sort((a, b) =&gt; a.offset - b.offset);
+  const fields = {};
+  for (let index = 0; index &lt; entries.length; index += 1) {
+    const entry = entries[index];
+    const next = entries[index + 1];
+    const available = next ? next.offset - entry.offset : layout.sizeof - entry.offset;
+    if (available &lt;= 0) {
+      protocolError(errors, phase, &#x27;field_overlap&#x27;, `${layoutName}.${entry.name} overlaps another field at offset ${entry.offset}`, {layout: layoutName, field: entry.name});
+      continue;
+    }
+    if (entry.declaredWidth !== null &amp;&amp; entry.declaredWidth &gt; available) {
+      protocolError(errors, phase, next ? &#x27;field_overlap&#x27; : &#x27;field_out_of_bounds&#x27;,
+        `${layoutName}.${entry.name} width ${entry.declaredWidth} exceeds available ${available}`,
+        {layout: layoutName, field: entry.name});
+      continue;
+    }
+    fields[entry.name] = {
+      offset: entry.offset,
+      size: entry.declaredWidth ?? available,
+      widthSource: entry.declaredWidth === null ? &#x27;sorted_offsets_and_sizeof&#x27; : &#x27;layout_metadata&#x27;
+    };
+  }
+  return errors.length === errorCount ? {sizeof: layout.sizeof, fields} : null;
+}
+
+function protocolHexBytes(value, label, phase, errors) {
+  if (typeof value !== &#x27;string&#x27; || !value.trim()) {
+    protocolError(errors, phase, &#x27;missing_hex&#x27;, `${label} must contain space-separated bytes`, {hexField: label});
+    return [];
+  }
+  const tokens = value.trim().split(/\s+/);
+  if (tokens.some(token =&gt; !/^[0-9a-fA-F]{2}$/.test(token))) {
+    protocolError(errors, phase, &#x27;invalid_hex&#x27;, `${label} contains a non-byte token`, {hexField: label});
+    return [];
+  }
+  return tokens.map(token =&gt; Number.parseInt(token, 16));
+}
+
+function parseProtocolUnsigned(value, decimalStringRequired = false) {
+  if (decimalStringRequired &amp;&amp; typeof value !== &#x27;string&#x27;) return null;
+  if (typeof value === &#x27;number&#x27; &amp;&amp; (!Number.isSafeInteger(value) || value &lt; 0)) return null;
+  if (typeof value === &#x27;string&#x27;) {
+    const pattern = decimalStringRequired ? /^\d+$/ : /^(?:\d+|0[xX][0-9a-fA-F]+)$/;
+    if (!pattern.test(value)) return null;
+  }
+  if (![&#x27;number&#x27;, &#x27;string&#x27;, &#x27;bigint&#x27;].includes(typeof value)) return null;
+  try {
+    const parsed = BigInt(value);
+    return parsed &gt;= 0n ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function protocolUnsignedBytes(value, size, decimalStringRequired = false) {
+  const parsed = parseProtocolUnsigned(value, decimalStringRequired);
+  if (parsed === null || parsed &gt;= (1n &lt;&lt; BigInt(size * 8))) return null;
+  return Array.from({length: size}, (_, index) =&gt; Number((parsed &gt;&gt; BigInt(index * 8)) &amp; 0xffn));
+}
+
+function expectProtocolSize(actual, expected, code, label, phase, errors) {
+  if (actual === expected) return;
+  protocolError(errors, phase, code, `${label} length/size mismatch: expected ${expected}, got ${actual}`, {expected, actual});
+}
+
+function expectProtocolUnsigned(actual, expected, code, label, phase, errors) {
+  const parsed = parseProtocolUnsigned(actual);
+  const expectedUnsigned = typeof expected === &#x27;bigint&#x27; ? expected : BigInt(expected);
+  if (parsed !== null &amp;&amp; parsed === expectedUnsigned) return;
+  protocolError(errors, phase, code, `${label} does not match ${expected}`, {expected: String(expected), actual: String(actual)});
+}
+
+function sameProtocolBytes(left, right) {
+  return left.length === right.length &amp;&amp; left.every((value, index) =&gt; value === right[index]);
+}
+
+function protocolLayoutIdentity(archive, phase, proxy, ctp, payload) {
+  const definitions = {};
+  for (const [name, layout] of [
+    [&#x27;ProxyProtolHeader&#x27;, proxy],
+    [&#x27;CtpDataHeader&#x27;, ctp],
+    [phase === &#x27;down&#x27; ? &#x27;CtpMsgcKeyDown&#x27; : &#x27;CtpMsgcKeyUp&#x27;, payload]
+  ]) {
+    if (layout) definitions[name] = layout;
+  }
+  return {
+    captureId: archive?.capture_id || null,
+    schemaVersion: archive?.schema_version || null,
+    byteOrder: archive?.evidence_flags?.byte_order || null,
+    names: {
+      proxy: &#x27;ProxyProtolHeader&#x27;,
+      ctp: &#x27;CtpDataHeader&#x27;,
+      payload: phase === &#x27;down&#x27; ? &#x27;CtpMsgcKeyDown&#x27; : &#x27;CtpMsgcKeyUp&#x27;
+    },
+    definitions
+  };
+}
+
+function inspectProtocolPhase(archive, phase) {
+  const errors = [];
   const message = archive?.messages?.[phase];
-  if (!message) return [];
-  const frameBytes = String(message.frame_hex || &#x27;&#x27;).split(&#x27; &#x27;).filter(Boolean);
-  const proxyLayout = archive.layouts?.ProxyProtolHeader || {};
-  const ctpLayout = archive.layouts?.CtpDataHeader || {};
-  const keyLayout = archive.layouts?.[phase === &#x27;down&#x27; ? &#x27;CtpMsgcKeyDown&#x27; : &#x27;CtpMsgcKeyUp&#x27;] || {};
-  const proxySize = Number(proxyLayout.sizeof || 4);
-  const ctpSize = Number(ctpLayout.sizeof || 19);
-  const definitions = [
-    [&#x27;ProxyProtolHeader&#x27;, &#x27;cmd&#x27;, 0, 1, 0, message.proxy.cmd, &#x27;0&#x27;],
-    [&#x27;ProxyProtolHeader&#x27;, &#x27;id&#x27;, 1, 1, 1, message.proxy.id, &#x27;1&#x27;],
-    [&#x27;ProxyProtolHeader&#x27;, &#x27;data_len&#x27;, 2, 2, 2, message.proxy.data_len, &#x27;2&#x27;],
-    [&#x27;CtpDataHeader&#x27;, &#x27;serial&#x27;, 0, 8, proxySize, message.application.serial, &#x27;0&#x27;],
-    [&#x27;CtpDataHeader&#x27;, &#x27;type&#x27;, 8, 2, proxySize + 8, message.application.type, &#x27;8&#x27;],
-    [&#x27;CtpDataHeader&#x27;, &#x27;size&#x27;, 10, 4, proxySize + 10, message.application.size, &#x27;10&#x27;],
-    [&#x27;CtpDataHeader&#x27;, &#x27;sub_list&#x27;, 14, 4, proxySize + 14, message.application.sub_list, &#x27;14&#x27;],
-    [&#x27;CtpDataHeader&#x27;, &#x27;is_encrypted&#x27;, 18, 1, proxySize + 18, message.application.is_encrypted, &#x27;18&#x27;],
-    [&#x27;Payload&#x27;, &#x27;code&#x27;, Number(keyLayout.code_offset || 0), 4, proxySize + ctpSize + Number(keyLayout.code_offset || 0), phase === &#x27;down&#x27; ? &#x27;0x11 · Set 1 make&#x27; : &#x27;0x91 · Set 1 break&#x27;, String(keyLayout.code_offset || 0)]
-  ];
-  return definitions.map(([section, name, sectionOffset, size, frameOffset, value, measuredOffset]) =&gt; ({
-    section, name, section_offset: sectionOffset, size, frame_offset: frameOffset,
-    measured_offset: measuredOffset, value: String(value), hex: frameBytes.slice(frameOffset, frameOffset + size).join(&#x27; &#x27;)
+  const keyLayoutName = phase === &#x27;down&#x27; ? &#x27;CtpMsgcKeyDown&#x27; : &#x27;CtpMsgcKeyUp&#x27;;
+  if (!message) {
+    protocolError(errors, phase, &#x27;missing_message&#x27;, `messages.${phase} is required`);
+    return {phase, status: &#x27;layout_rejected&#x27;, errors, fields: [], layout: protocolLayoutIdentity(archive, phase, null, null, null)};
+  }
+  if (archive?.evidence_flags?.byte_order !== &#x27;little_endian&#x27;) {
+    protocolError(errors, phase, &#x27;unsupported_byte_order&#x27;, &#x27;Archive byte order must be explicitly little_endian&#x27;);
+  }
+  const headerProvenance = protocolProvenance(PROTOCOL_HEADER_SOURCE_ID);
+  const keyProvenance = protocolProvenance(PROTOCOL_KEY_SOURCE_ID);
+  if (!headerProvenance) protocolError(errors, phase, &#x27;source_metadata_missing&#x27;, `${PROTOCOL_HEADER_SOURCE_ID} is missing from source_catalog`);
+  if (!keyProvenance) protocolError(errors, phase, &#x27;source_metadata_missing&#x27;, `${PROTOCOL_KEY_SOURCE_ID} is missing from source_catalog`);
+
+  const frameBytes = protocolHexBytes(message.frame_hex, &#x27;frame_hex&#x27;, phase, errors);
+  const applicationBytes = protocolHexBytes(message.application_hex, &#x27;application_hex&#x27;, phase, errors);
+  const payloadBytes = protocolHexBytes(message.payload_hex, &#x27;payload_hex&#x27;, phase, errors);
+  const proxy = normalizeProtocolLayout(archive, &#x27;ProxyProtolHeader&#x27;, PROXY_FIELDS, phase, errors);
+  const ctp = normalizeProtocolLayout(archive, &#x27;CtpDataHeader&#x27;, CTP_FIELDS, phase, errors);
+  const payload = normalizeProtocolLayout(archive, keyLayoutName, [&#x27;code&#x27;], phase, errors);
+  const layout = protocolLayoutIdentity(archive, phase, proxy, ctp, payload);
+  const codeKind = phase === &#x27;down&#x27; ? &#x27;set1_make&#x27; : &#x27;set1_break&#x27;;
+  const codeEntry = archive?.key_namespaces?.find(item =&gt; item.name === codeKind);
+  if (!codeEntry) protocolError(errors, phase, &#x27;missing_key_namespace&#x27;, `key_namespaces.${codeKind} is required`);
+
+  if (!errors.length) {
+    expectProtocolSize(payloadBytes.length, payload.sizeof, &#x27;payload_size_mismatch&#x27;, &#x27;payload_hex&#x27;, phase, errors);
+    expectProtocolSize(applicationBytes.length, ctp.sizeof + payload.sizeof, &#x27;application_size_mismatch&#x27;, &#x27;application_hex&#x27;, phase, errors);
+    expectProtocolSize(frameBytes.length, proxy.sizeof + applicationBytes.length, &#x27;frame_size_mismatch&#x27;, &#x27;frame_hex&#x27;, phase, errors);
+  }
+  if (proxy &amp;&amp; ctp &amp;&amp; payload) {
+    expectProtocolUnsigned(message.proxy?.frame_size, frameBytes.length, &#x27;frame_metadata_mismatch&#x27;, &#x27;proxy.frame_size&#x27;, phase, errors);
+    expectProtocolUnsigned(message.proxy?.data_len, applicationBytes.length, &#x27;application_length_mismatch&#x27;, &#x27;proxy.data_len&#x27;, phase, errors);
+    expectProtocolUnsigned(message.application?.data_size, applicationBytes.length, &#x27;application_length_mismatch&#x27;, &#x27;application.data_size&#x27;, phase, errors);
+    expectProtocolUnsigned(message.application?.size, payloadBytes.length, &#x27;payload_metadata_mismatch&#x27;, &#x27;application.size&#x27;, phase, errors);
+    expectProtocolUnsigned(message.proxy?.ctp_size, payloadBytes.length, &#x27;payload_metadata_mismatch&#x27;, &#x27;proxy.ctp_size&#x27;, phase, errors);
+    expectProtocolUnsigned(message.proxy?.ctp_type, parseProtocolUnsigned(message.application?.type) ?? -1n, &#x27;ctp_type_mismatch&#x27;, &#x27;proxy.ctp_type&#x27;, phase, errors);
+    if (typeof message.application?.serial !== &#x27;string&#x27; || !/^\d+$/.test(message.application.serial)) {
+      protocolError(errors, phase, &#x27;invalid_serial&#x27;, &#x27;application.serial must remain a decimal string&#x27;, {field: &#x27;serial&#x27;});
+    }
+    if (message.proxy?.ctp_serial !== message.application?.serial) {
+      protocolError(errors, phase, &#x27;serial_mismatch&#x27;, &#x27;proxy.ctp_serial must exactly equal application.serial without numeric coercion&#x27;, {field: &#x27;serial&#x27;});
+    }
+    const applicationStart = proxy.sizeof;
+    const payloadStart = ctp.sizeof;
+    if (!sameProtocolBytes(frameBytes.slice(applicationStart, applicationStart + applicationBytes.length), applicationBytes)) {
+      protocolError(errors, phase, &#x27;application_hex_mismatch&#x27;, &#x27;frame_hex does not contain the declared application segment at ProxyProtolHeader.sizeof&#x27;);
+    }
+    if (!sameProtocolBytes(applicationBytes.slice(payloadStart, payloadStart + payloadBytes.length), payloadBytes)) {
+      protocolError(errors, phase, &#x27;payload_hex_mismatch&#x27;, &#x27;application_hex does not contain payload_hex at CtpDataHeader.sizeof&#x27;);
+    }
+  }
+
+  const fields = [];
+  if (!errors.length &amp;&amp; headerProvenance &amp;&amp; keyProvenance) {
+    const definitions = [
+      ...PROXY_FIELDS.map(name =&gt; ({section: &#x27;ProxyProtolHeader&#x27;, name, layout: proxy, base: 0, value: message.proxy?.[name], provenance: headerProvenance})),
+      ...CTP_FIELDS.map(name =&gt; ({section: &#x27;CtpDataHeader&#x27;, name, layout: ctp, base: proxy.sizeof, value: message.application?.[name], provenance: headerProvenance})),
+      {section: &#x27;Payload&#x27;, name: &#x27;code&#x27;, layout: payload, base: proxy.sizeof + ctp.sizeof, value: codeEntry.value,
+        displayValue: `${codeEntry.value} · Set 1 ${phase === &#x27;down&#x27; ? &#x27;make&#x27; : &#x27;break&#x27;}`, provenance: keyProvenance}
+    ];
+    for (const definition of definitions) {
+      const spec = definition.layout.fields[definition.name];
+      const frameOffset = definition.base + spec.offset;
+      const actual = frameBytes.slice(frameOffset, frameOffset + spec.size);
+      const expected = protocolUnsignedBytes(definition.value, spec.size, definition.name === &#x27;serial&#x27;);
+      if (!expected) {
+        protocolError(errors, phase, &#x27;invalid_field_value&#x27;, `${definition.section}.${definition.name} is not an unsigned integer fitting ${spec.size} bytes`, {field: definition.name});
+        continue;
+      }
+      if (!sameProtocolBytes(actual, expected)) {
+        protocolError(errors, phase, &#x27;field_hex_mismatch&#x27;, `${definition.section}.${definition.name} bytes do not match its declared value`, {field: definition.name});
+      }
+      fields.push({
+        section: definition.section,
+        name: definition.name,
+        section_offset: spec.offset,
+        size: spec.size,
+        frame_offset: frameOffset,
+        measured_offset: String(spec.offset),
+        value: definition.displayValue || String(definition.value),
+        hex: actual.map(value =&gt; value.toString(16).padStart(2, &#x27;0&#x27;)).join(&#x27; &#x27;),
+        ...definition.provenance
+      });
+    }
+  }
+  return {phase, status: errors.length ? &#x27;layout_rejected&#x27; : &#x27;ready&#x27;, errors, fields: errors.length ? [] : fields, layout};
+}
+
+function buildProtocolComparison(down, up) {
+  if (down.status !== &#x27;ready&#x27; || up.status !== &#x27;ready&#x27;) {
+    return {status: &#x27;layout_rejected&#x27;, down: {}, up: {}, fields: [], changedFields: []};
+  }
+  const downByKey = new Map(down.fields.map(field =&gt; [`${field.section}.${field.name}`, field]));
+  const upByKey = new Map(up.fields.map(field =&gt; [`${field.section}.${field.name}`, field]));
+  const keys = [...new Set([...downByKey.keys(), ...upByKey.keys()])];
+  const summary = field =&gt; field ? {value: field.value, hex: field.hex} : null;
+  const detail = field =&gt; field ? {
+    value: field.value, hex: field.hex, frame_offset: field.frame_offset,
+    section_offset: field.section_offset, size: field.size
+  } : null;
+  const fields = keys.map(key =&gt; {
+    const downField = downByKey.get(key) || null;
+    const upField = upByKey.get(key) || null;
+    const separator = key.indexOf(&#x27;.&#x27;);
+    return {
+      key,
+      section: key.slice(0, separator),
+      name: key.slice(separator + 1),
+      down: detail(downField),
+      up: detail(upField),
+      changed: !downField || !upField || downField.value !== upField.value || downField.hex !== upField.hex,
+      layoutChanged: !downField || !upField || downField.frame_offset !== upField.frame_offset ||
+        downField.section_offset !== upField.section_offset || downField.size !== upField.size
+    };
+  });
+  return {
+    status: &#x27;ready&#x27;,
+    down: Object.fromEntries(down.fields.map(field =&gt; [`${field.section}.${field.name}`, summary(field)])),
+    up: Object.fromEntries(up.fields.map(field =&gt; [`${field.section}.${field.name}`, summary(field)])),
+    fields,
+    changedFields: fields.filter(field =&gt; field.changed).map(field =&gt; field.key)
+  };
+}
+
+export function buildProtocolInspection(archive, phase) {
+  if (![&#x27;down&#x27;, &#x27;up&#x27;].includes(phase)) {
+    const errors = [];
+    protocolError(errors, phase, &#x27;invalid_phase&#x27;, &#x27;Protocol phase must be down or up&#x27;);
+    return {status: &#x27;layout_rejected&#x27;, phase, errors, fields: [], layout: null,
+      comparison: {status: &#x27;layout_rejected&#x27;, down: {}, up: {}, fields: [], changedFields: []}};
+  }
+  const down = inspectProtocolPhase(archive, &#x27;down&#x27;);
+  const up = inspectProtocolPhase(archive, &#x27;up&#x27;);
+  const comparison = buildProtocolComparison(down, up);
+  const selected = phase === &#x27;down&#x27; ? down : up;
+  const ready = down.status === &#x27;ready&#x27; &amp;&amp; up.status === &#x27;ready&#x27;;
+  return {
+    status: ready ? &#x27;ready&#x27; : &#x27;layout_rejected&#x27;,
+    phase,
+    errors: [...down.errors, ...up.errors],
+    fields: ready ? selected.fields : [],
+    layout: selected.layout,
+    comparison
+  };
+}
+
+export function buildByteFields(archive, phase) {
+  const inspection = buildProtocolInspection(archive, phase);
+  return inspection.status === &#x27;ready&#x27; ? inspection.fields : [];
+}
+
+function buildProtocolCapabilities(operation, counterpartOperation, inspection, rover) {
+  const operations = [operation, ...(counterpartOperation ? [counterpartOperation] : [])].map(item =&gt; ({
+    operationId: item.operation_id,
+    phase: item.action?.phase || null,
+    gestureId: item.gesture_id || item.action?.gesture_id || null
   }));
+  const activeControlOperations = [...new Set(Object.entries(rover?.guest?.held_controls || {})
+    .filter(([, held]) =&gt; held)
+    .map(([code]) =&gt; rover?.guest?.control_operations?.[code])
+    .filter(Boolean))];
+  return {
+    executionClass: &#x27;simulation_model&#x27;,
+    productionExecution: false,
+    multiOperationCausality: {
+      operations,
+      basis: counterpartOperation ? &#x27;shared_gesture_id_in_rover_model&#x27; : &#x27;counterpart_not_retained&#x27;,
+      sharedProductionCausality: false
+    },
+    sharedModelCausality: {
+      policy: &#x27;shared_guest_state_and_frames_are_not_exclusive_to_one_w_operation&#x27;,
+      guestRevision: rover?.guest?.revision ?? null,
+      activeControlOperations,
+      currentFrameOperationId: rover?.client?.frame_metadata?.operation_id || null,
+      frameOperationIdIsExclusiveCause: false
+    },
+    matrix: [
+      {capability: &#x27;observable&#x27;, status: &#x27;available&#x27;, scope: &#x27;retained_rover_events_and_declared_archive&#x27;},
+      {capability: &#x27;comparable&#x27;, status: inspection.status === &#x27;ready&#x27; ? &#x27;available&#x27; : &#x27;blocked&#x27;, scope: &#x27;validated_archive_down_up_fields&#x27;},
+      {capability: &#x27;executable&#x27;, status: &#x27;model_only&#x27;, scope: &#x27;rover_javascript_state_machine&#x27;},
+      {capability: &#x27;experimental&#x27;, status: &#x27;model_only&#x27;, scope: &#x27;synthetic_layout_and_archive_validation&#x27;},
+      {capability: &#x27;creative&#x27;, status: &#x27;model_only&#x27;, scope: &#x27;player_composed_rover_operations&#x27;}
+    ]
+  };
 }
 
 export function buildSoftwareExploration(state, operationId, archive = archivedExperiment) {
@@ -244,6 +575,8 @@ export function buildSoftwareExploration(state, operationId, archive = archivedE
     return queuedOperation?.kind === &#x27;rover_input&#x27; &amp;&amp; item.action?.code === &#x27;KeyW&#x27;;
   });
   const messageSpace = buildMessageSpatialProjection(events, queueItem, messageId, messageIntegrity);
+  const protocolInspection = buildProtocolInspection(archive, operation.action.phase);
+  const capabilities = buildProtocolCapabilities(operation, counterpartOperation, protocolInspection, rover);
   return {
     worldTick: state.tick,
     worldPaused: state.paused === true,
@@ -288,7 +621,9 @@ export function buildSoftwareExploration(state, operationId, archive = archivedE
       currentOperations: rover.operations.length
     },
     archive,
-    byteFields: buildByteFields(archive, operation.action.phase),
+    protocolInspection,
+    capabilities,
+    byteFields: protocolInspection.status === &#x27;ready&#x27; ? protocolInspection.fields : [],
     historyTruncated: operation.history_truncated === true
   };
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g05b2-20261202T050032728Z-20c72042e4",
+  "release_id": "g05b2-20261202T115305866Z-b33d0153a1",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
@@ -239,7 +239,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1",
+            "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f",
             "symbols": [
               "onInput",
               "operationId"
@@ -417,7 +417,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1",
+            "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f",
             "symbols": [
               "onFramePresented",
               "rover_presented"
@@ -489,7 +489,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1",
+            "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f",
             "symbols": [
               "updateRoverWorld",
               "presented_findings"
@@ -535,7 +535,7 @@
         "files": [
           {
             "path": "game/software_world_model.js",
-            "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5",
+            "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be",
             "symbols": [
               "SOFTWARE_ENTITIES",
               "buildSoftwareExploration",
@@ -545,7 +545,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf",
+            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
             "symbols": [
               "createSoftwareWorldUi",
               "renderEntityDetail",
@@ -585,7 +585,7 @@
         "files": [
           {
             "path": "game/software_world_model.js",
-            "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5",
+            "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be",
             "symbols": [
               "SOFTWARE_ENTITIES",
               "buildSoftwareExploration",
@@ -595,7 +595,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf",
+            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
             "symbols": [
               "createSoftwareWorldUi",
               "renderExperiment",
@@ -635,7 +635,7 @@
         "files": [
           {
             "path": "game/software_world_model.js",
-            "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5",
+            "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be",
             "symbols": [
               "SOFTWARE_ENTITIES",
               "buildSoftwareExploration",
@@ -645,7 +645,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf",
+            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
             "symbols": [
               "createSoftwareWorldUi",
               "renderEntityDetail",
@@ -685,7 +685,7 @@
         "files": [
           {
             "path": "game/software_world_model.js",
-            "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5",
+            "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be",
             "symbols": [
               "SOFTWARE_ENTITIES",
               "RESEARCH_TOPICS",
@@ -695,7 +695,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf",
+            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
             "symbols": [
               "createSoftwareWorldUi",
               "renderResearch",
@@ -735,7 +735,7 @@
         "files": [
           {
             "path": "game/software_world_model.js",
-            "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5",
+            "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be",
             "symbols": [
               "RESEARCH_TOPICS",
               "buildSoftwareExploration",
@@ -745,7 +745,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf",
+            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
             "symbols": [
               "createSoftwareWorldUi",
               "renderResearch",
@@ -785,7 +785,7 @@
         "files": [
           {
             "path": "game/software_world_model.js",
-            "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5",
+            "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be",
             "symbols": [
               "RESEARCH_TOPICS",
               "buildSoftwareExploration",
@@ -795,7 +795,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf",
+            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
             "symbols": [
               "createSoftwareWorldUi",
               "renderResearch",

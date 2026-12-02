@@ -1,14 +1,14 @@
 ﻿{
   "schema_version": "ctp_world.g05b2-space-browser.v1",
-  "generated_at": "2026-12-02T04:34:11.329Z",
+  "generated_at": "2026-12-02T09:48:38.146Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "public_static": false,
-  "git_commit": "8ca684ebb94840a434b3eb560b54a8892810213c",
+  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1"
+      "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f"
     },
     {
       "path": "game/rover_ui.js",
@@ -16,22 +16,38 @@
     },
     {
       "path": "game/software_world_model.js",
-      "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5"
+      "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be"
     },
     {
       "path": "game/software_world_ui.js",
-      "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf"
+      "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd"
+    },
+    {
+      "path": "game/source_ui.js",
+      "sha256": "8569496a6b0edeacedb0d60dffeb990949ef5cbdaa93f3179d7d41d68d4472db"
     },
     {
       "path": "game/styles.css",
-      "sha256": "da66997322c9c260f8fb8179998f5ece4373b70f068f70e42eaed0f8cbff2eaf"
+      "sha256": "838aadfc76a5e21ee059d1655ad98ac24a8f0e6c2a089a31846677ebfd154c02"
+    },
+    {
+      "path": "backend/server.py",
+      "sha256": "7b6bc3b7af7b3050e621a099eef4f5e451de8b6317ee7202d4ca99e6f76d9a92"
+    },
+    {
+      "path": "backend/g05b_input_service.py",
+      "sha256": "578e96dfd55fc79ae37c1080be169a4a4533eea1c52ca3af04592b166052366d"
+    },
+    {
+      "path": "knowledge/source_catalog.json",
+      "sha256": "44be30253df34f97954261cd95018808093be08f7f3ce742331774b9e5cd8240"
     },
     {
       "path": "tools/test_g05b2_space_browser.mjs",
-      "sha256": "6f7363e6f1348a176b92cfa1819a90857d09f012fe22aad1c530ab2bb18b863c"
+      "sha256": "0e5d0db98c12798e1d52823d2e74b67f9334d5c98f96b617c32194a4fce6cd8b"
     }
   ],
-  "url": "http://127.0.0.1:53897/",
+  "url": "http://127.0.0.1:54514/",
   "checks": [
     {
       "id": "G05B2-SPACE-ENTRY",
@@ -49,7 +65,7 @@
           "bottom": 565.4375,
           "left": 783.9375
         },
-        "operationId": "rover-input-b89fce53-26a9-4cf5-a10f-9525958fc599"
+        "operationId": "rover-input-0378416e-2af8-4cc7-8165-9785bf906466"
       }
     },
     {
@@ -57,9 +73,9 @@
       "name": "direct entry opens the same down operation and retains a separate up message",
       "passed": true,
       "details": {
-        "downId": "rover-input-b89fce53-26a9-4cf5-a10f-9525958fc599",
+        "downId": "rover-input-0378416e-2af8-4cc7-8165-9785bf906466",
         "messageId": "input-message-1",
-        "upId": "rover-input-df91931c-835d-4b3a-b176-39af10307a50",
+        "upId": "rover-input-8e1de231-2b79-47af-b779-c4a2bffe91a4",
         "upMessageId": "input-message-2"
       }
     },
@@ -84,6 +100,12 @@
             0.85,
             2
           ],
+          "targetPosition": [
+            3,
+            1.4,
+            2
+          ],
+          "followUsesVisualCargo": true,
           "currentEntityId": "guest-input",
           "observationMode": "retained_event_history",
           "locationBasis": "guest_application_changed_event",
@@ -140,8 +162,200 @@
               "inViewport": true
             }
           },
+          "labelLayout": [
+            {
+              "entityId": "client-input",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 163.7427614200257,
+                "right": 313.07609475335903,
+                "top": 95.86451936666181,
+                "bottom": 137.8645193666618
+              },
+              "distance": 15.201973556088042
+            },
+            {
+              "entityId": "input-message",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 494.60122775202433,
+                "right": 615.4901166409132,
+                "top": 147.07635359136256,
+                "bottom": 181.07635359136256
+              },
+              "distance": 11.040493648383665
+            },
+            {
+              "entityId": "input-module",
+              "deck": false,
+              "visible": true,
+              "offsetPx": -9.79008100064658,
+              "rect": {
+                "left": 283.9940586310628,
+                "right": 387.10516974217387,
+                "top": 62,
+                "bottom": 91
+              },
+              "distance": 18.95659515841387
+            },
+            {
+              "entityId": "input-message",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 41,
+              "rect": {
+                "left": 295.5879154128005,
+                "right": 416.4768043016894,
+                "top": 155.31130744497162,
+                "bottom": 189.31130744497162
+              },
+              "distance": 12.72369836171858
+            },
+            {
+              "entityId": "send-buffer",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 35.999999999999986,
+              "rect": {
+                "left": 382.3322618252132,
+                "right": 485.4433729363243,
+                "top": 119.95724054886045,
+                "bottom": 148.95724054886045
+              },
+              "distance": 17.06905094022512
+            },
+            {
+              "entityId": "guest-input",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 36,
+              "rect": {
+                "left": 502.58012601359815,
+                "right": 605.6912371247092,
+                "top": 192.03106725258388,
+                "bottom": 221.03106725258388
+              },
+              "distance": 11.09504393862413
+            },
+            {
+              "entityId": "worker-bus",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 535.6388518024581,
+                "right": 638.7499629135692,
+                "top": 102.92551207974303,
+                "bottom": 131.92551207974304
+              },
+              "distance": 15.85410041598072
+            },
+            {
+              "entityId": "x11-boundary",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 700.8888888888889,
+                "right": 804,
+                "top": 154.50669401865855,
+                "bottom": 183.50669401865855
+              },
+              "distance": 13.623600845591449
+            },
+            {
+              "entityId": "client",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 60,
+              "rect": {
+                "left": 242.96564860802167,
+                "right": 324.74342638579947,
+                "top": 217.38088542353915,
+                "bottom": 240.38088542353915
+              },
+              "distance": 17.072474923103567
+            },
+            {
+              "entityId": "queue",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 30,
+              "rect": {
+                "left": 347.4953604664271,
+                "right": 429.2731382442049,
+                "top": 209.9395391188893,
+                "bottom": 232.9395391188893
+              },
+              "distance": 14.948892935598945
+            },
+            {
+              "entityId": "guest",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 30,
+              "rect": {
+                "left": 514.9293102958262,
+                "right": 596.707088073604,
+                "top": 246.07361453050464,
+                "bottom": 269.07361453050464
+              },
+              "distance": 13.545087670443483
+            },
+            {
+              "entityId": "source-client",
+              "deck": true,
+              "visible": false,
+              "offsetPx": 0,
+              "rect": null,
+              "distance": 20.618860298280314
+            },
+            {
+              "entityId": "archive",
+              "deck": true,
+              "visible": true,
+              "offsetPx": -60,
+              "rect": {
+                "left": 405.96595172130867,
+                "right": 487.7437294990864,
+                "top": 73.09897237899796,
+                "bottom": 96.09897237899796
+              },
+              "distance": 18.89807926748113
+            },
+            {
+              "entityId": "source-guest",
+              "deck": true,
+              "visible": true,
+              "offsetPx": -90,
+              "rect": {
+                "left": 542.4301362349024,
+                "right": 624.2079140126802,
+                "top": 65.3648902489582,
+                "bottom": 88.3648902489582
+              },
+              "distance": 17.808351973161358
+            },
+            {
+              "entityId": "boundary",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 30,
+              "rect": {
+                "left": 679.3963268445144,
+                "right": 761.1741046222922,
+                "top": 215.7045648080633,
+                "bottom": 238.7045648080633
+              },
+              "distance": 17.321053663100294
+            }
+          ],
           "lastPointer": null,
-          "renderCount": 9
+          "renderCount": 7
         },
         "nodes": 7
       }
@@ -164,8 +378,8 @@
       "name": "observation does not own or pause the Rover Worker",
       "passed": true,
       "details": {
-        "tickBefore": 67,
-        "tickAfter": 80
+        "tickBefore": 75,
+        "tickAfter": 90
       }
     },
     {
@@ -173,7 +387,7 @@
       "name": "entering exploration releases driving input and does not acknowledge an obscured frame as visible",
       "passed": true,
       "details": {
-        "drawn": "rover-session-171857cc-6a30-448f-8f7f-cfdd0b1d524b:frame:15",
+        "drawn": "rover-session-2df74fb5-ffef-4f13-b095-a88304a62451:frame:16",
         "presented": null,
         "held": false
       }
@@ -199,6 +413,12 @@
             0.85,
             2
           ],
+          "targetPosition": [
+            3,
+            1.4,
+            2
+          ],
+          "followUsesVisualCargo": true,
           "currentEntityId": "guest-input",
           "observationMode": "retained_event_history",
           "locationBasis": "guest_application_changed_event",
@@ -255,8 +475,200 @@
               "inViewport": true
             }
           },
+          "labelLayout": [
+            {
+              "entityId": "client-input",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 163.7427614200257,
+                "right": 313.07609475335903,
+                "top": 95.86451936666181,
+                "bottom": 137.8645193666618
+              },
+              "distance": 15.201973556088042
+            },
+            {
+              "entityId": "input-message",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 494.60122775202433,
+                "right": 615.4901166409132,
+                "top": 147.07635359136256,
+                "bottom": 181.07635359136256
+              },
+              "distance": 11.040493648383665
+            },
+            {
+              "entityId": "input-module",
+              "deck": false,
+              "visible": true,
+              "offsetPx": -9.79008100064658,
+              "rect": {
+                "left": 283.9940586310628,
+                "right": 387.10516974217387,
+                "top": 62,
+                "bottom": 91
+              },
+              "distance": 18.95659515841387
+            },
+            {
+              "entityId": "input-message",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 41,
+              "rect": {
+                "left": 295.5879154128005,
+                "right": 416.4768043016894,
+                "top": 155.31130744497162,
+                "bottom": 189.31130744497162
+              },
+              "distance": 12.72369836171858
+            },
+            {
+              "entityId": "send-buffer",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 35.999999999999986,
+              "rect": {
+                "left": 382.3322618252132,
+                "right": 485.4433729363243,
+                "top": 119.95724054886045,
+                "bottom": 148.95724054886045
+              },
+              "distance": 17.06905094022512
+            },
+            {
+              "entityId": "guest-input",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 36,
+              "rect": {
+                "left": 502.58012601359815,
+                "right": 605.6912371247092,
+                "top": 192.03106725258388,
+                "bottom": 221.03106725258388
+              },
+              "distance": 11.09504393862413
+            },
+            {
+              "entityId": "worker-bus",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 535.6388518024581,
+                "right": 638.7499629135692,
+                "top": 102.92551207974303,
+                "bottom": 131.92551207974304
+              },
+              "distance": 15.85410041598072
+            },
+            {
+              "entityId": "x11-boundary",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 700.8888888888889,
+                "right": 804,
+                "top": 154.50669401865855,
+                "bottom": 183.50669401865855
+              },
+              "distance": 13.623600845591449
+            },
+            {
+              "entityId": "client",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 60,
+              "rect": {
+                "left": 242.96564860802167,
+                "right": 324.74342638579947,
+                "top": 217.38088542353915,
+                "bottom": 240.38088542353915
+              },
+              "distance": 17.072474923103567
+            },
+            {
+              "entityId": "queue",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 30,
+              "rect": {
+                "left": 347.4953604664271,
+                "right": 429.2731382442049,
+                "top": 209.9395391188893,
+                "bottom": 232.9395391188893
+              },
+              "distance": 14.948892935598945
+            },
+            {
+              "entityId": "guest",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 30,
+              "rect": {
+                "left": 514.9293102958262,
+                "right": 596.707088073604,
+                "top": 246.07361453050464,
+                "bottom": 269.07361453050464
+              },
+              "distance": 13.545087670443483
+            },
+            {
+              "entityId": "source-client",
+              "deck": true,
+              "visible": false,
+              "offsetPx": 0,
+              "rect": null,
+              "distance": 20.618860298280314
+            },
+            {
+              "entityId": "archive",
+              "deck": true,
+              "visible": true,
+              "offsetPx": -60,
+              "rect": {
+                "left": 405.96595172130867,
+                "right": 487.7437294990864,
+                "top": 73.09897237899796,
+                "bottom": 96.09897237899796
+              },
+              "distance": 18.89807926748113
+            },
+            {
+              "entityId": "source-guest",
+              "deck": true,
+              "visible": true,
+              "offsetPx": -90,
+              "rect": {
+                "left": 542.4301362349024,
+                "right": 624.2079140126802,
+                "top": 65.3648902489582,
+                "bottom": 88.3648902489582
+              },
+              "distance": 17.808351973161358
+            },
+            {
+              "entityId": "boundary",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 30,
+              "rect": {
+                "left": 679.3963268445144,
+                "right": 761.1741046222922,
+                "top": 215.7045648080633,
+                "bottom": 238.7045648080633
+              },
+              "distance": 17.321053663100294
+            }
+          ],
           "lastPointer": null,
-          "renderCount": 25
+          "renderCount": 23
         },
         "after": {
           "active": true,
@@ -274,6 +686,12 @@
             0.85,
             2
           ],
+          "targetPosition": [
+            3,
+            1.4,
+            2
+          ],
+          "followUsesVisualCargo": true,
           "currentEntityId": "guest-input",
           "observationMode": "retained_event_history",
           "locationBasis": "guest_application_changed_event",
@@ -284,54 +702,246 @@
             "rover-event-15"
           ],
           "cameraPosition": [
-            6.307086642225667,
-            4.307583887949229,
-            6.588520426772928
+            6.270315009036945,
+            4.350161568483534,
+            6.702706024569479
           ],
           "cameraTarget": [
-            2.929742159118632,
-            1.3824355397796577,
-            1.9799263311767519
+            2.9349360852203557,
+            1.3837340213050886,
+            1.9814103100629585
           ],
           "entityScreenPositions": {
             "client-input": {
-              "x": 134.58308913290824,
-              "y": 428.19221873631716,
+              "x": 129.6497537033884,
+              "y": 430.22457651358377,
               "inViewport": true
             },
             "input-module": {
-              "x": 307.41923942235155,
-              "y": 392.7034515447354,
+              "x": 302.160411468347,
+              "y": 393.6323169238226,
               "inViewport": true
             },
             "input-message": {
-              "x": 233.3173157300854,
-              "y": 459.0097652761881,
+              "x": 230.9376965349549,
+              "y": 460.6425792955681,
               "inViewport": true
             },
             "send-buffer": {
-              "x": 407.48347842260534,
-              "y": 414.3535914256296,
+              "x": 402.9909746718258,
+              "y": 414.8932757766046,
               "inViewport": true
             },
             "guest-input": {
-              "x": 450.1169157578963,
-              "y": 548.6750077839381,
+              "x": 449.8999315410537,
+              "y": 548.1127451147327,
               "inViewport": true
             },
             "worker-bus": {
-              "x": 590.2464885863383,
-              "y": 453.8966367196439,
+              "x": 585.0431720313553,
+              "y": 453.28048848420906,
               "inViewport": true
             },
             "x11-boundary": {
-              "x": 812.8863489035244,
-              "y": 572.6112006842507,
+              "x": 804.2997400520725,
+              "y": 568.2480504175544,
               "inViewport": true
             }
           },
+          "labelLayout": [
+            {
+              "entityId": "input-message",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 333.8270826323828,
+                "right": 483.1604159657161,
+                "top": 96.34151423158082,
+                "bottom": 138.34151423158082
+              },
+              "distance": 6.034982866437666
+            },
+            {
+              "entityId": "input-message",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 18.593462802289764,
+              "rect": {
+                "left": 97.60912266994947,
+                "right": 246.94245600328279,
+                "top": 62,
+                "bottom": 104
+              },
+              "distance": 9.701761092119598
+            },
+            {
+              "entityId": "client-input",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 108.00000000000001,
+              "rect": {
+                "left": 16.419958999743493,
+                "right": 119.53107011085459,
+                "top": 141.1824060676385,
+                "bottom": 170.1824060676385
+              },
+              "distance": 13.299595363446448
+            },
+            {
+              "entityId": "input-module",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 108,
+              "rect": {
+                "left": 202.06656691993302,
+                "right": 305.17767803104414,
+                "top": 119.54731647794156,
+                "bottom": 148.54731647794156
+              },
+              "distance": 15.796956844520597
+            },
+            {
+              "entityId": "send-buffer",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 36.3249154251589,
+              "rect": {
+                "left": 307.2650954431122,
+                "right": 410.3762065542233,
+                "top": 62,
+                "bottom": 91
+              },
+              "distance": 12.937593496294069
+            },
+            {
+              "entityId": "guest-input",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 36,
+              "rect": {
+                "left": 356.89852792497163,
+                "right": 460.0096390360827,
+                "top": 150.57411907866032,
+                "bottom": 179.57411907866032
+              },
+              "distance": 6.083877601393806
+            },
+            {
+              "entityId": "worker-bus",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 10.283083593753844,
+              "rect": {
+                "left": 501.17841352150845,
+                "right": 604.2895246326195,
+                "top": 62,
+                "bottom": 91
+              },
+              "distance": 10.47273485699801
+            },
+            {
+              "entityId": "x11-boundary",
+              "deck": false,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 700.8888888888889,
+                "right": 804,
+                "top": 134.08320290741568,
+                "bottom": 163.08320290741568
+              },
+              "distance": 7.566513410404963
+            },
+            {
+              "entityId": "client",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 90,
+              "rect": {
+                "left": 122.3737883740369,
+                "right": 204.15156615181468,
+                "top": 204.06842987479405,
+                "bottom": 227.06842987479405
+              },
+              "distance": 14.479758354739358
+            },
+            {
+              "entityId": "queue",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 30,
+              "rect": {
+                "left": 224.63395240389045,
+                "right": 306.4117301816682,
+                "top": 178.9530757497148,
+                "bottom": 201.9530757497148
+              },
+              "distance": 11.291628843499447
+            },
+            {
+              "entityId": "guest",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 423.8455308284589,
+                "right": 505.6233086062367,
+                "top": 216.9113607129218,
+                "bottom": 239.9113607129218
+              },
+              "distance": 8.35450368657404
+            },
+            {
+              "entityId": "source-client",
+              "deck": true,
+              "visible": false,
+              "offsetPx": 0,
+              "rect": null,
+              "distance": 17.07796353909322
+            },
+            {
+              "entityId": "archive",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 90.00000000000001,
+              "rect": {
+                "left": 351.50317968490333,
+                "right": 433.28095746268104,
+                "top": 186.47492982442367,
+                "bottom": 209.47492982442367
+              },
+              "distance": 14.473918563067217
+            },
+            {
+              "entityId": "source-guest",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 520.3658470997719,
+                "right": 602.1436248775498,
+                "top": 133.0514693708044,
+                "bottom": 156.0514693708044
+              },
+              "distance": 12.320355858494198
+            },
+            {
+              "entityId": "boundary",
+              "deck": true,
+              "visible": true,
+              "offsetPx": 0,
+              "rect": {
+                "left": 718.4863046219781,
+                "right": 800.2640823997559,
+                "top": 189.04770583673115,
+                "bottom": 212.04770583673115
+              },
+              "distance": 11.2985233803226
+            }
+          ],
           "lastPointer": null,
-          "renderCount": 66
+          "renderCount": 53
         }
       }
     },
@@ -341,12 +951,12 @@
       "passed": true,
       "details": {
         "cameraTarget": [
-          2.9578666988198257,
-          1.389466674704956,
-          1.9879619139485216
+          2.9705831883373377,
+          1.392645797084334,
+          1.9915951966678107
         ],
-        "tickBefore": 128,
-        "tickAfter": 132
+        "tickBefore": 135,
+        "tickAfter": 139
       }
     },
     {
@@ -364,8 +974,8 @@
       "name": "static source anchor projects into the visible canvas for a real raycast click",
       "passed": true,
       "details": {
-        "x": 378.1575585742412,
-        "y": 441.19775893163734,
+        "x": 378.1579648004504,
+        "y": 441.1981993070163,
         "inViewport": true
       }
     },
@@ -390,19 +1000,19 @@
           }
         },
         "selected": "input-module",
-        "detail": "客户端现场InputModule 参照仅源码参照只读核对 HandleKeyboardEvent、普通键表与 KeyDown/Up 构造；本次 Rover 没有执行它。静态源码参照 · static_source_inspectionoperation_idrover-input-b89fce53-26a9-4cf5-a10f-9525958fc599实际函数InputModule::HandleKeyboardEvent静态 W 映射CTPKBD_W=17 → Set 1 make 0x11 / break 0x91本次是否执行否；没有生产 InputModule 轨迹",
+        "detail": "客户端现场InputModule 参照仅源码参照只读核对 HandleKeyboardEvent、普通键表与 KeyDown/Up 构造；本次 Rover 没有执行它。静态源码参照 · static_source_inspectionoperation_idrover-input-0378416e-2af8-4cc7-8165-9785bf906466实际函数InputModule::HandleKeyboardEvent静态 W 映射CTPKBD_W=17 → Set 1 make 0x11 / break 0x91本次是否执行否；没有生产 InputModule 轨迹",
         "pointerEvents": [
           {
             "type": "pointerdown",
             "target": "software-space-canvas",
-            "x": 378.1575622558594,
-            "y": 441.19775390625
+            "x": 378.157958984375,
+            "y": 441.1982116699219
           },
           {
             "type": "pointerup",
             "target": "software-space-canvas",
-            "x": 378.1575622558594,
-            "y": 441.19775390625
+            "x": 378.157958984375,
+            "y": 441.1982116699219
           },
           {
             "type": "click",
@@ -412,32 +1022,32 @@
           }
         ],
         "projectedAfter": {
-          "x": 400.6044700104103,
-          "y": 457.10661265839445,
+          "x": 400.6046476059535,
+          "y": 457.1068377237241,
           "inViewport": true
         },
         "cameraAfter": [
-          2.1296868468436148,
-          5.5563857885507435,
-          8.616898697770601
+          2.129711643588619,
+          5.556367735339095,
+          8.616907107230377
         ],
         "lastPointer": {
           "pointer": [
-            -0.16954880109721493,
-            0.3633191012596899
+            -0.16954782101017118,
+            0.36331673555595934
           ],
           "hits": [
             {
               "type": "Sprite",
               "name": "",
               "entityId": "input-message",
-              "distance": 12.759252602536884
+              "distance": 12.759269967228551
             },
             {
               "type": "Mesh",
               "name": "",
               "entityId": "input-module",
-              "distance": 18.68142383799269
+              "distance": 18.681445622564407
             }
           ],
           "selectedEntityId": "input-module"
@@ -449,8 +1059,370 @@
       "name": "leaving the spatial tab stops its renderer without stopping the world",
       "passed": true,
       "details": {
-        "renderCount": 200,
-        "after": 200
+        "renderCount": 186,
+        "after": 186
+      }
+    },
+    {
+      "id": "G05B2-PROTOCOL-EVIDENCE-IDENTITY",
+      "name": "A/B/C/D ledgers remain distinct and production CTP evidence stays uncollected",
+      "passed": true,
+      "details": [
+        {
+          "id": "A",
+          "status": "当前操作",
+          "text": "A · simulation_model当前 Rover 模型当前操作KeyW down · input-message-1"
+        },
+        {
+          "id": "B",
+          "status": "38/38",
+          "text": "B · real_component已保存真实组件归档38/38g05b1-w-20261201T124910495199Z"
+        },
+        {
+          "id": "C",
+          "status": "尚未执行",
+          "text": "C · real_component玩家触发的新真实组件实验尚未执行仅在本地授权环境可用"
+        },
+        {
+          "id": "D",
+          "status": "未采集",
+          "text": "D · unknown真实生产 CTP 运行证据未采集本批没有生产 Session、Socket、Guest 或 Display 动态轨迹"
+        }
+      ]
+    },
+    {
+      "id": "G05B2-PROTOCOL-MEASURED-CARGO",
+      "name": "nine fields and three cargo layers come from the measured 27-byte archive layout",
+      "passed": true,
+      "details": {
+        "state": {
+          "archivePhase": "down",
+          "selectedProtocolLayer": "Payload",
+          "runningW": false,
+          "freshExperiment": null,
+          "modelExperiment": null
+        },
+        "field": {
+          "section": "Payload",
+          "name": "code",
+          "section_offset": 0,
+          "size": 4,
+          "frame_offset": 23,
+          "measured_offset": "0",
+          "value": "0x11 · Set 1 make",
+          "hex": "11 00 00 00",
+          "knowledgeId": "G05B1-K-MESSAGE-BUFFER-001",
+          "sourceId": "G05B1-S-MESSAGE-KEY-LAYOUT-001",
+          "sourceSymbol": "CtpMsgcKeyDown / CtpMsgcKeyUp",
+          "chain": "native_ctp"
+        },
+        "layoutStatus": "ready",
+        "fields": [
+          {
+            "section": "ProxyProtolHeader",
+            "name": "cmd"
+          },
+          {
+            "section": "ProxyProtolHeader",
+            "name": "id"
+          },
+          {
+            "section": "ProxyProtolHeader",
+            "name": "data_len"
+          },
+          {
+            "section": "CtpDataHeader",
+            "name": "serial"
+          },
+          {
+            "section": "CtpDataHeader",
+            "name": "type"
+          },
+          {
+            "section": "CtpDataHeader",
+            "name": "size"
+          },
+          {
+            "section": "CtpDataHeader",
+            "name": "sub_list"
+          },
+          {
+            "section": "CtpDataHeader",
+            "name": "is_encrypted"
+          },
+          {
+            "section": "Payload",
+            "name": "code"
+          }
+        ],
+        "frameBytes": "27 bytes · little-endian 归档",
+        "layerBytes": [
+          {
+            "layer": "ProxyProtolHeader",
+            "bytes": "4"
+          },
+          {
+            "layer": "CtpDataHeader",
+            "bytes": "19"
+          },
+          {
+            "layer": "Payload",
+            "bytes": "4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05B2-PROTOCOL-EXPLODE",
+      "name": "the player can spatially separate Proxy, CTP DataHeader and Payload without changing evidence",
+      "passed": true
+    },
+    {
+      "id": "G05B2-PROTOCOL-SERIAL",
+      "name": "serial remains an eight-byte decimal string with its exact measured frame range",
+      "passed": true,
+      "details": {
+        "field": {
+          "section": "CtpDataHeader",
+          "name": "serial",
+          "section_offset": 0,
+          "size": 8,
+          "frame_offset": 4,
+          "measured_offset": "0",
+          "value": "1",
+          "hex": "01 00 00 00 00 00 00 00",
+          "knowledgeId": "G05B1-K-MESSAGE-BUFFER-001",
+          "sourceId": "G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001",
+          "sourceSymbol": "CtpDataHeader / ProxyProtolHeader",
+          "chain": "native_ctp"
+        },
+        "archivedSerial": "1",
+        "detail": "CtpDataHeader.serial = 101 00 00 00 00 00 00 00真实字节范围 frame[4, 12) · 结构内 offset=0 · 8B · 实际值=1来源：CtpDataHeader / ProxyProtolHeader · G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001 · native_ctp查看这个字段的精确定义"
+      }
+    },
+    {
+      "id": "G05B2-PROTOCOL-FIELD-SELECT",
+      "name": "selecting a field exposes its actual value, bytes, offset and source identity",
+      "passed": true,
+      "details": {
+        "section": "CtpDataHeader",
+        "name": "type",
+        "section_offset": 8,
+        "size": 2,
+        "frame_offset": 12,
+        "measured_offset": "8",
+        "value": "101",
+        "hex": "65 00",
+        "knowledgeId": "G05B1-K-MESSAGE-BUFFER-001",
+        "sourceId": "G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001",
+        "sourceSymbol": "CtpDataHeader / ProxyProtolHeader",
+        "chain": "native_ctp"
+      }
+    },
+    {
+      "id": "G05B2-SOURCE-STALE-SEPARATION",
+      "name": "local stale_model is an explicit local evidence failure, never a silent public-static fallback",
+      "passed": true,
+      "details": {
+        "faultInjection": true,
+        "title": "本地证据失效 · 不是公开静态说明",
+        "text": "本地证据失效 · 不是公开静态说明关闭本地证据读取失败；未加载公开替代说明。本地 Source Navigator 已停止展示旧解释知识登记读取失败：stale_model: browser fault injection; current model hash differs若是 stale_model / stale_source，表示登记哈希与当前文件或后端进程不一致；这不等于公开版主动隐藏源码，也不能继续沿用旧模型绑定。重试本地证据",
+        "publicStatic": "false",
+        "status": "local_evidence_error"
+      }
+    },
+    {
+      "id": "G05B2-SOURCE-STALE-RETRY",
+      "name": "retry reloads local evidence and clears the stale failure state",
+      "passed": true,
+      "details": {
+        "overlay": "false",
+        "statusState": null,
+        "viewer": "CtpDataHeader · protocol/ctp/protocol.h:137-149证据类别：static_source_inspection · 只读 · SHA-256 01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5137 | typedef struct ProxyProtolHeader {\n138 |     uint8_t  cmd;\n139 |     uint8_t  id;\n140 |     uint16_t  data_len;\n141 | }ProxyProtolHeader;\n142 | \n143 | typedef struct CTP_ATTR_PACKED CtpDataHeader {\n144 |     uint64_t serial;\n145 |     uint16_t type;\n146 |     uint32_t size;\n147 |     uint32_t sub_list;\n148 |     uint8_t  is_encrypted;\n149 | } CtpDataHeader;"
+      }
+    },
+    {
+      "id": "G05B2-SOURCE-CHAIN-G05B1-S-CLIENT-SCANCODE-TABLE-001",
+      "name": "continuous source route opens the requested source_id rather than a generic catalog",
+      "passed": true,
+      "details": {
+        "sourceId": "G05B1-S-CLIENT-SCANCODE-TABLE-001",
+        "sourceReached": "G05B1-S-CLIENT-SCANCODE-TABLE-001"
+      }
+    },
+    {
+      "id": "G05B2-SOURCE-CHAIN-G05B1-S-MESSAGE-CREATE-001",
+      "name": "continuous source route opens the requested source_id rather than a generic catalog",
+      "passed": true,
+      "details": {
+        "sourceId": "G05B1-S-MESSAGE-CREATE-001",
+        "sourceReached": "G05B1-S-MESSAGE-CREATE-001"
+      }
+    },
+    {
+      "id": "G05B2-SOURCE-CHAIN-G05B1-S-MESSAGE-PROXY-SEND-001",
+      "name": "continuous source route opens the requested source_id rather than a generic catalog",
+      "passed": true,
+      "details": {
+        "sourceId": "G05B1-S-MESSAGE-PROXY-SEND-001",
+        "sourceReached": "G05B1-S-MESSAGE-PROXY-SEND-001"
+      }
+    },
+    {
+      "id": "G05B2-PROTOCOL-DOWN-UP",
+      "name": "down/up are separate cargo messages with different type, serial and Set 1 payload bytes",
+      "passed": true,
+      "details": {
+        "field": {
+          "section": "Payload",
+          "name": "code",
+          "section_offset": 0,
+          "size": 4,
+          "frame_offset": 23,
+          "measured_offset": "0",
+          "value": "0x91 · Set 1 break",
+          "hex": "91 00 00 00",
+          "knowledgeId": "G05B1-K-MESSAGE-BUFFER-001",
+          "sourceId": "G05B1-S-MESSAGE-KEY-LAYOUT-001",
+          "sourceSymbol": "CtpMsgcKeyDown / CtpMsgcKeyUp",
+          "chain": "native_ctp"
+        },
+        "serial": "2",
+        "changed": [
+          "CtpDataHeader.serial",
+          "CtpDataHeader.type",
+          "Payload.code"
+        ]
+      }
+    },
+    {
+      "id": "G05B2-PROTOCOL-MODEL-ONLY",
+      "name": "model comparison is explicitly simulation_model and never creates C evidence",
+      "passed": true,
+      "details": {
+        "state": {
+          "archivePhase": "down",
+          "selectedProtocolLayer": "Payload",
+          "runningW": false,
+          "freshExperiment": null,
+          "modelExperiment": {
+            "evidenceClass": "simulation_model",
+            "phase": "down",
+            "changedFields": [
+              "CtpDataHeader.serial",
+              "CtpDataHeader.type",
+              "Payload.code"
+            ],
+            "executedRealComponent": false
+          }
+        },
+        "result": "model_only",
+        "text": "模型对照 · down · 未执行真实组件A 只提供当前 Rover 的 operation/message/action；B 提供独立归档字节。当前归档 down/up 差异字段：CtpDataHeader.serial、CtpDataHeader.type、Payload.code。此操作不生成 C 类证据，不证明生产 CTP 调用。",
+        "runWHidden": false,
+        "runWDisabled": false
+      }
+    },
+    {
+      "id": "G05B2-REAL-W-REQUEST",
+      "name": "the browser sends only request_id and the fixed W scenario to the loopback-only route",
+      "passed": true,
+      "details": {
+        "method": "POST",
+        "body": {
+          "request_id": "g05b2-5862b95e-15d5-4360-8832-3bb52dfb5bcf",
+          "scenario": "w_down_up_v1"
+        }
+      }
+    },
+    {
+      "id": "G05B2-REAL-W-EXECUTION",
+      "name": "a fresh real harness process returns all checks, stable serial strings and declared non-execution boundaries",
+      "passed": true,
+      "details": {
+        "requestId": "g05b2-5862b95e-15d5-4360-8832-3bb52dfb5bcf",
+        "checks": {
+          "passed": 38,
+          "total": 38
+        },
+        "process": {
+          "exit_code": 0,
+          "duration_ms": 656.632,
+          "timeout_seconds": 30,
+          "model": "fresh_component_process_per_request",
+          "arguments": [],
+          "shell": false,
+          "process_tree_tracking": "not_managed"
+        },
+        "boundaries": {
+          "input_module_executed": false,
+          "network_send_executed": false,
+          "channel_tcp_cag_guest_or_production_display_executed": false,
+          "current_rover_session": false,
+          "current_player_connection": false
+        }
+      }
+    },
+    {
+      "id": "G05B2-REAL-W-COMPARE-B",
+      "name": "fresh C and archived B use the same measured layout and compare all nine fields without claiming D",
+      "passed": true,
+      "details": {
+        "state": "succeeded",
+        "layoutChanged": "false",
+        "rows": [
+          "true",
+          "true",
+          "true",
+          "true",
+          "true",
+          "true",
+          "true",
+          "true",
+          "true"
+        ],
+        "executable": "executed_local",
+        "experimental": "real_component_comparison",
+        "cStatus": "新执行已完成",
+        "dStatus": "未采集"
+      }
+    },
+    {
+      "id": "G05B2-PROTOCOL-LAYOUT-CHANGE-REJECT",
+      "name": "a self-consistent but different fresh layout is rejected for old-offset interpretation and is not shown as a valid C/B comparison",
+      "passed": true,
+      "details": {
+        "faultInjection": "synthetic_fresh_layout_not_real_component_evidence",
+        "state": "rejected",
+        "text": "C · 新真实组件执行 · g05b2-a431538f-2b34-4077-86e1-714a397adb0d真实检查 38/38 · 进程 656.632ms · exit=0serial=1（十进制字符串） · 不属于当前 Rover/玩家连接C 与 B 的实测布局不同；已拒绝按旧字段偏移解释新字节。请分别研究两份布局，不能复用旧结论。",
+        "comparisonPresent": false,
+        "experimental": "layout_rejected"
+      }
+    },
+    {
+      "id": "G05B2-PROTOCOL-SHORT-IDS",
+      "name": "long identities are short by default and fully available on demand",
+      "passed": true,
+      "details": {
+        "before": {
+          "short": "rover-input-0378…bf906466",
+          "full": "rover-input-0378416e-2af8-4cc7-8165-9785bf906466"
+        },
+        "after": {
+          "shown": "rover-input-0378416e-2af8-4cc7-8165-9785bf906466",
+          "active": "true"
+        }
+      }
+    },
+    {
+      "id": "G05B2-PROTOCOL-SMALL-WINDOW",
+      "name": "small windows stack the workbench and source route without global horizontal overflow",
+      "passed": true,
+      "details": {
+        "width": 700,
+        "documentWidth": 700,
+        "workbenchColumns": "656px",
+        "sourceChain": "grid",
+        "cargoVisible": true
       }
     },
     {
@@ -459,16 +1431,784 @@
       "passed": true
     },
     {
-      "id": "G05B2-SPACE-CONSOLE",
-      "name": "complete spatial interaction path produces no browser errors",
+      "id": "G05B2-SPACE-QUEUE-LIVE",
+      "name": "the sampler enters while the exact message is still a live queue member",
       "passed": true,
-      "details": []
+      "details": {
+        "entry": {
+          "at": 35556.60000038147,
+          "operationId": "rover-input-ab46b8f7-ebde-4896-bc03-08e6495af333",
+          "visible": true
+        },
+        "queueSamples": [
+          {
+            "at": 35590.10000038147,
+            "operationId": "rover-input-ab46b8f7-ebde-4896-bc03-08e6495af333",
+            "worldTick": 657,
+            "messageId": "input-message-3",
+            "inSoftwareWorld": true,
+            "queueRemainingTicks": 1,
+            "observationMode": "live_queue_observation",
+            "locationBasis": "current_input_queue_membership",
+            "currentEntityId": "input-message",
+            "currentEventId": "rover-event-95",
+            "currentTick": 656,
+            "modelPosition": [
+              -2,
+              1,
+              2
+            ],
+            "targetPosition": [
+              -2,
+              1.55,
+              2
+            ],
+            "messagePosition": [
+              -2,
+              1.55,
+              2
+            ],
+            "following": true,
+            "followUsesVisualCargo": true,
+            "cameraTarget": [
+              -5.803301626818759,
+              0.6857294325687909,
+              -2.844393300533395
+            ],
+            "renderCount": 190
+          },
+          {
+            "at": 35652.10000038147,
+            "operationId": "rover-input-ab46b8f7-ebde-4896-bc03-08e6495af333",
+            "worldTick": 657,
+            "messageId": "input-message-3",
+            "inSoftwareWorld": true,
+            "queueRemainingTicks": 1,
+            "observationMode": "live_queue_observation",
+            "locationBasis": "current_input_queue_membership",
+            "currentEntityId": "input-message",
+            "currentEventId": "rover-event-95",
+            "currentTick": 656,
+            "modelPosition": [
+              -2,
+              1,
+              2
+            ],
+            "targetPosition": [
+              -2,
+              1.55,
+              2
+            ],
+            "messagePosition": [
+              -2,
+              1.55,
+              2
+            ],
+            "following": true,
+            "followUsesVisualCargo": true,
+            "cameraTarget": [
+              -5.118707333991383,
+              0.8412981347064085,
+              -1.9724025064373836
+            ],
+            "renderCount": 191
+          },
+          {
+            "at": 35718.2000002861,
+            "operationId": "rover-input-ab46b8f7-ebde-4896-bc03-08e6495af333",
+            "worldTick": 657,
+            "messageId": "input-message-3",
+            "inSoftwareWorld": true,
+            "queueRemainingTicks": 1,
+            "observationMode": "live_queue_observation",
+            "locationBasis": "current_input_queue_membership",
+            "currentEntityId": "input-message",
+            "currentEventId": "rover-event-95",
+            "currentTick": 656,
+            "modelPosition": [
+              -2,
+              1,
+              2
+            ],
+            "targetPosition": [
+              -2,
+              1.55,
+              2
+            ],
+            "messagePosition": [
+              -2,
+              1.55,
+              2
+            ],
+            "following": true,
+            "followUsesVisualCargo": true,
+            "cameraTarget": [
+              -4.557340013872934,
+              0.968864470459255,
+              -1.2573700552786546
+            ],
+            "renderCount": 192
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05B2-SPACE-CARGO-MIGRATION",
+      "name": "the actual Three.js cargo visits intermediate coordinates before reaching Guest under retained event history",
+      "passed": true,
+      "details": {
+        "messageIds": [
+          "input-message-3"
+        ],
+        "sampleCount": 38,
+        "firstIntermediate": {
+          "at": 35897.90000009537,
+          "operationId": "rover-input-ab46b8f7-ebde-4896-bc03-08e6495af333",
+          "worldTick": 663,
+          "messageId": "input-message-3",
+          "inSoftwareWorld": true,
+          "queueRemainingTicks": null,
+          "observationMode": "retained_event_history",
+          "locationBasis": "guest_application_changed_event",
+          "currentEntityId": "guest-input",
+          "currentEventId": "rover-event-97",
+          "currentTick": 658,
+          "modelPosition": [
+            3,
+            0.85,
+            2
+          ],
+          "targetPosition": [
+            3,
+            1.4,
+            2
+          ],
+          "messagePosition": [
+            -1.1,
+            1.5230000000000001,
+            2
+          ],
+          "following": true,
+          "followUsesVisualCargo": true,
+          "cameraTarget": [
+            -3.557555425328161,
+            1.154384469936803,
+            -0.1902556251693674
+          ],
+          "renderCount": 194
+        },
+        "lastIntermediate": {
+          "at": 36998.800000190735,
+          "operationId": "rover-input-ab46b8f7-ebde-4896-bc03-08e6495af333",
+          "worldTick": 685,
+          "messageId": "input-message-3",
+          "inSoftwareWorld": true,
+          "queueRemainingTicks": null,
+          "observationMode": "retained_event_history",
+          "locationBasis": "guest_application_changed_event",
+          "currentEntityId": "guest-input",
+          "currentEventId": "rover-event-97",
+          "currentTick": 658,
+          "modelPosition": [
+            3,
+            0.85,
+            2
+          ],
+          "targetPosition": [
+            3,
+            1.4,
+            2
+          ],
+          "messagePosition": [
+            2.8595184316022366,
+            1.4042144470519327,
+            2
+          ],
+          "following": true,
+          "followUsesVisualCargo": true,
+          "cameraTarget": [
+            2.3454396516771467,
+            1.4044804872749812,
+            1.9249535255083379
+          ],
+          "renderCount": 211
+        },
+        "final": {
+          "at": 38030.40000009537,
+          "operationId": "rover-input-ab46b8f7-ebde-4896-bc03-08e6495af333",
+          "worldTick": 706,
+          "messageId": "input-message-3",
+          "inSoftwareWorld": true,
+          "queueRemainingTicks": null,
+          "observationMode": "retained_event_history",
+          "locationBasis": "guest_application_changed_event",
+          "currentEntityId": "guest-input",
+          "currentEventId": "rover-event-97",
+          "currentTick": 658,
+          "modelPosition": [
+            3,
+            0.85,
+            2
+          ],
+          "targetPosition": [
+            3,
+            1.4,
+            2
+          ],
+          "messagePosition": [
+            2.9941299610174017,
+            1.400176101169478,
+            2
+          ],
+          "following": true,
+          "followUsesVisualCargo": true,
+          "cameraTarget": [
+            2.9557434060098964,
+            1.40069438905982,
+            1.9968641741703415
+          ],
+          "renderCount": 227
+        }
+      }
+    },
+    {
+      "id": "G05B2-SPACE-VISUAL-FOLLOW",
+      "name": "during migration the camera follows the interpolated visual cargo rather than jumping to the new model destination",
+      "passed": true,
+      "details": {
+        "followClicked": true,
+        "followAt": 35579.5,
+        "evidence": {
+          "at": 35897.90000009537,
+          "operationId": "rover-input-ab46b8f7-ebde-4896-bc03-08e6495af333",
+          "worldTick": 663,
+          "messageId": "input-message-3",
+          "inSoftwareWorld": true,
+          "queueRemainingTicks": null,
+          "observationMode": "retained_event_history",
+          "locationBasis": "guest_application_changed_event",
+          "currentEntityId": "guest-input",
+          "currentEventId": "rover-event-97",
+          "currentTick": 658,
+          "modelPosition": [
+            3,
+            0.85,
+            2
+          ],
+          "targetPosition": [
+            3,
+            1.4,
+            2
+          ],
+          "messagePosition": [
+            -1.1,
+            1.5230000000000001,
+            2
+          ],
+          "following": true,
+          "followUsesVisualCargo": true,
+          "cameraTarget": [
+            -3.557555425328161,
+            1.154384469936803,
+            -0.1902556251693674
+          ],
+          "renderCount": 194
+        }
+      }
+    },
+    {
+      "id": "G05B2-SPACE-UNCHANGED-TIMING",
+      "name": "dynamic evidence uses the unchanged 50ms Worker and two-tick input service policy",
+      "passed": true,
+      "details": {
+        "modelPolicy": {
+          "tick_ms": 50,
+          "main_connect_ticks": 3,
+          "channel_connect_ticks": 2,
+          "input_service_ticks": 2,
+          "display_delivery_ticks": 2,
+          "frame_interval_ticks": 2,
+          "scan_ticks": 30,
+          "forward_units_per_second": 5,
+          "reverse_units_per_second": 3,
+          "turn_radians_per_second": 1.9,
+          "note": "All delays, capacities and movement values are explicit game-model policies, not measured CTP production timing."
+        },
+        "queueTick": 656,
+        "guestTick": 658,
+        "queueRemainingTicks": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "G05B2-SPACE-LABEL-LAYOUT",
+      "name": "near-follow labels use collision-free screen rectangles and preserve selected message feedback",
+      "passed": true,
+      "details": {
+        "collisions": [],
+        "labels": [
+          {
+            "entityId": "input-message",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 332.12298918741953,
+              "right": 481.4563225207529,
+              "top": 91.1892070468951,
+              "bottom": 133.1892070468951
+            },
+            "distance": 5.651936970926578
+          },
+          {
+            "entityId": "input-message",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 27.544696401977347,
+            "rect": {
+              "left": 96.34124490775739,
+              "right": 245.6745782410907,
+              "top": 62,
+              "bottom": 104
+            },
+            "distance": 9.457555174133438
+          },
+          {
+            "entityId": "client-input",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 108.00000000000001,
+            "rect": {
+              "left": 20.810307738563075,
+              "right": 123.92141884967418,
+              "top": 131.97674378117915,
+              "bottom": 160.97674378117915
+            },
+            "distance": 13.115427028503946
+          },
+          {
+            "entityId": "input-module",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 108,
+            "rect": {
+              "left": 211.6145730736585,
+              "right": 314.7256841847696,
+              "top": 112.35829321875761,
+              "bottom": 141.3582932187576
+            },
+            "distance": 15.503262817733562
+          },
+          {
+            "entityId": "send-buffer",
+            "deck": false,
+            "visible": false,
+            "offsetPx": 0,
+            "rect": null,
+            "distance": 12.582931682283915
+          },
+          {
+            "entityId": "guest-input",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 36,
+            "rect": {
+              "left": 355.4853382591614,
+              "right": 458.59644937027247,
+              "top": 146.34812346909857,
+              "bottom": 175.34812346909857
+            },
+            "distance": 5.697999870300677
+          },
+          {
+            "entityId": "worker-bus",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 15.179811880449272,
+            "rect": {
+              "left": 516.7357037088162,
+              "right": 619.8468148199273,
+              "top": 62,
+              "bottom": 91
+            },
+            "distance": 10.040116253194217
+          },
+          {
+            "entityId": "x11-boundary",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 700.8888888888889,
+              "right": 804,
+              "top": 137.68899537272654,
+              "bottom": 166.68899537272654
+            },
+            "distance": 7.117662830724275
+          },
+          {
+            "entityId": "client",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 60,
+            "rect": {
+              "left": 128.6212150172177,
+              "right": 210.39899279499548,
+              "top": 167.46663915323217,
+              "bottom": 190.46663915323217
+            },
+            "distance": 14.237310950212704
+          },
+          {
+            "entityId": "queue",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 30,
+            "rect": {
+              "left": 228.01300786444793,
+              "right": 309.7907856422257,
+              "top": 174.4643299295587,
+              "bottom": 197.4643299295587
+            },
+            "distance": 10.985446500636689
+          },
+          {
+            "entityId": "guest",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 429.1760203496243,
+              "right": 510.953798127402,
+              "top": 219.3454314607529,
+              "bottom": 242.3454314607529
+            },
+            "distance": 7.946936483638287
+          },
+          {
+            "entityId": "source-client",
+            "deck": true,
+            "visible": true,
+            "offsetPx": -8.173154468521133,
+            "rect": {
+              "left": 264.9540472245707,
+              "right": 346.7318250023485,
+              "top": 62,
+              "bottom": 85
+            },
+            "distance": 16.75315039995423
+          },
+          {
+            "entityId": "archive",
+            "deck": true,
+            "visible": true,
+            "offsetPx": -30,
+            "rect": {
+              "left": 361.8894279174109,
+              "right": 443.6672056951887,
+              "top": 62.53033294398068,
+              "bottom": 85.53033294398068
+            },
+            "distance": 14.094220803179962
+          },
+          {
+            "entityId": "source-guest",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 535.8511276604396,
+              "right": 617.6289054382174,
+              "top": 132.65286345090908,
+              "bottom": 155.65286345090908
+            },
+            "distance": 11.879428635478275
+          },
+          {
+            "entityId": "boundary",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 722.2222222222222,
+              "right": 804,
+              "top": 195.76427472055482,
+              "bottom": 218.76427472055482
+            },
+            "distance": 10.848256206812383
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05B2-SPACE-INSPECTOR-RESIZE",
+      "name": "the player can collapse the inspector and enlarge the actual Three.js viewport",
+      "passed": true,
+      "details": {
+        "standardHeight": 387,
+        "inspectorCollapsed": "true",
+        "inspectorDisplay": "none",
+        "large": "true",
+        "height": 585
+      }
+    },
+    {
+      "id": "G05B2-SPACE-SMALL-WINDOW",
+      "name": "small spatial view keeps the canvas and wrapped controls usable without global overflow or label collisions",
+      "passed": true,
+      "details": {
+        "width": 700,
+        "documentWidth": 700,
+        "canvas": {
+          "x": 23,
+          "y": 219,
+          "width": 654,
+          "height": 390,
+          "top": 219,
+          "right": 677,
+          "bottom": 609,
+          "left": 23
+        },
+        "collisions": [],
+        "labels": [
+          {
+            "entityId": "input-message",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 252.33333460163217,
+              "right": 401.6666679349655,
+              "top": 92.47294055931773,
+              "bottom": 134.47294055931775
+            },
+            "distance": 5.754340372164762
+          },
+          {
+            "entityId": "input-message",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 25.59235597006407,
+            "rect": {
+              "left": 22.278733732833814,
+              "right": 171.61206706616713,
+              "top": 62,
+              "bottom": 104
+            },
+            "distance": 9.597517961667762
+          },
+          {
+            "entityId": "client-input",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 108,
+            "rect": {
+              "left": 6,
+              "right": 109.1111111111111,
+              "top": 134.19180247045185,
+              "bottom": 163.19180247045185
+            },
+            "distance": 13.261213571628785
+          },
+          {
+            "entityId": "input-module",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 107.99999999999999,
+            "rect": {
+              "left": 138.19872046108262,
+              "right": 241.3098315721937,
+              "top": 115.45338324119234,
+              "bottom": 144.45338324119234
+            },
+            "distance": 15.634969524819393
+          },
+          {
+            "entityId": "send-buffer",
+            "deck": false,
+            "visible": false,
+            "offsetPx": 0,
+            "rect": null,
+            "distance": 12.698517146206449
+          },
+          {
+            "entityId": "guest-input",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 36.000000000000014,
+            "rect": {
+              "left": 275.44444575930646,
+              "right": 378.55555687041755,
+              "top": 147.44945698313052,
+              "bottom": 176.44945698313052
+            },
+            "distance": 5.801718120600525
+          },
+          {
+            "entityId": "worker-bus",
+            "deck": false,
+            "visible": true,
+            "offsetPx": 11.918471615525206,
+            "rect": {
+              "left": 440.3923711291518,
+              "right": 543.5034822402629,
+              "top": 62,
+              "bottom": 91
+            },
+            "distance": 10.111993858808665
+          },
+          {
+            "entityId": "x11-boundary",
+            "deck": false,
+            "visible": false,
+            "offsetPx": 0,
+            "rect": null,
+            "distance": 7.127586699953527
+          },
+          {
+            "entityId": "client",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 60.000000000000014,
+            "rect": {
+              "left": 55.07383620780023,
+              "right": 136.851613985578,
+              "top": 169.37032597516543,
+              "bottom": 192.37032597516543
+            },
+            "distance": 14.37439325658027
+          },
+          {
+            "entityId": "queue",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 30,
+            "rect": {
+              "left": 152.55087826862652,
+              "right": 234.3286560464043,
+              "top": 176.28209861657604,
+              "bottom": 199.28209861657604
+            },
+            "distance": 11.109601575452125
+          },
+          {
+            "entityId": "guest",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 350.72096368640916,
+              "right": 432.498741464187,
+              "top": 221.3234517662298,
+              "bottom": 244.3234517662298
+            },
+            "distance": 8.026414470569867
+          },
+          {
+            "entityId": "source-client",
+            "deck": true,
+            "visible": true,
+            "offsetPx": -11.12681374110629,
+            "rect": {
+              "left": 191.05627047923966,
+              "right": 272.83404825701746,
+              "top": 62,
+              "bottom": 85
+            },
+            "distance": 16.876941930027847
+          },
+          {
+            "entityId": "archive",
+            "deck": true,
+            "visible": true,
+            "offsetPx": -33.64299558275971,
+            "rect": {
+              "left": 287.1313544239422,
+              "right": 368.9091322017199,
+              "top": 62,
+              "bottom": 85
+            },
+            "distance": 14.199691355096423
+          },
+          {
+            "entityId": "source-guest",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 460.4371103658699,
+              "right": 542.2148881436477,
+              "top": 136.2589779454669,
+              "bottom": 159.2589779454669
+            },
+            "distance": 11.942835369713722
+          },
+          {
+            "entityId": "boundary",
+            "deck": true,
+            "visible": true,
+            "offsetPx": 0,
+            "rect": {
+              "left": 566.2222222222222,
+              "right": 648,
+              "top": 200.26715015162196,
+              "bottom": 223.26715015162196
+            },
+            "distance": 10.861992638511207
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05B2-SPACE-SECOND-RETURN",
+      "name": "the dynamic migration path also returns to the same running Rover world",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-CONSOLE",
+      "name": "complete path has no unexpected browser errors; the injected stale 409 is accounted separately",
+      "passed": true,
+      "details": {
+        "unexpected": [],
+        "expectedFault": [
+          {
+            "message": "console: Failed to load resource: the server responded with a status of 409 (Conflict)",
+            "reason": "intentional_local_stale_model_fault_injection"
+          }
+        ]
+      }
     }
   ],
   "console_errors": [],
+  "expected_fault_console_errors": [
+    {
+      "message": "console: Failed to load resource: the server responded with a status of 409 (Conflict)",
+      "reason": "intentional_local_stale_model_fault_injection"
+    }
+  ],
+  "expected_stale_fault_responses": 1,
   "internal_api_requests": [
     "GET /api/health",
     "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/sources",
+    "GET /api/health",
+    "GET /api/sources",
+    "GET /api/sources/content",
+    "GET /api/sources",
+    "GET /api/sources/content",
+    "GET /api/sources",
+    "GET /api/sources/content",
+    "GET /api/sources",
+    "GET /api/sources/content",
+    "GET /api/health",
+    "POST /api/g05b-input/execute",
+    "GET /api/health",
+    "POST /api/g05b-input/execute",
     "GET /api/health",
     "GET /api/health"
   ],
@@ -476,12 +2216,54 @@
     "runtime/g05b2-space/auto-00-rover-entry.png",
     "runtime/g05b2-space/auto-01-space-entry.png",
     "runtime/g05b2-space/auto-02-following.png",
-    "runtime/g05b2-space/auto-03-source-selected.png"
+    "runtime/g05b2-space/auto-03-source-selected.png",
+    "runtime/g05b2-space/auto-04-protocol-exploded.png",
+    "runtime/g05b2-space/auto-05-real-w-comparison.png",
+    "runtime/g05b2-space/auto-06-protocol-small.png",
+    "runtime/g05b2-space/auto-06b-protocol-fields-small.png",
+    "runtime/g05b2-space/auto-07-cargo-near-follow.png",
+    "runtime/g05b2-space/auto-08-large-scene.png",
+    "runtime/g05b2-space/auto-09-space-small.png"
   ],
+  "real_component_requests": [
+    {
+      "method": "POST",
+      "body": {
+        "request_id": "g05b2-5862b95e-15d5-4360-8832-3bb52dfb5bcf",
+        "scenario": "w_down_up_v1"
+      }
+    },
+    {
+      "method": "POST",
+      "body": {
+        "request_id": "g05b2-a431538f-2b34-4077-86e1-714a397adb0d",
+        "scenario": "w_down_up_v1"
+      }
+    }
+  ],
+  "source_content_requests": [
+    {
+      "knowledge_id": "G05B1-K-MESSAGE-BUFFER-001",
+      "source_id": "G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001"
+    },
+    {
+      "knowledge_id": "G05B1-K-CLIENT-INPUT-001",
+      "source_id": "G05B1-S-CLIENT-SCANCODE-TABLE-001"
+    },
+    {
+      "knowledge_id": "G05B1-K-MESSAGE-BUFFER-001",
+      "source_id": "G05B1-S-MESSAGE-CREATE-001"
+    },
+    {
+      "knowledge_id": "G05B1-K-MESSAGE-BUFFER-001",
+      "source_id": "G05B1-S-MESSAGE-PROXY-SEND-001"
+    }
+  ],
+  "video": "runtime/g05b2-space/space-browser.webm",
   "human_playtest": "not_performed_automation_cannot_judge_product_experience",
   "summary": {
-    "total": 15,
-    "passed": 15,
+    "total": 41,
+    "passed": 41,
     "failed": 0
   }
 }

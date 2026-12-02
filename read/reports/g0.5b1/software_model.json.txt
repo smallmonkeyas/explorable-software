@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-software-model.v1",
-  "generated_at": "2026-12-02T04:33:30.226Z",
+  "generated_at": "2026-12-02T09:47:19.582Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_execution_verified": false,
@@ -54,7 +54,7 @@
     },
     {
       "path": "game/software_world_model.js",
-      "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5"
+      "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be"
     },
     {
       "path": "knowledge/g05b_input_experiment.json",
@@ -65,7 +65,7 @@
       "sha256": "d56f4cde3bfe7229761ef652583d548968c207208af22b30379fd91b3ef20dec"
     }
   ],
-  "git_commit": "8ca684ebb94840a434b3eb560b54a8892810213c",
+  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
   "git_worktree_dirty": true,
   "summary": {
     "total": 8,

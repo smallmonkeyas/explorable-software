@@ -221,6 +221,7 @@ export function createSourceNavigator({onNotice = () =&gt; {}, onClose = () =&gt
   function renderKnowledge(document, knowledgeToken) {
     title.textContent = `${document.title} · ${document.knowledge_id}`;
     overlay.dataset.publicStatic = String(document.public_static === true);
+    overlay.dataset.localEvidenceError = &#x27;false&#x27;;
     business.replaceChildren();
     const businessCard = sectionWithTitle(&#x27;这条业务知识说明什么&#x27;);
     businessCard.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, document.business_summary));
@@ -254,22 +255,43 @@ export function createSourceNavigator({onNotice = () =&gt; {}, onClose = () =&gt
     return {...record, sources: [], public_static: true, release_id: payload.release_id || null};
   }
 
+  function renderLocalEvidenceError(error) {
+    overlay.dataset.publicStatic = &#x27;false&#x27;;
+    overlay.dataset.localEvidenceError = &#x27;true&#x27;;
+    title.textContent = &#x27;本地证据失效 · 不是公开静态说明&#x27;;
+    business.replaceChildren();
+    evidencePolicy.replaceChildren();
+    unknowns.replaceChildren();
+    sourceList.replaceChildren();
+    viewer.replaceChildren();
+    const card = sectionWithTitle(&#x27;本地 Source Navigator 已停止展示旧解释&#x27;);
+    card.style.borderColor = &#x27;#a65d55&#x27;;
+    card.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, error?.message || String(error)));
+    card.append(makeElement(&#x27;p&#x27;, &#x27;&#x27;, &#x27;若是 stale_model / stale_source，表示登记哈希与当前文件或后端进程不一致；这不等于公开版主动隐藏源码，也不能继续沿用旧模型绑定。&#x27;));
+    const retry = makeElement(&#x27;button&#x27;, &#x27;&#x27;, &#x27;重试本地证据&#x27;);
+    retry.type = &#x27;button&#x27;;
+    retry.id = &#x27;source-navigator-retry-local&#x27;;
+    card.append(retry);
+    sourceList.append(card);
+    status.textContent = &#x27;本地证据读取失败；未加载公开替代说明。&#x27;;
+    status.dataset.state = &#x27;local_evidence_error&#x27;;
+    return retry;
+  }
+
   async function readKnowledge(knowledgeId) {
     const publicStatic = /(?:^|\/)play\//.test(location.pathname) || new URLSearchParams(location.search).get(&#x27;public&#x27;) === &#x27;1&#x27;;
     if (publicStatic) return readPublicKnowledge(knowledgeId);
-    try {
-      const response = await fetch(`/api/sources?knowledge_id=${encodeURIComponent(knowledgeId)}`, {cache: &#x27;no-store&#x27;});
-      return await responseJson(response);
-    } catch (error) {
-      try {return await readPublicKnowledge(knowledgeId);} catch {throw error;}
-    }
+    const response = await fetch(`/api/sources?knowledge_id=${encodeURIComponent(knowledgeId)}`, {cache: &#x27;no-store&#x27;});
+    return await responseJson(response);
   }
 
-  async function open(knowledgeId) {
+  async function open(knowledgeId, sourceId = null) {
     const knowledgeToken = ++sequence;
     contentSequence += 1;
     if (overlay.hidden) previousFocus = document.activeElement;
     overlay.hidden = false;
+    overlay.dataset.localEvidenceError = &#x27;false&#x27;;
+    delete status.dataset.state;
     title.textContent = `源码导航 · ${knowledgeId}`;
     status.textContent = &#x27;正在读取服务端登记知识…&#x27;;
     business.replaceChildren();
@@ -282,11 +304,19 @@ export function createSourceNavigator({onNotice = () =&gt; {}, onClose = () =&gt
       const document = await readKnowledge(knowledgeId);
       if (knowledgeToken !== sequence) return;
       renderKnowledge(document, knowledgeToken);
+      if (sourceId &amp;&amp; !document.public_static) {
+        const sourceButton = [...sourceList.querySelectorAll(&#x27;[data-source-id]&#x27;)].find(item =&gt; item.dataset.sourceId === sourceId);
+        if (!sourceButton) throw new Error(`字段要求的精确源码位置 ${sourceId} 未登记；拒绝改开其他片段冒充。`);
+        sourceButton.click();
+        status.textContent = `已从字段定位 ${sourceId}；正在校验并读取对应源码。`;
+      } else if (sourceId &amp;&amp; document.public_static) {
+        status.textContent = `公开版仅提供 ${sourceId} 对应的静态知识说明；内部源码位置与原文未发布。`;
+      }
     } catch (error) {
       if (knowledgeToken !== sequence) return;
       const message = `知识登记读取失败：${error?.message || error}`;
-      status.textContent = message;
-      viewer.replaceChildren(makeElement(&#x27;p&#x27;, &#x27;&#x27;, message));
+      const retry = renderLocalEvidenceError(message);
+      retry.addEventListener(&#x27;click&#x27;, () =&gt; { void open(knowledgeId, sourceId); });
       onNotice(message, &#x27;error&#x27;);
     }
   }

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from g05b_input_service import G05BInputError, G05BInputService
 from protocol_service import ProtocolExecutionService, REQUEST_ID, RequestConflict
 from source_service import SourceService, SourceServiceError
 
@@ -123,9 +124,11 @@ class ApiHandler(BaseHTTPRequestHandler):
         route = urlsplit(self.path)
         if route.path == "/api/health":
             services = self.server.protocol_services
+            g05b_service = getattr(self.server, "g05b_input_service", None)
             self.send_json(200, {
                 "status": "ok",
                 "variants": {name: service.health() for name, service in services.items()},
+                "g05b_input": g05b_service.health() if g05b_service is not None else {"status": "unavailable", "real_harness_available": False},
                 "static_world_available": self.server.static_root is not None,
             })
         elif route.path == "/api/protocol/evidence":
@@ -139,6 +142,18 @@ class ApiHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         try:
+            route = urlsplit(self.path)
+            if route.path == "/api/g05b-input/execute":
+                if route.query:
+                    raise G05BInputError(422, "invalid_query", "G0.5b input execution does not accept query parameters")
+                body = self.read_json()
+                service = getattr(self.server, "g05b_input_service", None)
+                if service is None:
+                    raise G05BInputError(503, "harness_unavailable", "G0.5b input execution service is not configured")
+                status, response = service.execute(body)
+                self.send_json(status, response)
+                return
+
             body = self.read_json()
             if self.path == "/api/protocol/cancel" and "source_variant" not in body:
                 raise ValueError("source_variant is required for cancellation")
@@ -154,6 +169,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                 self.send_json(404, {"error": "not_found"})
                 return
             self.send_json(status, response)
+        except G05BInputError as error:
+            self.send_json(error.http_status, error.to_dict())
         except RequestConflict as error:
             self.send_json(409, {"error": str(error)})
         except (ValueError, json.JSONDecodeError, UnicodeDecodeError) as error:
@@ -162,11 +179,12 @@ class ApiHandler(BaseHTTPRequestHandler):
             self.send_json(500, {"error": f"{type(error).__name__}: {error}"})
 
 
-def make_server(service: ProtocolExecutionService | dict[str, ProtocolExecutionService], host: str, port: int, static_root: Path | None = None, source_service: SourceService | None = None) -> ThreadingHTTPServer:
+def make_server(service: ProtocolExecutionService | dict[str, ProtocolExecutionService], host: str, port: int, static_root: Path | None = None, source_service: SourceService | None = None, g05b_input_service: G05BInputService | None = None) -> ThreadingHTTPServer:
     if ipaddress.ip_address(host).is_loopback is False:
         raise ValueError("G0.2 local execution API may only bind to a loopback address")
     server = ThreadingHTTPServer((host, port), ApiHandler)
     server.protocol_services = service if isinstance(service, dict) else {"reference": service}
+    server.g05b_input_service = g05b_input_service
     server.source_service = source_service if source_service is not None else SourceService(ROOT / "knowledge/source_catalog.json")
     server.static_root = static_root.resolve() if static_root and static_root.exists() else None
     server.daemon_threads = True
@@ -187,7 +205,8 @@ def main() -> int:
     variant_path = Path(build.get("executables", {}).get("isolated_65534", {}).get("path", ROOT / "experiments/protocol/build-bridge/ctp_protocol_bridge_isolated_65534.exe"))
     if variant_path.is_file():
         services["isolated_65534"] = ProtocolExecutionService(variant_path, args.evidence_root / "isolated_65534", args.build_provenance, source_variant="isolated_65534")
-    server = make_server(services, args.host, args.port, args.static_root)
+    g05b_service = G05BInputService()
+    server = make_server(services, args.host, args.port, args.static_root, g05b_input_service=g05b_service)
     print(json.dumps({"url": f"http://{server.server_address[0]}:{server.server_address[1]}", "variants": list(services), "static_root": str(server.static_root) if server.static_root else None}, ensure_ascii=False), flush=True)
     try:
         server.serve_forever(poll_interval=0.2)

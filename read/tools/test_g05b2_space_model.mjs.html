@@ -12,11 +12,12 @@ import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
 import {dirname, resolve} from &#x27;node:path&#x27;;
 import {fileURLToPath} from &#x27;node:url&#x27;;
 import {advanceRover, connectRover, createRoverState, presentRoverFrame, submitRoverInput} from &#x27;../game/rover_model.js&#x27;;
-import {buildMessageSpatialProjection, buildSoftwareExploration, SOFTWARE_SPACE_NODES} from &#x27;../game/software_world_model.js&#x27;;
+import archivedExperiment from &#x27;../game/g05b_input_archive.json&#x27; with {type: &#x27;json&#x27;};
+import {buildByteFields, buildMessageSpatialProjection, buildProtocolInspection, buildSoftwareExploration, SOFTWARE_SPACE_NODES} from &#x27;../game/software_world_model.js&#x27;;
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
 const output = resolve(root, &#x27;reports/g0.5b2&#x27;);
-mkdirSync(output, {recursive: true});
+const emitReport = process.env.G05B2_MODEL_NO_REPORT !== &#x27;1&#x27;;
 const report = {
   schema_version: &#x27;ctp_world.g05b2-space-model.v1&#x27;,
   generated_at: new Date().toISOString(),
@@ -47,6 +48,55 @@ function fixture() {
 }
 function anchor(entityId) {
   return SOFTWARE_SPACE_NODES.find(node =&gt; node.entityId === entityId).position;
+}
+
+function testHex(bytes) {
+  return bytes.map(value =&gt; value.toString(16).padStart(2, &#x27;0&#x27;)).join(&#x27; &#x27;);
+}
+
+function writeTestUnsigned(bytes, offset, size, value) {
+  const parsed = BigInt(value);
+  for (let index = 0; index &lt; size; index += 1) {
+    bytes[offset + index] = Number((parsed &gt;&gt; BigInt(index * 8)) &amp; 0xffn);
+  }
+}
+
+function syntheticProtocolArchive() {
+  const archive = structuredClone(archivedExperiment);
+  archive.capture_id = &#x27;synthetic-non-default-layout&#x27;;
+  archive.evidence_class = &#x27;simulation_model&#x27;;
+  archive.presentation = &#x27;synthetic_layout_test_not_production_execution&#x27;;
+  archive.layouts = {
+    ProxyProtolHeader: {sizeof: 5, cmd_offset: 0, id_offset: 1, data_len_offset: 2},
+    CtpDataHeader: {sizeof: 20, serial_offset: 0, type_offset: 8, size_offset: 10, sub_list_offset: 14, is_encrypted_offset: 18},
+    CtpMsgcKeyDown: {sizeof: 5, code_offset: 1},
+    CtpMsgcKeyUp: {sizeof: 5, code_offset: 1}
+  };
+  for (const phase of [&#x27;down&#x27;, &#x27;up&#x27;]) {
+    const message = archive.messages[phase];
+    const proxy = Array(5).fill(0);
+    const application = Array(25).fill(0);
+    const payload = Array(5).fill(0);
+    writeTestUnsigned(proxy, 0, 1, 10);
+    writeTestUnsigned(proxy, 1, 1, 7);
+    writeTestUnsigned(proxy, 2, 3, 25);
+    writeTestUnsigned(application, 0, 8, message.application.serial);
+    writeTestUnsigned(application, 8, 2, message.application.type);
+    writeTestUnsigned(application, 10, 4, 5);
+    writeTestUnsigned(application, 14, 4, 0);
+    writeTestUnsigned(application, 18, 2, 0);
+    writeTestUnsigned(payload, 1, 4, phase === &#x27;down&#x27; ? &#x27;0x11&#x27; : &#x27;0x91&#x27;);
+    application.splice(20, payload.length, ...payload);
+    message.proxy.data_len = 25;
+    message.proxy.frame_size = 30;
+    message.proxy.ctp_size = 5;
+    message.application.size = 5;
+    message.application.data_size = 25;
+    message.payload_hex = testHex(payload);
+    message.application_hex = testHex(application);
+    message.frame_hex = testHex([...proxy, ...application]);
+  }
+  return archive;
 }
 
 check(&#x27;G05B2-SPACE-MODEL-001&#x27;, &#x27;live queue membership locates the exact message at the queue without inventing motion&#x27;, () =&gt; {
@@ -128,6 +178,135 @@ check(&#x27;G05B2-SPACE-MODEL-006&#x27;, &#x27;real Rover model preserves one sp
   assert.notEqual(up.space.message.messageId, consumed.space.message.messageId);
 });
 
+check(&#x27;G05B2-SPACE-MODEL-007&#x27;, &#x27;protocol inspection derives widths and attaches exact native catalog provenance and down/up comparison&#x27;, () =&gt; {
+  const inspection = buildProtocolInspection(archivedExperiment, &#x27;down&#x27;);
+  assert.equal(inspection.status, &#x27;ready&#x27;);
+  assert.deepEqual(inspection.errors, []);
+  assert.equal(inspection.fields.length, 9);
+  assert.equal(inspection.layout.captureId, archivedExperiment.capture_id);
+  assert.deepEqual(inspection.layout.names, {proxy: &#x27;ProxyProtolHeader&#x27;, ctp: &#x27;CtpDataHeader&#x27;, payload: &#x27;CtpMsgcKeyDown&#x27;});
+  assert.equal(inspection.layout.definitions.CtpDataHeader.fields.serial.size, 8);
+  assert.equal(inspection.layout.definitions.CtpDataHeader.fields.serial.widthSource, &#x27;sorted_offsets_and_sizeof&#x27;);
+  for (const field of inspection.fields) {
+    assert.equal(field.knowledgeId, &#x27;G05B1-K-MESSAGE-BUFFER-001&#x27;);
+    assert.equal(field.chain, &#x27;native_ctp&#x27;);
+    assert.ok(field.sourceId);
+    assert.equal(field.sourcePath, undefined);
+    assert.ok(field.sourceSymbol);
+  }
+  const serial = inspection.fields.find(field =&gt; field.name === &#x27;serial&#x27;);
+  assert.equal(serial.sourceId, &#x27;G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001&#x27;);
+  assert.match(serial.sourceSymbol, /CtpDataHeader/);
+  const code = inspection.fields.find(field =&gt; field.section === &#x27;Payload&#x27;);
+  assert.equal(code.sourceId, &#x27;G05B1-S-MESSAGE-KEY-LAYOUT-001&#x27;);
+  assert.match(code.sourceSymbol, /CtpMsgcKeyDown/);
+  assert.deepEqual(inspection.comparison.changedFields, [&#x27;CtpDataHeader.serial&#x27;, &#x27;CtpDataHeader.type&#x27;, &#x27;Payload.code&#x27;]);
+  assert.equal(inspection.comparison.down[&#x27;CtpDataHeader.serial&#x27;].value, &#x27;1&#x27;);
+  assert.equal(inspection.comparison.up[&#x27;CtpDataHeader.serial&#x27;].value, &#x27;2&#x27;);
+  assert.equal(inspection.comparison.down[&#x27;Payload.code&#x27;].value, &#x27;0x11 · Set 1 make&#x27;);
+  assert.equal(inspection.comparison.up[&#x27;Payload.code&#x27;].value, &#x27;0x91 · Set 1 break&#x27;);
+  assert.deepEqual(buildByteFields(archivedExperiment, &#x27;down&#x27;), inspection.fields);
+});
+
+check(&#x27;G05B2-SPACE-MODEL-008&#x27;, &#x27;non-default synthetic sizeof and offsets drive field widths and frame slices&#x27;, () =&gt; {
+  const archive = syntheticProtocolArchive();
+  const inspection = buildProtocolInspection(archive, &#x27;down&#x27;);
+  assert.equal(inspection.status, &#x27;ready&#x27;, JSON.stringify(inspection.errors));
+  const dataLength = inspection.fields.find(field =&gt; field.name === &#x27;data_len&#x27;);
+  assert.equal(dataLength.size, 3);
+  assert.equal(dataLength.frame_offset, 2);
+  assert.equal(dataLength.hex, &#x27;19 00 00&#x27;);
+  const encrypted = inspection.fields.find(field =&gt; field.name === &#x27;is_encrypted&#x27;);
+  assert.equal(encrypted.size, 2);
+  assert.equal(encrypted.frame_offset, 23);
+  assert.equal(encrypted.hex, &#x27;00 00&#x27;);
+  const code = inspection.fields.find(field =&gt; field.section === &#x27;Payload&#x27;);
+  assert.equal(code.section_offset, 1);
+  assert.equal(code.size, 4);
+  assert.equal(code.frame_offset, 26);
+  assert.equal(code.hex, &#x27;11 00 00 00&#x27;);
+  assert.equal(inspection.layout.definitions.ProxyProtolHeader.fields.data_len.widthSource, &#x27;sorted_offsets_and_sizeof&#x27;);
+  assert.equal(inspection.layout.definitions.CtpMsgcKeyDown.fields.code.size, 4);
+});
+
+check(&#x27;G05B2-SPACE-MODEL-009&#x27;, &#x27;missing, overlapping, out-of-range, inconsistent and untruthful layouts are rejected without fallback&#x27;, () =&gt; {
+  const cases = [
+    [&#x27;missing_layout&#x27;, archive =&gt; { delete archive.layouts.ProxyProtolHeader; }],
+    [&#x27;missing_offset&#x27;, archive =&gt; { delete archive.layouts.CtpDataHeader.type_offset; }],
+    [&#x27;field_overlap&#x27;, archive =&gt; { archive.layouts.CtpDataHeader.type_offset = 0; }],
+    [&#x27;field_out_of_bounds&#x27;, archive =&gt; { archive.layouts.CtpDataHeader.is_encrypted_offset = archive.layouts.CtpDataHeader.sizeof; }],
+    [&#x27;frame_size_mismatch&#x27;, archive =&gt; { archive.layouts.ProxyProtolHeader.sizeof = 5; }],
+    [&#x27;application_size_mismatch&#x27;, archive =&gt; {
+      const bytes = archive.messages.down.application_hex.split(&#x27; &#x27;);
+      bytes.pop();
+      archive.messages.down.application_hex = bytes.join(&#x27; &#x27;);
+    }],
+    [&#x27;field_hex_mismatch&#x27;, archive =&gt; { archive.messages.down.frame_hex = archive.messages.down.frame_hex.replace(/^0a/, &#x27;0b&#x27;); }]
+  ];
+  for (const [code, mutate] of cases) {
+    const archive = structuredClone(archivedExperiment);
+    mutate(archive);
+    const inspection = buildProtocolInspection(archive, &#x27;down&#x27;);
+    assert.equal(inspection.status, &#x27;layout_rejected&#x27;, code);
+    assert.ok(inspection.errors.some(error =&gt; error.code === code), `${code}: ${JSON.stringify(inspection.errors)}`);
+    assert.deepEqual(inspection.fields, [], code);
+    assert.deepEqual(buildByteFields(archive, &#x27;down&#x27;), [], code);
+    assert.equal(inspection.comparison.status, &#x27;layout_rejected&#x27;, code);
+  }
+});
+
+check(&#x27;G05B2-SPACE-MODEL-010&#x27;, &#x27;64-bit serial values above JavaScript safe integer range remain exact decimal strings&#x27;, () =&gt; {
+  const archive = structuredClone(archivedExperiment);
+  const serials = {down: &#x27;9007199254740993&#x27;, up: &#x27;9007199254740994&#x27;};
+  for (const phase of [&#x27;down&#x27;, &#x27;up&#x27;]) {
+    const message = archive.messages[phase];
+    const serialBytes = Array.from({length: 8}, (_, index) =&gt; Number((BigInt(serials[phase]) &gt;&gt; BigInt(index * 8)) &amp; 0xffn));
+    const serialHex = testHex(serialBytes).split(&#x27; &#x27;);
+    const application = message.application_hex.split(&#x27; &#x27;);
+    const frame = message.frame_hex.split(&#x27; &#x27;);
+    application.splice(0, 8, ...serialHex);
+    frame.splice(archive.layouts.ProxyProtolHeader.sizeof, 8, ...serialHex);
+    message.application.serial = serials[phase];
+    message.proxy.ctp_serial = serials[phase];
+    message.application_hex = application.join(&#x27; &#x27;);
+    message.frame_hex = frame.join(&#x27; &#x27;);
+    archive.fixtures[`serial_${phase}`] = serials[phase];
+  }
+  const inspection = buildProtocolInspection(archive, &#x27;down&#x27;);
+  assert.equal(inspection.status, &#x27;ready&#x27;, JSON.stringify(inspection.errors));
+  const serial = inspection.fields.find(field =&gt; field.name === &#x27;serial&#x27;);
+  assert.equal(serial.value, &#x27;9007199254740993&#x27;);
+  assert.equal(serial.hex, &#x27;01 00 00 00 00 00 20 00&#x27;);
+  assert.equal(inspection.comparison.up[&#x27;CtpDataHeader.serial&#x27;].value, &#x27;9007199254740994&#x27;);
+});
+
+check(&#x27;G05B2-SPACE-MODEL-011&#x27;, &#x27;software exploration exposes protocol status and model-only multi-operation capability matrix&#x27;, () =&gt; {
+  const down = {operation_id: &#x27;protocol-down&#x27;, kind: &#x27;rover_input&#x27;, gesture_id: &#x27;protocol-gesture&#x27;, action: {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;}};
+  const up = {operation_id: &#x27;protocol-up&#x27;, kind: &#x27;rover_input&#x27;, gesture_id: &#x27;protocol-gesture&#x27;, action: {code: &#x27;KeyW&#x27;, phase: &#x27;up&#x27;}};
+  const state = {tick: 1, paused: false, rover: {
+    operations: [down, up], events: [], queues: {input: []}, model_policy: {},
+    guest: {revision: 9, held_controls: {KeyW: true, KeyA: true}, control_operations: {KeyW: &#x27;protocol-down&#x27;, KeyA: &#x27;other-a&#x27;}},
+    client: {frame_metadata: {operation_id: &#x27;other-a&#x27;}}
+  }};
+  const exploration = buildSoftwareExploration(state, &#x27;protocol-down&#x27;, archivedExperiment);
+  assert.equal(exploration.protocolInspection.status, &#x27;ready&#x27;);
+  assert.deepEqual(exploration.byteFields, exploration.protocolInspection.fields);
+  assert.equal(exploration.capabilities.productionExecution, false);
+  assert.equal(exploration.capabilities.multiOperationCausality.sharedProductionCausality, false);
+  assert.deepEqual(exploration.capabilities.multiOperationCausality.operations.map(item =&gt; item.operationId), [&#x27;protocol-down&#x27;, &#x27;protocol-up&#x27;]);
+  assert.deepEqual(exploration.capabilities.sharedModelCausality.activeControlOperations, [&#x27;protocol-down&#x27;, &#x27;other-a&#x27;]);
+  assert.equal(exploration.capabilities.sharedModelCausality.currentFrameOperationId, &#x27;other-a&#x27;);
+  assert.equal(exploration.capabilities.sharedModelCausality.frameOperationIdIsExclusiveCause, false);
+  assert.equal(exploration.capabilities.matrix.find(item =&gt; item.capability === &#x27;comparable&#x27;).status, &#x27;available&#x27;);
+  assert.equal(exploration.capabilities.matrix.find(item =&gt; item.capability === &#x27;executable&#x27;).status, &#x27;model_only&#x27;);
+  const invalidArchive = structuredClone(archivedExperiment);
+  delete invalidArchive.layouts.CtpDataHeader.serial_offset;
+  const rejected = buildSoftwareExploration(state, &#x27;protocol-down&#x27;, invalidArchive);
+  assert.equal(rejected.protocolInspection.status, &#x27;layout_rejected&#x27;);
+  assert.deepEqual(rejected.byteFields, []);
+  assert.equal(rejected.capabilities.matrix.find(item =&gt; item.capability === &#x27;comparable&#x27;).status, &#x27;blocked&#x27;);
+});
+
 function createReadyRover() {
   const state = createRoverState();
   const events = [];
@@ -158,7 +337,10 @@ report.git_commit = execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;
 report.git_worktree_dirty = true;
 report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
 report.result = report.summary.failed === 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
-writeFileSync(resolve(output, &#x27;space_model.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
-console.log(JSON.stringify({result: report.result, summary: report.summary, failures: report.checks.filter(item =&gt; !item.passed), report: &#x27;reports/g0.5b2/space_model.json&#x27;}, null, 2));
+if (emitReport) {
+  mkdirSync(output, {recursive: true});
+  writeFileSync(resolve(output, &#x27;space_model.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+}
+console.log(JSON.stringify({result: report.result, summary: report.summary, failures: report.checks.filter(item =&gt; !item.passed), ...(emitReport ? {report: &#x27;reports/g0.5b2/space_model.json&#x27;} : {})}, null, 2));
 if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
 </pre></main></body></html>

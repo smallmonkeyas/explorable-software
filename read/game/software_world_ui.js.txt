@@ -1,6 +1,6 @@
 ﻿import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {buildSoftwareExploration, coverageFor, RESEARCH_TOPICS} from './software_world_model.js';
+import {buildSoftwareExploration, buildProtocolInspection, coverageFor, RESEARCH_TOPICS} from './software_world_model.js';
 
 const STATUS_LABELS = {
   accepted: '已接受', queued: '正在队列', consumed: '已消费', recorded: '留有消息记录', applied: 'Guest 已变化',
@@ -23,6 +23,38 @@ function element(tag, className = '', text = '') {
   if (text !== '') node.textContent = text;
   return node;
 }
+
+function shortId(value, head = 12, tail = 6) {
+  const text = String(value || '—');
+  return text.length <= head + tail + 1 ? text : `${text.slice(0, head)}…${text.slice(-tail)}`;
+}
+
+function isPublicStaticDeployment() {
+  return /(?:^|\/)play\//.test(location.pathname) || new URLSearchParams(location.search).get('public') === '1';
+}
+
+const FIELD_SOURCE_CHAIN = {
+  ProxyProtolHeader: {
+    structure: 'G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001',
+    write: 'G05B1-S-MESSAGE-PROXY-SERIAL-001'
+  },
+  CtpDataHeader: {
+    structure: 'G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001',
+    write: 'G05B1-S-MESSAGE-CREATE-001'
+  },
+  Payload: {
+    structure: 'G05B1-S-MESSAGE-KEY-LAYOUT-001',
+    write: 'G05B1-S-MESSAGE-CREATE-001'
+  }
+};
+
+const CAPABILITY_LABELS = [
+  ['observable', '可观察', '当前 operation / queue / event'],
+  ['comparable', '可比较', '真实归档 down/up 与字段差异'],
+  ['executable', '可执行', '仅本地固定 W 真实组件入口'],
+  ['experimental', '可实验', '新执行 × 历史归档；公开版为模型对照'],
+  ['creative', '可创造', '本批不虚构协议改写或生产发送能力']
+];
 
 function button(text, onClick, className = '') {
   const node = element('button', className, text);
@@ -62,9 +94,11 @@ function textSprite(text, color = '#dcece6') {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.minFilter = THREE.LinearFilter;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map: texture, transparent: true, depthTest: false}));
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map: texture, transparent: true, depthTest: false, depthWrite: false}));
   sprite.scale.set(3.3, 0.93, 1);
   sprite.renderOrder = 20;
+  sprite.userData.labelText = String(text);
+  sprite.userData.labelAspect = canvas.width / canvas.height;
   return sprite;
 }
 
@@ -86,6 +120,8 @@ class SoftwareSpaceScene {
     this.callbacks = callbacks;
     this.exploration = exploration;
     this.nodeGroups = new Map();
+    this.deckLabels = [];
+    this.labelLayout = [];
     this.following = false;
     this.focusTarget = null;
     this.focusCamera = null;
@@ -199,6 +235,8 @@ class SoftwareSpaceScene {
     const caption = textSprite(label, `#${new THREE.Color(color).getHexString()}`);
     caption.position.set(center[0], 0.05, center[2] - size[2] / 2 + 0.18);
     caption.scale.set(4.1, 0.72, 1);
+    caption.userData.deckId = id;
+    this.deckLabels.push(caption);
     group.add(caption);
     this.scene.add(group);
   }
@@ -253,6 +291,44 @@ class SoftwareSpaceScene {
       }
       core.userData.entityId = node.entityId;
       group.add(core);
+      const addPart = (geometry, partColor, position, options = {}) => {
+        const part = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+          color: partColor, roughness: options.roughness ?? 0.48, metalness: options.metalness ?? 0.32,
+          transparent: options.transparent === true, opacity: options.opacity ?? 1,
+          emissive: options.emissive || 0x000000, emissiveIntensity: options.emissiveIntensity || 0
+        }));
+        part.position.set(...position);
+        if (options.rotation) part.rotation.set(...options.rotation);
+        group.add(part);
+        return part;
+      };
+      if (node.entityId === 'send-buffer') {
+        core.material.opacity = 0.16;
+        addPart(new THREE.BoxGeometry(2.25, 0.16, 1.5), 0x5e513a, [0, -0.42, 0]);
+        addPart(new THREE.BoxGeometry(0.13, 1.45, 0.13), 0x8f805c, [-0.95, 0.15, -0.42]);
+        addPart(new THREE.BoxGeometry(0.13, 1.45, 0.13), 0x8f805c, [0.95, 0.15, -0.42]);
+        addPart(new THREE.BoxGeometry(2.03, 0.13, 0.18), 0xbda366, [0, 0.85, -0.42]);
+        const proxySize = Number(exploration.archive.layouts?.ProxyProtolHeader?.sizeof);
+        const ctpSize = Number(exploration.archive.layouts?.CtpDataHeader?.sizeof);
+        const payloadSize = Number(exploration.archive.layouts?.CtpMsgcKeyDown?.sizeof);
+        const layers = [
+          ['proxy', proxySize, 0xd6a654], ['ctp', ctpSize, 0x62d9a5], ['payload', payloadSize, 0x67a9d2]
+        ];
+        layers.forEach(([name, size, layerColor], index) => {
+          if (!Number.isFinite(size) || size <= 0) return;
+          const layer = addPart(new THREE.BoxGeometry(size * 0.055, 0.1, 0.68), layerColor, [-0.58 + index * 0.58, 0.12 + index * 0.18, 0.12], {transparent: true, opacity: 0.78});
+          layer.userData.protocolLayer = name;
+          layer.userData.byteLength = size;
+        });
+      } else if (['input-module', 'worker-bus'].includes(node.entityId)) {
+        for (let slot = 0; slot < 3; slot += 1) {
+          addPart(new THREE.BoxGeometry(0.82, 0.08, 0.04), 0x92c8d6, [0, -0.2 + slot * 0.26, 0.5], {emissive: 0x315e70, emissiveIntensity: 0.25});
+        }
+        addPart(new THREE.BoxGeometry(1.45, 0.12, 1.15), 0x29424d, [0, -0.52, 0]);
+      } else if (['client-input', 'guest-input'].includes(node.entityId)) {
+        addPart(new THREE.BoxGeometry(1.35, 0.12, 0.85), 0x365a56, [0, -0.4, 0]);
+        addPart(new THREE.BoxGeometry(0.96, 0.54, 0.07), 0x8ad8b8, [0, 0.08, 0.48], {rotation: [-0.18, 0, 0], emissive: 0x2d725c, emissiveIntensity: 0.3});
+      }
       group.userData.core = core;
       const label = textSprite(`${entity?.name || node.entityId}\n${STATUS_LABELS[node.status] || node.status}`, `#${new THREE.Color(color).getHexString()}`);
       label.position.set(0, 1.45, 0);
@@ -268,17 +344,28 @@ class SoftwareSpaceScene {
     this.messageGroup.name = 'actual-input-message';
     this.messageGroup.userData.entityId = 'input-message';
     const body = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.27, 0.62, 5, 10),
-      new THREE.MeshStandardMaterial({color: 0xa8f6ce, emissive: 0x4ed89b, emissiveIntensity: 1.5, roughness: 0.25, metalness: 0.35})
+      new THREE.BoxGeometry(0.92, 0.58, 0.7),
+      new THREE.MeshStandardMaterial({color: 0x648f78, emissive: 0x214d3b, emissiveIntensity: 0.45, roughness: 0.52, metalness: 0.28})
     );
-    body.rotation.z = Math.PI / 2;
     body.userData.entityId = 'input-message';
     this.messageGroup.add(body);
-    const shell = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.36, 0.78, 5, 10),
-      new THREE.MeshBasicMaterial({color: 0x9effcf, wireframe: true, transparent: true, opacity: 0.38})
+    const waybill = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.3, 0.018),
+      new THREE.MeshStandardMaterial({color: 0xe7e1bd, roughness: 0.82, metalness: 0})
     );
-    shell.rotation.z = Math.PI / 2;
+    waybill.position.set(0, 0.02, 0.36);
+    waybill.userData.entityId = 'input-message';
+    this.messageGroup.add(waybill);
+    for (const x of [-0.31, 0.31]) {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.62, 0.73), new THREE.MeshStandardMaterial({color: 0xd3ab62, roughness: 0.55, metalness: 0.25}));
+      strap.position.x = x;
+      strap.userData.entityId = 'input-message';
+      this.messageGroup.add(strap);
+    }
+    const shell = new THREE.Mesh(
+      new THREE.BoxGeometry(1.04, 0.7, 0.82),
+      new THREE.MeshBasicMaterial({color: 0x9effcf, wireframe: true, transparent: true, opacity: 0.28})
+    );
     shell.userData.entityId = 'input-message';
     this.messageGroup.add(shell);
     this.messageGroup.position.y = 0.55;
@@ -343,7 +430,7 @@ class SoftwareSpaceScene {
         this.messageOperationId = exploration.operation.operation_id;
       }
       this.messageTarget = next;
-      const messageLabel = `${exploration.operation.action.code} ${exploration.operation.action.phase}\n${message.messageId}`;
+      const messageLabel = `${exploration.operation.action.code} ${exploration.operation.action.phase} · 业务货物\n${shortId(message.messageId)}`;
       if (this.messageGroup.userData.labelText !== messageLabel) {
         this.messageGroup.userData.labelText = messageLabel;
         this.replaceLabel(this.messageGroup, messageLabel, '#a8f6ce');
@@ -360,6 +447,70 @@ class SoftwareSpaceScene {
     this.container.dataset.messageLocation = message.currentEntityId || 'unresolved';
     this.container.dataset.observationMode = message.observationMode;
     this.container.dataset.trailEvents = String(message.trail.length);
+  }
+
+  layoutLabels() {
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    if (!width || !height) return;
+    this.scene.updateMatrixWorld();
+    this.camera.updateMatrixWorld();
+    const candidates = [];
+    for (const [entityId, group] of this.nodeGroups) {
+      const label = group.userData.label;
+      if (label) candidates.push({label, entityId, priority: entityId === this.selectedEntityId ? 100 : 50, deck: false});
+    }
+    if (this.messageGroup.visible && this.messageGroup.userData.label) {
+      candidates.push({label: this.messageGroup.userData.label, entityId: 'input-message', priority: this.selectedEntityId === 'input-message' ? 110 : 90, deck: false});
+    }
+    for (const label of this.deckLabels) candidates.push({label, entityId: label.userData.deckId, priority: 5, deck: true});
+    candidates.sort((a, b) => b.priority - a.priority);
+    const placed = [];
+    const layout = [];
+    const world = new THREE.Vector3();
+    for (const item of candidates) {
+      const {label, entityId, deck} = item;
+      label.getWorldPosition(world);
+      const distance = this.camera.position.distanceTo(world);
+      const projected = world.clone().project(this.camera);
+      const baseX = (projected.x + 1) * width / 2;
+      const baseY = (1 - projected.y) * height / 2;
+      const onScreen = projected.z >= -1 && projected.z <= 1 && baseX > -80 && baseX < width + 80 && baseY > -80 && baseY < height + 80;
+      const selected = entityId === this.selectedEntityId;
+      const desiredHeight = selected ? 42 : entityId === 'input-message' ? 34 : deck ? 23 : distance > 19 ? 24 : 29;
+      const desiredWidth = desiredHeight * (label.userData.labelAspect || 3.55);
+      const worldHeight = 2 * distance * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * desiredHeight / height;
+      label.scale.set(worldHeight * (label.userData.labelAspect || 3.55), worldHeight, 1);
+      label.material.opacity = selected ? 1 : deck ? 0.56 : distance > 19 ? 0.64 : 0.9;
+      label.renderOrder = selected ? 24 : entityId === 'input-message' ? 23 : deck ? 18 : 20;
+      let accepted = false;
+      let acceptedRect = null;
+      let acceptedOffset = 0;
+      if (onScreen) {
+        for (const offset of [0, -1, 1, -2, 2, -3, 3]) {
+          const offsetPx = offset * (desiredHeight + 7);
+          const x = THREE.MathUtils.clamp(baseX, desiredWidth / 2 + 6, width - desiredWidth / 2 - 6);
+          const y = THREE.MathUtils.clamp(baseY + offsetPx, desiredHeight / 2 + 62, height - desiredHeight / 2 - 54);
+          const rect = {left: x - desiredWidth / 2, right: x + desiredWidth / 2, top: y - desiredHeight / 2, bottom: y + desiredHeight / 2};
+          const collision = placed.some(other => rect.left < other.right + 4 && rect.right > other.left - 4 && rect.top < other.bottom + 4 && rect.bottom > other.top - 4);
+          if (collision) continue;
+          accepted = true;
+          acceptedRect = rect;
+          acceptedOffset = y - baseY;
+          break;
+        }
+      }
+      label.visible = accepted;
+      if (accepted) {
+        label.center.set(
+          0.5 - ((acceptedRect.left + acceptedRect.right) / 2 - baseX) / desiredWidth,
+          0.5 + acceptedOffset / desiredHeight
+        );
+        placed.push(acceptedRect);
+      }
+      layout.push({entityId, deck, visible: accepted, offsetPx: acceptedOffset, rect: acceptedRect, distance});
+    }
+    this.labelLayout = layout;
   }
 
   resize() {
@@ -399,11 +550,13 @@ class SoftwareSpaceScene {
     this.resize();
     const frame = () => {
       if (!this.active) {this.frameId = null; return;}
-      if (this.following && this.messageGroup.visible && this.messageTarget) {
+      if (this.messageGroup.visible && this.messageTarget) this.messageGroup.position.lerp(this.messageTarget, 0.18);
+      const visualMessageTarget = this.messageGroup.visible ? this.messageGroup.position : null;
+      if (this.following && visualMessageTarget) {
         this.focusTarget = null;
-        this.controls.target.lerp(this.messageTarget, 0.12);
-        const desired = this.messageTarget.clone().add(new THREE.Vector3(3.4, 2.8, 4.3));
-        this.camera.position.lerp(desired, 0.09);
+        this.controls.target.lerp(visualMessageTarget, 0.18);
+        const desired = visualMessageTarget.clone().add(new THREE.Vector3(3.4, 2.8, 4.3));
+        this.camera.position.lerp(desired, 0.12);
       } else if (this.focusTarget && this.focusCamera) {
         this.controls.target.lerp(this.focusTarget, 0.12);
         this.camera.position.lerp(this.focusCamera, 0.1);
@@ -412,11 +565,11 @@ class SoftwareSpaceScene {
           this.focusCamera = null;
         }
       }
-      if (this.messageGroup.visible && this.messageTarget) this.messageGroup.position.lerp(this.messageTarget, 0.18);
       if (this.selectedEntityId === 'input-message' && this.messageGroup.visible) {
         this.selectionRing.position.set(this.messageGroup.position.x, Math.max(0.08, this.messageGroup.position.y - 0.45), this.messageGroup.position.z);
       }
       this.controls.update();
+      this.layoutLabels();
       this.renderer.render(this.scene, this.camera);
       this.renderCount += 1;
       this.frameId = requestAnimationFrame(frame);
@@ -450,6 +603,8 @@ class SoftwareSpaceScene {
       messageVisible: this.messageGroup.visible,
       messagePosition: this.messageGroup.position.toArray(),
       modelPosition: message.currentPosition ? [...message.currentPosition] : null,
+      targetPosition: this.messageTarget ? this.messageTarget.toArray() : null,
+      followUsesVisualCargo: true,
       currentEntityId: message.currentEntityId,
       observationMode: message.observationMode,
       locationBasis: message.locationBasis,
@@ -457,6 +612,7 @@ class SoftwareSpaceScene {
       cameraPosition: this.camera.position.toArray(),
       cameraTarget: this.controls.target.toArray(),
       entityScreenPositions,
+      labelLayout: this.labelLayout.map(item => ({...item, rect: item.rect ? {...item.rect} : null})),
       lastPointer: this.lastPointerDebug || null,
       renderCount: this.renderCount
     };
@@ -483,6 +639,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
       <div><span>gesture_id</span><code id="software-gesture-id">—</code></div>
       <div><span>message_id</span><code id="software-message-id">—</code></div>
       <div><span>消息一致性</span><code id="software-message-integrity">—</code></div>
+      <button id="software-toggle-ids" title="默认缩短显示；展开查看完整身份">完整身份</button>
       <button id="software-counterpart">查看同手势的另一半</button>
     </section>
     <nav class="software-view-tabs" aria-label="探索层次">
@@ -506,6 +663,8 @@ export function createSoftwareWorldUi(callbacks = {}) {
                 <button id="software-camera-overview">全景</button>
                 <button id="software-camera-queue">消息舱</button>
                 <button id="software-camera-guest">Guest</button>
+                <button id="software-toggle-inspector">收起检视器</button>
+                <button id="software-toggle-scene">大场景</button>
                 <button id="software-scene-follow" class="primary">跟随这条消息</button>
               </div>
             </div>
@@ -524,10 +683,39 @@ export function createSoftwareWorldUi(callbacks = {}) {
         </div>
       </section>
       <section id="software-view-experiment" class="software-view" data-view-panel="experiment" hidden>
-        <div class="software-experiment-heading"><div><span class="eyebrow">REAL C++ · ARCHIVED COMPARISON</span><h3>当前模型动作 × 真实 W 组件归档</h3><p>左右两侧不是同一次生产调用。右侧字节来自独立真实组件进程，不能写成当前 Rover 已发送。</p></div><div id="software-archive-identity"></div></div>
-        <div class="software-model-vs-real"><section><span class="eyebrow">当前选择 · simulation_model</span><div id="software-model-message"></div></section><section><span class="eyebrow">独立实验 · real_component</span><div id="software-real-message"></div></section></div>
-        <section class="software-byte-bench"><div class="software-section-heading"><div><h3>可拆解的 Proxy 帧</h3><p>选择字段，查看实测偏移、真实字节和命名空间。</p></div><span id="software-byte-total"></span></div><div id="software-byte-fields" class="software-byte-fields"></div><div id="software-field-detail" class="software-field-detail"></div></section>
-        <div class="software-experiment-bottom"><section><h3>同一次真实实验的 down / up</h3><div id="software-payload-compare"></div></section><section><h3>W 的键码命名空间</h3><div id="software-key-namespaces"></div><small>数值相同不代表命名空间可互换。</small></section></div>
+        <div class="software-experiment-heading"><div><span class="eyebrow">PROTOCOL CARGO · MEASURED LAYOUT</span><h3>把这次 W 当作一件可研究的业务货物</h3><p>先核对当前模型运单，再拆开独立真实组件归档；本地可生成一份新的真实实验。三者身份永不合并。</p></div><div id="software-archive-identity"></div></div>
+        <div id="software-evidence-ledger" class="software-evidence-ledger" aria-label="四类证据身份"></div>
+        <div class="software-model-vs-real"><section><span class="eyebrow">A · 当前选择 · simulation_model</span><div id="software-model-message"></div></section><section><span class="eyebrow">B · 已保存归档 · real_component</span><div id="software-real-message"></div></section></div>
+        <section id="software-protocol-workbench" class="software-byte-bench" data-exploded="false">
+          <div class="software-section-heading"><div><span class="eyebrow">LOADING DOCK → CUTAWAY → SOURCE</span><h3>协议加工工作台</h3><p>外壳、CTP 运单和 W 载荷按实测结构拆分；选择字段后可直接追踪定义、写入和发送边界。</p></div><span id="software-byte-total"></span></div>
+          <div class="protocol-workbench-grid">
+            <div class="protocol-machine" aria-label="W 协议货物剖面">
+              <div class="protocol-machine-beam"><span>CTP PACKING STATION</span><i></i><i></i><i></i></div>
+              <div id="software-protocol-cargo" class="protocol-cargo">
+                <div class="protocol-cargo-waybill"><span id="software-cargo-phase">W down</span><code id="software-cargo-serial">serial —</code></div>
+                <div id="software-protocol-layers" class="protocol-layers">
+                  <button data-protocol-layer="ProxyProtolHeader" class="protocol-layer protocol-layer-proxy"><span>运输箱 · Proxy</span><code id="software-proxy-layer-size">—</code><small>传输封装，不是 Rover 队列</small></button>
+                  <button data-protocol-layer="CtpDataHeader" class="protocol-layer protocol-layer-ctp"><span>分层运单 · CTP DataHeader</span><code id="software-ctp-layer-size">—</code><small>serial 保持 64 位十进制字符串</small></button>
+                  <button data-protocol-layer="Payload" class="protocol-layer protocol-layer-payload"><span>业务货物 · W Payload</span><code id="software-payload-layer-size">—</code><small>Set 1 make / break</small></button>
+                </div>
+              </div>
+              <div class="protocol-conveyor" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="protocol-workbench-actions">
+                <button data-archive-phase="down">检查 down 货物</button><button data-archive-phase="up">检查 up 货物</button>
+                <button id="software-toggle-cargo" class="primary">拆开三层结构</button>
+              </div>
+            </div>
+            <div class="protocol-field-inspector">
+              <div id="software-layout-status" class="software-layout-status" role="status"></div>
+              <div id="software-byte-fields" class="software-byte-fields"></div>
+              <div id="software-field-detail" class="software-field-detail"></div>
+            </div>
+          </div>
+        </section>
+        <section class="software-source-route"><div class="software-section-heading"><div><span class="eyebrow">NATIVE CTP ONLY</span><h3>从字段连续进入真实源码</h3><p>每一步使用 catalog 的精确 source_id；不会改开通用弹窗，也不会接到 VDI/GTK。</p></div></div><div id="software-source-chain" class="software-source-chain"></div></section>
+        <section class="software-live-experiment"><div><span class="eyebrow">C · FRESH LOCAL EXPERIMENT</span><h3>重新执行固定 W 组件，并与 B 归档比较</h3><p id="software-execution-boundary">只执行真实 CCtpMsgOutBuffer 与公共结构；不执行 InputModule、Channel、Socket、Guest 或生产 Display。</p></div><div class="software-experiment-actions"><button id="software-run-w" class="primary">本地重跑真实 W 组件</button><button id="software-run-model">运行明确标记的模型对照</button></div><div id="software-execution-result" class="software-execution-result" role="status">尚未产生 C 类新实验。</div></section>
+        <div class="software-experiment-bottom"><section><h3>同一次归档实验的 down / up</h3><div id="software-payload-compare"></div></section><section><h3>W 的键码命名空间</h3><div id="software-key-namespaces"></div><small>数值相同不代表命名空间可互换。</small></section></div>
+        <section class="software-capability-section"><h3>这件货物现在允许你做什么</h3><div id="software-capability-matrix" class="software-capability-matrix"></div><p id="software-shared-causality"></p></section>
         <section class="software-limitations"><h3>这份证据没有证明什么</h3><ul id="software-experiment-limitations"></ul></section>
       </section>
       <section id="software-view-research" class="software-view" data-view-panel="research" hidden>
@@ -544,6 +732,13 @@ export function createSoftwareWorldUi(callbacks = {}) {
   let exploration = null;
   let selectedEntityId = 'client-input';
   let selectedFieldIndex = 8;
+  let archivePhase = 'down';
+  let selectedProtocolLayer = 'Payload';
+  let showFullIdentity = false;
+  let freshExperiment = null;
+  let modelExperiment = null;
+  let runningW = false;
+  let experimentSequence = 0;
   let renderSignature = '';
   let previousFocus = null;
   let spaceScene = null;
@@ -623,7 +818,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
     byId('software-observation-mode').textContent = modeLabels[message.observationMode] || message.observationMode;
     byId('software-observation-mode').dataset.mode = message.observationMode;
     byId('software-message-location').textContent = message.visible
-      ? `${message.messageId} · ${entity?.name || message.currentEntityId} · ${STATUS_LABELS[message.lifecycleStage] || message.lifecycleStage}`
+      ? `${shortId(message.messageId, 16, 8)} · ${entity?.name || message.currentEntityId} · ${STATUS_LABELS[message.lifecycleStage] || message.lifecycleStage}`
       : message.identityPolicy;
     byId('software-message-location-event').textContent = message.currentEventId
       ? `${message.locationBasis} · ${message.currentEventId} · tick ${message.currentTick}`
@@ -772,7 +967,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
       control.dataset.messageId = item.message_id;
       control.dataset.operationId = item.operation_id;
       control.dataset.active = String(item.selected);
-      control.append(element('code', '', item.message_id), element('span', '', `${item.code} ${item.phase}`), element('small', '', item.selected ? '当前研究对象' : '选择这次实际操作'));
+      control.append(element('code', '', shortId(item.message_id)), element('span', '', `${item.code} ${item.phase}`), element('small', '', item.selected ? '当前研究对象' : '选择这次实际操作'));
       queue.append(control);
     }
     if (!exploration.queue.length) queue.append(element('p', '', '当前队列为空。已消费消息仍可通过同次操作事件研究。'));
@@ -782,49 +977,292 @@ export function createSoftwareWorldUi(callbacks = {}) {
     spaceScene?.sync(exploration, selectedEntityId, followingMessage);
   }
 
+  function renderEvidenceLedger() {
+    const ledger = byId('software-evidence-ledger');
+    ledger.replaceChildren();
+    const fresh = freshExperiment?.response;
+    const entries = [
+      {id: 'A', title: '当前 Rover 模型', className: 'simulation_model', status: '当前操作', detail: `${exploration.operation.action.code} ${exploration.operation.action.phase} · ${shortId(exploration.messageId)}`},
+      {id: 'B', title: '已保存真实组件归档', className: 'real_component', status: `${exploration.archive.checks.passed}/${exploration.archive.checks.total}`, detail: exploration.archive.capture_id},
+      {id: 'C', title: '玩家触发的新真实组件实验', className: 'real_component', status: runningW ? '正在执行固定 harness' : fresh?.status === 'succeeded' ? '新执行已完成' : isPublicStaticDeployment() ? '公开版不开放' : '尚未执行', detail: fresh?.request_id || (isPublicStaticDeployment() ? '不会请求本地接口' : '仅在本地授权环境可用')},
+      {id: 'D', title: '真实生产 CTP 运行证据', className: 'unknown', status: '未采集', detail: '本批没有生产 Session、Socket、Guest 或 Display 动态轨迹'}
+    ];
+    for (const entry of entries) {
+      const card = element('article', `software-evidence-card evidence-${entry.className}`);
+      card.dataset.evidence = entry.id;
+      card.dataset.status = entry.status;
+      card.append(element('span', 'eyebrow', `${entry.id} · ${entry.className}`), element('h4', '', entry.title), element('b', '', entry.status), element('small', '', entry.detail));
+      ledger.append(card);
+    }
+  }
+
+  function renderSourceChain(selected) {
+    const container = byId('software-source-chain');
+    container.replaceChildren();
+    if (!selected) {
+      container.append(element('p', 'software-layout-rejected', '布局未通过校验，已停止字段到源码的连续解释。'));
+      return;
+    }
+    const chain = FIELD_SOURCE_CHAIN[selected.section];
+    const route = [
+      {step: '01', title: '业务输入 → 原生 W 映射', symbol: 'InputModule::init_scan_code_table', sourceId: 'G05B1-S-CLIENT-SCANCODE-TABLE-001', knowledgeId: 'G05B1-K-CLIENT-INPUT-001', note: 'static_source_inspection · 本批未执行 InputModule'},
+      {step: '02', title: `字段结构 · ${selected.section}.${selected.name}`, symbol: selected.sourceSymbol, sourceId: selected.sourceId, knowledgeId: selected.knowledgeId, note: `实测 offset=${selected.section_offset} · width=${selected.size}B`},
+      {step: '03', title: '字段写入与封包', symbol: chain.write === 'G05B1-S-MESSAGE-PROXY-SERIAL-001' ? 'CCtpMsgOutBuffer::AddProxyHeader' : 'CCtpMsgOutBuffer::CreateCtpMsgOutBuffer', sourceId: chain.write, knowledgeId: selected.knowledgeId, note: '归档与本地新实验执行到这一真实组件边界'},
+      {step: '04', title: '发送边界 · 只读源码', symbol: 'CCtpChannel::SendMsgToServerByProxy', sourceId: 'G05B1-S-MESSAGE-PROXY-SEND-001', knowledgeId: selected.knowledgeId, note: '未执行 Channel / TcpSocket / 网络发送'}
+    ];
+    route.forEach((item, index) => {
+      const control = button('', () => callbacks.onOpenSource?.(item.knowledgeId, item.sourceId), 'software-source-step');
+      control.dataset.sourceId = item.sourceId;
+      control.dataset.knowledgeId = item.knowledgeId;
+      control.append(element('span', 'source-step-index', item.step), element('b', '', item.title), element('code', '', item.symbol), element('small', '', item.note));
+      container.append(control);
+      if (index < route.length - 1) container.append(element('i', 'source-route-arrow', '→'));
+    });
+  }
+
+  function freshArchive() {
+    const response = freshExperiment?.response;
+    if (response?.status !== 'succeeded' || !response.result) return null;
+    return {
+      ...response.result,
+      capture_id: `fresh:${response.request_id}`,
+      // These labels remain static source inspection; the fresh process supplies measured layouts and bytes.
+      key_namespaces: exploration.archive.key_namespaces
+    };
+  }
+
+  function freshComparisonState(archiveInspection) {
+    const fresh = freshArchive();
+    if (!fresh) return 'none';
+    const freshInspection = buildProtocolInspection(fresh, archivePhase);
+    if (freshInspection.status !== 'ready' || archiveInspection.status !== 'ready') return 'layout_rejected';
+    const layoutSignature = inspection => JSON.stringify(inspection.fields.map(field => `${field.section}.${field.name}@${field.section_offset}+${field.size}#${field.frame_offset}`));
+    return layoutSignature(freshInspection) === layoutSignature(archiveInspection) ? 'ready' : 'layout_rejected';
+  }
+
+  function renderExecutionResult(archiveInspection) {
+    const container = byId('software-execution-result');
+    container.replaceChildren();
+    container.dataset.state = runningW ? 'running' : freshExperiment?.error ? 'failed' : freshExperiment?.response ? 'succeeded' : modelExperiment ? 'model_only' : 'idle';
+    if (runningW) {
+      container.append(element('b', '', '正在本地独立进程中执行固定 W down/up harness'), element('p', '', '没有增加 Rover 业务时延，也没有向生产连接发送数据。'));
+      return;
+    }
+    if (modelExperiment) {
+      const card = element('section', 'model-experiment-card');
+      card.dataset.evidenceClass = 'simulation_model';
+      card.append(element('b', '', `模型对照 · ${modelExperiment.phase} · 未执行真实组件`), element('p', '', `A 只提供当前 Rover 的 operation/message/action；B 提供独立归档字节。当前归档 down/up 差异字段：${modelExperiment.changedFields.join('、') || '无'}。`), element('small', '', '此操作不生成 C 类证据，不证明生产 CTP 调用。'));
+      container.append(card);
+    }
+    if (freshExperiment?.error) {
+      container.append(element('b', '', 'C 类真实组件实验未完成'), element('p', '', freshExperiment.error), element('small', '', '没有将失败请求改记为模型结果或归档结果。'));
+      return;
+    }
+    const response = freshExperiment?.response;
+    if (!response) {
+      if (!modelExperiment) container.textContent = isPublicStaticDeployment() ? '公开版不产生 C 类证据；可运行上方明确标记的模型对照。' : '尚未产生 C 类新实验。';
+      return;
+    }
+    if (response.status !== 'succeeded' || !response.result) {
+      container.dataset.state = 'failed';
+      container.append(element('b', '', `真实组件执行状态：${response.status}`), element('p', '', response.error || '组件没有返回可用结果。'));
+      return;
+    }
+    const fresh = freshArchive();
+    const freshInspection = buildProtocolInspection(fresh, archivePhase);
+    const summary = element('section', 'fresh-execution-summary');
+    summary.append(element('b', '', `C · 新真实组件执行 · ${response.request_id}`), element('p', '', `真实检查 ${response.result.checks.passed}/${response.result.checks.total} · 进程 ${response.process.duration_ms}ms · exit=${response.process.exit_code}`), element('small', '', `serial=${response.result.messages[archivePhase].application.serial}（十进制字符串） · 不属于当前 Rover/玩家连接`));
+    container.append(summary);
+    if (freshInspection.status !== 'ready') {
+      container.dataset.state = 'rejected';
+      container.append(element('p', 'software-layout-rejected', '新实验的布局或字节未通过校验；拒绝沿用 B 归档解释。'));
+      freshInspection.errors.forEach(error => container.append(element('code', 'execution-error', `${error.phase}:${error.code} · ${error.message}`)));
+      return;
+    }
+    if (archiveInspection.status !== 'ready') {
+      container.dataset.state = 'rejected';
+      container.append(element('p', 'software-layout-rejected', 'B 归档布局当前不可解释，因此只保留 C 的独立执行身份，不生成新旧字段比较。'));
+      return;
+    }
+    if (freshComparisonState(archiveInspection) !== 'ready') {
+      container.dataset.state = 'rejected';
+      container.append(element('p', 'software-layout-rejected', 'C 与 B 的实测布局不同；已拒绝按旧字段偏移解释新字节。请分别研究两份布局，不能复用旧结论。'));
+      return;
+    }
+    const oldFields = new Map(archiveInspection.fields.map(field => [`${field.section}.${field.name}`, field]));
+    const differences = freshInspection.fields.map(field => {
+      const previous = oldFields.get(`${field.section}.${field.name}`);
+      return {field, previous, same: previous?.value === field.value && previous?.hex === field.hex};
+    });
+    const comparison = element('section', 'fresh-archive-comparison');
+    comparison.dataset.layoutChanged = 'false';
+    comparison.append(element('h4', '', `C × B · 布局一致 · ${differences.filter(item => !item.same).length} 个字段值不同`));
+    const table = element('div', 'fresh-field-table');
+    for (const item of differences) {
+      const row = element('div', 'fresh-field-row');
+      row.dataset.same = String(item.same);
+      row.append(element('code', '', `${item.field.section}.${item.field.name}`), element('span', '', `B ${item.previous?.value ?? '—'} · ${item.previous?.hex ?? '—'}`), element('span', '', `C ${item.field.value} · ${item.field.hex}`));
+      table.append(row);
+    }
+    comparison.append(table);
+    container.append(comparison);
+  }
+
+  async function runRealW() {
+    if (isPublicStaticDeployment()) {
+      callbacks.onNotice?.('公开静态版不会调用本地真实组件接口。', 'error');
+      return;
+    }
+    if (runningW) return;
+    const token = ++experimentSequence;
+    runningW = true;
+    modelExperiment = null;
+    renderSignature = '';
+    render();
+    try {
+      const response = await fetch('/api/g05b-input/execute', {
+        method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({request_id: `g05b2-${crypto.randomUUID()}`, scenario: 'w_down_up_v1'})
+      });
+      const payload = await response.json();
+      if (token !== experimentSequence) return;
+      if (!response.ok) throw new Error(payload.error || `本地 W 组件接口 HTTP ${response.status}`);
+      freshExperiment = {response: payload, receivedAt: new Date().toISOString()};
+    } catch (error) {
+      if (token === experimentSequence) freshExperiment = {error: error?.message || String(error)};
+    } finally {
+      if (token === experimentSequence) {
+        runningW = false;
+        renderSignature = '';
+        render();
+      }
+    }
+  }
+
+  function runModelComparison() {
+    if (runningW) return;
+    const inspection = buildProtocolInspection(exploration.archive, archivePhase);
+    modelExperiment = {
+      evidenceClass: 'simulation_model', phase: archivePhase,
+      changedFields: inspection.comparison.changedFields || [],
+      executedRealComponent: false
+    };
+    renderSignature = '';
+    render();
+  }
+
   function renderExperiment() {
-    const {archive, operation, byteFields} = exploration;
+    const {archive, operation} = exploration;
+    const inspection = buildProtocolInspection(archive, archivePhase);
+    const byteFields = inspection.fields;
+    const archived = archive.messages[archivePhase];
+    overlay.dataset.archivePhase = archivePhase;
+    overlay.dataset.publicStatic = String(isPublicStaticDeployment());
     byId('software-archive-identity').replaceChildren(
       element('code', '', archive.capture_id),
       element('span', '', `${archive.checks.passed}/${archive.checks.total} · 退出码 ${archive.process.exit_code}`),
       element('small', '', archive.captured_at)
     );
+    renderEvidenceLedger();
     const model = byId('software-model-message');
     model.replaceChildren();
     model.append(element('h4', '', `${operation.action.code} ${operation.action.phase}`));
-    for (const text of [`message_id: ${exploration.messageId || '—'}`, `gesture_id: ${operation.gesture_id}`, `operation 状态: ${operation.status}`, '此侧不含生产 CTP 字节或生产 serial。']) model.append(element('p', '', text));
-    const archived = archive.messages[operation.action.phase];
+    for (const text of [`message_id: ${shortId(exploration.messageId)}`, `gesture_id: ${shortId(operation.gesture_id)}`, `operation 状态: ${operation.status}`, '此侧不含生产 CTP 字节或生产 serial。']) model.append(element('p', '', text));
     const real = byId('software-real-message');
     real.replaceChildren();
-    real.append(element('h4', '', `真实组件归档 · ${operation.action.phase}`));
-    for (const text of [`CTP type=${archived.application.type} · serial=${archived.application.serial} · body=${archived.application.size}B`, `应用消息 ${archived.application.data_size}B · Proxy 帧 ${archived.proxy.frame_size}B`, `Proxy id=${archived.proxy.id}（夹具） · data_len=${archived.proxy.data_len}`, ' serial 为十进制字符串，不经 JavaScript Number 转换。']) real.append(element('p', '', text));
+    real.append(element('h4', '', `真实组件归档 · ${archivePhase}`));
+    for (const text of [`CTP type=${archived.application.type} · serial=${archived.application.serial} · body=${archived.application.size}B`, `应用消息 ${archived.application.data_size}B · Proxy 帧 ${archived.proxy.frame_size}B`, `Proxy id=${archived.proxy.id}（夹具） · data_len=${archived.proxy.data_len}`, 'serial 为十进制字符串，不经 JavaScript Number 转换。']) real.append(element('p', '', text));
+
+    byId('software-cargo-phase').textContent = `W ${archivePhase} · type ${archived.application.type}`;
+    byId('software-cargo-serial').textContent = `serial ${archived.application.serial} · 独立归档夹具`;
+    const definitions = inspection.layout?.definitions || {};
+    const layerSizes = {
+      ProxyProtolHeader: definitions.ProxyProtolHeader?.sizeof,
+      CtpDataHeader: definitions.CtpDataHeader?.sizeof,
+      Payload: definitions[archivePhase === 'down' ? 'CtpMsgcKeyDown' : 'CtpMsgcKeyUp']?.sizeof
+    };
+    for (const control of overlay.querySelectorAll('[data-protocol-layer]')) {
+      const layer = control.dataset.protocolLayer;
+      const size = layerSizes[layer];
+      control.dataset.active = String(layer === selectedProtocolLayer);
+      control.dataset.bytes = String(size ?? 'rejected');
+      control.disabled = inspection.status !== 'ready';
+      control.style.setProperty('--layer-bytes', String(size || 1));
+      const sizeNode = control.querySelector('code');
+      if (sizeNode) sizeNode.textContent = Number.isSafeInteger(size) ? `sizeof=${size}B · 实测布局` : '布局不可用';
+    }
+    for (const control of overlay.querySelectorAll('[data-archive-phase]')) control.dataset.active = String(control.dataset.archivePhase === archivePhase);
+    byId('software-protocol-workbench').dataset.layoutStatus = inspection.status;
+    byId('software-byte-total').textContent = `${archived.proxy.frame_size} bytes · little-endian 归档`;
+    const layoutStatus = byId('software-layout-status');
+    layoutStatus.replaceChildren();
+    layoutStatus.dataset.state = inspection.status;
+    if (inspection.status === 'ready') {
+      layoutStatus.append(element('b', '', '实测布局与三层字节边界一致'), element('span', '', `${inspection.layout.captureId} · ${inspection.layout.byteOrder}`), element('small', '', '字段宽度只来自该归档布局的排序 offset 与 sizeof；没有使用另一套 JavaScript 偏移常量。'));
+    } else {
+      layoutStatus.append(element('b', '', '布局不一致：拒绝沿用旧解释'));
+      inspection.errors.forEach(error => layoutStatus.append(element('code', '', `${error.phase}:${error.code} · ${error.message}`)));
+    }
+
     const fields = byId('software-byte-fields');
     fields.replaceChildren();
     byteFields.forEach((field, index) => {
-      const control = button('', () => {selectedFieldIndex = index; renderSignature = ''; render();}, `software-byte-field field-${field.section.toLowerCase()}`);
+      const control = button('', () => {
+        selectedFieldIndex = index;
+        selectedProtocolLayer = field.section;
+        renderSignature = '';
+        render();
+      }, `software-byte-field field-${field.section.toLowerCase()}`);
       control.dataset.fieldName = field.name;
+      control.dataset.fieldSection = field.section;
       control.dataset.active = String(index === selectedFieldIndex);
       control.style.setProperty('--field-bytes', String(field.size));
       control.append(element('span', '', `${field.section}.${field.name}`), element('code', '', field.hex), element('small', '', `${field.size}B · frame+${field.frame_offset}`));
       fields.append(control);
     });
-    const selected = byteFields[selectedFieldIndex] || byteFields.at(-1);
-    selectedFieldIndex = byteFields.indexOf(selected);
+    let selected = byteFields[selectedFieldIndex];
+    if (!selected && byteFields.length) {
+      selectedFieldIndex = Math.max(0, byteFields.findIndex(field => field.section === selectedProtocolLayer));
+      selected = byteFields[selectedFieldIndex];
+    }
+    if (selected) selectedProtocolLayer = selected.section;
     const fieldDetail = byId('software-field-detail');
     fieldDetail.replaceChildren();
     if (selected) {
-      fieldDetail.append(element('b', '', `${selected.section}.${selected.name} = ${selected.value}`));
-      fieldDetail.append(element('code', '', selected.hex));
-      fieldDetail.append(element('p', '', `实测结构内 offset=${selected.measured_offset}；应用/Proxy 分层展示 frame offset=${selected.frame_offset}；长度 ${selected.size}B。`));
-    }
-    byId('software-byte-total').textContent = `${archived.proxy.frame_size} bytes · little-endian 归档`;
+      fieldDetail.dataset.fieldKey = `${selected.section}.${selected.name}`;
+      fieldDetail.append(element('b', '', `${selected.section}.${selected.name} = ${selected.value}`), element('code', '', selected.hex));
+      fieldDetail.append(element('p', '', `真实字节范围 frame[${selected.frame_offset}, ${selected.frame_offset + selected.size}) · 结构内 offset=${selected.section_offset} · ${selected.size}B · 实际值=${selected.value}`));
+      fieldDetail.append(element('p', '', `来源：${selected.sourceSymbol} · ${selected.sourceId} · ${selected.chain}`));
+      const source = button('查看这个字段的精确定义', () => callbacks.onOpenSource?.(selected.knowledgeId, selected.sourceId));
+      source.dataset.sourceId = selected.sourceId;
+      fieldDetail.append(source);
+    } else fieldDetail.append(element('p', '', '没有可解释字段；先修复布局证据，不以旧结构填补。'));
+    renderSourceChain(selected);
+
     const payloads = byId('software-payload-compare');
     payloads.replaceChildren();
     for (const phase of ['down', 'up']) {
-      const card = element('article', 'software-payload-card');
+      const card = button('', () => {
+        archivePhase = phase;
+        selectedFieldIndex = 8;
+        selectedProtocolLayer = 'Payload';
+        renderSignature = '';
+        render();
+      }, 'software-payload-card');
       card.dataset.phase = phase;
+      card.dataset.active = String(phase === archivePhase);
       card.append(element('b', '', phase), element('code', '', archive.messages[phase].payload_hex), element('small', '', `type ${archive.messages[phase].application.type} · serial ${archive.messages[phase].application.serial}`));
       payloads.append(card);
+    }
+    if (inspection.comparison.status === 'ready') {
+      const differences = element('div', 'software-field-comparison');
+      for (const item of inspection.comparison.fields.filter(field => field.changed)) {
+        const row = element('div');
+        row.dataset.fieldKey = item.key;
+        row.append(element('code', '', item.key), element('span', '', `down ${item.down?.value ?? '—'} · ${item.down?.hex ?? '—'}`), element('span', '', `up ${item.up?.value ?? '—'} · ${item.up?.hex ?? '—'}`));
+        differences.append(row);
+      }
+      payloads.append(differences);
     }
     const namespaces = byId('software-key-namespaces');
     namespaces.replaceChildren();
@@ -833,6 +1271,33 @@ export function createSoftwareWorldUi(callbacks = {}) {
       row.append(element('span', '', item.name), element('code', '', String(item.value)), element('small', '', item.evidence_class));
       namespaces.append(row);
     }
+    const runW = byId('software-run-w');
+    runW.hidden = isPublicStaticDeployment();
+    runW.disabled = runningW || isPublicStaticDeployment();
+    runW.textContent = runningW ? '正在执行真实 W 组件…' : '本地重跑真实 W 组件';
+    byId('software-run-model').disabled = runningW;
+    byId('software-run-model').textContent = isPublicStaticDeployment() ? '运行模型对照 · 非真实执行' : '运行明确标记的模型对照';
+    byId('software-execution-boundary').textContent = isPublicStaticDeployment()
+      ? '公开版不请求本地真实组件接口；仅比较 B 归档，或将 A 与 B 做明确标记的模型对照。D 类生产证据未采集。'
+      : 'C 只执行真实 CCtpMsgOutBuffer 与公共结构；不执行 InputModule、Channel、Socket、Guest 或生产 Display。';
+    renderExecutionResult(inspection);
+    const comparisonState = freshComparisonState(inspection);
+
+    const capabilities = byId('software-capability-matrix');
+    capabilities.replaceChildren();
+    for (const [id, label, scope] of CAPABILITY_LABELS) {
+      const modelCapability = exploration.capabilities.matrix.find(item => item.capability === id);
+      const status = id === 'executable' ? (isPublicStaticDeployment() ? 'public_unavailable' : freshExperiment?.response?.status === 'succeeded' ? 'executed_local' : 'available_local')
+        : id === 'experimental' ? (comparisonState === 'ready' ? 'real_component_comparison' : comparisonState === 'layout_rejected' ? 'layout_rejected' : modelExperiment ? 'model_only' : isPublicStaticDeployment() ? 'model_only' : 'available_local')
+          : modelCapability?.status || 'unknown';
+      const card = element('article', 'software-capability-card');
+      card.dataset.capability = id;
+      card.dataset.status = status;
+      card.append(element('b', '', label), element('code', '', status), element('p', '', scope), element('small', '', id === 'executable' && isPublicStaticDeployment() ? '公开版不可调用本地接口' : modelCapability?.scope || ''));
+      capabilities.append(card);
+    }
+    const shared = exploration.capabilities.sharedModelCausality;
+    byId('software-shared-causality').textContent = `共享因果：Guest revision=${shared.guestRevision ?? '—'} 由持续世界及多个操作共同推进；当前仍保持的控制操作=${shared.activeControlOperations.map(id => shortId(id)).join('、') || '无'}。Frame 的 operation_id 只是模型归因线索，不证明该帧由本次 W 独占产生；生产 CTP 因果仍未验证。`;
     const limitations = byId('software-experiment-limitations');
     limitations.replaceChildren();
     for (const item of archive.limitations) limitations.append(element('li', '', item));
@@ -857,9 +1322,15 @@ export function createSoftwareWorldUi(callbacks = {}) {
   function render() {
     if (!active || !exploration) return;
     byId('software-world-tick').textContent = `tick ${exploration.worldTick}${exploration.worldPaused ? ' · 玩家已显式暂停' : ' · advancing'}`;
-    byId('software-operation-id').textContent = exploration.operation.operation_id;
-    byId('software-gesture-id').textContent = exploration.operation.gesture_id || '—';
-    byId('software-message-id').textContent = exploration.messageId || '—';
+    byId('software-operation-id').textContent = showFullIdentity ? exploration.operation.operation_id : shortId(exploration.operation.operation_id, 16, 8);
+    byId('software-gesture-id').textContent = showFullIdentity ? exploration.operation.gesture_id || '—' : shortId(exploration.operation.gesture_id, 16, 8);
+    byId('software-message-id').textContent = showFullIdentity ? exploration.messageId || '—' : shortId(exploration.messageId, 16, 8);
+    byId('software-operation-id').title = exploration.operation.operation_id;
+    byId('software-gesture-id').title = exploration.operation.gesture_id || '';
+    byId('software-message-id').title = exploration.messageId || '';
+    byId('software-toggle-ids').textContent = showFullIdentity ? '缩短身份' : '完整身份';
+    byId('software-toggle-ids').dataset.active = String(showFullIdentity);
+    overlay.dataset.fullIdentity = String(showFullIdentity);
     byId('software-message-integrity').textContent = exploration.messageIntegrity === 'resolved' ? '唯一匹配' : exploration.messageIntegrity === 'conflicted' ? '冲突：拒绝合并' : '尚未保留';
     byId('software-message-integrity').dataset.state = exploration.messageIntegrity;
     byId('software-world-subtitle').textContent = exploration.messageIntegrity === 'conflicted'
@@ -882,7 +1353,10 @@ export function createSoftwareWorldUi(callbacks = {}) {
     ] : [];
     const signature = [
       exploration.operation.operation_id, exploration.operation.action.phase,
-      exploration.archive.capture_id, ...liveExploreState,
+      exploration.archive.capture_id, archivePhase, selectedProtocolLayer, showFullIdentity,
+      runningW, freshExperiment?.response?.request_id || freshExperiment?.error || '',
+      modelExperiment ? `${modelExperiment.phase}:${modelExperiment.changedFields.join(',')}` : '',
+      ...liveExploreState,
       selectedEntityId, selectedFieldIndex, view
     ].join('|');
     if (signature === renderSignature) return;
@@ -918,6 +1392,13 @@ export function createSoftwareWorldUi(callbacks = {}) {
     exploration = next;
     selectedEntityId = 'client-input';
     selectedFieldIndex = 8;
+    archivePhase = next.operation.action.phase;
+    selectedProtocolLayer = 'Payload';
+    showFullIdentity = false;
+    freshExperiment = null;
+    modelExperiment = null;
+    runningW = false;
+    experimentSequence += 1;
     followingMessage = false;
     spaceScene?.setFollowing(false);
     overlay.hidden = false;
@@ -991,6 +1472,52 @@ export function createSoftwareWorldUi(callbacks = {}) {
     spaceScene?.focusEntity('guest-input');
     updateFollowControls();
   });
+  byId('software-toggle-ids').addEventListener('click', () => {
+    showFullIdentity = !showFullIdentity;
+    renderSignature = '';
+    render();
+  });
+  byId('software-toggle-inspector').addEventListener('click', () => {
+    const collapsed = overlay.dataset.inspectorCollapsed !== 'true';
+    overlay.dataset.inspectorCollapsed = String(collapsed);
+    byId('software-toggle-inspector').textContent = collapsed ? '展开检视器' : '收起检视器';
+    byId('software-toggle-inspector').dataset.active = String(collapsed);
+    requestAnimationFrame(() => spaceScene?.resize());
+  });
+  byId('software-toggle-scene').addEventListener('click', () => {
+    const large = overlay.dataset.sceneLarge !== 'true';
+    overlay.dataset.sceneLarge = String(large);
+    byId('software-toggle-scene').textContent = large ? '标准场景' : '大场景';
+    byId('software-toggle-scene').dataset.active = String(large);
+    requestAnimationFrame(() => spaceScene?.resize());
+  });
+  for (const control of overlay.querySelectorAll('[data-protocol-layer]')) {
+    control.addEventListener('click', () => {
+      selectedProtocolLayer = control.dataset.protocolLayer;
+      const inspection = buildProtocolInspection(exploration.archive, archivePhase);
+      selectedFieldIndex = inspection.fields.findIndex(field => field.section === selectedProtocolLayer);
+      renderSignature = '';
+      render();
+    });
+  }
+  for (const control of overlay.querySelectorAll('[data-archive-phase]')) {
+    control.addEventListener('click', () => {
+      archivePhase = control.dataset.archivePhase;
+      selectedProtocolLayer = 'Payload';
+      selectedFieldIndex = 8;
+      renderSignature = '';
+      render();
+    });
+  }
+  byId('software-toggle-cargo').addEventListener('click', () => {
+    const workbench = byId('software-protocol-workbench');
+    const exploded = workbench.dataset.exploded !== 'true';
+    workbench.dataset.exploded = String(exploded);
+    byId('software-toggle-cargo').textContent = exploded ? '合拢三层结构' : '拆开三层结构';
+    byId('software-toggle-cargo').dataset.active = String(exploded);
+  });
+  byId('software-run-w').addEventListener('click', () => { void runRealW(); });
+  byId('software-run-model').addEventListener('click', runModelComparison);
   byId('software-entity-source').addEventListener('click', () => {
     const entity = exploration?.entities.find(item => item.id === selectedEntityId);
     if (entity) callbacks.onOpenSource?.(entity.knowledgeId);
@@ -1018,7 +1545,8 @@ export function createSoftwareWorldUi(callbacks = {}) {
     isOpen: () => active,
     getExploration: () => exploration,
     getSelectedEntity: () => selectedEntityId,
-    getSelectedField: () => exploration?.byteFields?.[selectedFieldIndex] || null,
+    getSelectedField: () => exploration ? buildProtocolInspection(exploration.archive, archivePhase).fields[selectedFieldIndex] || null : null,
+    getProtocolState: () => ({archivePhase, selectedProtocolLayer, runningW, freshExperiment, modelExperiment}),
     getView: () => overlay.dataset.view,
     isFollowingMessage: () => followingMessage,
     getSpatialState: () => spaceScene?.getDebugState() || null,

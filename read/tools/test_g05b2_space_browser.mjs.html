@@ -20,7 +20,11 @@ mkdirSync(screenshots, {recursive: true});
 const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
 const publicStatic = process.env.PUBLIC_STATIC === &#x27;1&#x27;;
 const suffix = publicStatic ? &#x27;-public&#x27; : &#x27;&#x27;;
-const sourcePaths = [&#x27;game/main.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/software_world_model.js&#x27;, &#x27;game/software_world_ui.js&#x27;, &#x27;game/styles.css&#x27;, &#x27;tools/test_g05b2_space_browser.mjs&#x27;];
+const sourcePaths = [
+  &#x27;game/main.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/software_world_model.js&#x27;, &#x27;game/software_world_ui.js&#x27;,
+  &#x27;game/source_ui.js&#x27;, &#x27;game/styles.css&#x27;, &#x27;backend/server.py&#x27;, &#x27;backend/g05b_input_service.py&#x27;,
+  &#x27;knowledge/source_catalog.json&#x27;, &#x27;tools/test_g05b2_space_browser.mjs&#x27;
+];
 const report = {
   schema_version: &#x27;ctp_world.g05b2-space-browser.v1&#x27;,
   generated_at: new Date().toISOString(),
@@ -30,7 +34,8 @@ const report = {
   git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
   source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
   url: process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;,
-  checks: [], console_errors: [], internal_api_requests: [], screenshots: [],
+  checks: [], console_errors: [], expected_fault_console_errors: [], expected_stale_fault_responses: 0, internal_api_requests: [], screenshots: [],
+  real_component_requests: [], source_content_requests: [], video: null,
   human_playtest: &#x27;not_performed_automation_cannot_judge_product_experience&#x27;
 };
 function check(id, name, condition, details) {
@@ -40,6 +45,18 @@ function check(id, name, condition, details) {
 }
 function distance(a, b) {
   return Math.hypot(...a.map((value, index) =&gt; value - b[index]));
+}
+function labelCollisions(spatial) {
+  const visible = (spatial?.labelLayout || []).filter(item =&gt; item.visible &amp;&amp; item.rect);
+  const collisions = [];
+  for (let left = 0; left &lt; visible.length; left += 1) {
+    for (let right = left + 1; right &lt; visible.length; right += 1) {
+      const a = visible[left];
+      const b = visible[right];
+      if (a.rect.left &lt; b.rect.right &amp;&amp; a.rect.right &gt; b.rect.left &amp;&amp; a.rect.top &lt; b.rect.bottom &amp;&amp; a.rect.bottom &gt; b.rect.top) collisions.push([a.entityId, b.entityId]);
+    }
+  }
+  return collisions;
 }
 async function capture(page, name) {
   const relative = `runtime/g05b2-space/${name}${suffix}.png`;
@@ -65,13 +82,30 @@ const entryUrl = new URL(report.url);
 if (publicStatic) entryUrl.searchParams.set(&#x27;public&#x27;, &#x27;1&#x27;);
 report.url = entryUrl.toString();
 const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+let context = null;
+let page = null;
+let video = null;
 try {
-  const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+  context = await browser.newContext({
+    viewport: {width: 1440, height: 900},
+    recordVideo: {dir: resolve(root, &#x27;runtime/g05b2-space&#x27;), size: {width: 1440, height: 900}}
+  });
+  page = await context.newPage();
+  video = page.video();
   page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
-  page.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#x27;) report.console_errors.push(`console: ${message.text()}`);});
+  page.on(&#x27;console&#x27;, message =&gt; {
+    if (message.type() !== &#x27;error&#x27;) return;
+    const entry = `console: ${message.text()}`;
+    if (entry === &#x27;console: Failed to load resource: the server responded with a status of 409 (Conflict)&#x27; &amp;&amp; report.expected_fault_console_errors.length &lt; report.expected_stale_fault_responses) {
+      report.expected_fault_console_errors.push({message: entry, reason: &#x27;intentional_local_stale_model_fault_injection&#x27;});
+    } else report.console_errors.push(entry);
+  });
   page.on(&#x27;request&#x27;, request =&gt; {
-    const pathname = new URL(request.url()).pathname;
+    const url = new URL(request.url());
+    const pathname = url.pathname;
     if (pathname.startsWith(&#x27;/api/&#x27;)) report.internal_api_requests.push(`${request.method()} ${pathname}`);
+    if (pathname === &#x27;/api/g05b-input/execute&#x27;) report.real_component_requests.push({method: request.method(), body: request.postDataJSON()});
+    if (pathname === &#x27;/api/sources/content&#x27;) report.source_content_requests.push(Object.fromEntries(url.searchParams));
   });
   await page.goto(report.url, {waitUntil: &#x27;domcontentloaded&#x27;});
   await page.waitForFunction(() =&gt; window.__gameReady === true);
@@ -155,24 +189,266 @@ try {
   await page.waitForTimeout(180);
   const stoppedAfter = await page.evaluate(() =&gt; window.__gameTest.getSoftwareSpatialState());
   check(&#x27;G05B2-SPACE-RENDER-LIFECYCLE&#x27;, &#x27;leaving the spatial tab stops its renderer without stopping the world&#x27;, stopped.active === false &amp;&amp; stoppedAfter.renderCount === stopped.renderCount &amp;&amp; await page.evaluate(() =&gt; window.__gameTest.getState().tick &gt; 0), {renderCount: stopped.renderCount, after: stoppedAfter.renderCount});
+
+  const evidence = await page.evaluate(() =&gt; [...document.querySelectorAll(&#x27;#software-evidence-ledger [data-evidence]&#x27;)].map(card =&gt; ({id: card.dataset.evidence, status: card.dataset.status, text: card.textContent})));
+  check(&#x27;G05B2-PROTOCOL-EVIDENCE-IDENTITY&#x27;, &#x27;A/B/C/D ledgers remain distinct and production CTP evidence stays uncollected&#x27;, evidence.length === 4 &amp;&amp; evidence.find(item =&gt; item.id === &#x27;A&#x27;)?.text.includes(&#x27;simulation_model&#x27;) &amp;&amp; evidence.find(item =&gt; item.id === &#x27;B&#x27;)?.text.includes(&#x27;real_component&#x27;) &amp;&amp; evidence.find(item =&gt; item.id === &#x27;C&#x27;)?.status === (publicStatic ? &#x27;公开版不开放&#x27; : &#x27;尚未执行&#x27;) &amp;&amp; evidence.find(item =&gt; item.id === &#x27;D&#x27;)?.status === &#x27;未采集&#x27;, evidence);
+  const initialProtocol = await page.evaluate(() =&gt; ({
+    state: window.__gameTest.getSoftwareProtocolState(), field: window.__gameTest.getSoftwareField(),
+    layoutStatus: document.querySelector(&#x27;#software-layout-status&#x27;).dataset.state,
+    fields: [...document.querySelectorAll(&#x27;#software-byte-fields [data-field-name]&#x27;)].map(field =&gt; ({section: field.dataset.fieldSection, name: field.dataset.fieldName})),
+    frameBytes: document.querySelector(&#x27;#software-byte-total&#x27;).textContent,
+    layerBytes: [...document.querySelectorAll(&#x27;[data-protocol-layer]&#x27;)].map(layer =&gt; ({layer: layer.dataset.protocolLayer, bytes: layer.dataset.bytes}))
+  }));
+  check(&#x27;G05B2-PROTOCOL-MEASURED-CARGO&#x27;, &#x27;nine fields and three cargo layers come from the measured 27-byte archive layout&#x27;, initialProtocol.layoutStatus === &#x27;ready&#x27; &amp;&amp; initialProtocol.fields.length === 9 &amp;&amp; initialProtocol.field?.section === &#x27;Payload&#x27; &amp;&amp; initialProtocol.field?.name === &#x27;code&#x27; &amp;&amp; initialProtocol.field?.hex === &#x27;11 00 00 00&#x27; &amp;&amp; initialProtocol.field?.frame_offset === 23 &amp;&amp; initialProtocol.field?.size === 4 &amp;&amp; initialProtocol.frameBytes.includes(&#x27;27 bytes&#x27;) &amp;&amp; JSON.stringify(initialProtocol.layerBytes.map(item =&gt; item.bytes)) === JSON.stringify([&#x27;4&#x27;, &#x27;19&#x27;, &#x27;4&#x27;]) &amp;&amp; initialProtocol.field.sourcePath === undefined, initialProtocol);
+
+  await page.locator(&#x27;#software-toggle-cargo&#x27;).click();
+  await page.waitForFunction(() =&gt; document.querySelector(&#x27;#software-protocol-workbench&#x27;).dataset.exploded === &#x27;true&#x27;);
+  await page.waitForTimeout(320);
+  await capture(page, &#x27;auto-04-protocol-exploded&#x27;);
+  check(&#x27;G05B2-PROTOCOL-EXPLODE&#x27;, &#x27;the player can spatially separate Proxy, CTP DataHeader and Payload without changing evidence&#x27;, await page.evaluate(() =&gt; document.querySelector(&#x27;#software-toggle-cargo&#x27;).dataset.active === &#x27;true&#x27; &amp;&amp; document.querySelectorAll(&#x27;[data-protocol-layer][data-active=&quot;true&quot;]&#x27;).length === 1));
+  await page.locator(&#x27;[data-protocol-layer=&quot;CtpDataHeader&quot;]&#x27;).click();
+  await page.waitForFunction(() =&gt; window.__gameTest.getSoftwareField()?.name === &#x27;serial&#x27;);
+  const serialField = await page.evaluate(() =&gt; ({field: window.__gameTest.getSoftwareField(), archivedSerial: window.__gameTest.getSoftwareExploration().archive.messages.down.application.serial, detail: document.querySelector(&#x27;#software-field-detail&#x27;).textContent}));
+  check(&#x27;G05B2-PROTOCOL-SERIAL&#x27;, &#x27;serial remains an eight-byte decimal string with its exact measured frame range&#x27;, typeof serialField.archivedSerial === &#x27;string&#x27; &amp;&amp; serialField.archivedSerial === &#x27;1&#x27; &amp;&amp; serialField.field.value === &#x27;1&#x27; &amp;&amp; serialField.field.size === 8 &amp;&amp; serialField.field.frame_offset === 4 &amp;&amp; serialField.detail.includes(&#x27;frame[4, 12)&#x27;), serialField);
+  await page.locator(&#x27;#software-byte-fields [data-field-section=&quot;CtpDataHeader&quot;][data-field-name=&quot;type&quot;]&#x27;).click();
+  const typeField = await page.evaluate(() =&gt; window.__gameTest.getSoftwareField());
+  check(&#x27;G05B2-PROTOCOL-FIELD-SELECT&#x27;, &#x27;selecting a field exposes its actual value, bytes, offset and source identity&#x27;, typeField.value === &#x27;101&#x27; &amp;&amp; typeField.hex === &#x27;65 00&#x27; &amp;&amp; typeField.section_offset === 8 &amp;&amp; typeField.frame_offset === 12 &amp;&amp; typeField.sourceId === &#x27;G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001&#x27;, typeField);
+
+  const headerSourceId = &#x27;G05B1-S-MESSAGE-PROTOCOL-LAYOUT-001&#x27;;
+  if (!publicStatic) {
+    const staleRoute = /\/api\/sources\?.*knowledge_id=G05B1-K-MESSAGE-BUFFER-001/;
+    const staleHandler = route =&gt; {
+      report.expected_stale_fault_responses += 1;
+      return route.fulfill({status: 409, contentType: &#x27;application/json&#x27;, body: JSON.stringify({error: &#x27;stale_model&#x27;, message: &#x27;stale_model: browser fault injection; current model hash differs&#x27;})});
+    };
+    await page.route(staleRoute, staleHandler);
+    await page.locator(`#software-field-detail [data-source-id=&quot;${headerSourceId}&quot;]`).click();
+    await page.waitForFunction(() =&gt; document.querySelector(&#x27;.source-navigator-overlay&#x27;)?.dataset.localEvidenceError === &#x27;true&#x27;);
+    const staleState = await page.evaluate(() =&gt; ({title: document.querySelector(&#x27;#source-navigator-title&#x27;).textContent, text: document.querySelector(&#x27;.source-navigator-overlay&#x27;).textContent, publicStatic: document.querySelector(&#x27;.source-navigator-overlay&#x27;).dataset.publicStatic, status: document.querySelector(&#x27;.source-navigator-status&#x27;).dataset.state}));
+    check(&#x27;G05B2-SOURCE-STALE-SEPARATION&#x27;, &#x27;local stale_model is an explicit local evidence failure, never a silent public-static fallback&#x27;, staleState.title.includes(&#x27;本地证据失效&#x27;) &amp;&amp; staleState.text.includes(&#x27;stale_model&#x27;) &amp;&amp; staleState.text.includes(&#x27;不是公开静态说明&#x27;) &amp;&amp; staleState.publicStatic === &#x27;false&#x27; &amp;&amp; staleState.status === &#x27;local_evidence_error&#x27; &amp;&amp; !staleState.text.includes(&#x27;公开静态说明 · 内部源码未发布&#x27;), {faultInjection: true, ...staleState});
+    await page.unroute(staleRoute, staleHandler);
+    await page.locator(&#x27;#source-navigator-retry-local&#x27;).click();
+    await page.waitForFunction(() =&gt; document.querySelector(&#x27;.source-navigator-viewer pre code&#x27;)?.textContent.includes(&#x27;CtpDataHeader&#x27;));
+    const retryState = await page.evaluate(() =&gt; ({overlay: document.querySelector(&#x27;.source-navigator-overlay&#x27;).dataset.localEvidenceError, statusState: document.querySelector(&#x27;.source-navigator-status&#x27;).dataset.state || null, viewer: document.querySelector(&#x27;.source-navigator-viewer&#x27;).textContent}));
+    check(&#x27;G05B2-SOURCE-STALE-RETRY&#x27;, &#x27;retry reloads local evidence and clears the stale failure state&#x27;, retryState.overlay === &#x27;false&#x27; &amp;&amp; retryState.statusState !== &#x27;local_evidence_error&#x27; &amp;&amp; retryState.viewer.includes(&#x27;CtpDataHeader&#x27;) &amp;&amp; report.source_content_requests.at(-1)?.source_id === headerSourceId, retryState);
+    await page.locator(&#x27;[aria-label=&quot;关闭源码导航&quot;]&#x27;).click();
+  } else {
+    await page.locator(`#software-field-detail [data-source-id=&quot;${headerSourceId}&quot;]`).click();
+    await page.waitForFunction(sourceId =&gt; document.querySelector(&#x27;.source-navigator-overlay&#x27;)?.dataset.publicStatic === &#x27;true&#x27; &amp;&amp; document.querySelector(&#x27;.source-navigator-status&#x27;).textContent.includes(sourceId), headerSourceId);
+    const publicSource = await page.evaluate(() =&gt; ({text: document.querySelector(&#x27;.source-navigator-overlay&#x27;).textContent, status: document.querySelector(&#x27;.source-navigator-status&#x27;).textContent, sources: document.querySelectorAll(&#x27;.source-navigator-sources [data-source-id]&#x27;).length}));
+    check(&#x27;G05B2-SOURCE-PUBLIC-BOUNDARY&#x27;, &#x27;public field drill-down keeps the exact source identity but withholds paths and source text&#x27;, publicSource.status.includes(headerSourceId) &amp;&amp; publicSource.text.includes(&#x27;公开静态说明&#x27;) &amp;&amp; publicSource.sources === 0 &amp;&amp; !publicSource.text.includes(&#x27;absolute_path:&#x27;) &amp;&amp; report.source_content_requests.length === 0, publicSource);
+    await page.locator(&#x27;[aria-label=&quot;关闭源码导航&quot;]&#x27;).click();
+  }
+
+  for (const sourceId of [&#x27;G05B1-S-CLIENT-SCANCODE-TABLE-001&#x27;, &#x27;G05B1-S-MESSAGE-CREATE-001&#x27;, &#x27;G05B1-S-MESSAGE-PROXY-SEND-001&#x27;]) {
+    await page.locator(`#software-source-chain [data-source-id=&quot;${sourceId}&quot;]`).click();
+    if (publicStatic) {
+      await page.waitForFunction(id =&gt; document.querySelector(&#x27;.source-navigator-overlay&#x27;)?.dataset.publicStatic === &#x27;true&#x27; &amp;&amp; document.querySelector(&#x27;.source-navigator-status&#x27;).textContent.includes(id), sourceId);
+    } else {
+      await page.waitForFunction(() =&gt; document.querySelector(&#x27;.source-navigator-viewer pre code&#x27;)?.textContent.length &gt; 20);
+    }
+    const sourceReached = publicStatic ? await page.locator(&#x27;.source-navigator-status&#x27;).textContent() : report.source_content_requests.at(-1)?.source_id;
+    check(`G05B2-SOURCE-CHAIN-${sourceId}`, &#x27;continuous source route opens the requested source_id rather than a generic catalog&#x27;, sourceReached?.includes(sourceId), {sourceId, sourceReached});
+    await page.locator(&#x27;[aria-label=&quot;关闭源码导航&quot;]&#x27;).click();
+  }
+
+  await page.locator(&#x27;[data-archive-phase=&quot;up&quot;]&#x27;).click();
+  await page.waitForFunction(() =&gt; window.__gameTest.getSoftwareProtocolState().archivePhase === &#x27;up&#x27;);
+  const upProtocol = await page.evaluate(() =&gt; ({field: window.__gameTest.getSoftwareField(), serial: window.__gameTest.getSoftwareExploration().archive.messages.up.application.serial, changed: [...document.querySelectorAll(&#x27;.software-field-comparison [data-field-key]&#x27;)].map(row =&gt; row.dataset.fieldKey)}));
+  check(&#x27;G05B2-PROTOCOL-DOWN-UP&#x27;, &#x27;down/up are separate cargo messages with different type, serial and Set 1 payload bytes&#x27;, upProtocol.field.hex === &#x27;91 00 00 00&#x27; &amp;&amp; upProtocol.field.value === &#x27;0x91 · Set 1 break&#x27; &amp;&amp; upProtocol.serial === &#x27;2&#x27; &amp;&amp; [&#x27;CtpDataHeader.serial&#x27;, &#x27;CtpDataHeader.type&#x27;, &#x27;Payload.code&#x27;].every(key =&gt; upProtocol.changed.includes(key)) &amp;&amp; !upProtocol.changed.includes(&#x27;ProxyProtolHeader.id&#x27;), upProtocol);
+  await page.locator(&#x27;[data-archive-phase=&quot;down&quot;]&#x27;).click();
+  await page.locator(&#x27;#software-run-model&#x27;).click();
+  await page.waitForFunction(() =&gt; window.__gameTest.getSoftwareProtocolState().modelExperiment?.evidenceClass === &#x27;simulation_model&#x27;);
+  const modelOnly = await page.evaluate(() =&gt; ({state: window.__gameTest.getSoftwareProtocolState(), result: document.querySelector(&#x27;#software-execution-result&#x27;).dataset.state, text: document.querySelector(&#x27;#software-execution-result&#x27;).textContent, runWHidden: document.querySelector(&#x27;#software-run-w&#x27;).hidden, runWDisabled: document.querySelector(&#x27;#software-run-w&#x27;).disabled}));
+  check(&#x27;G05B2-PROTOCOL-MODEL-ONLY&#x27;, &#x27;model comparison is explicitly simulation_model and never creates C evidence&#x27;, modelOnly.state.modelExperiment.executedRealComponent === false &amp;&amp; modelOnly.result === &#x27;model_only&#x27; &amp;&amp; modelOnly.text.includes(&#x27;未执行真实组件&#x27;) &amp;&amp; modelOnly.text.includes(&#x27;不生成 C 类证据&#x27;) &amp;&amp; modelOnly.state.freshExperiment === null &amp;&amp; (!publicStatic || (modelOnly.runWHidden &amp;&amp; modelOnly.runWDisabled)), modelOnly);
+  if (publicStatic) check(&#x27;G05B2-PUBLIC-NO-REAL-W&#x27;, &#x27;public static model interaction never calls the local real-component endpoint&#x27;, report.real_component_requests.length === 0, report.real_component_requests);
+
+  let realResponse = null;
+  if (!publicStatic) {
+    await page.locator(&#x27;#software-run-w&#x27;).click();
+    await page.waitForFunction(() =&gt; {const state = window.__gameTest.getSoftwareProtocolState(); return !state.runningW &amp;&amp; (state.freshExperiment?.response || state.freshExperiment?.error);});
+    realResponse = await page.evaluate(() =&gt; window.__gameTest.getSoftwareProtocolState().freshExperiment?.response || null);
+    const realRequest = report.real_component_requests.at(-1);
+    check(&#x27;G05B2-REAL-W-REQUEST&#x27;, &#x27;the browser sends only request_id and the fixed W scenario to the loopback-only route&#x27;, realRequest?.method === &#x27;POST&#x27; &amp;&amp; Object.keys(realRequest.body || {}).sort().join(&#x27;,&#x27;) === &#x27;request_id,scenario&#x27; &amp;&amp; realRequest.body.scenario === &#x27;w_down_up_v1&#x27; &amp;&amp; /^g05b2-[0-9a-f-]{36}$/.test(realRequest.body.request_id), realRequest);
+    check(&#x27;G05B2-REAL-W-EXECUTION&#x27;, &#x27;a fresh real harness process returns all checks, stable serial strings and declared non-execution boundaries&#x27;, realResponse?.status === &#x27;succeeded&#x27; &amp;&amp; realResponse.result?.evidence_class === &#x27;real_component&#x27; &amp;&amp; realResponse.result?.checks?.passed === 38 &amp;&amp; realResponse.result?.checks?.total === 38 &amp;&amp; realResponse.process?.exit_code === 0 &amp;&amp; realResponse.process?.arguments?.length === 0 &amp;&amp; realResponse.process?.shell === false &amp;&amp; typeof realResponse.result?.messages?.down?.application?.serial === &#x27;string&#x27; &amp;&amp; realResponse.result?.execution_boundaries?.input_module_executed === false &amp;&amp; realResponse.result?.execution_boundaries?.network_send_executed === false &amp;&amp; realResponse.result?.execution_boundaries?.current_rover_session === false, realResponse ? {requestId: realResponse.request_id, checks: realResponse.result?.checks, process: realResponse.process, boundaries: realResponse.result?.execution_boundaries} : await page.evaluate(() =&gt; window.__gameTest.getSoftwareProtocolState().freshExperiment));
+    const comparison = await page.evaluate(() =&gt; ({state: document.querySelector(&#x27;#software-execution-result&#x27;).dataset.state, layoutChanged: document.querySelector(&#x27;.fresh-archive-comparison&#x27;)?.dataset.layoutChanged, rows: [...document.querySelectorAll(&#x27;.fresh-field-row&#x27;)].map(row =&gt; row.dataset.same), executable: document.querySelector(&#x27;[data-capability=&quot;executable&quot;]&#x27;).dataset.status, experimental: document.querySelector(&#x27;[data-capability=&quot;experimental&quot;]&#x27;).dataset.status, cStatus: document.querySelector(&#x27;[data-evidence=&quot;C&quot;]&#x27;).dataset.status, dStatus: document.querySelector(&#x27;[data-evidence=&quot;D&quot;]&#x27;).dataset.status}));
+    check(&#x27;G05B2-REAL-W-COMPARE-B&#x27;, &#x27;fresh C and archived B use the same measured layout and compare all nine fields without claiming D&#x27;, comparison.state === &#x27;succeeded&#x27; &amp;&amp; comparison.layoutChanged === &#x27;false&#x27; &amp;&amp; comparison.rows.length === 9 &amp;&amp; comparison.rows.every(value =&gt; value === &#x27;true&#x27;) &amp;&amp; comparison.executable === &#x27;executed_local&#x27; &amp;&amp; comparison.experimental === &#x27;real_component_comparison&#x27; &amp;&amp; comparison.cStatus === &#x27;新执行已完成&#x27; &amp;&amp; comparison.dStatus === &#x27;未采集&#x27;, comparison);
+    await page.locator(&#x27;#software-execution-result&#x27;).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(120);
+    await capture(page, &#x27;auto-05-real-w-comparison&#x27;);
+
+    const changedLayoutRoute = /\/api\/g05b-input\/execute$/;
+    const changedLayoutHandler = route =&gt; {
+      const requestBody = route.request().postDataJSON();
+      const synthetic = JSON.parse(JSON.stringify(realResponse));
+      synthetic.request_id = requestBody.request_id;
+      synthetic.idempotent_replay = false;
+      synthetic.result.layouts.CtpDataHeader.is_encrypted_offset = 17;
+      return route.fulfill({status: 200, contentType: &#x27;application/json&#x27;, body: JSON.stringify(synthetic)});
+    };
+    await page.route(changedLayoutRoute, changedLayoutHandler);
+    await page.locator(&#x27;#software-run-w&#x27;).click();
+    await page.waitForFunction(previousId =&gt; {const state = window.__gameTest.getSoftwareProtocolState(); return !state.runningW &amp;&amp; state.freshExperiment?.response?.request_id &amp;&amp; state.freshExperiment.response.request_id !== previousId;}, realResponse.request_id);
+    await page.unroute(changedLayoutRoute, changedLayoutHandler);
+    const changedLayout = await page.evaluate(() =&gt; ({state: document.querySelector(&#x27;#software-execution-result&#x27;).dataset.state, text: document.querySelector(&#x27;#software-execution-result&#x27;).textContent, comparisonPresent: Boolean(document.querySelector(&#x27;.fresh-archive-comparison&#x27;)), experimental: document.querySelector(&#x27;[data-capability=&quot;experimental&quot;]&#x27;).dataset.status}));
+    check(&#x27;G05B2-PROTOCOL-LAYOUT-CHANGE-REJECT&#x27;, &#x27;a self-consistent but different fresh layout is rejected for old-offset interpretation and is not shown as a valid C/B comparison&#x27;, changedLayout.state === &#x27;rejected&#x27; &amp;&amp; changedLayout.text.includes(&#x27;C 与 B 的实测布局不同&#x27;) &amp;&amp; changedLayout.text.includes(&#x27;拒绝按旧字段偏移&#x27;) &amp;&amp; !changedLayout.comparisonPresent &amp;&amp; changedLayout.experimental !== &#x27;real_component_comparison&#x27;, {faultInjection: &#x27;synthetic_fresh_layout_not_real_component_evidence&#x27;, ...changedLayout});
+  } else {
+    await page.locator(&#x27;#software-execution-result&#x27;).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(120);
+    await capture(page, &#x27;auto-05-public-model-comparison&#x27;);
+  }
+
+  const identityBefore = await page.evaluate(() =&gt; ({short: document.querySelector(&#x27;#software-operation-id&#x27;).textContent, full: document.querySelector(&#x27;#software-operation-id&#x27;).title}));
+  await page.locator(&#x27;#software-toggle-ids&#x27;).click();
+  const identityAfter = await page.evaluate(() =&gt; ({shown: document.querySelector(&#x27;#software-operation-id&#x27;).textContent, active: document.querySelector(&#x27;#software-toggle-ids&#x27;).dataset.active}));
+  check(&#x27;G05B2-PROTOCOL-SHORT-IDS&#x27;, &#x27;long identities are short by default and fully available on demand&#x27;, identityBefore.short.length &lt; identityBefore.full.length &amp;&amp; identityBefore.short.includes(&#x27;…&#x27;) &amp;&amp; identityAfter.shown === identityBefore.full &amp;&amp; identityAfter.active === &#x27;true&#x27;, {before: identityBefore, after: identityAfter});
+  await page.locator(&#x27;#software-toggle-ids&#x27;).click();
+
+  await page.setViewportSize({width: 700, height: 640});
+  await page.locator(&#x27;#software-protocol-workbench&#x27;).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(160);
+  const smallProtocol = await page.evaluate(() =&gt; ({width: innerWidth, documentWidth: document.documentElement.scrollWidth, workbenchColumns: getComputedStyle(document.querySelector(&#x27;.protocol-workbench-grid&#x27;)).gridTemplateColumns, sourceChain: getComputedStyle(document.querySelector(&#x27;.software-source-chain&#x27;)).display, cargoVisible: document.querySelector(&#x27;#software-protocol-cargo&#x27;).getBoundingClientRect().width &gt; 0}));
+  check(&#x27;G05B2-PROTOCOL-SMALL-WINDOW&#x27;, &#x27;small windows stack the workbench and source route without global horizontal overflow&#x27;, smallProtocol.width === 700 &amp;&amp; smallProtocol.documentWidth &lt;= 700 &amp;&amp; !smallProtocol.workbenchColumns.includes(&#x27; &#x27;) &amp;&amp; smallProtocol.sourceChain === &#x27;grid&#x27; &amp;&amp; smallProtocol.cargoVisible, smallProtocol);
+  await capture(page, &#x27;auto-06-protocol-small&#x27;);
+  await page.locator(&#x27;#software-field-detail&#x27;).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(120);
+  await capture(page, &#x27;auto-06b-protocol-fields-small&#x27;);
+  await page.setViewportSize({width: 1440, height: 900});
   await page.locator(&#x27;[data-software-view=&quot;explore&quot;]&#x27;).click();
   await page.waitForFunction(count =&gt; window.__gameTest.getSoftwareSpatialState().active &amp;&amp; window.__gameTest.getSoftwareSpatialState().renderCount &gt; count, stopped.renderCount);
   await page.keyboard.press(&#x27;Escape&#x27;);
   await page.waitForFunction(() =&gt; !window.__gameTest.isSoftwareWorldOpen());
   await page.waitForFunction(frame =&gt; window.__gameTest.getState().rover.client.presented_frame_id === frame, obscured.drawn);
   check(&#x27;G05B2-SPACE-RETURN&#x27;, &#x27;Escape returns to the same live Rover world and resumes visible presentation&#x27;, await page.evaluate(() =&gt; window.__gameTest.getState().rover.session.state === &#x27;ready&#x27;));
-  if (publicStatic) check(&#x27;G05B2-SPACE-NO-INTERNAL-API&#x27;, &#x27;public static spatial path never requests an internal API&#x27;, report.internal_api_requests.length === 0, report.internal_api_requests);
-  check(&#x27;G05B2-SPACE-CONSOLE&#x27;, &#x27;complete spatial interaction path produces no browser errors&#x27;, report.console_errors.length === 0, report.console_errors);
+
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await page.evaluate(() =&gt; {
+    const existing = new Set(window.__gameTest.getState().rover.operations.map(operation =&gt; operation.operation_id));
+    const distance3 = (a, b) =&gt; Math.hypot(...a.map((value, index) =&gt; value - b[index]));
+    const data = {samples: [], entered: false, followClicked: false, settledFrames: 0, done: false, entry: null, followAt: null};
+    window.__g05b2Migration = data;
+    let targetOperationId = null;
+    let observer = null;
+    let frameId = 0;
+    function acquireOperation() {
+      if (targetOperationId) return;
+      const operation = window.__gameTest.getState().rover.operations.find(item =&gt; !existing.has(item.operation_id) &amp;&amp; item.kind === &#x27;rover_input&#x27; &amp;&amp; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;down&#x27;);
+      if (operation) targetOperationId = operation.operation_id;
+    }
+    function enterWhileQueued() {
+      acquireOperation();
+      if (!targetOperationId || data.entered) return;
+      const direct = document.querySelector(&#x27;#rover-enter-operation&#x27;);
+      if (!direct || direct.hidden || direct.dataset.operationId !== targetOperationId) return;
+      data.entered = true;
+      data.entry = {at: performance.now(), operationId: targetOperationId, visible: direct.getBoundingClientRect().width &gt; 0};
+      direct.click();
+      const follow = document.querySelector(&#x27;#software-scene-follow&#x27;);
+      if (follow &amp;&amp; !follow.disabled) {
+        follow.click();
+        data.followClicked = true;
+        data.followAt = performance.now();
+      }
+    }
+    function sample() {
+      if (data.done) return;
+      acquireOperation();
+      if (targetOperationId) {
+        const rover = window.__gameTest.getState().rover;
+        const queueItem = rover.queues.input.find(item =&gt; item.operation_id === targetOperationId) || null;
+        const enqueued = rover.events.find(event =&gt; event.operation_id === targetOperationId &amp;&amp; event.type === &#x27;input_message_enqueued&#x27;) || null;
+        const open = window.__gameTest.isSoftwareWorldOpen();
+        const exploration = open ? window.__gameTest.getSoftwareExploration() : null;
+        const matching = exploration?.operation?.operation_id === targetOperationId;
+        const spatial = matching ? window.__gameTest.getSoftwareSpatialState() : null;
+        const message = matching ? exploration.space.message : null;
+        const item = {
+          at: performance.now(), operationId: targetOperationId, worldTick: window.__gameTest.getState().tick,
+          messageId: matching ? exploration.messageId : queueItem?.message_id || enqueued?.message_id || null,
+          inSoftwareWorld: matching, queueRemainingTicks: message?.queueRemainingTicks ?? queueItem?.remaining_ticks ?? null,
+          observationMode: message?.observationMode || null, locationBasis: message?.locationBasis || null,
+          currentEntityId: message?.currentEntityId || null, currentEventId: message?.currentEventId || null,
+          currentTick: message?.currentTick ?? null, modelPosition: spatial?.modelPosition || null,
+          targetPosition: spatial?.targetPosition || null, messagePosition: spatial?.messagePosition || null,
+          following: spatial?.following === true, followUsesVisualCargo: spatial?.followUsesVisualCargo === true,
+          cameraTarget: spatial?.cameraTarget || null, renderCount: spatial?.renderCount ?? null
+        };
+        data.samples.push(item);
+        if (item.inSoftwareWorld &amp;&amp; item.observationMode === &#x27;retained_event_history&#x27; &amp;&amp; item.messagePosition &amp;&amp; distance3(item.messagePosition, [3, 1.4, 2]) &lt; 0.025) data.settledFrames += 1;
+        else data.settledFrames = 0;
+      }
+      frameId = requestAnimationFrame(sample);
+    }
+    data.stop = () =&gt; {data.done = true; cancelAnimationFrame(frameId); observer?.disconnect(); return {samples: data.samples, entered: data.entered, followClicked: data.followClicked, entry: data.entry, followAt: data.followAt, modelPolicy: window.__gameTest.getState().rover.model_policy};};
+    observer = new MutationObserver(enterWhileQueued);
+    observer.observe(document.querySelector(&#x27;#rover-panel&#x27;), {attributes: true, subtree: true, attributeFilter: [&#x27;hidden&#x27;, &#x27;data-operation-id&#x27;]});
+    sample();
+  });
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.waitForFunction(() =&gt; window.__g05b2Migration?.entered === true, null, {timeout: 5000});
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  await page.waitForFunction(() =&gt; window.__g05b2Migration?.settledFrames &gt;= 8, null, {timeout: 10000});
+  const migration = await page.evaluate(() =&gt; window.__g05b2Migration.stop());
+  const inWorld = migration.samples.filter(item =&gt; item.inSoftwareWorld &amp;&amp; item.messageId);
+  const queueSamples = inWorld.filter(item =&gt; item.observationMode === &#x27;live_queue_observation&#x27;);
+  const guestSamples = inWorld.filter(item =&gt; item.observationMode === &#x27;retained_event_history&#x27; &amp;&amp; item.currentEntityId === &#x27;guest-input&#x27;);
+  const intermediateSamples = guestSamples.filter(item =&gt; item.messagePosition &amp;&amp; distance(item.messagePosition, [-2, 1.55, 2]) &gt; 0.12 &amp;&amp; distance(item.messagePosition, [3, 1.4, 2]) &gt; 0.12);
+  const finalMigration = inWorld.at(-1);
+  const messageIds = [...new Set(inWorld.map(item =&gt; item.messageId))];
+  check(&#x27;G05B2-SPACE-QUEUE-LIVE&#x27;, &#x27;the sampler enters while the exact message is still a live queue member&#x27;, migration.entered &amp;&amp; migration.entry?.visible &amp;&amp; queueSamples.length &gt; 0 &amp;&amp; queueSamples.every(item =&gt; item.currentEntityId === &#x27;input-message&#x27; &amp;&amp; item.locationBasis === &#x27;current_input_queue_membership&#x27; &amp;&amp; distance(item.targetPosition, [-2, 1.55, 2]) &lt; 0.001), {entry: migration.entry, queueSamples: queueSamples.slice(0, 6)});
+  check(&#x27;G05B2-SPACE-CARGO-MIGRATION&#x27;, &#x27;the actual Three.js cargo visits intermediate coordinates before reaching Guest under retained event history&#x27;, messageIds.length === 1 &amp;&amp; guestSamples.length &gt; 0 &amp;&amp; intermediateSamples.length &gt; 0 &amp;&amp; finalMigration?.locationBasis === &#x27;guest_application_changed_event&#x27; &amp;&amp; distance(finalMigration.messagePosition, [3, 1.4, 2]) &lt; 0.025 &amp;&amp; finalMigration.currentEntityId === &#x27;guest-input&#x27;, {messageIds, sampleCount: migration.samples.length, firstIntermediate: intermediateSamples[0], lastIntermediate: intermediateSamples.at(-1), final: finalMigration});
+  const visualFollow = intermediateSamples.find(item =&gt; item.following &amp;&amp; item.followUsesVisualCargo &amp;&amp; item.cameraTarget &amp;&amp; distance(item.cameraTarget, item.messagePosition) &lt; distance(item.cameraTarget, item.targetPosition));
+  check(&#x27;G05B2-SPACE-VISUAL-FOLLOW&#x27;, &#x27;during migration the camera follows the interpolated visual cargo rather than jumping to the new model destination&#x27;, migration.followClicked &amp;&amp; Boolean(visualFollow), {followClicked: migration.followClicked, followAt: migration.followAt, evidence: visualFollow || intermediateSamples[0]});
+  check(&#x27;G05B2-SPACE-UNCHANGED-TIMING&#x27;, &#x27;dynamic evidence uses the unchanged 50ms Worker and two-tick input service policy&#x27;, migration.modelPolicy.tick_ms === 50 &amp;&amp; migration.modelPolicy.input_service_ticks === 2 &amp;&amp; queueSamples[0] &amp;&amp; guestSamples[0] &amp;&amp; guestSamples[0].currentTick - queueSamples[0].currentTick &lt;= 2, {modelPolicy: migration.modelPolicy, queueTick: queueSamples[0]?.currentTick, guestTick: guestSamples[0]?.currentTick, queueRemainingTicks: queueSamples.map(item =&gt; item.queueRemainingTicks)});
+  const nearLabels = await page.evaluate(() =&gt; window.__gameTest.getSoftwareSpatialState());
+  const nearCollisions = labelCollisions(nearLabels);
+  check(&#x27;G05B2-SPACE-LABEL-LAYOUT&#x27;, &#x27;near-follow labels use collision-free screen rectangles and preserve selected message feedback&#x27;, nearCollisions.length === 0 &amp;&amp; nearLabels.selectedEntityId === &#x27;input-message&#x27; &amp;&amp; nearLabels.following &amp;&amp; nearLabels.labelLayout.some(item =&gt; item.entityId === &#x27;input-message&#x27; &amp;&amp; item.visible), {collisions: nearCollisions, labels: nearLabels.labelLayout});
+  await capture(page, &#x27;auto-07-cargo-near-follow&#x27;);
+
+  const standardHeight = await page.locator(&#x27;#software-scene-viewport&#x27;).evaluate(node =&gt; node.getBoundingClientRect().height);
+  await page.locator(&#x27;#software-toggle-inspector&#x27;).click();
+  await page.locator(&#x27;#software-toggle-scene&#x27;).click();
+  await page.waitForTimeout(160);
+  const expandedScene = await page.evaluate(() =&gt; ({inspectorCollapsed: document.querySelector(&#x27;#software-world&#x27;).dataset.inspectorCollapsed, inspectorDisplay: getComputedStyle(document.querySelector(&#x27;.software-inspector&#x27;)).display, large: document.querySelector(&#x27;#software-world&#x27;).dataset.sceneLarge, height: document.querySelector(&#x27;#software-scene-viewport&#x27;).getBoundingClientRect().height}));
+  check(&#x27;G05B2-SPACE-INSPECTOR-RESIZE&#x27;, &#x27;the player can collapse the inspector and enlarge the actual Three.js viewport&#x27;, expandedScene.inspectorCollapsed === &#x27;true&#x27; &amp;&amp; expandedScene.inspectorDisplay === &#x27;none&#x27; &amp;&amp; expandedScene.large === &#x27;true&#x27; &amp;&amp; expandedScene.height &gt; standardHeight, {standardHeight, ...expandedScene});
+  await capture(page, &#x27;auto-08-large-scene&#x27;);
+  await page.locator(&#x27;#software-toggle-scene&#x27;).click();
+  await page.locator(&#x27;#software-toggle-inspector&#x27;).click();
+  await page.setViewportSize({width: 700, height: 640});
+  await page.locator(&#x27;.software-scene-shell&#x27;).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(180);
+  const smallScene = await page.evaluate(() =&gt; ({width: innerWidth, documentWidth: document.documentElement.scrollWidth, canvas: document.querySelector(&#x27;#software-space-canvas&#x27;).getBoundingClientRect().toJSON(), controls: [...document.querySelectorAll(&#x27;.software-scene-controls button&#x27;)].map(button =&gt; button.getBoundingClientRect().toJSON()), spatial: window.__gameTest.getSoftwareSpatialState()}));
+  const smallCollisions = labelCollisions(smallScene.spatial);
+  check(&#x27;G05B2-SPACE-SMALL-WINDOW&#x27;, &#x27;small spatial view keeps the canvas and wrapped controls usable without global overflow or label collisions&#x27;, smallScene.documentWidth &lt;= 700 &amp;&amp; smallScene.canvas.width &gt; 300 &amp;&amp; smallScene.controls.every(rect =&gt; rect.width &gt; 0 &amp;&amp; rect.left &gt;= 0 &amp;&amp; rect.right &lt;= 700) &amp;&amp; smallCollisions.length === 0, {width: smallScene.width, documentWidth: smallScene.documentWidth, canvas: smallScene.canvas, collisions: smallCollisions, labels: smallScene.spatial.labelLayout});
+  await capture(page, &#x27;auto-09-space-small&#x27;);
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  await page.waitForFunction(() =&gt; !window.__gameTest.isSoftwareWorldOpen());
+  check(&#x27;G05B2-SPACE-SECOND-RETURN&#x27;, &#x27;the dynamic migration path also returns to the same running Rover world&#x27;, await page.evaluate(() =&gt; window.__gameTest.getState().rover.session.state === &#x27;ready&#x27; &amp;&amp; !window.__gameTest.isRoverDriving()));
+  if (publicStatic) check(&#x27;G05B2-SPACE-NO-INTERNAL-API&#x27;, &#x27;public static spatial and protocol paths never request an internal API&#x27;, report.internal_api_requests.length === 0, report.internal_api_requests);
+  check(&#x27;G05B2-SPACE-CONSOLE&#x27;, &#x27;complete path has no unexpected browser errors; the injected stale 409 is accounted separately&#x27;, report.console_errors.length === 0 &amp;&amp; (publicStatic || report.expected_fault_console_errors.length === 1), {unexpected: report.console_errors, expectedFault: report.expected_fault_console_errors});
 } catch (error) {
   report.scenario_error = String(error.stack || error);
   console.error(error);
 } finally {
-  report.result = report.checks.length &gt; 0 &amp;&amp; report.checks.every(item =&gt; item.passed) &amp;&amp; !report.scenario_error ? &#x27;passed&#x27; : &#x27;failed&#x27;;
-  report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
-  const reportName = publicStatic ? &#x27;space_browser_public.json&#x27; : &#x27;space_browser.json&#x27;;
-  writeFileSync(resolve(output, reportName), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
-  await browser.close();
-  localServer?.kill();
+  try {
+    await context?.close();
+    if (video) {
+      const relative = `runtime/g05b2-space/space-browser${suffix}.webm`;
+      await video.saveAs(resolve(root, relative));
+      report.video = relative;
+    }
+  } catch (error) {
+    report.video_error = String(error.stack || error);
+    report.scenario_error = [report.scenario_error, report.video_error].filter(Boolean).join(&#x27;\n&#x27;);
+  } finally {
+    report.result = report.checks.length &gt; 0 &amp;&amp; report.checks.every(item =&gt; item.passed) &amp;&amp; !report.scenario_error ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+    report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
+    const reportName = publicStatic ? &#x27;space_browser_public.json&#x27; : &#x27;space_browser.json&#x27;;
+    writeFileSync(resolve(output, reportName), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+    await browser.close();
+    localServer?.kill();
+  }
 }
 if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
 </pre></main></body></html>

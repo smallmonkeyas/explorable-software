@@ -1,11 +1,11 @@
 {
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-02T04:33:42.758Z",
+  "generated_at": "2026-12-02T11:49:12.131Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "8ca684ebb94840a434b3eb560b54a8892810213c",
-  "git_worktree_dirty": true,
+  "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
+  "git_worktree_dirty": false,
   "tests_run": 47,
   "discovered_tests": 47,
   "failures": 0,
@@ -66,12 +66,16 @@
   "error_details": [],
   "source_files": [
     {
+      "path": "backend/g05b_input_service.py",
+      "sha256": "578e96dfd55fc79ae37c1080be169a4a4533eea1c52ca3af04592b166052366d"
+    },
+    {
       "path": "backend/protocol_service.py",
       "sha256": "1c0155ac10eaa0a7f527219772d98b17ee99b00cdd2f5733152ebf8b63ca72af"
     },
     {
       "path": "backend/server.py",
-      "sha256": "5d8316ab8d6bd0ccd197e4570992729a952832251bd6b748dd8e9d8794f8df6a"
+      "sha256": "7b6bc3b7af7b3050e621a099eef4f5e451de8b6317ee7202d4ca99e6f76d9a92"
     },
     {
       "path": "backend/source_service.py",
@@ -99,7 +103,7 @@
     },
     {
       "path": "tools/build_public_review.py",
-      "sha256": "cfb62176e04f57c0b4409f58c1529d7b76095b3a4a4cd0ae636b3251d4441043"
+      "sha256": "ab9aff96de5e5b43c34bbd1a3622e27c60d2a81abebc447c40c8af34960d28db"
     },
     {
       "path": "tools/project_runtime_coverage.py",

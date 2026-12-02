@@ -1,9 +1,9 @@
 {
   "schema_version": "ctp_world.public-completeness-audit.v1",
-  "release_id": "g05b2-20261202T050032728Z-20c72042e4",
-  "published_at": "2026-12-02T05:00:32.728Z",
-  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
-  "git_worktree_dirty": false,
+  "release_id": "g05b2-20261202T115305866Z-b33d0153a1",
+  "published_at": "2026-12-02T11:53:05.866Z",
+  "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
+  "git_worktree_dirty": true,
   "included_count": 74,
   "included_paths": [
     "CHANGELOG.md",
@@ -81,7 +81,7 @@
     "tools/test_rover_model.mjs",
     "vite.config.js"
   ],
-  "excluded_count": 296,
+  "excluded_count": 298,
   "excluded": [
     {
       "path": ".gitignore",
@@ -90,6 +90,10 @@
     {
       "path": "AGENTS.md",
       "reason": "工程配置或治理规则，评审不需要"
+    },
+    {
+      "path": "backend/g05b_input_service.py",
+      "reason": "未登记公开用途"
     },
     {
       "path": "baseline/baseline.json",
@@ -1249,6 +1253,10 @@
     },
     {
       "path": "tools/test_g03_world.mjs",
+      "reason": "未登记公开用途"
+    },
+    {
+      "path": "tools/test_g05b_input_service.py",
       "reason": "未登记公开用途"
     },
     {

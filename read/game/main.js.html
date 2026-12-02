@@ -797,7 +797,7 @@ const softwareWorldUi = createSoftwareWorldUi({
     roverUi.setSoftwareExploration(false);
     roverUi.show();
   },
-  onOpenSource(knowledgeId) {sourceNavigator.open(knowledgeId);},
+  onOpenSource(knowledgeId, sourceId = null) {sourceNavigator.open(knowledgeId, sourceId);},
   onNotice(text, kind) {ui.notify(text, kind);}
 });
 deliveredFrameTexture = new THREE.CanvasTexture(roverUi.canvas);
@@ -1706,6 +1706,7 @@ window.__gameTest = {
   getSoftwareExploration: () =&gt; softwareWorldUi.getExploration(),
   getSoftwareEntity: () =&gt; softwareWorldUi.getSelectedEntity(),
   getSoftwareField: () =&gt; softwareWorldUi.getSelectedField(),
+  getSoftwareProtocolState: () =&gt; softwareWorldUi.getProtocolState(),
   getSoftwareView: () =&gt; softwareWorldUi.getView(),
   isSoftwareFollowingMessage: () =&gt; softwareWorldUi.isFollowingMessage(),
   getSoftwareSpatialState: () =&gt; softwareWorldUi.getSpatialState(),

@@ -214,6 +214,7 @@ export function createSourceNavigator({onNotice = () => {}, onClose = () => {}} 
   function renderKnowledge(document, knowledgeToken) {
     title.textContent = `${document.title} · ${document.knowledge_id}`;
     overlay.dataset.publicStatic = String(document.public_static === true);
+    overlay.dataset.localEvidenceError = 'false';
     business.replaceChildren();
     const businessCard = sectionWithTitle('这条业务知识说明什么');
     businessCard.append(makeElement('p', '', document.business_summary));
@@ -247,22 +248,43 @@ export function createSourceNavigator({onNotice = () => {}, onClose = () => {}} 
     return {...record, sources: [], public_static: true, release_id: payload.release_id || null};
   }
 
+  function renderLocalEvidenceError(error) {
+    overlay.dataset.publicStatic = 'false';
+    overlay.dataset.localEvidenceError = 'true';
+    title.textContent = '本地证据失效 · 不是公开静态说明';
+    business.replaceChildren();
+    evidencePolicy.replaceChildren();
+    unknowns.replaceChildren();
+    sourceList.replaceChildren();
+    viewer.replaceChildren();
+    const card = sectionWithTitle('本地 Source Navigator 已停止展示旧解释');
+    card.style.borderColor = '#a65d55';
+    card.append(makeElement('p', '', error?.message || String(error)));
+    card.append(makeElement('p', '', '若是 stale_model / stale_source，表示登记哈希与当前文件或后端进程不一致；这不等于公开版主动隐藏源码，也不能继续沿用旧模型绑定。'));
+    const retry = makeElement('button', '', '重试本地证据');
+    retry.type = 'button';
+    retry.id = 'source-navigator-retry-local';
+    card.append(retry);
+    sourceList.append(card);
+    status.textContent = '本地证据读取失败；未加载公开替代说明。';
+    status.dataset.state = 'local_evidence_error';
+    return retry;
+  }
+
   async function readKnowledge(knowledgeId) {
     const publicStatic = /(?:^|\/)play\//.test(location.pathname) || new URLSearchParams(location.search).get('public') === '1';
     if (publicStatic) return readPublicKnowledge(knowledgeId);
-    try {
-      const response = await fetch(`/api/sources?knowledge_id=${encodeURIComponent(knowledgeId)}`, {cache: 'no-store'});
-      return await responseJson(response);
-    } catch (error) {
-      try {return await readPublicKnowledge(knowledgeId);} catch {throw error;}
-    }
+    const response = await fetch(`/api/sources?knowledge_id=${encodeURIComponent(knowledgeId)}`, {cache: 'no-store'});
+    return await responseJson(response);
   }
 
-  async function open(knowledgeId) {
+  async function open(knowledgeId, sourceId = null) {
     const knowledgeToken = ++sequence;
     contentSequence += 1;
     if (overlay.hidden) previousFocus = document.activeElement;
     overlay.hidden = false;
+    overlay.dataset.localEvidenceError = 'false';
+    delete status.dataset.state;
     title.textContent = `源码导航 · ${knowledgeId}`;
     status.textContent = '正在读取服务端登记知识…';
     business.replaceChildren();
@@ -275,11 +297,19 @@ export function createSourceNavigator({onNotice = () => {}, onClose = () => {}} 
       const document = await readKnowledge(knowledgeId);
       if (knowledgeToken !== sequence) return;
       renderKnowledge(document, knowledgeToken);
+      if (sourceId && !document.public_static) {
+        const sourceButton = [...sourceList.querySelectorAll('[data-source-id]')].find(item => item.dataset.sourceId === sourceId);
+        if (!sourceButton) throw new Error(`字段要求的精确源码位置 ${sourceId} 未登记；拒绝改开其他片段冒充。`);
+        sourceButton.click();
+        status.textContent = `已从字段定位 ${sourceId}；正在校验并读取对应源码。`;
+      } else if (sourceId && document.public_static) {
+        status.textContent = `公开版仅提供 ${sourceId} 对应的静态知识说明；内部源码位置与原文未发布。`;
+      }
     } catch (error) {
       if (knowledgeToken !== sequence) return;
       const message = `知识登记读取失败：${error?.message || error}`;
-      status.textContent = message;
-      viewer.replaceChildren(makeElement('p', '', message));
+      const retry = renderLocalEvidenceError(message);
+      retry.addEventListener('click', () => { void open(knowledgeId, sourceId); });
       onNotice(message, 'error');
     }
   }

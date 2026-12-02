@@ -7,7 +7,7 @@
 <main><h1>reports/g0.5b2/space_model.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>{
   &quot;schema_version&quot;: &quot;ctp_world.g05b2-space-model.v1&quot;,
-  &quot;generated_at&quot;: &quot;2026-12-02T04:33:27.844Z&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-02T11:22:55.648Z&quot;,
   &quot;result&quot;: &quot;passed&quot;,
   &quot;execution_class&quot;: &quot;simulation_model&quot;,
   &quot;production_ctp_execution_verified&quot;: false,
@@ -42,6 +42,31 @@
       &quot;id&quot;: &quot;G05B2-SPACE-MODEL-006&quot;,
       &quot;name&quot;: &quot;real Rover model preserves one spatial identity across queue removal and a separate up message&quot;,
       &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-MODEL-007&quot;,
+      &quot;name&quot;: &quot;protocol inspection derives widths and attaches exact native catalog provenance and down/up comparison&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-MODEL-008&quot;,
+      &quot;name&quot;: &quot;non-default synthetic sizeof and offsets drive field widths and frame slices&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-MODEL-009&quot;,
+      &quot;name&quot;: &quot;missing, overlapping, out-of-range, inconsistent and untruthful layouts are rejected without fallback&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-MODEL-010&quot;,
+      &quot;name&quot;: &quot;64-bit serial values above JavaScript safe integer range remain exact decimal strings&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-MODEL-011&quot;,
+      &quot;name&quot;: &quot;software exploration exposes protocol status and model-only multi-operation capability matrix&quot;,
+      &quot;passed&quot;: true
     }
   ],
   &quot;source_files&quot;: [
@@ -51,18 +76,18 @@
     },
     {
       &quot;path&quot;: &quot;game/software_world_model.js&quot;,
-      &quot;sha256&quot;: &quot;4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5&quot;
+      &quot;sha256&quot;: &quot;752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be&quot;
     },
     {
       &quot;path&quot;: &quot;tools/test_g05b2_space_model.mjs&quot;,
-      &quot;sha256&quot;: &quot;93e4be03836e824bce845dbe59be81324c0ab2d9f72cf862fcd1138fdb86e939&quot;
+      &quot;sha256&quot;: &quot;8b025db27c05f9190e6ccf92441e73d07abeed98f64b2048873a30804ad34db3&quot;
     }
   ],
-  &quot;git_commit&quot;: &quot;8ca684ebb94840a434b3eb560b54a8892810213c&quot;,
+  &quot;git_commit&quot;: &quot;20c72042e4ee638b25b9ac3fb9426c25c2aaa642&quot;,
   &quot;git_worktree_dirty&quot;: true,
   &quot;summary&quot;: {
-    &quot;total&quot;: 6,
-    &quot;passed&quot;: 6,
+    &quot;total&quot;: 11,
+    &quot;passed&quot;: 11,
     &quot;failed&quot;: 0
   }
 }
