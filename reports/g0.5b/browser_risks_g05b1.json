@@ -1,14 +1,14 @@
 {
   "schema_version": "ctp_world.g05b-browser-risks.v1",
-  "generated_at": "2026-12-02T04:58:08.399Z",
+  "generated_at": "2026-12-02T11:49:46.963Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
-  "git_commit": "389148f78246940ab119a3be47b94eb9c8766b36",
+  "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1"
+      "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f"
     },
     {
       "path": "game/rover_ui.js",
@@ -39,8 +39,8 @@
       "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
       "passed": true,
       "details": {
-        "beforeFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:1",
-        "drawnFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:2"
+        "beforeFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:1",
+        "drawnFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:2"
       }
     },
     {
@@ -50,7 +50,7 @@
       "details": {
         "beforeAcks": 1,
         "afterAcks": 1,
-        "beforePresented": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:1",
+        "beforePresented": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:1",
         "afterPresented": null,
         "hiddenAckBaseline": 1,
         "hiddenAcks": 1
@@ -61,7 +61,7 @@
       "name": "return to visible business acks the same already drawn Frame without new delivery",
       "passed": true,
       "details": {
-        "drawnFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:2",
+        "drawnFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:2",
         "deliveredBeforeRestore": 2,
         "deliveredAfterRestore": 2
       }
@@ -71,8 +71,8 @@
       "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
       "passed": true,
       "details": {
-        "beforeFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:2",
-        "drawnFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:3"
+        "beforeFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:2",
+        "drawnFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:3"
       }
     },
     {
@@ -82,7 +82,7 @@
       "details": {
         "beforeAcks": 2,
         "afterAcks": 2,
-        "beforePresented": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:2",
+        "beforePresented": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:2",
         "afterPresented": null,
         "hiddenAckBaseline": 2,
         "hiddenAcks": 2
@@ -93,7 +93,7 @@
       "name": "return to visible business acks the same already drawn Frame without new delivery",
       "passed": true,
       "details": {
-        "drawnFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:3",
+        "drawnFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:3",
         "deliveredBeforeRestore": 3,
         "deliveredAfterRestore": 3
       }
@@ -103,8 +103,8 @@
       "name": "delivered Frame continues to actual canvas draw while not visibly presentable",
       "passed": true,
       "details": {
-        "beforeFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:3",
-        "drawnFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:4"
+        "beforeFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:3",
+        "drawnFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:4"
       }
     },
     {
@@ -114,7 +114,7 @@
       "details": {
         "beforeAcks": 3,
         "afterAcks": 3,
-        "beforePresented": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:3",
+        "beforePresented": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:3",
         "afterPresented": null,
         "hiddenAckBaseline": 3,
         "hiddenAcks": 3
@@ -125,7 +125,7 @@
       "name": "return to visible business acks the same already drawn Frame without new delivery",
       "passed": true,
       "details": {
-        "drawnFrame": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:4",
+        "drawnFrame": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:4",
         "deliveredBeforeRestore": 4,
         "deliveredAfterRestore": 4
       }
@@ -151,11 +151,11 @@
       "details": {
         "down": {
           "type": "rover_input",
-          "operation_id": "rover-input-57d3d3d3-92c0-4624-ac3f-3239cdd6260d",
+          "operation_id": "rover-input-3ada9dd9-535c-4c0c-98b6-143d565c5659",
           "action": {
             "code": "KeyD",
             "phase": "down",
-            "gesture_id": "gesture-7f3e0a4b-89e3-4910-a621-3c709eb3a82a",
+            "gesture_id": "gesture-aeccf30f-4a6c-4f2d-9f95-98bd4475fddb",
             "reason": "pointer",
             "source": "studio.cloud_terminal"
           }
@@ -182,7 +182,7 @@
         "sampleCount": "0 件已呈现并入架",
         "rack": false,
         "notices": 0,
-        "frameId": "rover-session-9f7d62ab-08c3-4843-91ac-be77803684f8:frame:47"
+        "frameId": "rover-session-777423fb-9226-4174-81fa-489734006d2d:frame:47"
       }
     },
     {
@@ -194,7 +194,7 @@
         "fieldText": "✓ 已呈现并入架",
         "rack": true,
         "notices": 1,
-        "goal": "rover-input-99277714-ec5b-4690-b03e-f2c58572e84c"
+        "goal": "rover-input-8bf8da4c-89a1-47aa-998c-dcb4fc3f1391"
       }
     },
     {
@@ -202,8 +202,8 @@
       "name": "live trace follows a new accepted operation after the first goal",
       "passed": true,
       "details": {
-        "liveOperation": "rover-input-9c7151bf-e6a8-4463-9e3c-e5e8fd8fc7fd",
-        "selected": "rover-input-9c7151bf-e6a8-4463-9e3c-e5e8fd8fc7fd"
+        "liveOperation": "rover-input-6d80b596-4ef3-4c6c-bfe7-aa56e56fe50c",
+        "selected": "rover-input-6d80b596-4ef3-4c6c-bfe7-aa56e56fe50c"
       }
     },
     {
@@ -211,8 +211,8 @@
       "name": "pinned history operation is not stolen by new live operations",
       "passed": true,
       "details": {
-        "goal": "rover-input-99277714-ec5b-4690-b03e-f2c58572e84c",
-        "newOperation": "rover-input-7b13b46f-9375-4de8-ae2a-052a5b283d40"
+        "goal": "rover-input-8bf8da4c-89a1-47aa-998c-dcb4fc3f1391",
+        "newOperation": "rover-input-14deb2c7-88ff-4d5e-920d-c99aeedfe3c3"
       }
     },
     {
@@ -225,8 +225,8 @@
       "name": "follow-live resumes the newest accepted operation",
       "passed": true,
       "details": {
-        "pinnedNewOperation": "rover-input-7b13b46f-9375-4de8-ae2a-052a5b283d40",
-        "selected": "rover-input-7b13b46f-9375-4de8-ae2a-052a5b283d40"
+        "pinnedNewOperation": "rover-input-14deb2c7-88ff-4d5e-920d-c99aeedfe3c3",
+        "selected": "rover-input-14deb2c7-88ff-4d5e-920d-c99aeedfe3c3"
       }
     },
     {
@@ -240,7 +240,7 @@
             "action": {
               "code": "KeyW",
               "phase": "down",
-              "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+              "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
               "reason": null,
               "source": "studio.cloud_terminal"
             }
@@ -250,7 +250,7 @@
             "action": {
               "code": "KeyW",
               "phase": "up",
-              "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+              "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
               "reason": null,
               "source": "studio.cloud_terminal"
             }
@@ -269,7 +269,7 @@
           "action": {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+            "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
             "reason": null,
             "source": "studio.cloud_terminal"
           }
@@ -279,7 +279,7 @@
           "action": {
             "code": "KeyW",
             "phase": "up",
-            "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+            "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
             "reason": null,
             "source": "studio.cloud_terminal"
           }
@@ -289,7 +289,7 @@
           "action": {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-3a54b188-dc86-4d57-b94f-28a9d71d3bd8",
+            "gesture_id": "gesture-0f69c78a-8b16-4798-96b0-b3ecbdc842d1",
             "reason": null,
             "source": "studio.cloud_terminal"
           }
@@ -304,28 +304,28 @@
         {
           "code": "KeyW",
           "phase": "down",
-          "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+          "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
           "reason": null,
           "source": "studio.cloud_terminal"
         },
         {
           "code": "KeyW",
           "phase": "up",
-          "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+          "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
           "reason": null,
           "source": "studio.cloud_terminal"
         },
         {
           "code": "KeyW",
           "phase": "down",
-          "gesture_id": "gesture-3a54b188-dc86-4d57-b94f-28a9d71d3bd8",
+          "gesture_id": "gesture-0f69c78a-8b16-4798-96b0-b3ecbdc842d1",
           "reason": null,
           "source": "studio.cloud_terminal"
         },
         {
           "code": "KeyW",
           "phase": "up",
-          "gesture_id": "gesture-3a54b188-dc86-4d57-b94f-28a9d71d3bd8",
+          "gesture_id": "gesture-0f69c78a-8b16-4798-96b0-b3ecbdc842d1",
           "reason": "window_blur",
           "source": "studio.cloud_terminal"
         }
@@ -341,42 +341,42 @@
           {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+            "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "up",
-            "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+            "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-3a54b188-dc86-4d57-b94f-28a9d71d3bd8",
+            "gesture_id": "gesture-0f69c78a-8b16-4798-96b0-b3ecbdc842d1",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "up",
-            "gesture_id": "gesture-3a54b188-dc86-4d57-b94f-28a9d71d3bd8",
+            "gesture_id": "gesture-0f69c78a-8b16-4798-96b0-b3ecbdc842d1",
             "reason": "window_blur",
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-d4c9ab3d-1cd0-45a1-bda2-24e0dde4ac90",
+            "gesture_id": "gesture-52c9c097-356f-4c9b-bf49-54100da6967b",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "up",
-            "gesture_id": "gesture-d4c9ab3d-1cd0-45a1-bda2-24e0dde4ac90",
+            "gesture_id": "gesture-52c9c097-356f-4c9b-bf49-54100da6967b",
             "reason": null,
             "source": "studio.cloud_terminal"
           }
@@ -393,49 +393,49 @@
           {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+            "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "up",
-            "gesture_id": "gesture-1d10f5a8-1087-4963-a54e-e0a45fb68141",
+            "gesture_id": "gesture-aafd7aee-d9da-40af-8261-c098a05d31f8",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-3a54b188-dc86-4d57-b94f-28a9d71d3bd8",
+            "gesture_id": "gesture-0f69c78a-8b16-4798-96b0-b3ecbdc842d1",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "up",
-            "gesture_id": "gesture-3a54b188-dc86-4d57-b94f-28a9d71d3bd8",
+            "gesture_id": "gesture-0f69c78a-8b16-4798-96b0-b3ecbdc842d1",
             "reason": "window_blur",
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-d4c9ab3d-1cd0-45a1-bda2-24e0dde4ac90",
+            "gesture_id": "gesture-52c9c097-356f-4c9b-bf49-54100da6967b",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "up",
-            "gesture_id": "gesture-d4c9ab3d-1cd0-45a1-bda2-24e0dde4ac90",
+            "gesture_id": "gesture-52c9c097-356f-4c9b-bf49-54100da6967b",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
           {
             "code": "KeyW",
             "phase": "up",
-            "gesture_id": "gesture-d4c9ab3d-1cd0-45a1-bda2-24e0dde4ac90",
+            "gesture_id": "gesture-52c9c097-356f-4c9b-bf49-54100da6967b",
             "reason": "retry_release",
             "source": "studio.cloud_terminal"
           }

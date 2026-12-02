@@ -62,7 +62,7 @@ def main() -> int:
         "human_playtest": "not_performed_automation_cannot_judge_product_experience",
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({key: report[key] for key in ("result", "tests_run", "failures", "errors", "skipped")} | {"report": OUTPUT.relative_to(ROOT).as_posix()}, ensure_ascii=False))
     return 0 if passed else 1
 

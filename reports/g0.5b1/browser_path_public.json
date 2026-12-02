@@ -1,14 +1,14 @@
 {
   "schema_version": "ctp_world.g05b1-browser-path.v1",
-  "generated_at": "2026-12-02T04:35:14.845Z",
+  "generated_at": "2026-12-02T11:50:35.451Z",
   "result": "passed",
   "execution_class": "simulation_model_with_archived_real_component_comparison",
   "public_static": true,
-  "git_commit": "8ca684ebb94840a434b3eb560b54a8892810213c",
+  "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1"
+      "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f"
     },
     {
       "path": "game/rover_ui.js",
@@ -16,15 +16,15 @@
     },
     {
       "path": "game/software_world_model.js",
-      "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5"
+      "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be"
     },
     {
       "path": "game/software_world_ui.js",
-      "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf"
+      "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd"
     },
     {
       "path": "game/source_ui.js",
-      "sha256": "da50b49f22387783ce7f36596b03fcc816b1f0185ae6aea5430a61a5758553f4"
+      "sha256": "8569496a6b0edeacedb0d60dffeb990949ef5cbdaa93f3179d7d41d68d4472db"
     },
     {
       "path": "game/g05b_input_archive.json",
@@ -39,15 +39,15 @@
       "sha256": "cfc35cf339100b8d3b0dab3172c232bd07b38ee31f092cad92f0ed250be4d348"
     }
   ],
-  "url": "http://127.0.0.1:60788/?public=1",
+  "url": "http://127.0.0.1:8765/?public=1",
   "checks": [
     {
       "id": "G05B1-PATH-ENTER",
       "name": "actual W down enters the same operation with resolved message identity",
       "passed": true,
       "details": {
-        "downId": "rover-input-dd21a77b-6a84-4d39-9f58-b1d1fbc5fea1",
-        "actual": "rover-input-dd21a77b-6a84-4d39-9f58-b1d1fbc5fea1",
+        "downId": "rover-input-865dc549-c8f2-4725-a9d9-4c6dee549f83",
+        "actual": "rover-input-865dc549-c8f2-4725-a9d9-4c6dee549f83",
         "messageIntegrity": "resolved"
       }
     },
@@ -56,8 +56,8 @@
       "name": "same gesture retains its independent W up operation and message",
       "passed": true,
       "details": {
-        "upId": "rover-input-067ab3fe-88ec-443f-8510-9de9b342617b",
-        "counterpart": "rover-input-067ab3fe-88ec-443f-8510-9de9b342617b"
+        "upId": "rover-input-f70ec1a3-6b8d-4172-be38-d8f2f6892798",
+        "counterpart": "rover-input-f70ec1a3-6b8d-4172-be38-d8f2f6892798"
       }
     },
     {
@@ -65,8 +65,8 @@
       "name": "software exploration refreshes while the Rover world continues ticking",
       "passed": true,
       "details": {
-        "tickBefore": 251,
-        "tickAfter": 258
+        "tickBefore": 252,
+        "tickAfter": 260
       }
     },
     {
@@ -75,7 +75,7 @@
       "passed": true,
       "details": {
         "presentedBefore": 93,
-        "drawn": "rover-session-23a8f3de-d633-4ada-bd78-a91a7e03c526:frame:94",
+        "drawn": "rover-session-f29ffa71-e7ea-4a46-8c84-5f7dd1aa6dc5:frame:94",
         "presented": null
       }
     },
@@ -105,7 +105,11 @@
         "frame_offset": 23,
         "measured_offset": "0",
         "value": "0x11 · Set 1 make",
-        "hex": "11 00 00 00"
+        "hex": "11 00 00 00",
+        "knowledgeId": "G05B1-K-MESSAGE-BUFFER-001",
+        "sourceId": "G05B1-S-MESSAGE-KEY-LAYOUT-001",
+        "sourceSymbol": "CtpMsgcKeyDown / CtpMsgcKeyUp",
+        "chain": "native_ctp"
       }
     },
     {
