@@ -130,9 +130,9 @@ EVIDENCE_METHODS = {
     "reports/g0.5b1/browser_path_public.json": "public_static_complete_player_path_with_zero_internal_api",
     "reports/g0.5b1/python_regression.json": "complete_local_python_unittest_discovery",
     "reports/g0.5b1/ide_navigation.json": "local_vscode_protocol_and_goto_interaction_with_visual_line_limit",
-    "reports/g0.5b2/space_model.json": "operation_bound_spatial_projection_and_message_identity_regression",
-    "reports/g0.5b2/space_browser.json": "local_three_dimensional_space_follow_raycast_and_render_lifecycle_path",
-    "reports/g0.5b2/space_browser_public.json": "public_static_three_dimensional_space_path_with_zero_internal_api",
+    "reports/g0.5b2/space_model.json": "operation_bound_spatial_projection_measured_protocol_layout_and_shared_causality_regression",
+    "reports/g0.5b2/space_browser.json": "local_space_protocol_workbench_visual_cargo_migration_real_component_rerun_and_layout_rejection_path",
+    "reports/g0.5b2/space_browser_public.json": "public_static_space_protocol_workbench_archive_and_model_path_with_zero_internal_api",
     "reports/g0.5b2/rover-entry-public.png": "visually_inspected_public_static_direct_operation_entry_screenshot",
     "reports/g0.5b2/space-following-public.png": "visually_inspected_public_static_real_camera_message_follow_screenshot",
     "reports/g0.5b2/space-source-selected-public.png": "visually_inspected_public_static_raycast_source_entity_selection_screenshot",
@@ -573,9 +573,9 @@ def main() -> None:
         "reports/g0.5b1/software_model.json": 8,
         "reports/g0.5b1/browser_path.json": 11,
         "reports/g0.5b1/browser_path_public.json": 12,
-        "reports/g0.5b2/space_model.json": 6,
-        "reports/g0.5b2/space_browser.json": 15,
-        "reports/g0.5b2/space_browser_public.json": 16,
+        "reports/g0.5b2/space_model.json": 11,
+        "reports/g0.5b2/space_browser.json": 41,
+        "reports/g0.5b2/space_browser_public.json": 38,
     }
     for path, expected in expected_check_counts.items():
         passed, total = report_summary(read_json(ROOT / path))
@@ -589,8 +589,8 @@ def main() -> None:
         raise ValueError("Local player path evidence is incorrectly marked public static")
     public_space = read_json(ROOT / "reports/g0.5b2/space_browser_public.json")
     local_space = read_json(ROOT / "reports/g0.5b2/space_browser.json")
-    if not public_space.get("public_static") or public_space.get("internal_api_requests") or public_space.get("console_errors"):
-        raise ValueError("Public spatial path must be static with zero internal API requests and browser errors")
+    if not public_space.get("public_static") or public_space.get("internal_api_requests") or public_space.get("real_component_requests") or public_space.get("console_errors"):
+        raise ValueError("Public spatial path must be static with zero internal API, real component requests and browser errors")
     if local_space.get("public_static") or local_space.get("console_errors"):
         raise ValueError("Local spatial evidence has incorrect mode or browser errors")
     python_regression = read_json(ROOT / "reports/g0.5b1/python_regression.json")
@@ -693,9 +693,9 @@ def main() -> None:
         ("软件探索模型", "reports/g0.5b1/software_model.json"),
         ("本地完整玩家路径", "reports/g0.5b1/browser_path.json"),
         ("公开静态完整玩家路径", "reports/g0.5b1/browser_path_public.json"),
-        ("空间投影模型", "reports/g0.5b2/space_model.json"),
-        ("本地三维空间路径", "reports/g0.5b2/space_browser.json"),
-        ("公开静态三维空间路径", "reports/g0.5b2/space_browser_public.json"),
+        ("空间/协议模型", "reports/g0.5b2/space_model.json"),
+        ("本地空间与协议完整路径", "reports/g0.5b2/space_browser.json"),
+        ("公开静态空间与协议完整路径", "reports/g0.5b2/space_browser_public.json"),
     ):
         document = read_json(ROOT / path)
         passed, total = report_summary(document)

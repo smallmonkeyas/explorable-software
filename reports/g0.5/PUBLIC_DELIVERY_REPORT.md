@@ -9,9 +9,9 @@
 
 ## 1. 当前结论
 
-G0.5b.2 第一批已实现“驾驶探索车 → 从远程画面直接进入自己真实的 W 操作 → 进入持续运行的三维软件空间 → 跟随同一 `message_id` → 自由点击模型或静态证据实体 → 返回 Rover 世界”。空间位置与轨迹来自当前队列和保留事件；相机移动与视觉插值不伪装消息生命周期。
+G0.5b.2 第二批已实现“驾驶探索车 → 从自己真实的 W 操作进入持续运行的三维软件空间 → 跟随同一 `message_id` 的实际视觉货物 → 拆解 Proxy/CTP DataHeader/Payload → 检查真实字段并比较 down/up → 连续下钻精确源码 → 本地重跑固定真实组件或公开模型对照 → 返回 Rover 世界”。空间位置与轨迹来自当前队列和保留事件；相机移动与视觉插值不伪装消息生命周期，字段偏移只来自实测布局，布局变化时拒绝沿用旧解释。
 
-当前状态是**第一批空间纵切片与自动化证据可供评审，真人产品试玩尚未执行**。协议拆解、连续源码下钻、X11 动态对照实验和完整公开录像不属于本批完成范围。G0.2/G0.3 的真人否决继续有效；公开构建、测试数量、真实 C++ 独立实验和 IDE 能力均不等于产品体验通过。
+当前状态是**第二批可操作协议工作台与自动化证据可供评审，真人产品试玩尚未执行**。公开版不能调用本地真实组件接口，只提供归档比较和明确标记的模型实验。X11 动态对照实验和 D 类生产 CTP 证据不属于本批完成范围；完整路径录像已落盘，但尚未专项验证解码至 ended。G0.2/G0.3 的真人否决继续有效；公开构建、测试数量、真实 C++ 独立实验和 IDE 能力均不等于产品体验通过。
 
 ## 2. 当前自动化与真实组件结果
 
@@ -32,7 +32,7 @@ G0.5b.2 第一批已实现“驾驶探索车 → 从远程画面直接进入自�
 - 细粒度公开 K/W 投影：`game/g05b1_coverage.json`；P 不由 AI 代填。
 - 公开知识降级：`game/source_ui.js` 和 `public-sources.json`。
 - 完整玩家路径：`tools/test_g05b1_browser.mjs`；模型回归：`tools/test_g05b1_software_model.mjs`。
-- 第一批空间路径：`tools/test_g05b2_space_browser.mjs`；空间投影回归：`tools/test_g05b2_space_model.mjs`。
+- 第二批空间与协议路径：`tools/test_g05b2_space_browser.mjs`；空间投影、实测布局和共享因果回归：`tools/test_g05b2_space_model.mjs`。
 - 经目检的公开截图：`reports/g0.5b2/rover-entry-public.png`、`space-following-public.png` 和 `space-source-selected-public.png`；只含游戏与脱敏知识，不含内部路径、源码原文或 IDE。
 - 文件站、manifest、差异索引、审计和版本信息：{{FILE_BASE_URL}}/index.html。
 - 可运行公开游戏：{{GAME_BASE_URL}}/。
@@ -43,7 +43,7 @@ G0.5b.2 第一批已实现“驾驶探索车 → 从远程画面直接进入自�
 
 - Rover、Session、Input、Display 和探索成果属于 `simulation_model`；640×360 图像不是 H.264、生产 CTP 视频或现实车辆控制。
 - 三维空间中的当前位置、队列与事件轨迹仍是同一 Rover 模型的空间投影；InputModule 等蓝色实体只是静态源码参照，不是本次生产组件执行。
-- `real_component` 归档只执行公共 KeyDown/Up 结构、协议头和客户端 `CCtpMsgOutBuffer`；没有执行 InputModule、Channel、Socket、CAG、Guest 或生产 Display。
+- `real_component` 归档及本地新实验只执行公共 KeyDown/Up 结构、协议头和客户端 `CCtpMsgOutBuffer`；没有执行 InputModule、Channel、Socket、CAG、Guest 或生产 Display。新实验逐请求独立存证，不覆盖归档；公开版不调用该接口。
 - down payload 为 `11 00 00 00`，up payload 为 `91 00 00 00`；原生枚举、Set 1、Windows VK、X11 与 Linux/evdev 数值不跨命名空间混用。64 位 serial 保持十进制字符串。
 - 实验 serial=1/2 与 Proxy id=7 是夹具，不属于当前 Rover 会话；归档与模型动作并排比较，不表示同一次生产调用。
 - X11 持续按键、Session 就绪与 VDI/GTK `QByteArray::constData()` 所有权均为静态研究课题，没有目标桌面动态复现、内存检查器或现网故障结论。
