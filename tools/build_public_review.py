@@ -16,7 +16,9 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT / "tools"))
 from source_service import SourceService
+from public_evidence_sanitizer import PublicEvidenceError, inspect_public_json, registered_source_texts, sanitize_public_report
 
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
@@ -594,8 +596,8 @@ def main() -> None:
     if local_space.get("public_static") or local_space.get("console_errors"):
         raise ValueError("Local spatial evidence has incorrect mode or browser errors")
     python_regression = read_json(ROOT / "reports/g0.5b1/python_regression.json")
-    if python_regression.get("tests_run") != 47 or python_regression.get("discovered_tests") != 47:
-        raise ValueError("Complete Python regression must contain exactly the reviewed 47 tests")
+    if python_regression.get("tests_run") != 50 or python_regression.get("discovered_tests") != 50:
+        raise ValueError("Complete Python regression must contain exactly the reviewed 50 tests")
     ide = read_json(ROOT / "reports/g0.5b1/ide_navigation.json")
     if not ide.get("window_title_matched_registered_source_basename") or not ide.get("protocol_invocation_completed_without_os_error"):
         raise ValueError("IDE evidence does not verify a real file open")
@@ -613,6 +615,9 @@ def main() -> None:
             raise ValueError(f"Public path policy blocked {path}")
         paths.add(path)
         raw = (ROOT / path).read_bytes() if data is None else data
+        redaction_audit = None
+        if role == "evidence" and pure.suffix.lower() == ".json":
+            raw, redaction_audit = sanitize_public_report(path, raw)
         is_text = pure.suffix.lower() in TEXT_SUFFIXES
         if is_text:
             check_public_text(path, raw)
@@ -655,7 +660,12 @@ def main() -> None:
             "role": role,
             "release_id": release_id,
             "version": PUBLIC_VERSION,
-            "sanitized": sanitized,
+            "sanitized": sanitized or bool(redaction_audit and redaction_audit["redacted_field_count"]),
+            **({
+                "public_redaction_checked": True,
+                "redacted_field_count": redaction_audit["redacted_field_count"],
+                "internal_report_sha256": redaction_audit["internal_report_sha256"],
+            } if redaction_audit else {}),
         }
         if role == "evidence":
             entry["evidence_generated_at"] = evidence_times.get(path)
@@ -817,7 +827,7 @@ def main() -> None:
         "game_url": f"{game_base}/",
         "game_version_url": f"{game_base}/VERSION.txt",
         "human_playtest": "not_judged_by_automation",
-        "evidence_binding": "Evidence bytes are immutable; this release binds their original generated_at and SHA-256 without rewriting history.",
+        "evidence_binding": "Internal evidence bytes remain access-controlled and unchanged. Public JSON evidence is a recursively redacted copy; this manifest binds the public SHA-256, original generated_at and internal source SHA-256 without rewriting either report.",
         "file_count": len(entries),
         "total_size_bytes": str(sum(int(entry["size_bytes"]) for entry in entries)),
         "files": entries,
@@ -852,6 +862,8 @@ def main() -> None:
         "excluded_count": len(excluded_entries),
         "excluded": excluded_entries,
         "redacted_internal_count": redacted_internal,
+        "public_evidence_json_count": sum(1 for entry in entries if entry.get("public_redaction_checked")),
+        "public_evidence_redacted_field_count": sum(entry.get("redacted_field_count", 0) for entry in entries),
         "note": "excluded 列出 Git 跟踪但未进入本次公开快照的候选文件及排除原因；含内部特征的路径仅以计数保留。",
     }
     audit_bytes = (json.dumps(audit, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -895,6 +907,8 @@ def main() -> None:
         "review_zip": zip_result,
         "audit_excluded": len(excluded_entries),
         "audit_redacted_internal": redacted_internal,
+        "public_evidence_json_count": sum(1 for entry in entries if entry.get("public_redaction_checked")),
+        "public_evidence_redacted_field_count": sum(entry.get("redacted_field_count", 0) for entry in entries),
     }, ensure_ascii=False))
 
 

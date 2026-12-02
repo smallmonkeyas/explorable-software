@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 FILE_BASE = "https://smallmonkeyas.github.io/explorable-software"
 GAME_BASE = f"{FILE_BASE}/play"
+ROOT = Path(__file__).resolve().parents[1]
 RELEASE_ID = None
 BUILD_MODULE_PATH = Path(__file__).resolve().parent / "build_public_review.py"
 spec = importlib.util.spec_from_file_location("build_public_review", BUILD_MODULE_PATH)
@@ -184,6 +185,27 @@ try:
         entry_results = list(executor.map(audit_entry, manifest["files"]))
     entry_errors = [{"path": path, "errors": errors} for path, errors in entry_results if errors]
     check("manifest:all-download-and-reading-copies", not entry_errors, entry_errors)
+
+    source_texts = build_module.registered_source_texts()
+    evidence_json = [entry for entry in manifest["files"] if entry["path"] in build_module.EVIDENCE_FILES and entry["path"].endswith(".json")]
+    redaction_errors = []
+    for entry in evidence_json:
+        status, _, body, _ = fetch(entry["download_url"])
+        document = json.loads(body)
+        metadata = document.get("public_redaction") or {}
+        errors = []
+        if status != 200:
+            errors.append(f"status={status}")
+        if not metadata.get("public_copy") or metadata.get("conclusions_and_source_bindings_preserved") is not True:
+            errors.append("missing public redaction provenance")
+        if metadata.get("internal_report_sha256") != hashlib.sha256((ROOT / entry["path"]).read_bytes()).hexdigest():
+            errors.append("internal evidence binding mismatch")
+        findings = build_module.inspect_public_json(document, source_texts)
+        if findings:
+            errors.append({"sensitive_findings": findings})
+        if errors:
+            redaction_errors.append({"path": entry["path"], "errors": errors})
+    check("evidence:recursive-public-redaction", not redaction_errors, {"file_count": len(evidence_json), "errors": redaction_errors})
 
     game_status, game_type, game_body, _ = fetch(f"{GAME_BASE}/")
     game_parser = PageAudit()

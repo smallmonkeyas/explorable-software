@@ -222,8 +222,19 @@ try {
     await page.unroute(staleRoute, staleHandler);
     await page.locator('#source-navigator-retry-local').click();
     await page.waitForFunction(() => document.querySelector('.source-navigator-viewer pre code')?.textContent.includes('CtpDataHeader'));
-    const retryState = await page.evaluate(() => ({overlay: document.querySelector('.source-navigator-overlay').dataset.localEvidenceError, statusState: document.querySelector('.source-navigator-status').dataset.state || null, viewer: document.querySelector('.source-navigator-viewer').textContent}));
-    check('G05B2-SOURCE-STALE-RETRY', 'retry reloads local evidence and clears the stale failure state', retryState.overlay === 'false' && retryState.statusState !== 'local_evidence_error' && retryState.viewer.includes('CtpDataHeader') && report.source_content_requests.at(-1)?.source_id === headerSourceId, retryState);
+    const retryState = await page.evaluate(() => {
+      const code = document.querySelector('.source-navigator-viewer pre code')?.textContent || '';
+      return {
+        overlay: document.querySelector('.source-navigator-overlay').dataset.localEvidenceError,
+        statusState: document.querySelector('.source-navigator-status').dataset.state || null,
+        sourceVerification: {
+          expectedSymbolPresent: code.includes('CtpDataHeader'),
+          renderedLineCount: code ? code.split(/\r?\n/).length : 0,
+          rawSourceRecorded: false
+        }
+      };
+    });
+    check('G05B2-SOURCE-STALE-RETRY', 'retry reloads local evidence and clears the stale failure state without recording source text', retryState.overlay === 'false' && retryState.statusState !== 'local_evidence_error' && retryState.sourceVerification.expectedSymbolPresent && retryState.sourceVerification.renderedLineCount > 0 && report.source_content_requests.at(-1)?.source_id === headerSourceId, retryState);
     await page.locator('[aria-label="关闭源码导航"]').click();
   } else {
     await page.locator(`#software-field-detail [data-source-id="${headerSourceId}"]`).click();

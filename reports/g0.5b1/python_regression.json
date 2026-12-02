@@ -1,13 +1,13 @@
 {
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-02T12:09:22.668Z",
+  "generated_at": "2026-12-02T16:52:32.739Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
+  "git_commit": "4677cc2b679e0a2f9511aca79f641aa9efc1138a",
   "git_worktree_dirty": true,
-  "tests_run": 47,
-  "discovered_tests": 47,
+  "tests_run": 50,
+  "discovered_tests": 50,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
@@ -35,6 +35,7 @@
     "test_public_review.PublicReviewEncodingTests.test_actual_bundle_scan_rejects_an_internal_source_identity",
     "test_public_review.PublicReviewEncodingTests.test_browser_experiment_archive_matches_the_internal_allowlisted_projection",
     "test_public_review.PublicReviewEncodingTests.test_every_hash_bound_public_report_is_in_the_build_gate",
+    "test_public_review.PublicReviewEncodingTests.test_every_public_evidence_json_has_a_safe_verified_public_copy",
     "test_public_review.PublicReviewEncodingTests.test_html_reader_declares_utf8_and_escapes_source_text",
     "test_public_review.PublicReviewEncodingTests.test_legacy_plain_text_alias_has_utf8_bom_without_changing_content",
     "test_public_review.PublicReviewEncodingTests.test_non_utf8_input_fails_instead_of_publishing_mojibake",
@@ -43,8 +44,10 @@
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_refuses_stale_model_bindings",
     "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05b2",
     "test_public_review.PublicReviewEncodingTests.test_reader_navigation_targets_the_project_at_any_directory_depth",
+    "test_public_review.PublicReviewEncodingTests.test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings",
     "test_public_review.PublicReviewEncodingTests.test_review_zip_contains_only_review_play_and_verified_manifest",
     "test_public_review.PublicReviewEncodingTests.test_runtime_projection_is_current_and_contains_no_engineering_source_identity",
+    "test_public_review.PublicReviewEncodingTests.test_unlabelled_registered_source_excerpt_blocks_public_copy",
     "test_source_service.ProjectSourceCatalogTests.test_all_project_source_ranges_match_real_hashes_and_symbols",
     "test_source_service.ProjectSourceCatalogTests.test_g04_g05b_and_g05b1_registry_keep_evidence_and_personal_coverage_separate",
     "test_source_service.ProjectSourceCatalogTests.test_g05b1_model_bindings_match_current_software_world",
@@ -91,7 +94,7 @@
     },
     {
       "path": "tests/test_public_review.py",
-      "sha256": "b684ba2b7200b3d44aa362e245bc9b5bed7fc5dd5d65bc806793dcae71191cb5"
+      "sha256": "d5294b92d782181632e5607827f633b2e80eba6bbdbf6678befd8a6b106eb45b"
     },
     {
       "path": "tests/test_source_service.py",
@@ -103,7 +106,23 @@
     },
     {
       "path": "tools/build_public_review.py",
-      "sha256": "ab9aff96de5e5b43c34bbd1a3622e27c60d2a81abebc447c40c8af34960d28db"
+      "sha256": "0a0e14864f3b0aa242b3c051a0f49dc54369bd2585150902fbaaaeae80a1fd49"
+    },
+    {
+      "path": "tools/public_evidence_sanitizer.py",
+      "sha256": "e31ab0f1e6901a19d766f5840c7ea312e18d0c9ba09a971cb9a0a63232084bba"
+    },
+    {
+      "path": "tools/audit_public_history.py",
+      "sha256": "8c15aae880a3eb815d9a41b9ff1591fd6cb0620d6362244ed2177cd61fd2571e"
+    },
+    {
+      "path": "tools/verify_public_pages.py",
+      "sha256": "232e07a5d2cef3787752ce20198c04fa4ee4551e1168a47c65887d08b32f7a73"
+    },
+    {
+      "path": "tools/verify_video_playback.mjs",
+      "sha256": "0098fe7894ff657ae98e86cc41758c5321b6f2d1a3cf40dae5afd6d2f4a52666"
     },
     {
       "path": "tools/project_runtime_coverage.py",
@@ -115,7 +134,7 @@
     },
     {
       "path": "tools/test_python_regression.py",
-      "sha256": "08a535a3f94ffb05c59d19989e7d64d2a693adaab9467c281dbb7a64734fb38a"
+      "sha256": "3a07717aa92dcc60f960bd34738cc1c5b3321a40abbda58a306cda70308e8cbd"
     }
   ],
   "human_playtest": "not_performed_automation_cannot_judge_product_experience"

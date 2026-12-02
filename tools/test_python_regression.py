@@ -32,6 +32,10 @@ def main() -> int:
         for path in (ROOT / directory).glob("*.py")
     ) + [
         ROOT / "tools/build_public_review.py",
+        ROOT / "tools/public_evidence_sanitizer.py",
+        ROOT / "tools/audit_public_history.py",
+        ROOT / "tools/verify_public_pages.py",
+        ROOT / "tools/verify_video_playback.mjs",
         ROOT / "tools/project_runtime_coverage.py",
         ROOT / "tools/project_g05b1_coverage.py",
         ROOT / "tools/test_python_regression.py",
