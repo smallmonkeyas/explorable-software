@@ -1,23 +1,23 @@
-# CTP World G0.5b.1 公开交付摘要
+# CTP World G0.5b.2 公开交付摘要
 
 > 文档性质：面向公开评审的脱敏摘要，不是内部完整交付报告的镜像。  
 > 发布 ID：`{{RELEASE_ID}}`  
-> 版本：G0.5b.1 / `0.5.1`  
+> 版本：G0.5b.2 / `0.5.2`
 > 发布时间：`{{PUBLISHED_AT}}`  
 > Git commit：`{{GIT_COMMIT}}`（dirty={{GIT_DIRTY}}）  
 > 源码快照 SHA-256：`{{SOURCE_SNAPSHOT_SHA256}}`
 
 ## 1. 当前结论
 
-G0.5b.1 已实现“驾驶探索车 → 选择自己真实的 W 操作 → 进入同一次操作的软件内部 → 选择具体消息 → 查看数据与登记源码 → 比较真实组件实验 → 返回持续运行的 Rover 世界”。入口使用本次 `operation_id`，同手势 W down/up 保留独立操作与消息身份，不是通用演示或旧实验室换名。
+G0.5b.2 第一批已实现“驾驶探索车 → 从远程画面直接进入自己真实的 W 操作 → 进入持续运行的三维软件空间 → 跟随同一 `message_id` → 自由点击模型或静态证据实体 → 返回 Rover 世界”。空间位置与轨迹来自当前队列和保留事件；相机移动与视觉插值不伪装消息生命周期。
 
-当前状态是**可玩纵切片与自动化证据可供评审，真人产品试玩尚未执行**。G0.2/G0.3 的真人否决继续有效；公开构建、测试数量、真实 C++ 独立实验和 IDE 能力均不等于产品体验通过。
+当前状态是**第一批空间纵切片与自动化证据可供评审，真人产品试玩尚未执行**。协议拆解、连续源码下钻、X11 动态对照实验和完整公开录像不属于本批完成范围。G0.2/G0.3 的真人否决继续有效；公开构建、测试数量、真实 C++ 独立实验和 IDE 能力均不等于产品体验通过。
 
 ## 2. 当前自动化与真实组件结果
 
 | 范围 | 结果 | 生成时间 |
 |---|---|---|
-{{G05B1_EVIDENCE_TABLE}}
+{{G05B2_EVIDENCE_TABLE}}
 
 历史基础回归同时保留：Rover 纯模型 {{ROVER_RESULT}}，{{ROVER_PASSED}}/{{ROVER_TOTAL}}；G0.5a 世界与录像验收 {{WORLD_RESULT}}，{{WORLD_PASSED}}/{{WORLD_TOTAL}}；公开专用采集 {{PUBLIC_CAPTURE_RESULT}}。本轮没有改写旧报告正文，manifest 重新绑定当前文件字节和原始生成时间。
 
@@ -32,6 +32,8 @@ G0.5b.1 已实现“驾驶探索车 → 选择自己真实的 W 操作 → 进�
 - 细粒度公开 K/W 投影：`game/g05b1_coverage.json`；P 不由 AI 代填。
 - 公开知识降级：`game/source_ui.js` 和 `public-sources.json`。
 - 完整玩家路径：`tools/test_g05b1_browser.mjs`；模型回归：`tools/test_g05b1_software_model.mjs`。
+- 第一批空间路径：`tools/test_g05b2_space_browser.mjs`；空间投影回归：`tools/test_g05b2_space_model.mjs`。
+- 经目检的公开截图：`reports/g0.5b2/rover-entry-public.png`、`space-following-public.png` 和 `space-source-selected-public.png`；只含游戏与脱敏知识，不含内部路径、源码原文或 IDE。
 - 文件站、manifest、差异索引、审计和版本信息：{{FILE_BASE_URL}}/index.html。
 - 可运行公开游戏：{{GAME_BASE_URL}}/。
 
@@ -40,6 +42,7 @@ G0.5b.1 已实现“驾驶探索车 → 选择自己真实的 W 操作 → 进�
 ## 4. 真实性与未知边界
 
 - Rover、Session、Input、Display 和探索成果属于 `simulation_model`；640×360 图像不是 H.264、生产 CTP 视频或现实车辆控制。
+- 三维空间中的当前位置、队列与事件轨迹仍是同一 Rover 模型的空间投影；InputModule 等蓝色实体只是静态源码参照，不是本次生产组件执行。
 - `real_component` 归档只执行公共 KeyDown/Up 结构、协议头和客户端 `CCtpMsgOutBuffer`；没有执行 InputModule、Channel、Socket、CAG、Guest 或生产 Display。
 - down payload 为 `11 00 00 00`，up payload 为 `91 00 00 00`；原生枚举、Set 1、Windows VK、X11 与 Linux/evdev 数值不跨命名空间混用。64 位 serial 保持十进制字符串。
 - 实验 serial=1/2 与 Proxy id=7 是夹具，不属于当前 Rover 会话；归档与模型动作并排比较，不表示同一次生产调用。

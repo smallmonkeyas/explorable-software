@@ -14,7 +14,7 @@ export function createGameUi(registry) {
     <canvas id="world" tabindex="0" aria-label="CTP World 远程观测与软件探索三维场景"></canvas>
     <div class="hud">
       <header class="topbar">
-        <div class="brand"><span class="brand-kicker">CTP WORLD / GENESIS</span><h1 id="brand-title">雾溪谷研究站 <b>07</b></h1><p id="mode-description">G0.5b.1 · 从一次自主勘察进入软件内部</p></div>
+        <div class="brand"><span class="brand-kicker">CTP WORLD / GENESIS</span><h1 id="brand-title">雾溪谷研究站 <b>07</b></h1><p id="mode-description">G0.5b.2 · 从一次自主勘察进入活着的 Input 世界</p></div>
         <div class="top-actions">
           <label class="quality-control" for="quality">画质<select id="quality" aria-label="画质档位"><option value="performance">流畅 · 1×</option><option value="balanced">均衡 · 1.5×</option><option value="high">清晰 · 2×</option></select></label>
           <button class="return-business technical-only" id="return-business">← 返回远程观测</button>
@@ -165,7 +165,7 @@ export function createGameUi(registry) {
     const businessMode = state.mode !== 'technical_lab';
     document.body.dataset.mode = businessMode ? 'business' : 'technical_lab';
     elements['mode-description'].textContent = businessMode
-      ? experience === 'rover' ? 'G0.5b.1 · 从一次自主勘察进入软件内部' : 'G0.4 · 从一次云电脑操作理解真实软件'
+      ? experience === 'rover' ? 'G0.5b.2 · 从一次自主勘察进入活着的 Input 世界' : 'G0.4 · 从一次云电脑操作理解真实软件'
       : '独立技术实验 · 与正常业务状态隔离';
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);

@@ -21,9 +21,9 @@ from source_service import SourceService
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".js", ".mjs", ".css", ".html", ".py", ".yaml", ".yml", ".csv", ".xml"}
-PUBLIC_VERSION = "G0.5b.1"
-PACKAGE_VERSION = "0.5.1"
-RELEASE_PREFIX = "g05b1"
+PUBLIC_VERSION = "G0.5b.2"
+PACKAGE_VERSION = "0.5.2"
+RELEASE_PREFIX = "g05b2"
 BASELINE_RELEASE_ID = "g05b-20261201T065931560Z-2d511ae912"
 BASELINE_SOURCE_COMMIT = "2d511ae9125e714e701cad5939a7de5559593282"
 CORE_FILES = [
@@ -65,6 +65,8 @@ CORE_FILES = [
     "tools/test_g05b_browser_risks.mjs",
     "tools/test_g05b1_software_model.mjs",
     "tools/test_g05b1_browser.mjs",
+    "tools/test_g05b2_space_model.mjs",
+    "tools/test_g05b2_space_browser.mjs",
     "tools/project_runtime_coverage.py",
     "tools/project_g05b1_coverage.py",
     "tools/capture_public_review.mjs",
@@ -87,6 +89,12 @@ EVIDENCE_FILES = [
     "reports/g0.5b1/browser_path_public.json",
     "reports/g0.5b1/python_regression.json",
     "reports/g0.5b1/ide_navigation.json",
+    "reports/g0.5b2/space_model.json",
+    "reports/g0.5b2/space_browser.json",
+    "reports/g0.5b2/space_browser_public.json",
+    "reports/g0.5b2/rover-entry-public.png",
+    "reports/g0.5b2/space-following-public.png",
+    "reports/g0.5b2/space-source-selected-public.png",
     "reports/g0.4/world_acceptance.json",
     "reports/g0.4/business_acceptance.json",
 ]
@@ -101,6 +109,9 @@ SOURCE_BOUND_EVIDENCE_FILES = [
     "reports/g0.5b1/browser_path.json",
     "reports/g0.5b1/browser_path_public.json",
     "reports/g0.5b1/python_regression.json",
+    "reports/g0.5b2/space_model.json",
+    "reports/g0.5b2/space_browser.json",
+    "reports/g0.5b2/space_browser_public.json",
 ]
 EVIDENCE_METHODS = {
     "reports/g0.5/spike/spike_acceptance.json": "browser_automation_remote_image_bitmap_spike",
@@ -119,6 +130,12 @@ EVIDENCE_METHODS = {
     "reports/g0.5b1/browser_path_public.json": "public_static_complete_player_path_with_zero_internal_api",
     "reports/g0.5b1/python_regression.json": "complete_local_python_unittest_discovery",
     "reports/g0.5b1/ide_navigation.json": "local_vscode_protocol_and_goto_interaction_with_visual_line_limit",
+    "reports/g0.5b2/space_model.json": "operation_bound_spatial_projection_and_message_identity_regression",
+    "reports/g0.5b2/space_browser.json": "local_three_dimensional_space_follow_raycast_and_render_lifecycle_path",
+    "reports/g0.5b2/space_browser_public.json": "public_static_three_dimensional_space_path_with_zero_internal_api",
+    "reports/g0.5b2/rover-entry-public.png": "visually_inspected_public_static_direct_operation_entry_screenshot",
+    "reports/g0.5b2/space-following-public.png": "visually_inspected_public_static_real_camera_message_follow_screenshot",
+    "reports/g0.5b2/space-source-selected-public.png": "visually_inspected_public_static_raycast_source_entity_selection_screenshot",
     "reports/g0.4/world_acceptance.json": "historical_experience_browser_regression",
     "reports/g0.4/business_acceptance.json": "historical_business_model_regression",
 }
@@ -537,6 +554,9 @@ def main() -> None:
         "local complete player path": ROOT / "reports/g0.5b1/browser_path.json",
         "public static complete player path": ROOT / "reports/g0.5b1/browser_path_public.json",
         "complete Python regression": ROOT / "reports/g0.5b1/python_regression.json",
+        "spatial projection model": ROOT / "reports/g0.5b2/space_model.json",
+        "local spatial browser path": ROOT / "reports/g0.5b2/space_browser.json",
+        "public static spatial browser path": ROOT / "reports/g0.5b2/space_browser_public.json",
         "public static capture": ROOT / "reports/g0.5/public-expedition.json",
         "historical G0.4 world acceptance": ROOT / "reports/g0.4/world_acceptance.json",
         "historical G0.4 business acceptance": ROOT / "reports/g0.4/business_acceptance.json",
@@ -553,6 +573,9 @@ def main() -> None:
         "reports/g0.5b1/software_model.json": 8,
         "reports/g0.5b1/browser_path.json": 11,
         "reports/g0.5b1/browser_path_public.json": 12,
+        "reports/g0.5b2/space_model.json": 6,
+        "reports/g0.5b2/space_browser.json": 15,
+        "reports/g0.5b2/space_browser_public.json": 16,
     }
     for path, expected in expected_check_counts.items():
         passed, total = report_summary(read_json(ROOT / path))
@@ -564,6 +587,12 @@ def main() -> None:
         raise ValueError("Public player path must be static and contain zero internal API requests")
     if local_path.get("public_static"):
         raise ValueError("Local player path evidence is incorrectly marked public static")
+    public_space = read_json(ROOT / "reports/g0.5b2/space_browser_public.json")
+    local_space = read_json(ROOT / "reports/g0.5b2/space_browser.json")
+    if not public_space.get("public_static") or public_space.get("internal_api_requests") or public_space.get("console_errors"):
+        raise ValueError("Public spatial path must be static with zero internal API requests and browser errors")
+    if local_space.get("public_static") or local_space.get("console_errors"):
+        raise ValueError("Local spatial evidence has incorrect mode or browser errors")
     python_regression = read_json(ROOT / "reports/g0.5b1/python_regression.json")
     if python_regression.get("tests_run") != 47 or python_regression.get("discovered_tests") != 47:
         raise ValueError("Complete Python regression must contain exactly the reviewed 47 tests")
@@ -664,6 +693,9 @@ def main() -> None:
         ("软件探索模型", "reports/g0.5b1/software_model.json"),
         ("本地完整玩家路径", "reports/g0.5b1/browser_path.json"),
         ("公开静态完整玩家路径", "reports/g0.5b1/browser_path_public.json"),
+        ("空间投影模型", "reports/g0.5b2/space_model.json"),
+        ("本地三维空间路径", "reports/g0.5b2/space_browser.json"),
+        ("公开静态三维空间路径", "reports/g0.5b2/space_browser_public.json"),
     ):
         document = read_json(ROOT / path)
         passed, total = report_summary(document)
@@ -693,7 +725,7 @@ def main() -> None:
         "WORLD_GENERATED_AT": str(world.get("generated_at")),
         "PUBLIC_CAPTURE_RESULT": str(public_capture.get("result")),
         "PUBLIC_CAPTURE_GENERATED_AT": str(public_capture.get("generated_at")),
-        "G05B1_EVIDENCE_TABLE": "\n".join(current_rows),
+        "G05B2_EVIDENCE_TABLE": "\n".join(current_rows),
         "REAL_COMPONENT_CAPTURE_ID": str(experiment_archive["capture_id"]),
         "IDE_RESULT": str(ide["result"]),
     }
@@ -856,6 +888,8 @@ def main() -> None:
         "world_checks": f"{world_passed}/{world_total}",
         "g05b1_browser_checks": f"{report_summary(local_path)[0]}/{report_summary(local_path)[1]}",
         "g05b1_public_browser_checks": f"{report_summary(public_path)[0]}/{report_summary(public_path)[1]}",
+        "g05b2_space_browser_checks": f"{report_summary(local_space)[0]}/{report_summary(local_space)[1]}",
+        "g05b2_public_space_browser_checks": f"{report_summary(public_space)[0]}/{report_summary(public_space)[1]}",
         "python_tests": f"{python_regression['tests_run']}/{python_regression['discovered_tests']}",
         "real_component_capture_id": experiment_archive["capture_id"],
         "review_zip": zip_result,
