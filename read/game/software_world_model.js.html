@@ -46,6 +46,16 @@ export const SOFTWARE_ENTITIES = [
   }
 ];
 
+export const SOFTWARE_SPACE_NODES = [
+  {entityId: &#x27;client-input&#x27;, position: [-6, 0.85, 2], deck: &#x27;live&#x27;, scale: &#x27;operation&#x27;},
+  {entityId: &#x27;input-module&#x27;, position: [-6, 0.7, -3], deck: &#x27;reference&#x27;, scale: &#x27;source&#x27;},
+  {entityId: &#x27;input-message&#x27;, position: [-2, 1.0, 2], deck: &#x27;live&#x27;, scale: &#x27;message&#x27;},
+  {entityId: &#x27;send-buffer&#x27;, position: [-2, 0.7, -3], deck: &#x27;archive&#x27;, scale: &#x27;protocol&#x27;},
+  {entityId: &#x27;guest-input&#x27;, position: [3, 0.85, 2], deck: &#x27;live&#x27;, scale: &#x27;operation&#x27;},
+  {entityId: &#x27;worker-bus&#x27;, position: [3, 0.7, -3], deck: &#x27;reference&#x27;, scale: &#x27;source&#x27;},
+  {entityId: &#x27;x11-boundary&#x27;, position: [7, 0.7, -0.5], deck: &#x27;boundary&#x27;, scale: &#x27;experiment&#x27;}
+];
+
 export const RESEARCH_TOPICS = [
   {
     id: &#x27;x11-hold&#x27;, code: &#x27;课题 A&#x27;, title: &#x27;持续按键，还是立即 press/release？&#x27;,
@@ -99,6 +109,80 @@ function resolveOperationMessage(events, queueItem) {
   return {
     messageId: candidates.size === 1 ? [...candidates][0] : null,
     messageIntegrity: candidates.size === 0 ? &#x27;not_retained&#x27; : candidates.size === 1 ? &#x27;resolved&#x27; : &#x27;conflicted&#x27;
+  };
+}
+
+export function buildMessageSpatialProjection(events, queueItem, messageId, messageIntegrity, activityStatus = &#x27;active&#x27;) {
+  const nodeFor = entityId =&gt; SOFTWARE_SPACE_NODES.find(node =&gt; node.entityId === entityId) || null;
+  const trailDefinitions = [
+    [&#x27;client_input_accepted&#x27;, &#x27;client-input&#x27;, &#x27;accepted&#x27;],
+    [&#x27;input_message_enqueued&#x27;, &#x27;input-message&#x27;, &#x27;enqueued&#x27;],
+    [&#x27;guest_input_consumed&#x27;, &#x27;guest-input&#x27;, &#x27;consumed&#x27;],
+    [&#x27;guest_application_changed&#x27;, &#x27;guest-input&#x27;, &#x27;applied&#x27;]
+  ];
+  const trail = [];
+  for (const [type, entityId, stage] of trailDefinitions) {
+    const event = eventOf(events, type);
+    const node = nodeFor(entityId);
+    if (!event || !node) continue;
+    trail.push({
+      eventId: event.event_id,
+      eventType: type,
+      tick: event.tick,
+      sequence: event.sequence,
+      entityId,
+      stage,
+      position: [...node.position],
+      causalEventIds: [...(event.causal_event_ids || [])]
+    });
+  }
+  const accepted = eventOf(events, &#x27;client_input_accepted&#x27;);
+  const enqueued = eventOf(events, &#x27;input_message_enqueued&#x27;);
+  const consumed = eventOf(events, &#x27;guest_input_consumed&#x27;);
+  const changed = eventOf(events, &#x27;guest_application_changed&#x27;);
+  let entityId = accepted ? &#x27;client-input&#x27; : null;
+  let stage = accepted ? &#x27;accepted&#x27; : &#x27;not_observed&#x27;;
+  let basisEvent = accepted;
+  let locationBasis = accepted ? &#x27;client_input_accepted_event&#x27; : &#x27;not_retained&#x27;;
+  if (enqueued) {
+    entityId = &#x27;input-message&#x27;;
+    stage = queueItem &amp;&amp; !consumed ? &#x27;queued&#x27; : &#x27;recorded&#x27;;
+    basisEvent = enqueued;
+    locationBasis = queueItem &amp;&amp; !consumed ? &#x27;current_input_queue_membership&#x27; : &#x27;input_message_enqueued_event&#x27;;
+  }
+  if (consumed) {
+    entityId = &#x27;guest-input&#x27;;
+    stage = changed ? &#x27;applied&#x27; : &#x27;consumed&#x27;;
+    basisEvent = changed || consumed;
+    locationBasis = changed ? &#x27;guest_application_changed_event&#x27; : &#x27;guest_input_consumed_event&#x27;;
+  }
+  const node = nodeFor(entityId);
+  const resolved = messageIntegrity === &#x27;resolved&#x27; &amp;&amp; typeof messageId === &#x27;string&#x27;;
+  const observationMode = activityStatus === &#x27;evicted&#x27;
+    ? &#x27;evicted_snapshot&#x27;
+    : queueItem &amp;&amp; !consumed
+      ? &#x27;live_queue_observation&#x27;
+      : trail.length
+        ? &#x27;retained_event_history&#x27;
+        : &#x27;no_retained_location&#x27;;
+  return {
+    projectionClass: &#x27;simulation_model&#x27;,
+    messageId: resolved ? messageId : null,
+    visible: resolved &amp;&amp; Boolean(node &amp;&amp; basisEvent),
+    observationMode,
+    locationBasis,
+    lifecycleStage: messageIntegrity === &#x27;conflicted&#x27; ? &#x27;conflicted&#x27; : stage,
+    currentEntityId: resolved ? entityId : null,
+    currentPosition: resolved &amp;&amp; node ? [...node.position] : null,
+    currentEventId: resolved ? basisEvent?.event_id || null : null,
+    currentTick: resolved ? basisEvent?.tick ?? null : null,
+    queueRemainingTicks: queueItem &amp;&amp; !consumed ? queueItem.remaining_ticks : null,
+    trail: resolved ? trail : [],
+    retainedAfterConsumption: Boolean(consumed &amp;&amp; trail.length),
+    visualMotionPolicy: &#x27;camera_and_message_interpolation_are_visual_only_and_never_advance_lifecycle&#x27;,
+    identityPolicy: messageIntegrity === &#x27;conflicted&#x27;
+      ? &#x27;hidden_because_multiple_message_identities_conflict&#x27;
+      : resolved ? &#x27;exact_message_identity&#x27; : &#x27;hidden_until_message_identity_is_retained&#x27;
   };
 }
 
@@ -159,6 +243,7 @@ export function buildSoftwareExploration(state, operationId, archive = archivedE
     const queuedOperation = rover.operations.find(candidate =&gt; candidate.operation_id === item.operation_id);
     return queuedOperation?.kind === &#x27;rover_input&#x27; &amp;&amp; item.action?.code === &#x27;KeyW&#x27;;
   });
+  const messageSpace = buildMessageSpatialProjection(events, queueItem, messageId, messageIntegrity);
   return {
     worldTick: state.tick,
     worldPaused: state.paused === true,
@@ -169,6 +254,20 @@ export function buildSoftwareExploration(state, operationId, archive = archivedE
     messageIntegrity,
     queueItem,
     entities,
+    space: {
+      nodes: SOFTWARE_SPACE_NODES.map(node =&gt; {
+        const entity = entities.find(item =&gt; item.id === node.entityId);
+        return {...node, position: [...node.position], status: entity?.status || &#x27;not_observed&#x27;, evidenceClass: entity?.evidenceClass || &#x27;unknown&#x27;};
+      }),
+      message: messageSpace,
+      decks: [
+        {id: &#x27;live&#x27;, label: &#x27;当前 Rover 模型 · 这次操作&#x27;, evidenceClass: &#x27;simulation_model&#x27;},
+        {id: &#x27;reference&#x27;, label: &#x27;静态源码参照 · 本次未执行&#x27;, evidenceClass: &#x27;static_source_inspection&#x27;},
+        {id: &#x27;archive&#x27;, label: &#x27;独立真实组件归档 · 非本次连接&#x27;, evidenceClass: &#x27;real_component&#x27;},
+        {id: &#x27;boundary&#x27;, label: &#x27;研究边界 · 动态效果未知&#x27;, evidenceClass: &#x27;unknown&#x27;}
+      ],
+      visualOnly: [&#x27;camera_motion&#x27;, &#x27;selection_glow&#x27;, &#x27;spatial_grid&#x27;]
+    },
     counterpart: counterpartOperation ? {
       operation: counterpartOperation,
       messageId: counterpartMessage.messageId,

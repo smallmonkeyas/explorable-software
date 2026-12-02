@@ -1,0 +1,61 @@
+﻿{
+  "schema_version": "ctp_world.g05b2-space-model.v1",
+  "generated_at": "2026-12-02T04:33:27.844Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "production_ctp_execution_verified": false,
+  "human_playtest": "not_performed_automation_cannot_judge_fun",
+  "checks": [
+    {
+      "id": "G05B2-SPACE-MODEL-001",
+      "name": "live queue membership locates the exact message at the queue without inventing motion",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-002",
+      "name": "consumed message remains at Guest with only retained accepted/enqueued/consumed/applied events",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-003",
+      "name": "conflicting identities hide the capsule and trail instead of selecting a location",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-004",
+      "name": "accepted input without a retained message identity has no arbitrary spatial body",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-005",
+      "name": "evicted mode preserves the last snapshot location without relabelling it as live",
+      "passed": true
+    },
+    {
+      "id": "G05B2-SPACE-MODEL-006",
+      "name": "real Rover model preserves one spatial identity across queue removal and a separate up message",
+      "passed": true
+    }
+  ],
+  "source_files": [
+    {
+      "path": "game/rover_model.js",
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
+    },
+    {
+      "path": "game/software_world_model.js",
+      "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5"
+    },
+    {
+      "path": "tools/test_g05b2_space_model.mjs",
+      "sha256": "93e4be03836e824bce845dbe59be81324c0ab2d9f72cf862fcd1138fdb86e939"
+    }
+  ],
+  "git_commit": "8ca684ebb94840a434b3eb560b54a8892810213c",
+  "git_worktree_dirty": true,
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0
+  }
+}

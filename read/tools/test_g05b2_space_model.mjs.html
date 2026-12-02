@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b2_space_model.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b2_space_model.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {advanceRover, connectRover, createRoverState, presentRoverFrame, submitRoverInput} from &#x27;../game/rover_model.js&#x27;;
+import {buildMessageSpatialProjection, buildSoftwareExploration, SOFTWARE_SPACE_NODES} from &#x27;../game/software_world_model.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5b2&#x27;);
+mkdirSync(output, {recursive: true});
+const report = {
+  schema_version: &#x27;ctp_world.g05b2-space-model.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  production_ctp_execution_verified: false,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_fun&#x27;,
+  checks: []
+};
+function check(id, name, run) {
+  try {
+    const details = run();
+    report.checks.push({id, name, passed: true, ...(details === undefined ? {} : {details})});
+  } catch (error) {
+    report.checks.push({id, name, passed: false, error: String(error.stack || error)});
+  }
+}
+function fixture() {
+  return {
+    queueItem: {operation_id: &#x27;op-space&#x27;, message_id: &#x27;message-space&#x27;, action: {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;}, remaining_ticks: 1},
+    events: [
+      {event_id: &#x27;accepted-space&#x27;, tick: 10, sequence: 1, operation_id: &#x27;op-space&#x27;, type: &#x27;client_input_accepted&#x27;, causal_event_ids: []},
+      {event_id: &#x27;enqueued-space&#x27;, tick: 10, sequence: 2, operation_id: &#x27;op-space&#x27;, type: &#x27;input_message_enqueued&#x27;, message_id: &#x27;message-space&#x27;, causal_event_ids: [&#x27;accepted-space&#x27;]},
+      {event_id: &#x27;consumed-space&#x27;, tick: 12, sequence: 3, operation_id: &#x27;op-space&#x27;, type: &#x27;guest_input_consumed&#x27;, message_id: &#x27;message-space&#x27;, causal_event_ids: [&#x27;enqueued-space&#x27;]},
+      {event_id: &#x27;changed-space&#x27;, tick: 12, sequence: 4, operation_id: &#x27;op-space&#x27;, type: &#x27;guest_application_changed&#x27;, causal_event_ids: [&#x27;consumed-space&#x27;]}
+    ]
+  };
+}
+function anchor(entityId) {
+  return SOFTWARE_SPACE_NODES.find(node =&gt; node.entityId === entityId).position;
+}
+
+check(&#x27;G05B2-SPACE-MODEL-001&#x27;, &#x27;live queue membership locates the exact message at the queue without inventing motion&#x27;, () =&gt; {
+  const {events, queueItem} = fixture();
+  const projection = buildMessageSpatialProjection(events.slice(0, 2), queueItem, &#x27;message-space&#x27;, &#x27;resolved&#x27;);
+  assert.equal(projection.visible, true);
+  assert.equal(projection.observationMode, &#x27;live_queue_observation&#x27;);
+  assert.equal(projection.locationBasis, &#x27;current_input_queue_membership&#x27;);
+  assert.equal(projection.currentEntityId, &#x27;input-message&#x27;);
+  assert.equal(projection.currentEventId, &#x27;enqueued-space&#x27;);
+  assert.deepEqual(projection.currentPosition, anchor(&#x27;input-message&#x27;));
+  assert.deepEqual(projection.trail.map(item =&gt; item.eventId), [&#x27;accepted-space&#x27;, &#x27;enqueued-space&#x27;]);
+  assert.equal(projection.queueRemainingTicks, 1);
+  assert.match(projection.visualMotionPolicy, /visual_only/);
+});
+
+check(&#x27;G05B2-SPACE-MODEL-002&#x27;, &#x27;consumed message remains at Guest with only retained accepted/enqueued/consumed/applied events&#x27;, () =&gt; {
+  const {events} = fixture();
+  const projection = buildMessageSpatialProjection(events, null, &#x27;message-space&#x27;, &#x27;resolved&#x27;);
+  assert.equal(projection.currentEntityId, &#x27;guest-input&#x27;);
+  assert.equal(projection.currentEventId, &#x27;changed-space&#x27;);
+  assert.equal(projection.observationMode, &#x27;retained_event_history&#x27;);
+  assert.equal(projection.locationBasis, &#x27;guest_application_changed_event&#x27;);
+  assert.equal(projection.retainedAfterConsumption, true);
+  assert.equal(projection.queueRemainingTicks, null);
+  assert.deepEqual(projection.currentPosition, anchor(&#x27;guest-input&#x27;));
+  assert.deepEqual(projection.trail.map(item =&gt; item.eventId), [&#x27;accepted-space&#x27;, &#x27;enqueued-space&#x27;, &#x27;consumed-space&#x27;, &#x27;changed-space&#x27;]);
+  assert.equal(projection.trail.some(item =&gt; String(item.eventType).includes(&#x27;frame&#x27;)), false);
+});
+
+check(&#x27;G05B2-SPACE-MODEL-003&#x27;, &#x27;conflicting identities hide the capsule and trail instead of selecting a location&#x27;, () =&gt; {
+  const {events, queueItem} = fixture();
+  const projection = buildMessageSpatialProjection(events, queueItem, null, &#x27;conflicted&#x27;);
+  assert.equal(projection.visible, false);
+  assert.equal(projection.messageId, null);
+  assert.equal(projection.currentPosition, null);
+  assert.equal(projection.currentEntityId, null);
+  assert.equal(projection.trail.length, 0);
+  assert.equal(projection.identityPolicy, &#x27;hidden_because_multiple_message_identities_conflict&#x27;);
+});
+
+check(&#x27;G05B2-SPACE-MODEL-004&#x27;, &#x27;accepted input without a retained message identity has no arbitrary spatial body&#x27;, () =&gt; {
+  const {events} = fixture();
+  const projection = buildMessageSpatialProjection(events.slice(0, 1), null, null, &#x27;not_retained&#x27;);
+  assert.equal(projection.visible, false);
+  assert.equal(projection.currentPosition, null);
+  assert.equal(projection.currentEventId, null);
+  assert.equal(projection.trail.length, 0);
+  assert.equal(projection.identityPolicy, &#x27;hidden_until_message_identity_is_retained&#x27;);
+});
+
+check(&#x27;G05B2-SPACE-MODEL-005&#x27;, &#x27;evicted mode preserves the last snapshot location without relabelling it as live&#x27;, () =&gt; {
+  const {events} = fixture();
+  const projection = buildMessageSpatialProjection(events, null, &#x27;message-space&#x27;, &#x27;resolved&#x27;, &#x27;evicted&#x27;);
+  assert.equal(projection.observationMode, &#x27;evicted_snapshot&#x27;);
+  assert.equal(projection.currentEntityId, &#x27;guest-input&#x27;);
+  assert.deepEqual(projection.currentPosition, anchor(&#x27;guest-input&#x27;));
+  assert.equal(projection.currentEventId, &#x27;changed-space&#x27;);
+});
+
+check(&#x27;G05B2-SPACE-MODEL-006&#x27;, &#x27;real Rover model preserves one spatial identity across queue removal and a separate up message&#x27;, () =&gt; {
+  const state = createReadyRover();
+  const events = [];
+  const payloads = new Map();
+  let tick = state.tick;
+  assert.ok(submitRoverInput(state, ++tick, &#x27;space-w-down&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;, gesture_id: &#x27;space-gesture&#x27;}, event =&gt; events.push(event)));
+  const queued = buildSoftwareExploration({tick, paused: false, rover: state}, &#x27;space-w-down&#x27;);
+  assert.equal(queued.space.message.observationMode, &#x27;live_queue_observation&#x27;);
+  assert.equal(queued.space.message.currentEntityId, &#x27;input-message&#x27;);
+  advance(state, ++tick, events, payloads);
+  advance(state, ++tick, events, payloads);
+  const consumed = buildSoftwareExploration({tick, paused: false, rover: state}, &#x27;space-w-down&#x27;);
+  assert.equal(consumed.space.message.messageId, queued.space.message.messageId);
+  assert.equal(consumed.space.message.currentEntityId, &#x27;guest-input&#x27;);
+  assert.equal(consumed.space.message.observationMode, &#x27;retained_event_history&#x27;);
+  assert.ok(consumed.space.message.trail.length &gt;= 4);
+  assert.ok(submitRoverInput(state, ++tick, &#x27;space-w-up&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;up&#x27;, gesture_id: &#x27;space-gesture&#x27;}, event =&gt; events.push(event)));
+  const up = buildSoftwareExploration({tick, paused: false, rover: state}, &#x27;space-w-up&#x27;);
+  assert.notEqual(up.space.message.messageId, consumed.space.message.messageId);
+});
+
+function createReadyRover() {
+  const state = createRoverState();
+  const events = [];
+  const payloads = new Map();
+  let tick = 0;
+  assert.ok(connectRover(state, tick, &#x27;connect-space&#x27;, &#x27;session-space&#x27;, event =&gt; events.push(event)));
+  while (!state.client.presented_frame_id &amp;&amp; tick &lt; 20) advance(state, ++tick, events, payloads);
+  assert.equal(state.session.state, &#x27;ready&#x27;);
+  state.tick = tick;
+  return state;
+}
+function advance(state, tick, events, payloads) {
+  advanceRover(state, tick, event =&gt; events.push(event), ({frame}) =&gt; {
+    payloads.set(frame.frame_id, {frame_id: frame.frame_id});
+    return {renderer: &#x27;metadata_only_test&#x27;, payload_registered: true};
+  });
+  for (const event of events.filter(item =&gt; item.tick === tick &amp;&amp; item.type === &#x27;display_frame_delivered&#x27; &amp;&amp; !item.presentation_acknowledged)) {
+    if (presentRoverFrame(state, tick, event.frame_id, presented =&gt; events.push(presented))) event.presentation_acknowledged = true;
+  }
+  state.tick = tick;
+}
+
+for (const sourcePath of [&#x27;game/rover_model.js&#x27;, &#x27;game/software_world_model.js&#x27;, &#x27;tools/test_g05b2_space_model.mjs&#x27;]) {
+  const sha256 = createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, sourcePath))).digest(&#x27;hex&#x27;);
+  (report.source_files ||= []).push({path: sourcePath, sha256});
+}
+report.git_commit = execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim();
+report.git_worktree_dirty = true;
+report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
+report.result = report.summary.failed === 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+writeFileSync(resolve(output, &#x27;space_model.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+console.log(JSON.stringify({result: report.result, summary: report.summary, failures: report.checks.filter(item =&gt; !item.passed), report: &#x27;reports/g0.5b2/space_model.json&#x27;}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

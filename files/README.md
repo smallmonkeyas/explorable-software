@@ -1,12 +1,12 @@
 # Explorable Software / CTP World
 
-这是一个从真实业务问题出发探索软件实现的游戏工作区。当前公开快照为 **G0.5b 可探索软件准备阶段**；默认体验仍是《雾溪谷远程勘察》：在个人工作室启动云电脑，驾驶 Guest 中独立运行的虚拟探索车，自由调查光苔洼和风蚀碑，再按需追踪一次实际操作。
+这是一个从真实业务问题出发探索软件实现的游戏工作区。当前公开快照为 **G0.5b.2 第一批空间探索纵切片**；默认体验仍是《雾溪谷远程勘察》：在个人工作室启动云电脑，驾驶 Guest 中独立运行的虚拟探索车，自由调查光苔洼和风蚀碑，再从远程画面直接进入自己刚刚操作的 W 所对应的三维软件空间。
 
 - **当前交付：**[G0.5b 软件探索设计](docs/G05B_SOFTWARE_EXPLORATION_DESIGN.md)、[G0.5a 试玩交付报告](reports/g0.5/DELIVERY_REPORT.md)与 [G0.5 纵切片设计](docs/G05_VERTICAL_SLICE_DESIGN.md)。
 - **历史入口：**`http://127.0.0.1:8765/?experience=g04` 打开 [G0.4 远程观测闭环](reports/g0.4/DELIVERY_REPORT.md)；G0.3 独立技术实验从历史界面进入。
 - **公开评审：**[GitHub Pages 文件目录](https://smallmonkeyas.github.io/explorable-software/review/INDEX.html)；[在线游戏](https://smallmonkeyas.github.io/explorable-software/play/)；[发布手册](docs/PUBLIC_DEPLOYMENT.md)。当前公开版本与不可变 `release_id` 以 [VERSION.txt](https://smallmonkeyas.github.io/explorable-software/VERSION.txt) 为准。
 - **历史基线：**[G0.2 交付报告](reports/g0.2/DELIVERY_REPORT.md)与 [G0.3 交付报告](reports/g0.3/DELIVERY_REPORT.md)。G0.2 自动化技术证据继续有效，但 G0.2、G0.3 产品体验均由用户明确判定不通过。
-- **真人门禁：**G0.5a 技术纵切片曾获得有条件通过；G0.5b 的自动化、发布与局部真实组件实验不代表真人产品体验通过。G0.4 真人门禁也尚未判定。
+- **真人门禁：**G0.5a 技术纵切片曾获得有条件通过；G0.5b.2 的自动化、发布与局部真实组件实验不代表真人产品体验通过。G0.4 真人门禁也尚未判定。
 
 ## 公开评审镜像
 
@@ -48,8 +48,8 @@ npm start
 2. 点击远程画面取得驾驶焦点；按住 **W/S** 前进或后退，按 **A/D** 转向，松开后经输入释放与显示交付停下。也可按住画面下方对应按钮。
 3. 自由选择河湾旁的**光苔洼**或高处的**风蚀碑**；靠近后按住 **Space** 调查。地点没有强制顺序，也不必一次完成。
 4. 已交付成果会进入野外笔记、工作室样本架和谷地地图；两处记录组合后补全旧勘察路线。可继续驾驶，不必退出会话。
-5. 展开“运行透视”选择一次真实按键，查看输入、Guest 消费、Frame 生产/交付与 Client 上屏记录；可打开“相关源码与证据”或与林博士交谈。
-6. **Esc** 离开驾驶焦点，**P** 才是显式暂停/恢复。切换视图和阅读源码不暂停 Rover；“进入里世界”打开的是隔离技术实验。
+5. 完成一次 W 后，可直接点击远程画面右下角的“潜入这次 W 的软件空间”，进入同一操作的三维空间；可跟随消息、按 F 或拖拽释放跟随、点击实体查看证据。也可展开“运行透视”选择历史操作，使用原二维检视与源码入口。
+6. **Esc** 离开驾驶焦点或返回 Rover，**P** 才是显式暂停/恢复。切换视图、空间探索和阅读源码不暂停 Rover；“进入里世界”打开的是隔离技术实验。
 
 当前源码按钮按所选 Rover 操作进入已登记的 Session、Input、Display 或业务知识；当前条目绑定游戏实现哈希，静态源码参照按原生 CTP 与 VDI/GTK 基线分别整理。**这些证据尚未形成生产端到端运行轨迹**。探索车、Session、Input、Display 和 Frame 都是明确模型；未压缩 `ImageBitmap` 不是 H.264，也不是生产 CTP 视频链路。
 
@@ -67,10 +67,12 @@ npm start
 | G0.5b 公开静态专用采集 | **15/15** | 静态子路径、一次探索成果、脱敏知识说明、内部 API 请求 0、录像可解码 |
 | G0.5b 模型风险同集红绿回归 | **8/9 → 9/9** | 仅满载恢复项由红转绿，其余八项保持通过 |
 | G0.5b 真实 Worker / 浏览器风险回归 | **3/3；32/32** | 容量分类、自主恢复、同 gesture 重试及显示边界 |
+| G0.5b.2 空间模型 / 本地空间路径 | **6/6；15/15** | 队列与保留事件投影、真实相机跟随、Raycaster、渲染生命周期 |
+| G0.5b.2 公开静态空间路径 | **16/16** | 内部 API 请求和浏览器错误均为 0；自动化不代替真人试玩 |
 | 局部真实 C++ 输入缓冲实验 | **38/38** | `real_component`；不是 InputModule、网络、Guest 或生产端到端 |
-| G0.5b 真人产品试玩 | **未执行** | 不判定清晰、好玩或愿意回访 |
+| G0.5b.2 真人产品试玩 | **未执行** | 不判定清晰、好玩或愿意回访 |
 | G0.4 纯业务模型 / 历史浏览器模式 | **80/80；36/36** | 显式 `?experience=g04`，仍是 `simulation_model` |
-| 完整 Python 测试 | **38/38** | 含 Source Navigator、模型漂移、公开白名单及进程超时/继承输出句柄；5 个全新进程复跑均通过 |
+| 完整 Python 测试 | **47/47** | 含 Source Navigator、模型漂移、公开白名单及进程超时/继承输出句柄 |
 | G0.3 完整技术回归 / 综合世界当前复验 | **67/67；41/41** | 历史技术结果；不推翻用户作出的产品体验不通过裁决 |
 
 当前 G0.5b 设计入口为 `docs/G05B_SOFTWARE_EXPLORATION_DESIGN.md` 和 `docs/G05B_CTP_W_INPUT_CHAIN.md`；G0.5a 保留验收入口为 `reports/g0.5/DELIVERY_REPORT.md` 和 `reports/g0.5/world_acceptance.json`。内部完整验收录像为 `reports/g0.5/g05a-first-expedition.webm`，15,654,774 字节，SHA-256 为 `2b8306934ab8b868127a16b21b3a2454ddf10e192b717bb9573410263d9e08fa`。4 倍速解码核验记录 1,468 个 presented frames、26 个 dropped frames；这只证明文件可读取并播放至结尾，不等于人工逐帧观看或无损校验。

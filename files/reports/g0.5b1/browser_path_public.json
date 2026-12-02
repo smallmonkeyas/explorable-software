@@ -1,26 +1,26 @@
 {
   "schema_version": "ctp_world.g05b1-browser-path.v1",
-  "generated_at": "2026-12-01T21:08:08.075Z",
+  "generated_at": "2026-12-02T04:35:14.845Z",
   "result": "passed",
   "execution_class": "simulation_model_with_archived_real_component_comparison",
   "public_static": true,
-  "git_commit": "dce0885ad63d1531f7fb7e2a4bcdbb7fe332e99e",
+  "git_commit": "8ca684ebb94840a434b3eb560b54a8892810213c",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "8528e8d4d6b3b50cb0ee1249328a802e589582a61b87a20e0a8f8bdad0e910eb"
+      "sha256": "069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1"
     },
     {
       "path": "game/rover_ui.js",
-      "sha256": "6d8f69ff7c1355a4c3692760bc50490743e1cf6f6ed0771aafd6065823282159"
+      "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb"
     },
     {
       "path": "game/software_world_model.js",
-      "sha256": "d9b1695cebb605753b83685306639016fae03cdcfbd6e39732a085e7bdbde1e6"
+      "sha256": "4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5"
     },
     {
       "path": "game/software_world_ui.js",
-      "sha256": "ea43c7b4e341e547893370493574c5d159090552eefda92b2d0a112ca49fe00b"
+      "sha256": "add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf"
     },
     {
       "path": "game/source_ui.js",
@@ -39,15 +39,15 @@
       "sha256": "cfc35cf339100b8d3b0dab3172c232bd07b38ee31f092cad92f0ed250be4d348"
     }
   ],
-  "url": "http://127.0.0.1:58674/?public=1",
+  "url": "http://127.0.0.1:60788/?public=1",
   "checks": [
     {
       "id": "G05B1-PATH-ENTER",
       "name": "actual W down enters the same operation with resolved message identity",
       "passed": true,
       "details": {
-        "downId": "rover-input-11e49e2c-415b-4fcf-859c-b19415150c44",
-        "actual": "rover-input-11e49e2c-415b-4fcf-859c-b19415150c44",
+        "downId": "rover-input-dd21a77b-6a84-4d39-9f58-b1d1fbc5fea1",
+        "actual": "rover-input-dd21a77b-6a84-4d39-9f58-b1d1fbc5fea1",
         "messageIntegrity": "resolved"
       }
     },
@@ -56,8 +56,8 @@
       "name": "same gesture retains its independent W up operation and message",
       "passed": true,
       "details": {
-        "upId": "rover-input-974871b2-aa90-40aa-b82b-909e7fde435f",
-        "counterpart": "rover-input-974871b2-aa90-40aa-b82b-909e7fde435f"
+        "upId": "rover-input-067ab3fe-88ec-443f-8510-9de9b342617b",
+        "counterpart": "rover-input-067ab3fe-88ec-443f-8510-9de9b342617b"
       }
     },
     {
@@ -65,8 +65,8 @@
       "name": "software exploration refreshes while the Rover world continues ticking",
       "passed": true,
       "details": {
-        "tickBefore": 244,
-        "tickAfter": 250
+        "tickBefore": 251,
+        "tickAfter": 258
       }
     },
     {
@@ -75,7 +75,7 @@
       "passed": true,
       "details": {
         "presentedBefore": 93,
-        "drawn": "rover-session-1cc4c56d-d154-4d32-9542-d36f641f4d9a:frame:94",
+        "drawn": "rover-session-23a8f3de-d633-4ada-bd78-a91a7e03c526:frame:94",
         "presented": null
       }
     },

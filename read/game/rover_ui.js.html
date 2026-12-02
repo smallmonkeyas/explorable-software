@@ -32,7 +32,7 @@ export function createRoverUi(callbacks) {
   const panel = document.createElement(&#x27;aside&#x27;);
   panel.id = &#x27;rover-panel&#x27;; panel.className = &#x27;rover-panel&#x27;; panel.dataset.driving = &#x27;false&#x27;; panel.dataset.traceMode = &#x27;live&#x27;;
   panel.innerHTML = `
-    &lt;header class=&quot;rover-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;YOUR FIELD STATION · G0.5b.1&lt;/span&gt;&lt;h2&gt;雾溪谷远程勘察&lt;/h2&gt;&lt;p&gt;从自己的工作室，去看看谷地里尚未记录的地方。&lt;/p&gt;&lt;/div&gt;&lt;span class=&quot;model-badge&quot;&gt;模型世界&lt;/span&gt;&lt;/header&gt;
+    &lt;header class=&quot;rover-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;YOUR FIELD STATION · G0.5b.2&lt;/span&gt;&lt;h2&gt;雾溪谷远程勘察&lt;/h2&gt;&lt;p&gt;从自己的工作室，去看看谷地里尚未记录的地方。&lt;/p&gt;&lt;/div&gt;&lt;span class=&quot;model-badge&quot;&gt;模型世界&lt;/span&gt;&lt;/header&gt;
     &lt;div class=&quot;rover-layout&quot;&gt;
       &lt;section class=&quot;rover-screen-column&quot;&gt;
         &lt;div class=&quot;rover-screen-shell&quot;&gt;
@@ -41,6 +41,7 @@ export function createRoverUi(callbacks) {
           &lt;div class=&quot;rover-connecting&quot; id=&quot;rover-connecting&quot; hidden&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;正在建立会话与显示通道…&lt;/span&gt;&lt;/div&gt;
           &lt;div class=&quot;rover-screen-status&quot;&gt;&lt;span id=&quot;rover-signal&quot;&gt;无信号&lt;/span&gt;&lt;code id=&quot;rover-frame-id&quot;&gt;frame: —&lt;/code&gt;&lt;/div&gt;
           &lt;div class=&quot;rover-drive-prompt&quot; id=&quot;rover-drive-prompt&quot; hidden&gt;&lt;kbd&gt;W&lt;/kbd&gt; 按住前进，松开停止；不用填写任何协议参数。&lt;/div&gt;
+          &lt;button class=&quot;rover-enter-operation primary&quot; id=&quot;rover-enter-operation&quot; hidden&gt;&lt;span&gt;潜入这次 W 的软件空间&lt;/span&gt;&lt;small&gt;跟随你刚刚产生的真实模型消息 ↗&lt;/small&gt;&lt;/button&gt;
         &lt;/div&gt;
         &lt;div class=&quot;rover-controls&quot; aria-label=&quot;探索车操作&quot;&gt;
           &lt;button data-drive-key=&quot;KeyW&quot;&gt;按住 W&lt;br&gt;&lt;small&gt;前进&lt;/small&gt;&lt;/button&gt;&lt;button data-drive-key=&quot;KeyA&quot;&gt;A&lt;br&gt;&lt;small&gt;左转&lt;/small&gt;&lt;/button&gt;&lt;button data-drive-key=&quot;KeyD&quot;&gt;D&lt;br&gt;&lt;small&gt;右转&lt;/small&gt;&lt;/button&gt;&lt;button data-drive-key=&quot;KeyS&quot;&gt;S&lt;br&gt;&lt;small&gt;后退&lt;/small&gt;&lt;/button&gt;&lt;button class=&quot;scan-button&quot; data-drive-key=&quot;Space&quot;&gt;按住 Space&lt;br&gt;&lt;small&gt;调查近处地点&lt;/small&gt;&lt;/button&gt;
@@ -234,8 +235,13 @@ export function createRoverUi(callbacks) {
     const selected = allOperations.find(operation =&gt; operation.operation_id === selectedOperationId);
     const events = rover.events.filter(event =&gt; event.operation_id === selectedOperationId);
     const enterSoftware = byId(&#x27;enter-software-world&#x27;);
-    enterSoftware.disabled = !(selected?.kind === &#x27;rover_input&#x27; &amp;&amp; selected.action?.code === &#x27;KeyW&#x27;);
+    const canEnterSoftware = selected?.kind === &#x27;rover_input&#x27; &amp;&amp; selected.action?.code === &#x27;KeyW&#x27;;
+    enterSoftware.disabled = !canEnterSoftware;
     enterSoftware.title = enterSoftware.disabled ? &#x27;先选择一次仍保留的 W down/up 操作&#x27; : `进入 ${selected.operation_id} 对应的软件内部`;
+    const directEnter = byId(&#x27;rover-enter-operation&#x27;);
+    directEnter.hidden = !canEnterSoftware;
+    directEnter.dataset.operationId = canEnterSoftware ? selected.operation_id : &#x27;&#x27;;
+    directEnter.title = canEnterSoftware ? `${operationName(selected)} · ${selected.operation_id}` : &#x27;先完成一次 W 操作&#x27;;
     const signature = `${panel.dataset.traceMode}|${selectedOperationId}|${operations.map(operation =&gt; `${operation.operation_id}:${operation.status}:${operation.history_truncated === true}`).join(&#x27;|&#x27;)}|${events.map(event =&gt; event.event_id).join(&#x27;|&#x27;)}`;
     if (signature === traceSignature) return;
     traceSignature = signature;
@@ -312,11 +318,13 @@ export function createRoverUi(callbacks) {
     if (event) callbacks.onOpenSource(event.knowledge_id);
     else callbacks.onNotice?.(&#x27;当前操作尚无已登记的当前知识入口；请先选择一条 Rover 操作事件。&#x27;, &#x27;research&#x27;);
   };
-  byId(&#x27;enter-software-world&#x27;).onclick = () =&gt; {
+  function enterSelectedSoftwareWorld() {
     const selected = latestState?.rover.operations.find(operation =&gt; operation.operation_id === selectedOperationId);
     if (selected?.kind === &#x27;rover_input&#x27; &amp;&amp; selected.action?.code === &#x27;KeyW&#x27;) callbacks.onEnterSoftwareWorld?.(selectedOperationId);
     else callbacks.onNotice?.(&#x27;先选择一次你实际执行的 W down/up，再进入对应的软件内部。&#x27;, &#x27;hint&#x27;);
-  };
+  }
+  byId(&#x27;enter-software-world&#x27;).onclick = enterSelectedSoftwareWorld;
+  byId(&#x27;rover-enter-operation&#x27;).onclick = enterSelectedSoftwareWorld;
   byId(&#x27;enter-protocol-lab&#x27;).onclick = () =&gt; {leave(&#x27;view_change&#x27;); callbacks.onShowTechnical();};
   byId(&#x27;rover-follow-live&#x27;).onclick = () =&gt; {
     selectOperation(latestState?.rover.operations.at(-1)?.operation_id || null, &#x27;live&#x27;);

@@ -1,10 +1,10 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-01T21:09:24.873Z",
+  "generated_at": "2026-12-02T04:33:42.758Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "dce0885ad63d1531f7fb7e2a4bcdbb7fe332e99e",
+  "git_commit": "8ca684ebb94840a434b3eb560b54a8892810213c",
   "git_worktree_dirty": true,
   "tests_run": 47,
   "discovered_tests": 47,
@@ -41,7 +41,7 @@
     "test_public_review.PublicReviewEncodingTests.test_public_change_index_compares_sanitized_charter_to_sanitized_baseline",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_is_release_bound_and_withholds_source_locations",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_refuses_stale_model_bindings",
-    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05b1",
+    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05b2",
     "test_public_review.PublicReviewEncodingTests.test_reader_navigation_targets_the_project_at_any_directory_depth",
     "test_public_review.PublicReviewEncodingTests.test_review_zip_contains_only_review_play_and_verified_manifest",
     "test_public_review.PublicReviewEncodingTests.test_runtime_projection_is_current_and_contains_no_engineering_source_identity",
@@ -87,7 +87,7 @@
     },
     {
       "path": "tests/test_public_review.py",
-      "sha256": "8751ab9306c2b2060648270f2bc9def970db8888432f528e4470387ffeeee53d"
+      "sha256": "b684ba2b7200b3d44aa362e245bc9b5bed7fc5dd5d65bc806793dcae71191cb5"
     },
     {
       "path": "tests/test_source_service.py",
@@ -99,7 +99,7 @@
     },
     {
       "path": "tools/build_public_review.py",
-      "sha256": "da63971ce56b903964e4cea341498023bd2b84b4caabcbb9d450a90513738d93"
+      "sha256": "cfb62176e04f57c0b4409f58c1529d7b76095b3a4a4cd0ae636b3251d4441043"
     },
     {
       "path": "tools/project_runtime_coverage.py",

@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5b2/space_browser_public.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5b2/space_browser_public.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05b2-space-browser.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-02T04:34:32.284Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;public_static&quot;: true,
+  &quot;git_commit&quot;: &quot;8ca684ebb94840a434b3eb560b54a8892810213c&quot;,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/main.js&quot;,
+      &quot;sha256&quot;: &quot;069f5c07223fdd3c6efec6321ec068efff2e6b1e026b44bd29ae7fc11cc2eca1&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/rover_ui.js&quot;,
+      &quot;sha256&quot;: &quot;deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/software_world_model.js&quot;,
+      &quot;sha256&quot;: &quot;4f5142dd357ff5381b41bb370eacf809c2b572f294cc1699d1c9beb68ecdf0b5&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/software_world_ui.js&quot;,
+      &quot;sha256&quot;: &quot;add0f1dab611c671a8075e2786d456854ea17b306f19cf16ba6590c7a5620cdf&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/styles.css&quot;,
+      &quot;sha256&quot;: &quot;da66997322c9c260f8fb8179998f5ece4373b70f068f70e42eaed0f8cbff2eaf&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05b2_space_browser.mjs&quot;,
+      &quot;sha256&quot;: &quot;6f7363e6f1348a176b92cfa1819a90857d09f012fe22aad1c530ab2bb18b863c&quot;
+    }
+  ],
+  &quot;url&quot;: &quot;http://127.0.0.1:60565/?public=1&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-ENTRY&quot;,
+      &quot;name&quot;: &quot;actual W exposes a direct visible entry without opening the folded technical trace&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;traceOpen&quot;: false,
+        &quot;rect&quot;: {
+          &quot;x&quot;: 783.9375,
+          &quot;y&quot;: 517.4375,
+          &quot;width&quot;: 156.0625,
+          &quot;height&quot;: 48,
+          &quot;top&quot;: 517.4375,
+          &quot;right&quot;: 940,
+          &quot;bottom&quot;: 565.4375,
+          &quot;left&quot;: 783.9375
+        },
+        &quot;operationId&quot;: &quot;rover-input-bb1b08dd-885a-4227-9ea0-6c12ff079825&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-IDENTITY&quot;,
+      &quot;name&quot;: &quot;direct entry opens the same down operation and retains a separate up message&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;downId&quot;: &quot;rover-input-bb1b08dd-885a-4227-9ea0-6c12ff079825&quot;,
+        &quot;messageId&quot;: &quot;input-message-1&quot;,
+        &quot;upId&quot;: &quot;rover-input-ea333733-e471-4b73-ae20-28513ce9335f&quot;,
+        &quot;upMessageId&quot;: &quot;input-message-2&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-WEBGL&quot;,
+      &quot;name&quot;: &quot;Three.js creates a visible operation-bound scene with seven model/source/archive/boundary anchors&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;spatial&quot;: {
+          &quot;active&quot;: true,
+          &quot;following&quot;: false,
+          &quot;selectedEntityId&quot;: &quot;client-input&quot;,
+          &quot;messageId&quot;: &quot;input-message-1&quot;,
+          &quot;messageVisible&quot;: true,
+          &quot;messagePosition&quot;: [
+            3,
+            1.4,
+            2
+          ],
+          &quot;modelPosition&quot;: [
+            3,
+            0.85,
+            2
+          ],
+          &quot;currentEntityId&quot;: &quot;guest-input&quot;,
+          &quot;observationMode&quot;: &quot;retained_event_history&quot;,
+          &quot;locationBasis&quot;: &quot;guest_application_changed_event&quot;,
+          &quot;trailEventIds&quot;: [
+            &quot;rover-event-12&quot;,
+            &quot;rover-event-13&quot;,
+            &quot;rover-event-14&quot;,
+            &quot;rover-event-15&quot;
+          ],
+          &quot;cameraPosition&quot;: [
+            4.500000000000003,
+            6.400000000000002,
+            12.200000000000001
+          ],
+          &quot;cameraTarget&quot;: [
+            -1.2,
+            0.35,
+            0.8000000000000002
+          ],
+          &quot;entityScreenPositions&quot;: {
+            &quot;client-input&quot;: {
+              &quot;x&quot;: 287.2504563142971,
+              &quot;y&quot;: 481.3613124863119,
+              &quot;inViewport&quot;: true
+            },
+            &quot;input-module&quot;: {
+              &quot;x&quot;: 379.6502675171605,
+              &quot;y&quot;: 441.72796939892356,
+              &quot;inViewport&quot;: true
+            },
+            &quot;input-message&quot;: {
+              &quot;x&quot;: 400.1552321939829,
+              &quot;y&quot;: 501.05319881444507,
+              &quot;inViewport&quot;: true
+            },
+            &quot;send-buffer&quot;: {
+              &quot;x&quot;: 474.62723091466626,
+              &quot;y&quot;: 456.9457894391171,
+              &quot;inViewport&quot;: true
+            },
+            &quot;guest-input&quot;: {
+              &quot;x&quot;: 587.5923378360301,
+              &quot;y&quot;: 547.1137508490662,
+              &quot;inViewport&quot;: true
+            },
+            &quot;worker-bus&quot;: {
+              &quot;x&quot;: 621.5036614651568,
+              &quot;y&quot;: 480.47927596372483,
+              &quot;inViewport&quot;: true
+            },
+            &quot;x11-boundary&quot;: {
+              &quot;x&quot;: 779.0703186054398,
+              &quot;y&quot;: 543.3246591491278,
+              &quot;inViewport&quot;: true
+            }
+          },
+          &quot;lastPointer&quot;: null,
+          &quot;renderCount&quot;: 9
+        },
+        &quot;nodes&quot;: 7
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-TRAIL&quot;,
+      &quot;name&quot;: &quot;consumed message shows only its retained operation trail at Guest&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;trailEventIds&quot;: [
+          &quot;rover-event-12&quot;,
+          &quot;rover-event-13&quot;,
+          &quot;rover-event-14&quot;,
+          &quot;rover-event-15&quot;
+        ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-CONTINUOUS&quot;,
+      &quot;name&quot;: &quot;observation does not own or pause the Rover Worker&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;tickBefore&quot;: 64,
+        &quot;tickAfter&quot;: 76
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-INPUT-RELEASE&quot;,
+      &quot;name&quot;: &quot;entering exploration releases driving input and does not acknowledge an obscured frame as visible&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;drawn&quot;: &quot;rover-session-91849146-e2ec-4a9e-9e9d-87c104ef8a09:frame:14&quot;,
+        &quot;presented&quot;: null,
+        &quot;held&quot;: false
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-FOLLOW&quot;,
+      &quot;name&quot;: &quot;follow moves the real camera and continuously targets the exact message model position&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;before&quot;: {
+          &quot;active&quot;: true,
+          &quot;following&quot;: false,
+          &quot;selectedEntityId&quot;: &quot;client-input&quot;,
+          &quot;messageId&quot;: &quot;input-message-1&quot;,
+          &quot;messageVisible&quot;: true,
+          &quot;messagePosition&quot;: [
+            3,
+            1.4,
+            2
+          ],
+          &quot;modelPosition&quot;: [
+            3,
+            0.85,
+            2
+          ],
+          &quot;currentEntityId&quot;: &quot;guest-input&quot;,
+          &quot;observationMode&quot;: &quot;retained_event_history&quot;,
+          &quot;locationBasis&quot;: &quot;guest_application_changed_event&quot;,
+          &quot;trailEventIds&quot;: [
+            &quot;rover-event-12&quot;,
+            &quot;rover-event-13&quot;,
+            &quot;rover-event-14&quot;,
+            &quot;rover-event-15&quot;
+          ],
+          &quot;cameraPosition&quot;: [
+            4.500000000000003,
+            6.400000000000002,
+            12.200000000000001
+          ],
+          &quot;cameraTarget&quot;: [
+            -1.2,
+            0.35,
+            0.8000000000000002
+          ],
+          &quot;entityScreenPositions&quot;: {
+            &quot;client-input&quot;: {
+              &quot;x&quot;: 287.2504563142971,
+              &quot;y&quot;: 481.3613124863119,
+              &quot;inViewport&quot;: true
+            },
+            &quot;input-module&quot;: {
+              &quot;x&quot;: 379.6502675171605,
+              &quot;y&quot;: 441.72796939892356,
+              &quot;inViewport&quot;: true
+            },
+            &quot;input-message&quot;: {
+              &quot;x&quot;: 400.1552321939829,
+              &quot;y&quot;: 501.05319881444507,
+              &quot;inViewport&quot;: true
+            },
+            &quot;send-buffer&quot;: {
+              &quot;x&quot;: 474.62723091466626,
+              &quot;y&quot;: 456.9457894391171,
+              &quot;inViewport&quot;: true
+            },
+            &quot;guest-input&quot;: {
+              &quot;x&quot;: 587.5923378360301,
+              &quot;y&quot;: 547.1137508490662,
+              &quot;inViewport&quot;: true
+            },
+            &quot;worker-bus&quot;: {
+              &quot;x&quot;: 621.5036614651568,
+              &quot;y&quot;: 480.47927596372483,
+              &quot;inViewport&quot;: true
+            },
+            &quot;x11-boundary&quot;: {
+              &quot;x&quot;: 779.0703186054398,
+              &quot;y&quot;: 543.3246591491278,
+              &quot;inViewport&quot;: true
+            }
+          },
+          &quot;lastPointer&quot;: null,
+          &quot;renderCount&quot;: 25
+        },
+        &quot;after&quot;: {
+          &quot;active&quot;: true,
+          &quot;following&quot;: true,
+          &quot;selectedEntityId&quot;: &quot;input-message&quot;,
+          &quot;messageId&quot;: &quot;input-message-1&quot;,
+          &quot;messageVisible&quot;: true,
+          &quot;messagePosition&quot;: [
+            3,
+            1.4,
+            2
+          ],
+          &quot;modelPosition&quot;: [
+            3,
+            0.85,
+            2
+          ],
+          &quot;currentEntityId&quot;: &quot;guest-input&quot;,
+          &quot;observationMode&quot;: &quot;retained_event_history&quot;,
+          &quot;locationBasis&quot;: &quot;guest_application_changed_event&quot;,
+          &quot;trailEventIds&quot;: [
+            &quot;rover-event-12&quot;,
+            &quot;rover-event-13&quot;,
+            &quot;rover-event-14&quot;,
+            &quot;rover-event-15&quot;
+          ],
+          &quot;cameraPosition&quot;: [
+            6.307086642225667,
+            4.307583887949229,
+            6.588520426772928
+          ],
+          &quot;cameraTarget&quot;: [
+            2.929742159118632,
+            1.3824355397796577,
+            1.9799263311767519
+          ],
+          &quot;entityScreenPositions&quot;: {
+            &quot;client-input&quot;: {
+              &quot;x&quot;: 134.58308913290824,
+              &quot;y&quot;: 428.19221873631716,
+              &quot;inViewport&quot;: true
+            },
+            &quot;input-module&quot;: {
+              &quot;x&quot;: 307.41923942235155,
+              &quot;y&quot;: 392.7034515447354,
+              &quot;inViewport&quot;: true
+            },
+            &quot;input-message&quot;: {
+              &quot;x&quot;: 233.3173157300854,
+              &quot;y&quot;: 459.0097652761881,
+              &quot;inViewport&quot;: true
+            },
+            &quot;send-buffer&quot;: {
+              &quot;x&quot;: 407.48347842260534,
+              &quot;y&quot;: 414.3535914256296,
+              &quot;inViewport&quot;: true
+            },
+            &quot;guest-input&quot;: {
+              &quot;x&quot;: 450.1169157578963,
+              &quot;y&quot;: 548.6750077839381,
+              &quot;inViewport&quot;: true
+            },
+            &quot;worker-bus&quot;: {
+              &quot;x&quot;: 590.2464885863383,
+              &quot;y&quot;: 453.8966367196439,
+              &quot;inViewport&quot;: true
+            },
+            &quot;x11-boundary&quot;: {
+              &quot;x&quot;: 812.8863489035244,
+              &quot;y&quot;: 572.6112006842507,
+              &quot;inViewport&quot;: true
+            }
+          },
+          &quot;lastPointer&quot;: null,
+          &quot;renderCount&quot;: 66
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-FOLLOW-LOCK&quot;,
+      &quot;name&quot;: &quot;camera remains locked after subsequent live Worker snapshots&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;cameraTarget&quot;: [
+          2.9578666988198257,
+          1.389466674704956,
+          1.9879619139485216
+        ],
+        &quot;tickBefore&quot;: 123,
+        &quot;tickAfter&quot;: 127
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-F-CANCEL&quot;,
+      &quot;name&quot;: &quot;F releases follow without closing the software world&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-DRAG-FREE&quot;,
+      &quot;name&quot;: &quot;dragging the scene releases follow for free observation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-PROJECTED-TARGET&quot;,
+      &quot;name&quot;: &quot;static source anchor projects into the visible canvas for a real raycast click&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;x&quot;: 378.18158714246806,
+        &quot;y&quot;: 441.2319386942113,
+        &quot;inViewport&quot;: true
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-RAYCAST&quot;,
+      &quot;name&quot;: &quot;clicking the actual Three.js source entity selects its solid geometry even when a foreground label crosses the ray&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;pointerTarget&quot;: {
+          &quot;tag&quot;: &quot;CANVAS&quot;,
+          &quot;id&quot;: &quot;software-space-canvas&quot;,
+          &quot;className&quot;: &quot;&quot;,
+          &quot;canvasRect&quot;: {
+            &quot;x&quot;: 42,
+            &quot;y&quot;: 318,
+            &quot;width&quot;: 809.578125,
+            &quot;height&quot;: 387,
+            &quot;top&quot;: 318,
+            &quot;right&quot;: 851.578125,
+            &quot;bottom&quot;: 705,
+            &quot;left&quot;: 42
+          }
+        },
+        &quot;selected&quot;: &quot;input-module&quot;,
+        &quot;detail&quot;: &quot;客户端现场InputModule 参照仅源码参照只读核对 HandleKeyboardEvent、普通键表与 KeyDown/Up 构造；本次 Rover 没有执行它。静态源码参照 · static_source_inspectionoperation_idrover-input-bb1b08dd-885a-4227-9ea0-6c12ff079825实际函数InputModule::HandleKeyboardEvent静态 W 映射CTPKBD_W=17 → Set 1 make 0x11 / break 0x91本次是否执行否；没有生产 InputModule 轨迹&quot;,
+        &quot;pointerEvents&quot;: [
+          {
+            &quot;type&quot;: &quot;pointerdown&quot;,
+            &quot;target&quot;: &quot;software-space-canvas&quot;,
+            &quot;x&quot;: 378.18157958984375,
+            &quot;y&quot;: 441.23193359375
+          },
+          {
+            &quot;type&quot;: &quot;pointerup&quot;,
+            &quot;target&quot;: &quot;software-space-canvas&quot;,
+            &quot;x&quot;: 378.18157958984375,
+            &quot;y&quot;: 441.23193359375
+          },
+          {
+            &quot;type&quot;: &quot;click&quot;,
+            &quot;target&quot;: &quot;software-space-canvas&quot;,
+            &quot;x&quot;: 378,
+            &quot;y&quot;: 441
+          }
+        ],
+        &quot;projectedAfter&quot;: {
+          &quot;x&quot;: 400.6145770618263,
+          &quot;y&quot;: 457.12401701979843,
+          &quot;inViewport&quot;: true
+        },
+        &quot;cameraAfter&quot;: [
+          2.130050444246917,
+          5.556626230833252,
+          8.61937899484801
+        ],
+        &quot;lastPointer&quot;: {
+          &quot;pointer&quot;: [
+            -0.16948946813541,
+            0.36314246204780365
+          ],
+          &quot;hits&quot;: [
+            {
+              &quot;type&quot;: &quot;Sprite&quot;,
+              &quot;name&quot;: &quot;&quot;,
+              &quot;entityId&quot;: &quot;input-message&quot;,
+              &quot;distance&quot;: 12.762641163623053
+            },
+            {
+              &quot;type&quot;: &quot;Mesh&quot;,
+              &quot;name&quot;: &quot;&quot;,
+              &quot;entityId&quot;: &quot;input-module&quot;,
+              &quot;distance&quot;: 18.684795803458528
+            }
+          ],
+          &quot;selectedEntityId&quot;: &quot;input-module&quot;
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-RENDER-LIFECYCLE&quot;,
+      &quot;name&quot;: &quot;leaving the spatial tab stops its renderer without stopping the world&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;renderCount&quot;: 201,
+        &quot;after&quot;: 201
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-RETURN&quot;,
+      &quot;name&quot;: &quot;Escape returns to the same live Rover world and resumes visible presentation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-NO-INTERNAL-API&quot;,
+      &quot;name&quot;: &quot;public static spatial path never requests an internal API&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-SPACE-CONSOLE&quot;,
+      &quot;name&quot;: &quot;complete spatial interaction path produces no browser errors&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: []
+    }
+  ],
+  &quot;console_errors&quot;: [],
+  &quot;internal_api_requests&quot;: [],
+  &quot;screenshots&quot;: [
+    &quot;runtime/g05b2-space/auto-00-rover-entry-public.png&quot;,
+    &quot;runtime/g05b2-space/auto-01-space-entry-public.png&quot;,
+    &quot;runtime/g05b2-space/auto-02-following-public.png&quot;,
+    &quot;runtime/g05b2-space/auto-03-source-selected-public.png&quot;
+  ],
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_product_experience&quot;,
+  &quot;summary&quot;: {
+    &quot;total&quot;: 16,
+    &quot;passed&quot;: 16,
+    &quot;failed&quot;: 0
+  }
+}
+</pre></main></body></html>

@@ -25,7 +25,7 @@ export function createRoverUi(callbacks) {
   const panel = document.createElement('aside');
   panel.id = 'rover-panel'; panel.className = 'rover-panel'; panel.dataset.driving = 'false'; panel.dataset.traceMode = 'live';
   panel.innerHTML = `
-    <header class="rover-heading"><div><span class="eyebrow">YOUR FIELD STATION · G0.5b.1</span><h2>雾溪谷远程勘察</h2><p>从自己的工作室，去看看谷地里尚未记录的地方。</p></div><span class="model-badge">模型世界</span></header>
+    <header class="rover-heading"><div><span class="eyebrow">YOUR FIELD STATION · G0.5b.2</span><h2>雾溪谷远程勘察</h2><p>从自己的工作室，去看看谷地里尚未记录的地方。</p></div><span class="model-badge">模型世界</span></header>
     <div class="rover-layout">
       <section class="rover-screen-column">
         <div class="rover-screen-shell">
@@ -34,6 +34,7 @@ export function createRoverUi(callbacks) {
           <div class="rover-connecting" id="rover-connecting" hidden><i></i><span>正在建立会话与显示通道…</span></div>
           <div class="rover-screen-status"><span id="rover-signal">无信号</span><code id="rover-frame-id">frame: —</code></div>
           <div class="rover-drive-prompt" id="rover-drive-prompt" hidden><kbd>W</kbd> 按住前进，松开停止；不用填写任何协议参数。</div>
+          <button class="rover-enter-operation primary" id="rover-enter-operation" hidden><span>潜入这次 W 的软件空间</span><small>跟随你刚刚产生的真实模型消息 ↗</small></button>
         </div>
         <div class="rover-controls" aria-label="探索车操作">
           <button data-drive-key="KeyW">按住 W<br><small>前进</small></button><button data-drive-key="KeyA">A<br><small>左转</small></button><button data-drive-key="KeyD">D<br><small>右转</small></button><button data-drive-key="KeyS">S<br><small>后退</small></button><button class="scan-button" data-drive-key="Space">按住 Space<br><small>调查近处地点</small></button>
@@ -227,8 +228,13 @@ export function createRoverUi(callbacks) {
     const selected = allOperations.find(operation => operation.operation_id === selectedOperationId);
     const events = rover.events.filter(event => event.operation_id === selectedOperationId);
     const enterSoftware = byId('enter-software-world');
-    enterSoftware.disabled = !(selected?.kind === 'rover_input' && selected.action?.code === 'KeyW');
+    const canEnterSoftware = selected?.kind === 'rover_input' && selected.action?.code === 'KeyW';
+    enterSoftware.disabled = !canEnterSoftware;
     enterSoftware.title = enterSoftware.disabled ? '先选择一次仍保留的 W down/up 操作' : `进入 ${selected.operation_id} 对应的软件内部`;
+    const directEnter = byId('rover-enter-operation');
+    directEnter.hidden = !canEnterSoftware;
+    directEnter.dataset.operationId = canEnterSoftware ? selected.operation_id : '';
+    directEnter.title = canEnterSoftware ? `${operationName(selected)} · ${selected.operation_id}` : '先完成一次 W 操作';
     const signature = `${panel.dataset.traceMode}|${selectedOperationId}|${operations.map(operation => `${operation.operation_id}:${operation.status}:${operation.history_truncated === true}`).join('|')}|${events.map(event => event.event_id).join('|')}`;
     if (signature === traceSignature) return;
     traceSignature = signature;
@@ -305,11 +311,13 @@ export function createRoverUi(callbacks) {
     if (event) callbacks.onOpenSource(event.knowledge_id);
     else callbacks.onNotice?.('当前操作尚无已登记的当前知识入口；请先选择一条 Rover 操作事件。', 'research');
   };
-  byId('enter-software-world').onclick = () => {
+  function enterSelectedSoftwareWorld() {
     const selected = latestState?.rover.operations.find(operation => operation.operation_id === selectedOperationId);
     if (selected?.kind === 'rover_input' && selected.action?.code === 'KeyW') callbacks.onEnterSoftwareWorld?.(selectedOperationId);
     else callbacks.onNotice?.('先选择一次你实际执行的 W down/up，再进入对应的软件内部。', 'hint');
-  };
+  }
+  byId('enter-software-world').onclick = enterSelectedSoftwareWorld;
+  byId('rover-enter-operation').onclick = enterSelectedSoftwareWorld;
   byId('enter-protocol-lab').onclick = () => {leave('view_change'); callbacks.onShowTechnical();};
   byId('rover-follow-live').onclick = () => {
     selectOperation(latestState?.rover.operations.at(-1)?.operation_id || null, 'live');

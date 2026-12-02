@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b2_space_browser.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b2_space_browser.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {execFileSync, spawn} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5b2&#x27;);
+const screenshots = resolve(root, &#x27;runtime/g05b2-space&#x27;);
+mkdirSync(output, {recursive: true});
+mkdirSync(screenshots, {recursive: true});
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+const publicStatic = process.env.PUBLIC_STATIC === &#x27;1&#x27;;
+const suffix = publicStatic ? &#x27;-public&#x27; : &#x27;&#x27;;
+const sourcePaths = [&#x27;game/main.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/software_world_model.js&#x27;, &#x27;game/software_world_ui.js&#x27;, &#x27;game/styles.css&#x27;, &#x27;tools/test_g05b2_space_browser.mjs&#x27;];
+const report = {
+  schema_version: &#x27;ctp_world.g05b2-space-browser.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  public_static: publicStatic,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
+  url: process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;,
+  checks: [], console_errors: [], internal_api_requests: [], screenshots: [],
+  human_playtest: &#x27;not_performed_automation_cannot_judge_product_experience&#x27;
+};
+function check(id, name, condition, details) {
+  const passed = Boolean(condition);
+  report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}${details === undefined ? &#x27;&#x27; : ` ${JSON.stringify(details)}`}`);
+}
+function distance(a, b) {
+  return Math.hypot(...a.map((value, index) =&gt; value - b[index]));
+}
+async function capture(page, name) {
+  const relative = `runtime/g05b2-space/${name}${suffix}.png`;
+  await page.screenshot({path: resolve(root, relative), fullPage: false});
+  report.screenshots.push(relative);
+}
+const localServer = process.env.GAME_URL ? null : spawn(&#x27;python&#x27;, [&#x27;backend/server.py&#x27;, &#x27;--port&#x27;, &#x27;0&#x27;], {cwd: root, stdio: [&#x27;ignore&#x27;, &#x27;pipe&#x27;, &#x27;pipe&#x27;]});
+if (localServer) {
+  report.url = await new Promise((resolveUrl, reject) =&gt; {
+    let stderr = &#x27;&#x27;;
+    localServer.stderr.on(&#x27;data&#x27;, chunk =&gt; {stderr += chunk;});
+    localServer.once(&#x27;error&#x27;, reject);
+    localServer.once(&#x27;exit&#x27;, code =&gt; reject(new Error(`local server exited ${code}: ${stderr}`)));
+    localServer.stdout.on(&#x27;data&#x27;, chunk =&gt; {
+      for (const line of String(chunk).split(/\r?\n/)) {
+        if (!line.startsWith(&#x27;{&#x27;)) continue;
+        try {resolveUrl(JSON.parse(line).url);} catch { /* wait for the startup record */ }
+      }
+    });
+  });
+}
+const entryUrl = new URL(report.url);
+if (publicStatic) entryUrl.searchParams.set(&#x27;public&#x27;, &#x27;1&#x27;);
+report.url = entryUrl.toString();
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+try {
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+  page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
+  page.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#x27;) report.console_errors.push(`console: ${message.text()}`);});
+  page.on(&#x27;request&#x27;, request =&gt; {
+    const pathname = new URL(request.url()).pathname;
+    if (pathname.startsWith(&#x27;/api/&#x27;)) report.internal_api_requests.push(`${request.method()} ${pathname}`);
+  });
+  await page.goto(report.url, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await page.waitForFunction(() =&gt; window.__gameReady === true);
+  await page.locator(&#x27;#rover-connect&#x27;).click();
+  await page.waitForFunction(() =&gt; {const rover = window.__gameTest.getState().rover; return rover.session.state === &#x27;ready&#x27; &amp;&amp; rover.client.presented_frame_id;});
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.waitForFunction(() =&gt; window.__gameTest.getState().rover.operations.some(item =&gt; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;down&#x27;));
+  const downId = await page.evaluate(() =&gt; window.__gameTest.getState().rover.operations.filter(item =&gt; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;down&#x27;).at(-1).operation_id);
+  await page.waitForFunction(id =&gt; document.querySelector(&#x27;#rover-enter-operation&#x27;)?.dataset.operationId === id &amp;&amp; !document.querySelector(&#x27;#rover-enter-operation&#x27;).hidden, downId);
+  const directEntry = await page.evaluate(() =&gt; ({traceOpen: document.querySelector(&#x27;#rover-trace&#x27;).open, rect: document.querySelector(&#x27;#rover-enter-operation&#x27;).getBoundingClientRect().toJSON(), operationId: document.querySelector(&#x27;#rover-enter-operation&#x27;).dataset.operationId}));
+  check(&#x27;G05B2-SPACE-ENTRY&#x27;, &#x27;actual W exposes a direct visible entry without opening the folded technical trace&#x27;, directEntry.traceOpen === false &amp;&amp; directEntry.operationId === downId &amp;&amp; directEntry.rect.width &gt; 0 &amp;&amp; directEntry.rect.height &gt; 0, directEntry);
+  await capture(page, &#x27;auto-00-rover-entry&#x27;);
+  await page.locator(&#x27;#rover-enter-operation&#x27;).click();
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  await page.waitForFunction(() =&gt; window.__gameTest.isSoftwareWorldOpen() &amp;&amp; document.querySelector(&#x27;#software-space-canvas&#x27;));
+  await page.waitForFunction(() =&gt; window.__gameTest.getSoftwareSpatialState()?.renderCount &gt; 3);
+  await page.waitForFunction(() =&gt; window.__gameTest.getSoftwareExploration()?.counterpart?.messageIntegrity === &#x27;resolved&#x27;);
+  const entered = await page.evaluate(() =&gt; ({exploration: window.__gameTest.getSoftwareExploration(), spatial: window.__gameTest.getSoftwareSpatialState(), driving: window.__gameTest.isRoverDriving()}));
+  check(&#x27;G05B2-SPACE-IDENTITY&#x27;, &#x27;direct entry opens the same down operation and retains a separate up message&#x27;, entered.exploration.operation.operation_id === downId &amp;&amp; entered.exploration.messageIntegrity === &#x27;resolved&#x27; &amp;&amp; entered.exploration.counterpart?.operation?.action?.phase === &#x27;up&#x27; &amp;&amp; entered.exploration.counterpart.messageId !== entered.exploration.messageId &amp;&amp; !entered.driving, {downId, messageId: entered.exploration.messageId, upId: entered.exploration.counterpart?.operation?.operation_id, upMessageId: entered.exploration.counterpart?.messageId});
+  check(&#x27;G05B2-SPACE-WEBGL&#x27;, &#x27;Three.js creates a visible operation-bound scene with seven model/source/archive/boundary anchors&#x27;, entered.spatial.active &amp;&amp; entered.spatial.messageVisible &amp;&amp; entered.spatial.renderCount &gt; 3 &amp;&amp; entered.exploration.space.nodes.length === 7 &amp;&amp; entered.exploration.space.decks.length === 4 &amp;&amp; entered.spatial.observationMode === &#x27;retained_event_history&#x27;, {spatial: entered.spatial, nodes: entered.exploration.space.nodes.length});
+  check(&#x27;G05B2-SPACE-TRAIL&#x27;, &#x27;consumed message shows only its retained operation trail at Guest&#x27;, entered.spatial.currentEntityId === &#x27;guest-input&#x27; &amp;&amp; entered.spatial.locationBasis === &#x27;guest_application_changed_event&#x27; &amp;&amp; entered.spatial.trailEventIds.length === 4 &amp;&amp; entered.exploration.space.message.trail.every(item =&gt; [&#x27;client_input_accepted&#x27;, &#x27;input_message_enqueued&#x27;, &#x27;guest_input_consumed&#x27;, &#x27;guest_application_changed&#x27;].includes(item.eventType)), {trailEventIds: entered.spatial.trailEventIds});
+  await capture(page, &#x27;auto-01-space-entry&#x27;);
+  const tickBefore = entered.exploration.worldTick;
+  await page.waitForFunction(tick =&gt; window.__gameTest.getState().tick &gt; tick &amp;&amp; window.__gameTest.getSoftwareExploration().worldTick &gt; tick, tickBefore);
+  check(&#x27;G05B2-SPACE-CONTINUOUS&#x27;, &#x27;observation does not own or pause the Rover Worker&#x27;, true, {tickBefore, tickAfter: await page.evaluate(() =&gt; window.__gameTest.getSoftwareExploration().worldTick)});
+  await page.waitForFunction(() =&gt; {const rover = window.__gameTest.getState().rover; return document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId &amp;&amp; document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId !== rover.client.presented_frame_id;});
+  const obscured = await page.evaluate(() =&gt; ({drawn: document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId, presented: window.__gameTest.getState().rover.client.presented_frame_id, held: window.__gameTest.getState().rover.guest.held_controls.KeyW === true}));
+  check(&#x27;G05B2-SPACE-INPUT-RELEASE&#x27;, &#x27;entering exploration releases driving input and does not acknowledge an obscured frame as visible&#x27;, obscured.drawn !== obscured.presented &amp;&amp; !obscured.held, obscured);
+
+  const beforeFollow = await page.evaluate(() =&gt; window.__gameTest.getSoftwareSpatialState());
+  await page.locator(&#x27;#software-scene-follow&#x27;).click();
+  await page.waitForFunction(() =&gt; {const state = window.__gameTest.getSoftwareSpatialState(); return state?.following &amp;&amp; Math.hypot(state.cameraTarget[0] - 3, state.cameraTarget[1] - 1.4, state.cameraTarget[2] - 2) &lt; 0.08;});
+  const followed = await page.evaluate(() =&gt; window.__gameTest.getSoftwareSpatialState());
+  check(&#x27;G05B2-SPACE-FOLLOW&#x27;, &#x27;follow moves the real camera and continuously targets the exact message model position&#x27;, followed.following &amp;&amp; followed.messageId === entered.exploration.messageId &amp;&amp; distance(beforeFollow.cameraPosition, followed.cameraPosition) &gt; 2 &amp;&amp; distance(followed.cameraTarget, [3, 1.4, 2]) &lt; 0.08, {before: beforeFollow, after: followed});
+  const followTick = await page.evaluate(() =&gt; window.__gameTest.getSoftwareExploration().worldTick);
+  await page.waitForFunction(tick =&gt; window.__gameTest.getSoftwareExploration().worldTick &gt; tick, followTick);
+  const stillFollowed = await page.evaluate(() =&gt; window.__gameTest.getSoftwareSpatialState());
+  check(&#x27;G05B2-SPACE-FOLLOW-LOCK&#x27;, &#x27;camera remains locked after subsequent live Worker snapshots&#x27;, stillFollowed.following &amp;&amp; distance(stillFollowed.cameraTarget, [3, 1.4, 2]) &lt; 0.08, {cameraTarget: stillFollowed.cameraTarget, tickBefore: followTick, tickAfter: await page.evaluate(() =&gt; window.__gameTest.getSoftwareExploration().worldTick)});
+  await capture(page, &#x27;auto-02-following&#x27;);
+  await page.keyboard.press(&#x27;KeyF&#x27;);
+  await page.waitForFunction(() =&gt; !window.__gameTest.isSoftwareFollowingMessage());
+  check(&#x27;G05B2-SPACE-F-CANCEL&#x27;, &#x27;F releases follow without closing the software world&#x27;, await page.evaluate(() =&gt; window.__gameTest.isSoftwareWorldOpen() &amp;&amp; !window.__gameTest.getSoftwareSpatialState().following));
+  await page.keyboard.press(&#x27;KeyF&#x27;);
+  await page.waitForFunction(() =&gt; window.__gameTest.isSoftwareFollowingMessage());
+  const canvasBox = await page.locator(&#x27;#software-space-canvas&#x27;).boundingBox();
+  await page.mouse.move(canvasBox.x + canvasBox.width * 0.55, canvasBox.y + canvasBox.height * 0.58);
+  await page.mouse.down();
+  await page.mouse.move(canvasBox.x + canvasBox.width * 0.68, canvasBox.y + canvasBox.height * 0.66, {steps: 6});
+  await page.mouse.up();
+  check(&#x27;G05B2-SPACE-DRAG-FREE&#x27;, &#x27;dragging the scene releases follow for free observation&#x27;, await page.evaluate(() =&gt; !window.__gameTest.isSoftwareFollowingMessage() &amp;&amp; !window.__gameTest.getSoftwareSpatialState().following));
+
+  await page.locator(&#x27;#software-camera-overview&#x27;).click();
+  await page.waitForFunction(() =&gt; {const state = window.__gameTest.getSoftwareSpatialState(); return Math.hypot(state.cameraTarget[0] + 1.2, state.cameraTarget[1] - 0.35, state.cameraTarget[2] - 0.8) &lt; 0.08 &amp;&amp; Math.hypot(state.cameraPosition[0] - 4.5, state.cameraPosition[1] - 6.4, state.cameraPosition[2] - 12.2) &lt; 0.12;});
+  const projected = await page.evaluate(() =&gt; window.__gameTest.getSoftwareSpatialState().entityScreenPositions[&#x27;input-module&#x27;]);
+  check(&#x27;G05B2-SPACE-PROJECTED-TARGET&#x27;, &#x27;static source anchor projects into the visible canvas for a real raycast click&#x27;, projected?.inViewport === true, projected);
+  const pointerTarget = await page.evaluate(({x, y}) =&gt; {
+    const hit = document.elementFromPoint(x, y);
+    globalThis.__g05b2PointerEvents = [];
+    for (const type of [&#x27;pointerdown&#x27;, &#x27;pointerup&#x27;, &#x27;click&#x27;]) {
+      document.addEventListener(type, event =&gt; {
+        globalThis.__g05b2PointerEvents.push({type, target: event.target.id || event.target.className || event.target.tagName, x: event.clientX, y: event.clientY});
+      }, {capture: true, once: true});
+    }
+    return {tag: hit?.tagName, id: hit?.id, className: hit?.className, canvasRect: document.querySelector(&#x27;#software-space-canvas&#x27;).getBoundingClientRect().toJSON()};
+  }, projected);
+  await page.mouse.click(projected.x, projected.y);
+  await page.waitForTimeout(180);
+  const raycastSelection = await page.evaluate(() =&gt; ({
+    selected: window.__gameTest.getSoftwareEntity(),
+    detail: document.querySelector(&#x27;#software-entity-detail&#x27;).textContent,
+    pointerEvents: globalThis.__g05b2PointerEvents,
+    projectedAfter: window.__gameTest.getSoftwareSpatialState().entityScreenPositions[&#x27;input-module&#x27;],
+    cameraAfter: window.__gameTest.getSoftwareSpatialState().cameraPosition,
+    lastPointer: window.__gameTest.getSoftwareSpatialState().lastPointer
+  }));
+  await capture(page, &#x27;auto-03-source-selected&#x27;);
+  check(&#x27;G05B2-SPACE-RAYCAST&#x27;, &#x27;clicking the actual Three.js source entity selects its solid geometry even when a foreground label crosses the ray&#x27;, raycastSelection.selected === &#x27;input-module&#x27; &amp;&amp; raycastSelection.detail.includes(&#x27;本次是否执行&#x27;) &amp;&amp; raycastSelection.detail.includes(&#x27;否&#x27;) &amp;&amp; raycastSelection.lastPointer?.selectedEntityId === &#x27;input-module&#x27; &amp;&amp; raycastSelection.lastPointer?.hits?.some(hit =&gt; hit.type === &#x27;Mesh&#x27; &amp;&amp; hit.entityId === &#x27;input-module&#x27;), {pointerTarget, ...raycastSelection});
+  await page.locator(&#x27;[data-software-view=&quot;experiment&quot;]&#x27;).click();
+  const stopped = await page.evaluate(() =&gt; window.__gameTest.getSoftwareSpatialState());
+  await page.waitForTimeout(180);
+  const stoppedAfter = await page.evaluate(() =&gt; window.__gameTest.getSoftwareSpatialState());
+  check(&#x27;G05B2-SPACE-RENDER-LIFECYCLE&#x27;, &#x27;leaving the spatial tab stops its renderer without stopping the world&#x27;, stopped.active === false &amp;&amp; stoppedAfter.renderCount === stopped.renderCount &amp;&amp; await page.evaluate(() =&gt; window.__gameTest.getState().tick &gt; 0), {renderCount: stopped.renderCount, after: stoppedAfter.renderCount});
+  await page.locator(&#x27;[data-software-view=&quot;explore&quot;]&#x27;).click();
+  await page.waitForFunction(count =&gt; window.__gameTest.getSoftwareSpatialState().active &amp;&amp; window.__gameTest.getSoftwareSpatialState().renderCount &gt; count, stopped.renderCount);
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  await page.waitForFunction(() =&gt; !window.__gameTest.isSoftwareWorldOpen());
+  await page.waitForFunction(frame =&gt; window.__gameTest.getState().rover.client.presented_frame_id === frame, obscured.drawn);
+  check(&#x27;G05B2-SPACE-RETURN&#x27;, &#x27;Escape returns to the same live Rover world and resumes visible presentation&#x27;, await page.evaluate(() =&gt; window.__gameTest.getState().rover.session.state === &#x27;ready&#x27;));
+  if (publicStatic) check(&#x27;G05B2-SPACE-NO-INTERNAL-API&#x27;, &#x27;public static spatial path never requests an internal API&#x27;, report.internal_api_requests.length === 0, report.internal_api_requests);
+  check(&#x27;G05B2-SPACE-CONSOLE&#x27;, &#x27;complete spatial interaction path produces no browser errors&#x27;, report.console_errors.length === 0, report.console_errors);
+} catch (error) {
+  report.scenario_error = String(error.stack || error);
+  console.error(error);
+} finally {
+  report.result = report.checks.length &gt; 0 &amp;&amp; report.checks.every(item =&gt; item.passed) &amp;&amp; !report.scenario_error ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+  report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
+  const reportName = publicStatic ? &#x27;space_browser_public.json&#x27; : &#x27;space_browser.json&#x27;;
+  writeFileSync(resolve(output, reportName), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+  await browser.close();
+  localServer?.kill();
+}
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

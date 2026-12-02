@@ -1,4 +1,6 @@
-﻿import {buildSoftwareExploration, coverageFor, RESEARCH_TOPICS} from './software_world_model.js';
+﻿import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {buildSoftwareExploration, coverageFor, RESEARCH_TOPICS} from './software_world_model.js';
 
 const STATUS_LABELS = {
   accepted: '已接受', queued: '正在队列', consumed: '已消费', recorded: '留有消息记录', applied: 'Guest 已变化',
@@ -29,6 +31,438 @@ function button(text, onClick, className = '') {
   return node;
 }
 
+const SPACE_COLORS = {
+  simulation_model: 0x62d9a5,
+  static_source_inspection: 0x67a9d2,
+  real_component: 0xd6a654,
+  unknown: 0xae8ac7
+};
+
+function textSprite(text, color = '#dcece6') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 144;
+  const context = canvas.getContext('2d');
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = 'rgba(4, 17, 22, .82)';
+  context.beginPath();
+  context.roundRect(5, 5, 502, 134, 18);
+  context.fill();
+  context.strokeStyle = 'rgba(133, 190, 179, .35)';
+  context.lineWidth = 2;
+  context.stroke();
+  const lines = String(text).split('\n').slice(0, 2);
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  lines.forEach((line, index) => {
+    context.font = index === 0 ? '600 29px "Microsoft YaHei", sans-serif' : '22px Consolas, "Microsoft YaHei", sans-serif';
+    context.fillStyle = index === 0 ? color : '#8faea7';
+    context.fillText(line, 256, lines.length === 1 ? 72 : index === 0 ? 49 : 101, 470);
+  });
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map: texture, transparent: true, depthTest: false}));
+  sprite.scale.set(3.3, 0.93, 1);
+  sprite.renderOrder = 20;
+  return sprite;
+}
+
+function disposeObject(object) {
+  object.traverse(child => {
+    child.geometry?.dispose();
+    const materials = Array.isArray(child.material) ? child.material : child.material ? [child.material] : [];
+    for (const material of materials) {
+      material.map?.dispose();
+      material.dispose();
+    }
+  });
+  object.removeFromParent();
+}
+
+class SoftwareSpaceScene {
+  constructor(container, exploration, callbacks) {
+    this.container = container;
+    this.callbacks = callbacks;
+    this.exploration = exploration;
+    this.nodeGroups = new Map();
+    this.following = false;
+    this.focusTarget = null;
+    this.focusCamera = null;
+    this.messageOperationId = null;
+    this.trailSignature = '';
+    this.renderCount = 0;
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x06151b);
+    this.scene.fog = new THREE.FogExp2(0x06151b, 0.025);
+    this.camera = new THREE.PerspectiveCamera(43, 1, 0.1, 100);
+    this.camera.position.set(4.5, 6.4, 12.2);
+    this.renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    this.renderer.domElement.id = 'software-space-canvas';
+    this.renderer.domElement.tabIndex = 0;
+    this.renderer.domElement.setAttribute('role', 'application');
+    this.renderer.domElement.setAttribute('aria-label', '这次 W 操作的三维软件剖面。拖拽旋转，滚轮缩放，点击实体查看详情。');
+    container.append(this.renderer.domElement);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.09;
+    this.controls.minDistance = 3.2;
+    this.controls.maxDistance = 32;
+    this.controls.maxPolarAngle = Math.PI * 0.48;
+    this.controls.target.set(-1.2, 0.35, 0.8);
+    this.controls.addEventListener('start', () => {
+      this.focusTarget = null;
+      this.focusCamera = null;
+      if (this.following) this.callbacks.onFreeObserve?.();
+    });
+    this.scene.add(new THREE.HemisphereLight(0xa5e8dc, 0x102028, 1.55));
+    const key = new THREE.DirectionalLight(0xe4fff4, 2.4);
+    key.position.set(-4, 12, 8);
+    this.scene.add(key);
+    const rim = new THREE.DirectionalLight(0x668fc4, 1.1);
+    rim.position.set(9, 5, -8);
+    this.scene.add(rim);
+    const grid = new THREE.GridHelper(25, 25, 0x28535a, 0x16343b);
+    grid.position.y = -0.31;
+    this.scene.add(grid);
+    this.buildDecks();
+    this.buildNodes(exploration);
+    this.buildMessage();
+    this.trailGroup = new THREE.Group();
+    this.trailGroup.name = 'retained-event-trail';
+    this.scene.add(this.trailGroup);
+    this.selectionRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.94, 0.035, 8, 48),
+      new THREE.MeshBasicMaterial({color: 0xe0fff1, transparent: true, opacity: 0.8, depthTest: false})
+    );
+    this.selectionRing.rotation.x = Math.PI / 2;
+    this.selectionRing.renderOrder = 12;
+    this.scene.add(this.selectionRing);
+    this.raycaster = new THREE.Raycaster();
+    this.pointer = new THREE.Vector2();
+    this.renderer.domElement.addEventListener('pointerdown', event => {this.pointerDown = [event.clientX, event.clientY];});
+    this.renderer.domElement.addEventListener('pointerup', event => {
+      if (!this.pointerDown || Math.hypot(event.clientX - this.pointerDown[0], event.clientY - this.pointerDown[1]) > 5) return;
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      this.pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hits = this.raycaster.intersectObjects([...this.nodeGroups.values(), this.messageGroup], true);
+      this.lastPointerDebug = {
+        pointer: this.pointer.toArray(),
+        hits: hits.slice(0, 12).map(hit => {
+          let ancestor = hit.object;
+          let entityId = null;
+          while (ancestor && !entityId) {
+            entityId = ancestor.userData.entityId || null;
+            ancestor = ancestor.parent;
+          }
+          return {type: hit.object.type, name: hit.object.name, entityId, distance: hit.distance};
+        })
+      };
+      const selectableHits = hits.map(hit => {
+        let object = hit.object;
+        let visible = true;
+        let entityId = null;
+        while (object) {
+          visible = visible && object.visible;
+          if (!entityId && object.userData.entityId) entityId = object.userData.entityId;
+          object = object.parent;
+        }
+        return {hit, entityId, visible};
+      }).filter(item => item.visible && item.entityId);
+      const selectedHit = selectableHits.find(item => !item.hit.object.isSprite) || selectableHits[0];
+      this.lastPointerDebug.selectedEntityId = selectedHit?.entityId || null;
+      if (selectedHit) this.callbacks.onSelect?.(selectedHit.entityId);
+    });
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
+    this.sync(exploration, 'client-input', false);
+  }
+
+  addDeck(id, center, size, color, label) {
+    const group = new THREE.Group();
+    group.name = `deck-${id}`;
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(...size),
+      new THREE.MeshStandardMaterial({color, transparent: true, opacity: id === 'live' ? 0.28 : 0.18, roughness: 0.75, metalness: 0.2})
+    );
+    floor.position.set(...center);
+    group.add(floor);
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(floor.geometry),
+      new THREE.LineBasicMaterial({color, transparent: true, opacity: 0.65})
+    );
+    edges.position.copy(floor.position);
+    group.add(edges);
+    const caption = textSprite(label, `#${new THREE.Color(color).getHexString()}`);
+    caption.position.set(center[0], 0.05, center[2] - size[2] / 2 + 0.18);
+    caption.scale.set(4.1, 0.72, 1);
+    group.add(caption);
+    this.scene.add(group);
+  }
+
+  buildDecks() {
+    this.addDeck('client', [-6, -0.18, 2], [3.7, 0.25, 3.7], 0x397c6b, 'CLIENT · 当前操作');
+    this.addDeck('queue', [-2, -0.18, 2], [3.4, 0.25, 3.7], 0x397c6b, 'MESSAGE · 有界队列');
+    this.addDeck('guest', [3, -0.18, 2], [3.8, 0.25, 3.7], 0x397c6b, 'GUEST · 消费后改变');
+    this.addDeck('source-client', [-6, -0.22, -3], [3.7, 0.18, 3.1], 0x426f91, '静态源码 · 未执行');
+    this.addDeck('archive', [-2, -0.22, -3], [3.4, 0.18, 3.1], 0x9a743c, '独立归档 · 非本连接');
+    this.addDeck('source-guest', [3, -0.22, -3], [3.8, 0.18, 3.1], 0x426f91, '静态源码 · 未执行');
+    this.addDeck('boundary', [7, -0.22, -0.5], [2.8, 0.18, 6.8], 0x725886, 'X11 · 未知边界');
+  }
+
+  buildNodes(exploration) {
+    for (const node of exploration.space.nodes) {
+      const entity = exploration.entities.find(item => item.id === node.entityId);
+      const color = SPACE_COLORS[node.evidenceClass] || SPACE_COLORS.unknown;
+      const group = new THREE.Group();
+      group.name = `entity-${node.entityId}`;
+      group.userData.entityId = node.entityId;
+      group.position.set(...node.position);
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.76, 0.93, 0.34, 8),
+        new THREE.MeshStandardMaterial({color: 0x16343b, roughness: 0.5, metalness: 0.65})
+      );
+      base.position.y = -0.58;
+      group.add(base);
+      let core;
+      if (node.entityId === 'input-message') {
+        core = new THREE.Mesh(
+          new THREE.TorusGeometry(0.72, 0.11, 8, 32),
+          new THREE.MeshStandardMaterial({color, emissive: color, emissiveIntensity: 0.5, roughness: 0.35})
+        );
+        core.rotation.x = Math.PI / 2;
+        core.position.y = -0.32;
+      } else {
+        const geometry = node.entityId === 'x11-boundary'
+          ? new THREE.OctahedronGeometry(0.72, 0)
+          : node.evidenceClass === 'real_component'
+            ? new THREE.BoxGeometry(1.4, 0.75, 1.05)
+            : new THREE.BoxGeometry(1.15, 0.9, 0.95);
+        core = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+          color, emissive: color, emissiveIntensity: node.evidenceClass === 'simulation_model' ? 0.45 : 0.16,
+          transparent: node.evidenceClass !== 'simulation_model', opacity: node.evidenceClass === 'simulation_model' ? 1 : 0.62,
+          roughness: 0.45, metalness: 0.25, wireframe: node.evidenceClass === 'unknown'
+        }));
+        if (node.evidenceClass === 'real_component') {
+          const inner = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.42, 0.72), new THREE.MeshBasicMaterial({color: 0xffd584, wireframe: true}));
+          group.add(inner);
+        }
+      }
+      core.userData.entityId = node.entityId;
+      group.add(core);
+      group.userData.core = core;
+      const label = textSprite(`${entity?.name || node.entityId}\n${STATUS_LABELS[node.status] || node.status}`, `#${new THREE.Color(color).getHexString()}`);
+      label.position.set(0, 1.45, 0);
+      group.add(label);
+      group.userData.label = label;
+      this.nodeGroups.set(node.entityId, group);
+      this.scene.add(group);
+    }
+  }
+
+  buildMessage() {
+    this.messageGroup = new THREE.Group();
+    this.messageGroup.name = 'actual-input-message';
+    this.messageGroup.userData.entityId = 'input-message';
+    const body = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.27, 0.62, 5, 10),
+      new THREE.MeshStandardMaterial({color: 0xa8f6ce, emissive: 0x4ed89b, emissiveIntensity: 1.5, roughness: 0.25, metalness: 0.35})
+    );
+    body.rotation.z = Math.PI / 2;
+    body.userData.entityId = 'input-message';
+    this.messageGroup.add(body);
+    const shell = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.36, 0.78, 5, 10),
+      new THREE.MeshBasicMaterial({color: 0x9effcf, wireframe: true, transparent: true, opacity: 0.38})
+    );
+    shell.rotation.z = Math.PI / 2;
+    shell.userData.entityId = 'input-message';
+    this.messageGroup.add(shell);
+    this.messageGroup.position.y = 0.55;
+    this.scene.add(this.messageGroup);
+  }
+
+  replaceLabel(group, text, color) {
+    const previous = group.userData.label;
+    if (previous) disposeObject(previous);
+    const label = textSprite(text, color);
+    label.position.set(0, group === this.messageGroup ? 1.05 : 1.45, 0);
+    group.add(label);
+    group.userData.label = label;
+  }
+
+  rebuildTrail(message) {
+    const signature = `${message.messageId}|${message.trail.map(item => `${item.eventId}:${item.entityId}:${item.tick}`).join(',')}`;
+    if (signature === this.trailSignature) return;
+    this.trailSignature = signature;
+    while (this.trailGroup.children.length) disposeObject(this.trailGroup.children[0]);
+    if (!message.visible || !message.trail.length) return;
+    const points = message.trail.map((item, index) => new THREE.Vector3(item.position[0], item.position[1] + 0.55 + index * 0.04, item.position[2]));
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(points),
+      new THREE.LineBasicMaterial({color: 0x7ce7b5, transparent: true, opacity: 0.7})
+    );
+    line.name = 'actual-retained-events-only';
+    this.trailGroup.add(line);
+    message.trail.forEach((item, index) => {
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(index === message.trail.length - 1 ? 0.16 : 0.11, 12, 8),
+        new THREE.MeshBasicMaterial({color: index === message.trail.length - 1 ? 0xe4fff0 : 0x6dbb9c})
+      );
+      marker.position.copy(points[index]);
+      marker.userData.entityId = item.entityId;
+      this.trailGroup.add(marker);
+    });
+  }
+
+  sync(exploration, selectedEntityId, following) {
+    this.exploration = exploration;
+    this.selectedEntityId = selectedEntityId;
+    this.following = following;
+    const message = exploration.space.message;
+    for (const node of exploration.space.nodes) {
+      const group = this.nodeGroups.get(node.entityId);
+      if (!group) continue;
+      if (group.userData.status !== node.status) {
+        group.userData.status = node.status;
+        const entity = exploration.entities.find(item => item.id === node.entityId);
+        const color = SPACE_COLORS[node.evidenceClass] || SPACE_COLORS.unknown;
+        this.replaceLabel(group, `${entity?.name || node.entityId}\n${STATUS_LABELS[node.status] || node.status}`, `#${new THREE.Color(color).getHexString()}`);
+      }
+    }
+    this.messageGroup.visible = message.visible;
+    this.messageGroup.userData.messageId = message.messageId;
+    if (message.visible) {
+      const next = new THREE.Vector3(...message.currentPosition);
+      next.y += 0.55;
+      if (this.messageOperationId !== exploration.operation.operation_id) {
+        this.messageGroup.position.copy(next);
+        this.messageOperationId = exploration.operation.operation_id;
+      }
+      this.messageTarget = next;
+      const messageLabel = `${exploration.operation.action.code} ${exploration.operation.action.phase}\n${message.messageId}`;
+      if (this.messageGroup.userData.labelText !== messageLabel) {
+        this.messageGroup.userData.labelText = messageLabel;
+        this.replaceLabel(this.messageGroup, messageLabel, '#a8f6ce');
+      }
+    }
+    this.rebuildTrail(message);
+    const selectedPosition = selectedEntityId === 'input-message' && message.visible
+      ? this.messageGroup.position
+      : this.nodeGroups.get(selectedEntityId)?.position;
+    if (selectedPosition) {
+      this.selectionRing.visible = true;
+      this.selectionRing.position.set(selectedPosition.x, Math.max(0.08, selectedPosition.y - 0.45), selectedPosition.z);
+    } else this.selectionRing.visible = false;
+    this.container.dataset.messageLocation = message.currentEntityId || 'unresolved';
+    this.container.dataset.observationMode = message.observationMode;
+    this.container.dataset.trailEvents = String(message.trail.length);
+  }
+
+  resize() {
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    if (!width || !height) return;
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height, false);
+  }
+
+  focusEntity(entityId) {
+    const message = this.exploration.space.message;
+    const position = entityId === 'input-message' && message.visible
+      ? this.messageTarget
+      : this.nodeGroups.get(entityId)?.position;
+    if (!position) return;
+    this.following = false;
+    this.focusTarget = position.clone();
+    this.focusCamera = position.clone().add(new THREE.Vector3(3.8, 3.2, 4.8));
+  }
+
+  overview() {
+    this.following = false;
+    this.focusTarget = new THREE.Vector3(-1.2, 0.35, 0.8);
+    this.focusCamera = new THREE.Vector3(4.5, 6.4, 12.2);
+  }
+
+  setFollowing(value) {
+    this.following = value;
+    if (!value) this.focusTarget = null;
+  }
+
+  start() {
+    if (this.frameId) return;
+    this.active = true;
+    this.resize();
+    const frame = () => {
+      if (!this.active) {this.frameId = null; return;}
+      if (this.following && this.messageGroup.visible && this.messageTarget) {
+        this.focusTarget = null;
+        this.controls.target.lerp(this.messageTarget, 0.12);
+        const desired = this.messageTarget.clone().add(new THREE.Vector3(3.4, 2.8, 4.3));
+        this.camera.position.lerp(desired, 0.09);
+      } else if (this.focusTarget && this.focusCamera) {
+        this.controls.target.lerp(this.focusTarget, 0.12);
+        this.camera.position.lerp(this.focusCamera, 0.1);
+        if (this.controls.target.distanceTo(this.focusTarget) < 0.015 && this.camera.position.distanceTo(this.focusCamera) < 0.02) {
+          this.focusTarget = null;
+          this.focusCamera = null;
+        }
+      }
+      if (this.messageGroup.visible && this.messageTarget) this.messageGroup.position.lerp(this.messageTarget, 0.18);
+      if (this.selectedEntityId === 'input-message' && this.messageGroup.visible) {
+        this.selectionRing.position.set(this.messageGroup.position.x, Math.max(0.08, this.messageGroup.position.y - 0.45), this.messageGroup.position.z);
+      }
+      this.controls.update();
+      this.renderer.render(this.scene, this.camera);
+      this.renderCount += 1;
+      this.frameId = requestAnimationFrame(frame);
+    };
+    this.frameId = requestAnimationFrame(frame);
+  }
+
+  stop() {
+    this.active = false;
+    if (this.frameId) cancelAnimationFrame(this.frameId);
+    this.frameId = null;
+  }
+
+  getDebugState() {
+    const message = this.exploration.space.message;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const entityScreenPositions = {};
+    for (const [entityId, group] of this.nodeGroups) {
+      const projected = group.position.clone().project(this.camera);
+      entityScreenPositions[entityId] = {
+        x: rect.left + (projected.x + 1) * rect.width / 2,
+        y: rect.top + (1 - projected.y) * rect.height / 2,
+        inViewport: projected.z >= -1 && projected.z <= 1 && projected.x >= -1 && projected.x <= 1 && projected.y >= -1 && projected.y <= 1
+      };
+    }
+    return {
+      active: this.active === true,
+      following: this.following,
+      selectedEntityId: this.selectedEntityId,
+      messageId: message.messageId,
+      messageVisible: this.messageGroup.visible,
+      messagePosition: this.messageGroup.position.toArray(),
+      modelPosition: message.currentPosition ? [...message.currentPosition] : null,
+      currentEntityId: message.currentEntityId,
+      observationMode: message.observationMode,
+      locationBasis: message.locationBasis,
+      trailEventIds: message.trail.map(item => item.eventId),
+      cameraPosition: this.camera.position.toArray(),
+      cameraTarget: this.controls.target.toArray(),
+      entityScreenPositions,
+      lastPointer: this.lastPointerDebug || null,
+      renderCount: this.renderCount
+    };
+  }
+}
+
 export function createSoftwareWorldUi(callbacks = {}) {
   const overlay = element('section', 'software-world-overlay');
   overlay.id = 'software-world';
@@ -40,7 +474,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
   overlay.setAttribute('aria-labelledby', 'software-world-title');
   overlay.innerHTML = `
     <header class="software-world-header">
-      <div><span class="eyebrow">INSIDE YOUR ACTUAL OPERATION · G0.5b.1</span><h2 id="software-world-title">穿越一次 W 键</h2><p id="software-world-subtitle">从你自己完成的操作进入，不是通用协议演示。</p></div>
+      <div><span class="eyebrow">INSIDE YOUR ACTUAL OPERATION · G0.5b.2 可玩纵切片</span><h2 id="software-world-title">穿越一次 W 键</h2><p id="software-world-subtitle">从你自己完成的操作进入，不是通用协议演示。</p></div>
       <div class="software-world-live"><span class="live-pulse"></span><b>Rover 世界持续运行</b><code id="software-world-tick">tick —</code></div>
       <button id="software-world-return" class="primary">返回 Rover 世界 <kbd>Esc</kbd></button>
     </header>
@@ -52,15 +486,32 @@ export function createSoftwareWorldUi(callbacks = {}) {
       <button id="software-counterpart">查看同手势的另一半</button>
     </section>
     <nav class="software-view-tabs" aria-label="探索层次">
-      <button data-software-view="explore" data-active="true">① 实体与因果</button>
-      <button data-software-view="experiment">② 字段与真实组件</button>
+      <button data-software-view="explore" data-active="true">① 空间与消息</button>
+      <button data-software-view="experiment">② 协议拆解与真实组件</button>
       <button data-software-view="research">③ 研究课题与版本对照</button>
     </nav>
     <div class="software-world-content">
       <section id="software-view-explore" class="software-view" data-view-panel="explore">
         <div class="software-explore-grid">
           <section class="software-space-card">
-            <div class="software-section-heading"><div><span class="eyebrow">LIVING CUTAWAY</span><h3>这次操作的软件内部</h3></div><small>可自由选择，不必按顺序</small></div>
+            <div class="software-section-heading"><div><span class="eyebrow">LIVING CUTAWAY · ACTUAL OPERATION</span><h3>进入这次 W 的软件空间</h3></div><small>拖拽旋转 · 滚轮缩放 · 点击实体</small></div>
+            <div class="software-scene-shell">
+              <div id="software-scene-viewport" class="software-scene-viewport"></div>
+              <div class="software-scene-hud">
+                <span id="software-observation-mode">模型投影</span>
+                <b id="software-message-location">正在定位这次消息</b>
+                <code id="software-message-location-event">—</code>
+              </div>
+              <div class="software-scene-controls" aria-label="空间视角控制">
+                <button id="software-camera-overview">全景</button>
+                <button id="software-camera-queue">消息舱</button>
+                <button id="software-camera-guest">Guest</button>
+                <button id="software-scene-follow" class="primary">跟随这条消息</button>
+              </div>
+            </div>
+            <div class="software-scene-legend"><span><i class="legend-live"></i>当前模型事实</span><span><i class="legend-source"></i>静态源码参照</span><span><i class="legend-archive"></i>独立真实组件归档</span><span><i class="legend-trail"></i>保留事件轨迹</span><small>网格、镜头过渡和高亮仅为视觉表现</small></div>
+            <div id="software-spatial-trail" class="software-spatial-trail" aria-label="这次消息的真实事件轨迹"></div>
+            <div class="software-section-heading software-index-heading"><h3>区域索引</h3><small>与三维实体相同，可键盘选择</small></div>
             <div id="software-entity-space" class="software-entity-space" aria-label="可选择的软件实体"></div>
             <section class="software-queue"><div class="software-section-heading"><h3>当前输入队列</h3><span id="software-queue-capacity">—</span></div><div id="software-queue-items"></div></section>
           </section>
@@ -95,6 +546,104 @@ export function createSoftwareWorldUi(callbacks = {}) {
   let selectedFieldIndex = 8;
   let renderSignature = '';
   let previousFocus = null;
+  let spaceScene = null;
+  let followingMessage = false;
+  let spaceSceneFailed = false;
+
+  function updateFollowControls() {
+    const resolved = exploration?.messageIntegrity === 'resolved' && exploration?.space?.message?.visible;
+    overlay.dataset.followingMessage = String(followingMessage && resolved);
+    const sceneFollow = byId('software-scene-follow');
+    const detailFollow = byId('software-follow-message');
+    sceneFollow.disabled = !resolved;
+    detailFollow.disabled = !resolved;
+    sceneFollow.textContent = followingMessage && resolved ? '取消跟随 · 自由观察' : '跟随这条消息';
+    detailFollow.textContent = followingMessage && resolved ? '取消跟随 InputMessage' : '跟随这次 InputMessage';
+    sceneFollow.dataset.active = String(followingMessage && resolved);
+    detailFollow.dataset.active = String(followingMessage && resolved);
+  }
+
+  function ensureSpaceScene() {
+    if (spaceScene || spaceSceneFailed || !exploration) return;
+    const container = byId('software-scene-viewport');
+    try {
+      spaceScene = new SoftwareSpaceScene(container, exploration, {
+        onSelect: selectEntity,
+        onFreeObserve() {
+          if (!followingMessage) return;
+          followingMessage = false;
+          spaceScene?.setFollowing(false);
+          updateFollowControls();
+          byId('software-world-status').textContent = '已切换为自由观察；消息生命周期仍由 Rover Worker 独立推进。';
+        }
+      });
+    } catch (error) {
+      spaceSceneFailed = true;
+      container.replaceChildren(element('p', 'software-scene-fallback', '当前浏览器无法建立三维视图；以下区域索引和事件轨迹仍保留真实模型信息。'));
+      callbacks.onNotice?.(`三维软件空间初始化失败：${error.message}`, 'error');
+    }
+  }
+
+  function selectEntity(entityId) {
+    if (!exploration?.entities.some(item => item.id === entityId)) return;
+    if (entityId !== 'input-message' && followingMessage) {
+      followingMessage = false;
+      spaceScene?.setFollowing(false);
+    }
+    selectedEntityId = entityId;
+    selectedFieldIndex = 8;
+    if (!followingMessage) spaceScene?.focusEntity(entityId);
+    updateFollowControls();
+    renderSignature = '';
+    render();
+  }
+
+  function setFollowing(value) {
+    if (value && (!exploration?.space?.message?.visible || exploration.messageIntegrity !== 'resolved')) {
+      callbacks.onNotice?.('这条操作尚未保留唯一消息身份，不能任意选择一条进行跟随。', 'error');
+      return;
+    }
+    followingMessage = value;
+    if (value) selectedEntityId = 'input-message';
+    spaceScene?.setFollowing(value);
+    updateFollowControls();
+    renderSignature = '';
+    render();
+  }
+
+  function renderSpatialStatus() {
+    const message = exploration.space.message;
+    const entity = exploration.entities.find(item => item.id === message.currentEntityId);
+    const modeLabels = {
+      live_queue_observation: '实时运行观察 · 队列成员',
+      retained_event_history: '历史回顾 · 已消费消息保留轨迹',
+      evicted_snapshot: '历史快照 · 操作已退出活动历史',
+      no_retained_location: '位置尚未保留'
+    };
+    byId('software-observation-mode').textContent = modeLabels[message.observationMode] || message.observationMode;
+    byId('software-observation-mode').dataset.mode = message.observationMode;
+    byId('software-message-location').textContent = message.visible
+      ? `${message.messageId} · ${entity?.name || message.currentEntityId} · ${STATUS_LABELS[message.lifecycleStage] || message.lifecycleStage}`
+      : message.identityPolicy;
+    byId('software-message-location-event').textContent = message.currentEventId
+      ? `${message.locationBasis} · ${message.currentEventId} · tick ${message.currentTick}`
+      : '没有可用的事件定位依据';
+    const trail = byId('software-spatial-trail');
+    trail.replaceChildren();
+    message.trail.forEach((item, index) => {
+      const control = button('', () => {
+        selectEntity(item.entityId);
+        const row = overlay.querySelector(`[data-event-id="${CSS.escape(item.eventId)}"]`);
+        row?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+      }, 'software-trail-step');
+      control.dataset.eventId = item.eventId;
+      control.dataset.current = String(item.eventId === message.currentEventId);
+      control.append(element('i', '', String(index + 1)), element('span', '', item.eventType), element('code', '', `tick ${item.tick}`));
+      trail.append(control);
+    });
+    if (!message.trail.length) trail.append(element('small', '', '没有可显示的保留轨迹；不会生成预设动画替代。'));
+    updateFollowControls();
+  }
 
   function selfAssessment(knowledgeId) {
     try {return JSON.parse(localStorage.getItem(`ctp-world-g05b1-p-${knowledgeId}`) || 'null');} catch {return null;}
@@ -187,7 +736,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
     for (const event of exploration.events) {
       const row = button('', () => {
         const entityId = EVENT_ENTITIES[event.type];
-        if (entityId) {selectedEntityId = entityId; renderSignature = ''; render();}
+        if (entityId) selectEntity(entityId);
       }, 'software-event-row');
       row.dataset.eventId = event.event_id;
       row.dataset.eventType = event.type;
@@ -205,7 +754,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
     const space = byId('software-entity-space');
     space.replaceChildren();
     for (const item of exploration.entities) {
-      const node = button('', () => {selectedEntityId = item.id; selectedFieldIndex = 8; renderSignature = ''; render();}, `software-entity entity-${item.id}`);
+      const node = button('', () => selectEntity(item.id), `software-entity entity-${item.id}`);
       node.dataset.entityId = item.id;
       node.dataset.status = item.status;
       node.dataset.active = String(item.id === selectedEntityId);
@@ -229,6 +778,8 @@ export function createSoftwareWorldUi(callbacks = {}) {
     if (!exploration.queue.length) queue.append(element('p', '', '当前队列为空。已消费消息仍可通过同次操作事件研究。'));
     renderEntityDetail();
     renderEvents();
+    renderSpatialStatus();
+    spaceScene?.sync(exploration, selectedEntityId, followingMessage);
   }
 
   function renderExperiment() {
@@ -349,6 +900,8 @@ export function createSoftwareWorldUi(callbacks = {}) {
     overlay.dataset.view = view;
     for (const tab of overlay.querySelectorAll('[data-software-view]')) tab.dataset.active = String(tab.dataset.softwareView === view);
     for (const panel of overlay.querySelectorAll('[data-view-panel]')) panel.hidden = panel.dataset.viewPanel !== view;
+    if (view === 'explore') spaceScene?.start();
+    else spaceScene?.stop();
     renderSignature = '';
     render();
   }
@@ -365,8 +918,12 @@ export function createSoftwareWorldUi(callbacks = {}) {
     exploration = next;
     selectedEntityId = 'client-input';
     selectedFieldIndex = 8;
+    followingMessage = false;
+    spaceScene?.setFollowing(false);
     overlay.hidden = false;
     overlay.dataset.open = 'true';
+    ensureSpaceScene();
+    spaceScene?.sync(exploration, selectedEntityId, false);
     setView('explore');
     callbacks.onEnter?.(nextOperationId);
     byId('software-world-return').focus({preventScroll: true});
@@ -377,6 +934,9 @@ export function createSoftwareWorldUi(callbacks = {}) {
   function close() {
     if (!active) return;
     active = false;
+    followingMessage = false;
+    spaceScene?.setFollowing(false);
+    spaceScene?.stop();
     overlay.hidden = true;
     overlay.dataset.open = 'false';
     callbacks.onReturn?.(operationId);
@@ -388,13 +948,49 @@ export function createSoftwareWorldUi(callbacks = {}) {
     if (!active) return;
     const next = buildSoftwareExploration(state, operationId);
     if (next) exploration = next;
-    else if (exploration) exploration = {...exploration, worldTick: state.tick, worldPaused: state.paused === true, activityStatus: 'evicted', queue: (state.rover?.queues?.input || []).filter(item => item.action?.code === 'KeyW').map(item => ({...item, selected: false, phase: item.action?.phase, code: item.action?.code})), capacities: {...exploration.capacities, currentQueueDepth: state.rover?.queues?.input?.length || 0, currentOperations: state.rover?.operations?.length || 0}};
+    else if (exploration) {
+      exploration = {
+        ...exploration,
+        worldTick: state.tick,
+        worldPaused: state.paused === true,
+        activityStatus: 'evicted',
+        space: {
+          ...exploration.space,
+          message: {...exploration.space.message, observationMode: 'evicted_snapshot'}
+        },
+        queue: (state.rover?.queues?.input || []).filter(item => item.action?.code === 'KeyW').map(item => ({...item, selected: false, phase: item.action?.phase, code: item.action?.code})),
+        capacities: {
+          ...exploration.capacities,
+          currentQueueDepth: state.rover?.queues?.input?.length || 0,
+          currentOperations: state.rover?.operations?.length || 0
+        }
+      };
+    }
     render();
+    spaceScene?.sync(exploration, selectedEntityId, followingMessage);
   }
 
   byId('software-world-return').addEventListener('click', close);
   byId('software-counterpart').addEventListener('click', () => {if (exploration?.counterpart) open(exploration.counterpart.operation.operation_id);});
-  byId('software-follow-message').addEventListener('click', () => {selectedEntityId = 'input-message'; renderSignature = ''; render();});
+  byId('software-follow-message').addEventListener('click', () => setFollowing(!followingMessage));
+  byId('software-scene-follow').addEventListener('click', () => setFollowing(!followingMessage));
+  byId('software-camera-overview').addEventListener('click', () => {
+    followingMessage = false;
+    spaceScene?.overview();
+    updateFollowControls();
+  });
+  byId('software-camera-queue').addEventListener('click', () => {
+    followingMessage = false;
+    spaceScene?.setFollowing(false);
+    spaceScene?.focusEntity('input-message');
+    updateFollowControls();
+  });
+  byId('software-camera-guest').addEventListener('click', () => {
+    followingMessage = false;
+    spaceScene?.setFollowing(false);
+    spaceScene?.focusEntity('guest-input');
+    updateFollowControls();
+  });
   byId('software-entity-source').addEventListener('click', () => {
     const entity = exploration?.entities.find(item => item.id === selectedEntityId);
     if (entity) callbacks.onOpenSource?.(entity.knowledgeId);
@@ -404,7 +1000,14 @@ export function createSoftwareWorldUi(callbacks = {}) {
   byId('software-vdi-source').addEventListener('click', () => callbacks.onOpenSource?.('G05B1-K-VDI-OWNERSHIP-001'));
   for (const tab of overlay.querySelectorAll('[data-software-view]')) tab.addEventListener('click', () => setView(tab.dataset.softwareView));
   document.addEventListener('keydown', event => {
-    if (!active || event.code !== 'Escape') return;
+    if (!active) return;
+    if (event.code === 'KeyF' && !event.repeat && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setFollowing(!followingMessage);
+      return;
+    }
+    if (event.code !== 'Escape') return;
     event.preventDefault();
     event.stopImmediatePropagation();
     close();
@@ -417,6 +1020,8 @@ export function createSoftwareWorldUi(callbacks = {}) {
     getSelectedEntity: () => selectedEntityId,
     getSelectedField: () => exploration?.byteFields?.[selectedFieldIndex] || null,
     getView: () => overlay.dataset.view,
+    isFollowingMessage: () => followingMessage,
+    getSpatialState: () => spaceScene?.getDebugState() || null,
     focus() {if (active) byId('software-world-return').focus({preventScroll: true});},
     element: overlay
   };

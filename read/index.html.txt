@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="icon" href="data:,">
   <meta name="description" content="在个人工作室驾驶云电脑中的远程探索车，并按需追踪真实软件实现">
-  <title>CTP World · G0.5b.1 雾溪谷远程勘察</title>
+  <title>CTP World · G0.5b.2 雾溪谷远程勘察</title>
   <link rel="stylesheet" href="/game/styles.css">
 </head>
 <body>

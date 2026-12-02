@@ -88,10 +88,10 @@ class PublicReviewEncodingTests(unittest.TestCase):
                 MODULE.public_coverage(&quot;must-not-build&quot;)
         self.assertEqual(&quot;stale_model&quot;, raised.exception.code)
 
-    def test_public_release_metadata_and_whitelist_are_g05b1(self) -&gt; None:
-        self.assertEqual(MODULE.PUBLIC_VERSION, &quot;G0.5b.1&quot;)
-        self.assertEqual(MODULE.PACKAGE_VERSION, &quot;0.5.1&quot;)
-        self.assertEqual(MODULE.RELEASE_PREFIX, &quot;g05b1&quot;)
+    def test_public_release_metadata_and_whitelist_are_g05b2(self) -&gt; None:
+        self.assertEqual(MODULE.PUBLIC_VERSION, &quot;G0.5b.2&quot;)
+        self.assertEqual(MODULE.PACKAGE_VERSION, &quot;0.5.2&quot;)
+        self.assertEqual(MODULE.RELEASE_PREFIX, &quot;g05b2&quot;)
         expected = {
             &quot;game/rover_model.js&quot;,
             &quot;game/rover_frame_renderer.js&quot;,
@@ -113,7 +113,15 @@ class PublicReviewEncodingTests(unittest.TestCase):
             &quot;reports/g0.5b1/browser_path_public.json&quot;,
             &quot;reports/g0.5b1/python_regression.json&quot;,
             &quot;reports/g0.5b1/ide_navigation.json&quot;,
+            &quot;reports/g0.5b2/space_model.json&quot;,
+            &quot;reports/g0.5b2/space_browser.json&quot;,
+            &quot;reports/g0.5b2/space_browser_public.json&quot;,
+            &quot;reports/g0.5b2/rover-entry-public.png&quot;,
+            &quot;reports/g0.5b2/space-following-public.png&quot;,
+            &quot;reports/g0.5b2/space-source-selected-public.png&quot;,
             &quot;PUBLIC_CHANGE_INDEX.json&quot;,
+            &quot;tools/test_g05b2_space_model.mjs&quot;,
+            &quot;tools/test_g05b2_space_browser.mjs&quot;,
             &quot;tools/test_g05b_browser_risks.mjs&quot;,
             &quot;tools/test_g05b_model_risks.mjs&quot;,
         }

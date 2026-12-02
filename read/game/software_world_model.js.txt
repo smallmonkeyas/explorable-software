@@ -39,6 +39,16 @@ export const SOFTWARE_ENTITIES = [
   }
 ];
 
+export const SOFTWARE_SPACE_NODES = [
+  {entityId: 'client-input', position: [-6, 0.85, 2], deck: 'live', scale: 'operation'},
+  {entityId: 'input-module', position: [-6, 0.7, -3], deck: 'reference', scale: 'source'},
+  {entityId: 'input-message', position: [-2, 1.0, 2], deck: 'live', scale: 'message'},
+  {entityId: 'send-buffer', position: [-2, 0.7, -3], deck: 'archive', scale: 'protocol'},
+  {entityId: 'guest-input', position: [3, 0.85, 2], deck: 'live', scale: 'operation'},
+  {entityId: 'worker-bus', position: [3, 0.7, -3], deck: 'reference', scale: 'source'},
+  {entityId: 'x11-boundary', position: [7, 0.7, -0.5], deck: 'boundary', scale: 'experiment'}
+];
+
 export const RESEARCH_TOPICS = [
   {
     id: 'x11-hold', code: '课题 A', title: '持续按键，还是立即 press/release？',
@@ -92,6 +102,80 @@ function resolveOperationMessage(events, queueItem) {
   return {
     messageId: candidates.size === 1 ? [...candidates][0] : null,
     messageIntegrity: candidates.size === 0 ? 'not_retained' : candidates.size === 1 ? 'resolved' : 'conflicted'
+  };
+}
+
+export function buildMessageSpatialProjection(events, queueItem, messageId, messageIntegrity, activityStatus = 'active') {
+  const nodeFor = entityId => SOFTWARE_SPACE_NODES.find(node => node.entityId === entityId) || null;
+  const trailDefinitions = [
+    ['client_input_accepted', 'client-input', 'accepted'],
+    ['input_message_enqueued', 'input-message', 'enqueued'],
+    ['guest_input_consumed', 'guest-input', 'consumed'],
+    ['guest_application_changed', 'guest-input', 'applied']
+  ];
+  const trail = [];
+  for (const [type, entityId, stage] of trailDefinitions) {
+    const event = eventOf(events, type);
+    const node = nodeFor(entityId);
+    if (!event || !node) continue;
+    trail.push({
+      eventId: event.event_id,
+      eventType: type,
+      tick: event.tick,
+      sequence: event.sequence,
+      entityId,
+      stage,
+      position: [...node.position],
+      causalEventIds: [...(event.causal_event_ids || [])]
+    });
+  }
+  const accepted = eventOf(events, 'client_input_accepted');
+  const enqueued = eventOf(events, 'input_message_enqueued');
+  const consumed = eventOf(events, 'guest_input_consumed');
+  const changed = eventOf(events, 'guest_application_changed');
+  let entityId = accepted ? 'client-input' : null;
+  let stage = accepted ? 'accepted' : 'not_observed';
+  let basisEvent = accepted;
+  let locationBasis = accepted ? 'client_input_accepted_event' : 'not_retained';
+  if (enqueued) {
+    entityId = 'input-message';
+    stage = queueItem && !consumed ? 'queued' : 'recorded';
+    basisEvent = enqueued;
+    locationBasis = queueItem && !consumed ? 'current_input_queue_membership' : 'input_message_enqueued_event';
+  }
+  if (consumed) {
+    entityId = 'guest-input';
+    stage = changed ? 'applied' : 'consumed';
+    basisEvent = changed || consumed;
+    locationBasis = changed ? 'guest_application_changed_event' : 'guest_input_consumed_event';
+  }
+  const node = nodeFor(entityId);
+  const resolved = messageIntegrity === 'resolved' && typeof messageId === 'string';
+  const observationMode = activityStatus === 'evicted'
+    ? 'evicted_snapshot'
+    : queueItem && !consumed
+      ? 'live_queue_observation'
+      : trail.length
+        ? 'retained_event_history'
+        : 'no_retained_location';
+  return {
+    projectionClass: 'simulation_model',
+    messageId: resolved ? messageId : null,
+    visible: resolved && Boolean(node && basisEvent),
+    observationMode,
+    locationBasis,
+    lifecycleStage: messageIntegrity === 'conflicted' ? 'conflicted' : stage,
+    currentEntityId: resolved ? entityId : null,
+    currentPosition: resolved && node ? [...node.position] : null,
+    currentEventId: resolved ? basisEvent?.event_id || null : null,
+    currentTick: resolved ? basisEvent?.tick ?? null : null,
+    queueRemainingTicks: queueItem && !consumed ? queueItem.remaining_ticks : null,
+    trail: resolved ? trail : [],
+    retainedAfterConsumption: Boolean(consumed && trail.length),
+    visualMotionPolicy: 'camera_and_message_interpolation_are_visual_only_and_never_advance_lifecycle',
+    identityPolicy: messageIntegrity === 'conflicted'
+      ? 'hidden_because_multiple_message_identities_conflict'
+      : resolved ? 'exact_message_identity' : 'hidden_until_message_identity_is_retained'
   };
 }
 
@@ -152,6 +236,7 @@ export function buildSoftwareExploration(state, operationId, archive = archivedE
     const queuedOperation = rover.operations.find(candidate => candidate.operation_id === item.operation_id);
     return queuedOperation?.kind === 'rover_input' && item.action?.code === 'KeyW';
   });
+  const messageSpace = buildMessageSpatialProjection(events, queueItem, messageId, messageIntegrity);
   return {
     worldTick: state.tick,
     worldPaused: state.paused === true,
@@ -162,6 +247,20 @@ export function buildSoftwareExploration(state, operationId, archive = archivedE
     messageIntegrity,
     queueItem,
     entities,
+    space: {
+      nodes: SOFTWARE_SPACE_NODES.map(node => {
+        const entity = entities.find(item => item.id === node.entityId);
+        return {...node, position: [...node.position], status: entity?.status || 'not_observed', evidenceClass: entity?.evidenceClass || 'unknown'};
+      }),
+      message: messageSpace,
+      decks: [
+        {id: 'live', label: '当前 Rover 模型 · 这次操作', evidenceClass: 'simulation_model'},
+        {id: 'reference', label: '静态源码参照 · 本次未执行', evidenceClass: 'static_source_inspection'},
+        {id: 'archive', label: '独立真实组件归档 · 非本次连接', evidenceClass: 'real_component'},
+        {id: 'boundary', label: '研究边界 · 动态效果未知', evidenceClass: 'unknown'}
+      ],
+      visualOnly: ['camera_motion', 'selection_glow', 'spatial_grid']
+    },
     counterpart: counterpartOperation ? {
       operation: counterpartOperation,
       messageId: counterpartMessage.messageId,

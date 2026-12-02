@@ -1,8 +1,8 @@
-# CTP World G0.5b.1 在线评审
+# CTP World G0.5b.2 在线评审
 
-> 发布 ID：`g05b1-20261201T211016475Z-8ca684ebb9`  
-> 发布时间：`2026-12-01T21:10:16.475Z`  
-> Git commit：`8ca684ebb94840a434b3eb560b54a8892810213c`（工作树快照，dirty=false）
+> 发布 ID：`g05b2-20261202T050032728Z-20c72042e4`  
+> 发布时间：`2026-12-02T05:00:32.728Z`  
+> Git commit：`20c72042e4ee638b25b9ac3fb9426c25c2aaa642`（工作树快照，dirty=false）
 
 ## 评审入口
 
@@ -16,20 +16,20 @@
 
 ## 当前产品状态
 
-当前公开快照为 **G0.5b.1 软件内部探索正式纵切片**。玩家从《雾溪谷远程勘察》的实际驾驶出发，选择自己刚刚发生的 W down，进入同一次 `operation_id` 对应的软件内部，追踪独立 `message_id`、同手势 W up、Guest/Display 因果事件、真实字段字节与登记源码，再返回仍在运行的 Rover 世界。该入口不是通用演示，也不是旧协议实验室换名。
+当前公开快照为 **G0.5b.2 第一批空间探索纵切片**。玩家从《雾溪谷远程勘察》的实际驾驶出发，通过远程画面内的直接入口进入同一次 W `operation_id` 的三维软件空间，观察由当前队列与保留事件推导的消息位置，使用真实相机跟随同一 `message_id`，并点击三维实体查看模型事实、静态源码参照或独立真实组件归档，再返回仍在运行的 Rover 世界。
 
-公开版保留同一次操作探索、字段与真实组件归档比较、三个研究课题及 K/W/P 边界；内部源码路径和原文改为脱敏说明。公开完整玩家路径已断言内部 API 请求为零。**真人试玩尚未执行，不宣称好玩、清晰或愿意回访**；G0.2/G0.3 的真人否决仍有效，自动化通过不替代产品验收。
+公开版保留同一次操作探索、字段与真实组件归档比较、三个研究课题及 K/W/P 边界；内部源码路径和原文改为脱敏说明。公开完整玩家路径与空间路径均断言内部 API 请求为零。**本批不包含协议拆解、连续源码下钻、X11 动态对照实验或完整公开录像；真人试玩尚未执行，不宣称好玩、清晰或愿意回访**。G0.2/G0.3 的真人否决仍有效，自动化通过不替代产品验收。
 
 ## 核心变更
 
-1. 从保留的实际 Rover KeyW 操作进入软件内部；`operation_id`、`gesture_id`、`message_id` 分开呈现，同手势 down/up 不合并为一条消息。
-2. 操作因果闭包保留无 `operation_id` 的可达下游 Frame，同时排除同车无关操作；历史裁出后保留 evicted 研究快照，不静默换绑最新操作。
-3. 探索 Overlay 不拥有 Worker 调度权；世界继续 tick，遮挡期间只记录已绘制，不伪报玩家可见呈现，返回后确认同一 Frame。
-4. 实验页并排展示模型消息与独立真实 C++ W 组件归档：CTP/Proxy/Payload 偏移、真实字节、键码命名空间、38/38 检查和实验限制。
-5. X11 持续按键、Session 就绪、VDI/GTK 指针所有权均为静态研究课题，未标成现网已确认故障；原生 CTP/Guest 与 VDI/GTK 保持独立。
-6. 六条 `G05B1-K-*` 细粒度知识与 22 段本地登记源码闭合；公开 DTO 只投影白名单字段，P 始终由玩家本人评估。
-7. 保留 G0.5a 驾驶、调查、样本架、存档和 G0.5b 容量恢复；旧世界 33 项及浏览器/Worker 32 项已在当前源码复跑。
-8. 实际 Vite 产物执行内部路径、源码身份和哈希扫描；公开完整路径零内部 API，公开源码说明没有源码按钮、内部路径或 IDE 链接。
+1. 远程画面直接显示当前 W 操作的软件空间入口；无需展开技术折叠区，仍绑定同一 `operation_id`，down/up 不合并消息。
+2. 以现有 operation/message/queue/event 为三维实体，区分当前队列观察、保留事件回顾、裁出快照和无保留位置；消息轨迹不由独立预设动画伪造。
+3. 跟随会实际移动 Three.js 相机和 `OrbitControls.target`，后续 Worker 快照继续锁定同一消息；F、拖拽和选择其他实体可释放跟随。
+4. 三维 Raycaster 支持真实实体选择；实体几何优先于前景文字 Sprite，避免标签遮挡，只有标签时仍可选择。
+5. 探索 Overlay 不拥有 Worker 调度权；离开空间页只停止 Three.js 渲染，不停止世界，遮挡期间不伪报可见呈现。
+6. 保留 G0.5b.1 的二维检视器、真实字段字节、独立 W 组件归档、三个研究课题及 K/W/P 边界；原生 CTP/Guest 与 VDI/GTK 不拼接成未经验证的生产链。
+7. 第一批证据包括空间模型 6/6、本地空间路径 15/15、公开空间路径 16/16；旧模型 8/8、旧本地路径 11/11、旧公开路径 12/12 和 Python 47/47 保持通过。
+8. 实际 Vite 产物执行内部路径、源码身份和哈希扫描；新增公开报告全部进入源码漂移门禁，三张公开截图已人工目检，无内部路径、源码原文、IDE 或凭据。
 
 ## 重要文件入口
 
@@ -51,6 +51,8 @@
 | G0.5a 浏览器验收 | [test_g05_world.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05_world.mjs.html) |
 | G0.5b.1 完整玩家路径 | [test_g05b1_browser.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05b1_browser.mjs.html) |
 | 软件探索模型回归 | [test_g05b1_software_model.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05b1_software_model.mjs.html) |
+| 三维空间浏览器专项 | [test_g05b2_space_browser.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05b2_space_browser.mjs.html) |
+| 空间投影模型专项 | [test_g05b2_space_model.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05b2_space_model.mjs.html) |
 | 公开专用采集 | [capture_public_review.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/capture_public_review.mjs.html) |
 
 ## 游戏评审证据
@@ -69,6 +71,12 @@
 | 软件探索模型 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/software_model.json.html) | 8/8，同次 W 操作与消息身份 |
 | 本地完整玩家路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/browser_path.json.html) | 11/11，读取本地登记源码 |
 | 公开静态完整玩家路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/browser_path_public.json.html) | 12/12，内部 API 请求为 0 |
+| 空间投影模型 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/space_model.json.html) | 6/6，队列、保留轨迹、身份冲突与裁出快照 |
+| 本地三维空间路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/space_browser.json.html) | 15/15，含真实相机跟随、Raycaster 和渲染生命周期 |
+| 公开静态三维空间路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/space_browser_public.json.html) | 16/16，内部 API 请求与浏览器错误为 0 |
+| W 操作直接入口 | [PNG](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5b2/rover-entry-public.png) | 公开构建截图，已目检，无内部路径或 IDE |
+| 真实相机消息跟随 | [PNG](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5b2/space-following-public.png) | 公开构建截图，消息位置来自模型与保留事件 |
+| 三维静态实体选择 | [PNG](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5b2/space-source-selected-public.png) | InputModule 为静态参照，本次未执行；画面已目检 |
 | 完整 Python 回归 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/python_regression.json.html) | 47/47，含全部公开证据的源码绑定、安全门禁和差异索引测试 |
 | 本地 IDE 实测 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/ide_navigation.json.html) | 文件打开已核实；光标行未视觉确认 |
 | 真实 W 组件公开归档 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/game/g05b_input_archive.json.html) | `g05b1-w-20261201T124910495199Z`，38/38，独立归档 |
@@ -77,6 +85,7 @@
 ## 真实性与公开安全边界
 
 - Rover、Session、Input、Display 和探索成果均属于 `simulation_model`；图像为未压缩模型帧，**不是 H.264，不是真实 CTP 视频链路，也不是现实车辆控制**。
+- 三维场景只是当前模型的空间投影。当前位置和轨迹来自队列与保留事件；InputModule 等静态实体没有在本次 Rover 中执行，视觉插值不代表新消息事件。
 - 本地授权版的 `static_source_inspection` 只证明登记版本的源码文本与静态关系，不证明生产调用链已运行。
 - `real_component` 归档实际执行公共 KeyDown/Up 结构、协议头和客户端缓冲区，但未执行 InputModule、Channel、Socket、CAG、Guest 或生产 Display；serial 与 Proxy id 是实验夹具，不属于当前 Rover 连接。
 - 三个研究课题只有静态差异或风险候选，没有目标桌面动态复现、内存检查器或现网故障结论。
