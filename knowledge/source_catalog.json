@@ -391,7 +391,7 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["submitRoverInput", "input_gestures"]},
           {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
-          {"path": "game/main.js", "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f", "symbols": ["onInput", "operationId"]},
+          {"path": "game/main.js", "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018", "symbols": ["onInput", "operationId"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_input", "submitRoverInput", "operation_capacity_full"]}
         ]
       },
@@ -653,7 +653,7 @@
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["display_frame_produced", "display_frame_delivered", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "transferToImageBitmap"]},
           {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
-          {"path": "game/main.js", "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f", "symbols": ["onFramePresented", "rover_presented"]},
+          {"path": "game/main.js", "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018", "symbols": ["onFramePresented", "rover_presented"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_presented", "presentRoverFrame"]}
         ]
       },
@@ -712,7 +712,7 @@
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["business_goal_achieved", "presented_findings", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "ROVER_SITES"]},
           {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["updateFindings", "presented_findings"]},
-          {"path": "game/main.js", "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f", "symbols": ["updateRoverWorld", "presented_findings"]},
+          {"path": "game/main.js", "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018", "symbols": ["updateRoverWorld", "presented_findings"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_companion", "presented_findings"]}
         ]
       },
@@ -755,7 +755,7 @@
         "binding_id": "g05b1-client-input-v1",
         "files": [
           {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "coverageFor", "G05B1-K-CLIENT-INPUT-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputModule::HandleKeyboardEvent"]}
+          {"path": "game/software_world_ui.js", "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputModule::HandleKeyboardEvent"]}
         ]
       },
       "source_evidence": {
@@ -823,7 +823,7 @@
         "binding_id": "g05b1-message-buffer-v1",
         "files": [
           {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "buildByteFields", "G05B1-K-MESSAGE-BUFFER-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderExperiment", "renderCoverage", "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer"]}
+          {"path": "game/software_world_ui.js", "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006", "symbols": ["createSoftwareWorldUi", "renderExperiment", "renderCoverage", "CCtpMsgOutBuffer::CreateCtpMsgOutBuffer"]}
         ]
       },
       "source_evidence": {
@@ -917,7 +917,7 @@
         "binding_id": "g05b1-guest-worker-v1",
         "files": [
           {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["SOFTWARE_ENTITIES", "buildSoftwareExploration", "coverageFor", "G05B1-K-GUEST-WORKER-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputThreadFunction"]}
+          {"path": "game/software_world_ui.js", "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006", "symbols": ["createSoftwareWorldUi", "renderEntityDetail", "renderCoverage", "InputThreadFunction"]}
         ]
       },
       "source_evidence": {
@@ -987,18 +987,22 @@
       "knowledge_id": "G05B1-K-X11-INPUT-001",
       "experience": "rover",
       "status": "current",
-      "title": "研究课题：原生 Guest 的 Set 1 到 X11 映射与保持键策略",
-      "business_summary": "Rover 用 down/up 表达持续控制；原生 X11 静态代码对普通 W 显示 KeyDown 内 press/release/flush、后续 KeyUp 再 release/flush。这是未做桌面动态复现的研究课题，不是现网确认故障。",
+      "title": "研究课题：从实际 Rover W 手势到双策略隔离模型与 X11 动态未知",
+      "business_summary": "玩家可绑定自己保留的完整 W down/up，从创建研究时的 Rover 位姿运行两个隔离输入世界、记录假设与按实验结论。策略 B 来自原生 X11 静态代码的普通键瞬时 press/release 假设；它不是 X11 运行结果，也不是现网确认故障。",
       "model_evidence": {
         "evidence_class": "simulation_model",
-        "summary": "RESEARCH_TOPICS 与 X11 边界卡片只组织模型控制语义和待验证问题，不模拟 X Server、焦点应用或真实注入结果。",
-        "implementation": "game/software_world_model.js#RESEARCH_TOPICS/SOFTWARE_ENTITIES; game/software_world_ui.js#renderResearch"
+        "summary": "RESEARCH_TOPICS 组织待验证问题；独立研究模型对共享输入序列实际执行固定虚拟 tick 并生成 A/B 轨迹。研究记录绑定手势、克隆位姿和执行结果；不模拟 X Server、焦点应用或真实注入结果，也不接管正常 Rover Worker。",
+        "implementation": "game/software_world_model.js#RESEARCH_TOPICS/SOFTWARE_ENTITIES; game/software_world_ui.js#renderResearch; game/input_research_model.js#runInputResearchExperiment; game/input_research_store.js#createInputResearchRecord/appendInputResearchExecution; game/input_research_ui.js#createInputResearchUi"
       },
       "model_binding": {
         "binding_id": "g05b1-x11-input-v1",
         "files": [
           {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["SOFTWARE_ENTITIES", "RESEARCH_TOPICS", "buildSoftwareExploration", "G05B1-K-X11-INPUT-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "Set 1 0x11"]}
+          {"path": "game/software_world_ui.js", "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "input_research", "Set 1 0x11"]},
+          {"path": "game/input_research_model.js", "sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a", "symbols": ["normalizeInputResearchParameters", "createInputResearchInitialState", "buildInputResearchSequence", "runInputResearchExperiment", "x11Executed"]},
+          {"path": "game/input_research_store.js", "sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8", "symbols": ["listCompletedWGestures", "createInputResearchRecord", "appendInputResearchExecution", "readInputResearchBook", "personalCoverage"]},
+          {"path": "game/input_research_ui.js", "sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45", "symbols": ["createInputResearchUi", "runInputResearchExperiment", "discuss", "reload", "getDebugState"]},
+          {"path": "game/main.js", "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018", "symbols": ["getInputResearchState"]}
         ]
       },
       "source_evidence": {
@@ -1079,7 +1083,7 @@
         "binding_id": "g05b1-session-readiness-v1",
         "files": [
           {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["RESEARCH_TOPICS", "buildSoftwareExploration", "coverageFor", "G05B1-K-SESSION-READINESS-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "software-native-source"]}
+          {"path": "game/software_world_ui.js", "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "software-native-source"]}
         ]
       },
       "source_evidence": {
@@ -1147,7 +1151,7 @@
         "binding_id": "g05b1-vdi-ownership-v1",
         "files": [
           {"path": "game/software_world_model.js", "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be", "symbols": ["RESEARCH_TOPICS", "buildSoftwareExploration", "coverageFor", "G05B1-K-VDI-OWNERSHIP-001"]},
-          {"path": "game/software_world_ui.js", "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "G05B1-K-VDI-OWNERSHIP-001"]}
+          {"path": "game/software_world_ui.js", "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006", "symbols": ["createSoftwareWorldUi", "renderResearch", "renderCoverage", "G05B1-K-VDI-OWNERSHIP-001"]}
         ]
       },
       "source_evidence": {

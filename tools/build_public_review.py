@@ -47,6 +47,9 @@ CORE_FILES = [
     "game/source_ui.js",
     "game/software_world_model.js",
     "game/software_world_ui.js",
+    "game/input_research_model.js",
+    "game/input_research_store.js",
+    "game/input_research_ui.js",
     "game/g05b_input_archive.json",
     "game/g05b1_coverage.json",
     "game/runtime_coverage.json",
@@ -69,6 +72,9 @@ CORE_FILES = [
     "tools/test_g05b1_browser.mjs",
     "tools/test_g05b2_space_model.mjs",
     "tools/test_g05b2_space_browser.mjs",
+    "tools/test_g05b2_input_research_model.mjs",
+    "tools/test_g05b2_input_research_store.mjs",
+    "tools/test_g05b2_input_research_browser.mjs",
     "tools/project_runtime_coverage.py",
     "tools/project_g05b1_coverage.py",
     "tools/capture_public_review.mjs",
@@ -94,6 +100,14 @@ EVIDENCE_FILES = [
     "reports/g0.5b2/space_model.json",
     "reports/g0.5b2/space_browser.json",
     "reports/g0.5b2/space_browser_public.json",
+    "reports/g0.5b2/input_research_model.json",
+    "reports/g0.5b2/input_research_store.json",
+    "reports/g0.5b2/input_research_browser.json",
+    "reports/g0.5b2/input_research_browser_public.json",
+    "reports/g0.5b2/input_research_video_playback.json",
+    "reports/g0.5b2/input-research-results-public.png",
+    "reports/g0.5b2/input-research-small-public.png",
+    "reports/g0.5b2/input-research-browser-public.webm",
     "reports/g0.5b2/rover-entry-public.png",
     "reports/g0.5b2/space-following-public.png",
     "reports/g0.5b2/space-source-selected-public.png",
@@ -114,6 +128,11 @@ SOURCE_BOUND_EVIDENCE_FILES = [
     "reports/g0.5b2/space_model.json",
     "reports/g0.5b2/space_browser.json",
     "reports/g0.5b2/space_browser_public.json",
+    "reports/g0.5b2/input_research_model.json",
+    "reports/g0.5b2/input_research_store.json",
+    "reports/g0.5b2/input_research_browser.json",
+    "reports/g0.5b2/input_research_browser_public.json",
+    "reports/g0.5b2/input_research_video_playback.json",
 ]
 EVIDENCE_METHODS = {
     "reports/g0.5/spike/spike_acceptance.json": "browser_automation_remote_image_bitmap_spike",
@@ -135,6 +154,14 @@ EVIDENCE_METHODS = {
     "reports/g0.5b2/space_model.json": "operation_bound_spatial_projection_measured_protocol_layout_and_shared_causality_regression",
     "reports/g0.5b2/space_browser.json": "local_space_protocol_workbench_visual_cargo_migration_real_component_rerun_and_layout_rejection_path",
     "reports/g0.5b2/space_browser_public.json": "public_static_space_protocol_workbench_archive_and_model_path_with_zero_internal_api",
+    "reports/g0.5b2/input_research_model.json": "deterministic_dual_strategy_input_hypothesis_trajectory_regression",
+    "reports/g0.5b2/input_research_store.json": "player_gesture_bound_research_record_persistence_and_failure_regression",
+    "reports/g0.5b2/input_research_browser.json": "local_real_keyboard_dual_world_counterexample_rerun_storage_recovery_and_source_path",
+    "reports/g0.5b2/input_research_browser_public.json": "public_static_real_keyboard_research_and_persistence_path_with_zero_internal_api",
+    "reports/g0.5b2/input_research_video_playback.json": "actual_webm_decode_frame_count_and_playback_to_ended_with_sampled_visual_review",
+    "reports/g0.5b2/input-research-results-public.png": "visually_inspected_public_static_computed_counterexample_screenshot",
+    "reports/g0.5b2/input-research-small-public.png": "visually_inspected_public_static_700x640_research_layout_screenshot",
+    "reports/g0.5b2/input-research-browser-public.webm": "public_static_real_browser_recording_decoded_and_played_to_ended",
     "reports/g0.5b2/rover-entry-public.png": "visually_inspected_public_static_direct_operation_entry_screenshot",
     "reports/g0.5b2/space-following-public.png": "visually_inspected_public_static_real_camera_message_follow_screenshot",
     "reports/g0.5b2/space-source-selected-public.png": "visually_inspected_public_static_raycast_source_entity_selection_screenshot",
@@ -559,6 +586,11 @@ def main() -> None:
         "spatial projection model": ROOT / "reports/g0.5b2/space_model.json",
         "local spatial browser path": ROOT / "reports/g0.5b2/space_browser.json",
         "public static spatial browser path": ROOT / "reports/g0.5b2/space_browser_public.json",
+        "input research model": ROOT / "reports/g0.5b2/input_research_model.json",
+        "input research records": ROOT / "reports/g0.5b2/input_research_store.json",
+        "local input research browser path": ROOT / "reports/g0.5b2/input_research_browser.json",
+        "public static input research browser path": ROOT / "reports/g0.5b2/input_research_browser_public.json",
+        "input research video playback": ROOT / "reports/g0.5b2/input_research_video_playback.json",
         "public static capture": ROOT / "reports/g0.5/public-expedition.json",
         "historical G0.4 world acceptance": ROOT / "reports/g0.4/world_acceptance.json",
         "historical G0.4 business acceptance": ROOT / "reports/g0.4/business_acceptance.json",
@@ -578,6 +610,10 @@ def main() -> None:
         "reports/g0.5b2/space_model.json": 11,
         "reports/g0.5b2/space_browser.json": 41,
         "reports/g0.5b2/space_browser_public.json": 38,
+        "reports/g0.5b2/input_research_model.json": 12,
+        "reports/g0.5b2/input_research_store.json": 10,
+        "reports/g0.5b2/input_research_browser.json": 21,
+        "reports/g0.5b2/input_research_browser_public.json": 22,
     }
     for path, expected in expected_check_counts.items():
         passed, total = report_summary(read_json(ROOT / path))
@@ -595,6 +631,37 @@ def main() -> None:
         raise ValueError("Public spatial path must be static with zero internal API, real component requests and browser errors")
     if local_space.get("public_static") or local_space.get("console_errors"):
         raise ValueError("Local spatial evidence has incorrect mode or browser errors")
+    research_public = read_json(ROOT / "reports/g0.5b2/input_research_browser_public.json")
+    research_local = read_json(ROOT / "reports/g0.5b2/input_research_browser.json")
+    research_model = read_json(ROOT / "reports/g0.5b2/input_research_model.json")
+    research_store = read_json(ROOT / "reports/g0.5b2/input_research_store.json")
+    research_playback = read_json(ROOT / "reports/g0.5b2/input_research_video_playback.json")
+    if (
+        not research_public.get("public_static")
+        or research_public.get("internal_api_requests")
+        or research_public.get("source_content_requests")
+        or research_public.get("console_errors")
+    ):
+        raise ValueError("Public input research must be static with zero internal API/source requests and browser errors")
+    if research_local.get("public_static") or research_local.get("console_errors"):
+        raise ValueError("Local input research evidence has incorrect mode or browser errors")
+    for document in (research_model, research_store, research_local, research_public):
+        if document.get("production_ctp_execution_verified") is not False or document.get("x11_execution_verified") is not False:
+            raise ValueError("Input research evidence must preserve production CTP and X11 non-execution boundaries")
+    playback_videos = research_playback.get("videos", [])
+    if (
+        research_playback.get("execution_class") != "browser_video_decode_and_playback_verification"
+        or len(playback_videos) != 2
+        or not all(
+            item.get("passed") and item.get("ended")
+            and item.get("metadata", {}).get("duration", 0) > 0
+            and item.get("metadata", {}).get("videoWidth", 0) > 0
+            and item.get("metadata", {}).get("videoHeight", 0) > 0
+            and item.get("totalVideoFrames", 0) > 0
+            for item in playback_videos
+        )
+    ):
+        raise ValueError("Input research videos must actually decode and play to ended")
     python_regression = read_json(ROOT / "reports/g0.5b1/python_regression.json")
     if python_regression.get("tests_run") != 50 or python_regression.get("discovered_tests") != 50:
         raise ValueError("Complete Python regression must contain exactly the reviewed 50 tests")
@@ -706,10 +773,16 @@ def main() -> None:
         ("空间/协议模型", "reports/g0.5b2/space_model.json"),
         ("本地空间与协议完整路径", "reports/g0.5b2/space_browser.json"),
         ("公开静态空间与协议完整路径", "reports/g0.5b2/space_browser_public.json"),
+        ("双策略输入研究模型", "reports/g0.5b2/input_research_model.json"),
+        ("研究记录与故障恢复", "reports/g0.5b2/input_research_store.json"),
+        ("本地真实键盘研究完整路径", "reports/g0.5b2/input_research_browser.json"),
+        ("公开静态真实键盘研究完整路径", "reports/g0.5b2/input_research_browser_public.json"),
     ):
         document = read_json(ROOT / path)
         passed, total = report_summary(document)
         current_rows.append(f"| {label} | {document['result']}，{passed}/{total} | {document.get('generated_at')} |")
+    playback_passed = sum(1 for item in playback_videos if item.get("passed") and item.get("ended"))
+    current_rows.append(f"| 研究录像解码并播放至 ended | {research_playback['result']}，{playback_passed}/{len(playback_videos)} | {research_playback.get('generated_at')} |")
     current_rows.append(f"| 完整 Python 回归 | {python_regression['result']}，{python_regression['tests_run']}/{python_regression['discovered_tests']} | {python_regression.get('generated_at')} |")
     experiment_archive = read_json(ROOT / "game/g05b_input_archive.json")
     current_rows.append(f"| 独立真实 W 组件归档 | {experiment_archive['status']}，{experiment_archive['checks']['passed']}/{experiment_archive['checks']['total']} | {experiment_archive.get('captured_at')} |")
@@ -902,6 +975,11 @@ def main() -> None:
         "g05b1_public_browser_checks": f"{report_summary(public_path)[0]}/{report_summary(public_path)[1]}",
         "g05b2_space_browser_checks": f"{report_summary(local_space)[0]}/{report_summary(local_space)[1]}",
         "g05b2_public_space_browser_checks": f"{report_summary(public_space)[0]}/{report_summary(public_space)[1]}",
+        "g05b2_research_model_checks": f"{report_summary(research_model)[0]}/{report_summary(research_model)[1]}",
+        "g05b2_research_store_checks": f"{report_summary(research_store)[0]}/{report_summary(research_store)[1]}",
+        "g05b2_research_browser_checks": f"{report_summary(research_local)[0]}/{report_summary(research_local)[1]}",
+        "g05b2_public_research_browser_checks": f"{report_summary(research_public)[0]}/{report_summary(research_public)[1]}",
+        "g05b2_research_videos_played_to_ended": f"{playback_passed}/{len(playback_videos)}",
         "python_tests": f"{python_regression['tests_run']}/{python_regression['discovered_tests']}",
         "real_component_capture_id": experiment_archive["capture_id"],
         "review_zip": zip_result,

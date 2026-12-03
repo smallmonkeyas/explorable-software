@@ -286,8 +286,16 @@ class ProjectSourceCatalogTests(unittest.TestCase):
                 validated = self.service.validate_model_bindings(knowledge_id)
                 self.assertEqual(1, len(validated))
                 self.assertEqual(knowledge["model_binding"]["binding_id"], validated[0]["binding_id"])
+                expected_files = {"game/software_world_model.js", "game/software_world_ui.js"}
+                if knowledge_id == "G05B1-K-X11-INPUT-001":
+                    expected_files.update({
+                        "game/input_research_model.js",
+                        "game/input_research_store.js",
+                        "game/input_research_ui.js",
+                        "game/main.js",
+                    })
                 self.assertEqual(
-                    {"game/software_world_model.js", "game/software_world_ui.js"},
+                    expected_files,
                     {item["path"] for item in validated[0]["files"]},
                 )
                 for item in validated[0]["files"]:

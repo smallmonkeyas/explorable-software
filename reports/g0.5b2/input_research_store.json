@@ -1,0 +1,86 @@
+{
+  "schema_version": "ctp_world.g05b2-input-research-store-regression.v1",
+  "generated_at": "2026-12-02T19:29:09.377Z",
+  "result": "passed",
+  "execution_class": "executable_hypothesis_model_record_regression",
+  "production_ctp_execution_verified": false,
+  "x11_execution_verified": false,
+  "human_playtest": "not_performed_automation_cannot_judge_product_experience",
+  "checks": [
+    {
+      "id": "G05B2-RESEARCH-STORE-001",
+      "name": "only complete retained W down/up pairs become selectable player gestures",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-002",
+      "name": "record clones the creation-time Rover pose and preserves the source world tick without mutating live state",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-003",
+      "name": "long retained gestures are preserved exactly and unsupported ranges fail instead of being truncated",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-004",
+      "name": "execution admission requires the same research question, player gesture and cloned initial state",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-005",
+      "name": "player conclusions bind to the selected experiment and never set personal cognition",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-006",
+      "name": "storage roundtrip restores records and re-execution keeps the original snapshot tick without adding an execution by itself",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-007",
+      "name": "corrupt books and invalid records produce recovery warnings instead of valid-looking experiments",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-008",
+      "name": "restoration filters foreign or differently initialized executions and never selects a dropped result",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-009",
+      "name": "record and execution histories retain only the latest eight actual entries",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-STORE-010",
+      "name": "storage denial and write failure remain explicit errors rather than successful persistence",
+      "passed": true
+    }
+  ],
+  "source_files": [
+    {
+      "path": "game/input_research_model.js",
+      "sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a"
+    },
+    {
+      "path": "game/input_research_store.js",
+      "sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8"
+    },
+    {
+      "path": "game/rover_model.js",
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
+    },
+    {
+      "path": "tools/test_g05b2_input_research_store.mjs",
+      "sha256": "ba70332347d44ed1f0c9ce40e2cc7d8eacf59215daaa46c43afc665c615eb4a9"
+    }
+  ],
+  "git_commit": "1ae54e5c25b465b6bdff5389f6fecc54ce86a06d",
+  "git_worktree_dirty": true,
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0
+  }
+}

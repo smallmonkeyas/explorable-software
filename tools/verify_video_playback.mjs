@@ -92,6 +92,11 @@ const report = {
   schema_version: 'ctp_world.video-playback-verification.v1',
   generated_at: new Date().toISOString(),
   result: 'failed',
+  execution_class: 'browser_video_decode_and_playback_verification',
+  source_files: [{
+    path: 'tools/verify_video_playback.mjs',
+    sha256: createHash('sha256').update(readFileSync(resolve(root, 'tools/verify_video_playback.mjs'))).digest('hex')
+  }],
   git_commit: process.env.GIT_COMMIT || null,
   videos: []
 };

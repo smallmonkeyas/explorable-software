@@ -1,0 +1,115 @@
+{
+  "schema_version": "ctp_world.g05b2-input-research-model-regression.v1",
+  "generated_at": "2026-12-02T19:29:08.905Z",
+  "result": "passed",
+  "execution_class": "executable_hypothesis_model_regression",
+  "production_ctp_execution_verified": false,
+  "x11_execution_verified": false,
+  "human_playtest": "not_performed_automation_cannot_judge_product_experience",
+  "checks": [
+    {
+      "id": "G05B2-RESEARCH-MODEL-001",
+      "name": "default experiment actually executes cloned worlds and computes a trajectory difference",
+      "passed": true,
+      "details": {
+        "pathA": 2.250000000000006,
+        "pathB": 0,
+        "comparison": {
+          "comparisonClass": "computed_from_actually_executed_model_samples",
+          "finalPoseEqual": false,
+          "finalPositionSeparation": 2.2500000000000058,
+          "maxPositionSeparation": 2.2500000000000058,
+          "firstTrajectoryDivergenceMs": 100,
+          "pathLengthDifference": 2.250000000000006,
+          "activeMotionTickDifference": 9,
+          "universalTerminalDifferenceClaimFalsified": false
+        }
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-002",
+      "name": "strategy B emits the statically derived immediate release and later extra release only as hypotheses",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-003",
+      "name": "strategy A reproduces the unchanged real Rover movement and two-tick queue policy without browser repeats",
+      "passed": true,
+      "details": {
+        "samplesCompared": 20,
+        "final": {
+          "x": 7.831226527490698,
+          "y": 21.69267088879105,
+          "heading": -0.62,
+          "speed": 0
+        }
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-004",
+      "name": "repeat switches and intervals change executed event streams instead of a prewritten comparison",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-005",
+      "name": "consumption policy is a real experimental variable with pending and delayed input effects",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-006",
+      "name": "latest-only and bounded queue policies record actual drops rather than hiding them",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-007",
+      "name": "zero-duration hold is an executed counterexample to a universal terminal-pose difference claim",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-008",
+      "name": "an explicit press-impulse application hypothesis falsifies the claim that strategy B can never move",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-009",
+      "name": "parameter validation rejects ambiguous time, queue and repeat contracts before execution",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-010",
+      "name": "experiments do not mutate the source Rover snapshot or take ownership of its live queues",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-011",
+      "name": "identical conditions reproduce byte-identical experiment JSON and different conditions produce new results",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-MODEL-012",
+      "name": "knowledge, dynamic unknowns and player cognition remain separate",
+      "passed": true
+    }
+  ],
+  "source_files": [
+    {
+      "path": "game/input_research_model.js",
+      "sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a"
+    },
+    {
+      "path": "game/rover_model.js",
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
+    },
+    {
+      "path": "tools/test_g05b2_input_research_model.mjs",
+      "sha256": "5399c3e4f80efab4b8a42c774ec2f7b2b6b77fb0814a424f225a42f5d3876bed"
+    }
+  ],
+  "git_commit": "1ae54e5c25b465b6bdff5389f6fecc54ce86a06d",
+  "git_worktree_dirty": true,
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0
+  }
+}
