@@ -38,6 +38,7 @@ def main() -> int:
         ROOT / "tools/verify_video_playback.mjs",
         ROOT / "tools/project_runtime_coverage.py",
         ROOT / "tools/project_g05b1_coverage.py",
+        ROOT / "tools/project_atlas.py",
         ROOT / "tools/test_python_regression.py",
     ]
     passed = result.wasSuccessful() and result.testsRun == len(discovered)

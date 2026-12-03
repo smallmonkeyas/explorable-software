@@ -69,7 +69,11 @@ class PublicReviewEncodingTests(unittest.TestCase):
         self.assertFalse(any(pattern.search(raw.decode("utf-8")) for pattern in MODULE.FORBIDDEN_PATTERNS))
         catalog = json.loads((ROOT / "knowledge/source_catalog.json").read_text(encoding="utf-8"))
         repositories = {source["repository"] for item in catalog["knowledge"] for source in item.get("sources", [])}
+        commits = {source["commit"] for item in catalog["knowledge"] for source in item.get("sources", [])}
+        branch_commits = {f'{source["branch"]}@{source["commit"]}' for item in catalog["knowledge"] for source in item.get("sources", [])}
         self.assertFalse(any(repository in serialized for repository in repositories))
+        self.assertFalse(any(commit in serialized for commit in commits))
+        self.assertFalse(any(branch_commit in serialized for branch_commit in branch_commits))
         for record in payload["records"]:
             self.assertEqual(record["source_evidence"]["evidence_class"], "static_source_inspection")
             self.assertEqual(record["personal_coverage"], {"state": "not_assessed_by_player", "ai_may_not_set": True})
@@ -83,11 +87,24 @@ class PublicReviewEncodingTests(unittest.TestCase):
                 MODULE.public_coverage("must-not-build")
         self.assertEqual("stale_model", raised.exception.code)
 
-    def test_public_release_metadata_and_whitelist_are_g05b2(self) -> None:
-        self.assertEqual(MODULE.PUBLIC_VERSION, "G0.5b.2")
-        self.assertEqual(MODULE.PACKAGE_VERSION, "0.5.2")
-        self.assertEqual(MODULE.RELEASE_PREFIX, "g05b2")
+    def test_public_release_metadata_and_whitelist_are_g05ca(self) -> None:
+        self.assertEqual(MODULE.PUBLIC_VERSION, "G0.5c-A")
+        self.assertEqual(MODULE.PACKAGE_VERSION, "0.5.3")
+        self.assertEqual(MODULE.RELEASE_PREFIX, "g05ca")
         expected = {
+            "docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md",
+            "game/project_atlas_ui.js",
+            "game/project_atlas.json",
+            "tools/project_atlas.py",
+            "tools/test_g05c_atlas_browser.mjs",
+            "tests/test_project_atlas.py",
+            "reports/g0.5c/atlas_browser.json",
+            "reports/g0.5c/atlas_browser_public.json",
+            "reports/g0.5c/atlas_video_playback.json",
+            "reports/g0.5c/atlas-ready-public.png",
+            "reports/g0.5c/atlas-source-public.png",
+            "reports/g0.5c/atlas-small-public.png",
+            "reports/g0.5c/atlas-browser-public.webm",
             "game/rover_model.js",
             "game/rover_frame_renderer.js",
             "game/rover_ui.js",
@@ -191,6 +208,20 @@ class PublicReviewEncodingTests(unittest.TestCase):
         for entry in runtime["entries"]:
             self.assertEqual("not_assessed_by_player", entry["personal_coverage"]["state"])
             self.assertTrue(entry["personal_coverage"]["ai_may_not_set"])
+        atlas = json.loads((ROOT / "game/project_atlas.json").read_text(encoding="utf-8"))
+        self.assertEqual("ctp_world.project-atlas-public.v1", atlas["schema_version"])
+        self.assertEqual("G0.5c-A", atlas["phase"])
+        self.assertEqual(11, len(atlas["regions"]))
+        self.assertEqual(
+            {"components": 14, "business_capabilities": 10, "protocol_messages": 8,
+             "process_thread_mechanisms": 4, "ipc_cross_process_relations": 2, "research_questions": 11},
+            {item["id"]: item["registered_units"] for item in atlas["dimensions"]},
+        )
+        serialized_atlas = json.dumps(atlas, ensure_ascii=False)
+        for forbidden in ('"source_refs"', '"source_baselines"', '"repository"', '"commit"',
+                          '"sha256"', '"personal_coverage"', '"ontology_refs"'):
+            self.assertNotIn(forbidden, serialized_atlas)
+
     def test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings(self) -> None:
         original = {
             "result": "passed",
@@ -298,6 +329,11 @@ class PublicReviewEncodingTests(unittest.TestCase):
             catalog = json.loads((ROOT / "knowledge/source_catalog.json").read_text(encoding="utf-8"))
             internal_path = catalog["knowledge"][0]["sources"][0]["relative_path"]
             (dist / "game.js").write_text(f"const leaked = {json.dumps(internal_path)};\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "internal source identity"):
+                MODULE.scan_public_game_dist(dist)
+            atlas = json.loads((ROOT / "knowledge/project_atlas.json").read_text(encoding="utf-8"))
+            atlas_path = atlas["regions"][0]["source_refs"][0]["path"]
+            (dist / "game.js").write_text(f"const leaked = {json.dumps(atlas_path)};\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "internal source identity"):
                 MODULE.scan_public_game_dist(dist)
 

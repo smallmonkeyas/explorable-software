@@ -383,15 +383,15 @@
       "business_summary": "W down/up 在当前体验中共享 gesture_id，客户端只提交输入意图；Guest 消费前不在本地改变车辆状态。原生 SDK 参照另行展示真实键码映射和消息构造。",
       "model_evidence": {
         "evidence_class": "simulation_model",
-        "summary": "client_input_accepted、gesture_id 和输入释放重试属于当前 Rover 模型及 UI 协议，不是浏览器按键直接进入生产 CTP。",
+        "summary": "client_input_accepted、gesture_id、离开驾驶时的输入释放与重试属于当前 Rover 模型及 UI 协议，不是浏览器按键直接进入生产 CTP。",
         "implementation": "game/rover_model.js#submitRoverInput; game/rover_ui.js#sendKey/retryReleasedInputs"
       },
       "model_binding": {
         "binding_id": "g05b-rover-input-v1",
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["submitRoverInput", "input_gestures"]},
-          {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
-          {"path": "game/main.js", "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018", "symbols": ["onInput", "operationId"]},
+          {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
+          {"path": "game/main.js", "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d", "symbols": ["onInput", "operationId"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_input", "submitRoverInput", "operation_capacity_full"]}
         ]
       },
@@ -644,7 +644,7 @@
       "business_summary": "Guest 产生模型图像 Frame，经显示队列交付后由 Client 绘制；只有 Canvas 在 DOM、布局和视口中可见时才发送呈现确认。",
       "model_evidence": {
         "evidence_class": "simulation_model",
-        "summary": "display_frame_produced、display_frame_delivered 与 client_view_presented 分离；技术视图中可持续生产和绘制，但不得确认可见呈现。",
+        "summary": "display_frame_produced、display_frame_delivered 与 client_view_presented 分离；技术视图、Atlas 等遮挡期间可持续生产和绘制，但不得确认可见呈现。",
         "implementation": "game/rover_frame_renderer.js#createRoverFrameRenderer; game/rover_ui.js#presentFrame/syncPresentation"
       },
       "model_binding": {
@@ -652,8 +652,8 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["display_frame_produced", "display_frame_delivered", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "transferToImageBitmap"]},
-          {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
-          {"path": "game/main.js", "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018", "symbols": ["onFramePresented", "rover_presented"]},
+          {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
+          {"path": "game/main.js", "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d", "symbols": ["onFramePresented", "rover_presented"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_presented", "presentRoverFrame"]}
         ]
       },
@@ -711,8 +711,8 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["business_goal_achieved", "presented_findings", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "ROVER_SITES"]},
-          {"path": "game/rover_ui.js", "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb", "symbols": ["updateFindings", "presented_findings"]},
-          {"path": "game/main.js", "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018", "symbols": ["updateRoverWorld", "presented_findings"]},
+          {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["updateFindings", "presented_findings"]},
+          {"path": "game/main.js", "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d", "symbols": ["updateRoverWorld", "presented_findings"]},
           {"path": "game/world_worker.js", "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f", "symbols": ["rover_companion", "presented_findings"]}
         ]
       },
@@ -1002,7 +1002,7 @@
           {"path": "game/input_research_model.js", "sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a", "symbols": ["normalizeInputResearchParameters", "createInputResearchInitialState", "buildInputResearchSequence", "runInputResearchExperiment", "x11Executed"]},
           {"path": "game/input_research_store.js", "sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8", "symbols": ["listCompletedWGestures", "createInputResearchRecord", "appendInputResearchExecution", "readInputResearchBook", "personalCoverage"]},
           {"path": "game/input_research_ui.js", "sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45", "symbols": ["createInputResearchUi", "runInputResearchExperiment", "discuss", "reload", "getDebugState"]},
-          {"path": "game/main.js", "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018", "symbols": ["getInputResearchState"]}
+          {"path": "game/main.js", "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d", "symbols": ["getInputResearchState"]}
         ]
       },
       "source_evidence": {

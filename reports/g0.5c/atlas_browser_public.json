@@ -1,0 +1,480 @@
+{
+  "schema_version": "ctp_world.g05c-atlas-browser.v1",
+  "generated_at": "2026-12-03T10:12:07.834Z",
+  "result": "passed",
+  "execution_class": "browser_operated_simulation_model_observation",
+  "public_static": true,
+  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
+  "git_worktree_dirty": true,
+  "source_files": [
+    {
+      "path": "game/main.js",
+      "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d"
+    },
+    {
+      "path": "game/rover_ui.js",
+      "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a"
+    },
+    {
+      "path": "game/project_atlas_ui.js",
+      "sha256": "ac1ebd2d938deb027808b0773de90592cbc857981285fcf9fbd5187cc53f5c30"
+    },
+    {
+      "path": "game/project_atlas.json",
+      "sha256": "56183954cf8273495c7ca2de3ebf1d23115c21099ea07d7286d8f49ce080a9d4"
+    },
+    {
+      "path": "game/source_ui.js",
+      "sha256": "8569496a6b0edeacedb0d60dffeb990949ef5cbdaa93f3179d7d41d68d4472db"
+    },
+    {
+      "path": "game/styles.css",
+      "sha256": "3e25d479ab275a2a732a5fe91ab289b08179d116aadf9d7b21a1ef8551b18d52"
+    },
+    {
+      "path": "game/world_worker.js",
+      "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f"
+    },
+    {
+      "path": "backend/server.py",
+      "sha256": "7b6bc3b7af7b3050e621a099eef4f5e451de8b6317ee7202d4ca99e6f76d9a92"
+    },
+    {
+      "path": "tools/test_g05c_atlas_browser.mjs",
+      "sha256": "63de74895cbaac0d747a55dd91a6a6263aff2778dd7458ca24cf942cc76bdb57"
+    }
+  ],
+  "url": "http://127.0.0.1:64902/?public=1",
+  "checks": [
+    {
+      "id": "G05C-ATLAS-001",
+      "name": "the normal Rover button dynamically opens Atlas and releases the actual held W gesture",
+      "passed": true,
+      "details": {
+        "downId": "rover-input-a8441471-d4ab-47f9-8d3a-b5933b9026da",
+        "moduleRequests": 1,
+        "dataRequests": 1,
+        "atlas": {
+          "open": true,
+          "state": "error",
+          "selectedRegionId": "session-main",
+          "atlasRevision": null,
+          "regionCount": 0,
+          "dimensions": {},
+          "personalAssessmentWritable": false,
+          "worldSchedulingOwned": false
+        },
+        "driving": false,
+        "operations": [
+          {
+            "id": "rover-connect-0b8d55bc-8ede-4705-a4c2-3727bd735356"
+          },
+          {
+            "id": "rover-input-a8441471-d4ab-47f9-8d3a-b5933b9026da",
+            "code": "KeyW",
+            "phase": "down",
+            "gestureId": "gesture-eaa9d577-13f4-4961-94a2-b6fc932b82dd",
+            "reason": null
+          },
+          {
+            "id": "rover-input-054b4a0b-c4c0-4331-a53f-2957a30e325d",
+            "code": "KeyW",
+            "phase": "up",
+            "gestureId": "gesture-eaa9d577-13f4-4961-94a2-b6fc932b82dd",
+            "reason": "atlas_observation"
+          }
+        ],
+        "errorText": "Atlas 登记暂时无法读取读取失败：HTTP 503。未使用静态演示数据替代。重试读取",
+        "nodes": 0
+      }
+    },
+    {
+      "id": "G05C-ATLAS-002",
+      "name": "an intentional projection failure stays explicit and never falls back to static demo regions",
+      "passed": true,
+      "details": {
+        "state": {
+          "open": true,
+          "state": "error",
+          "selectedRegionId": "session-main",
+          "atlasRevision": null,
+          "regionCount": 0,
+          "dimensions": {},
+          "personalAssessmentWritable": false,
+          "worldSchedulingOwned": false
+        },
+        "errorText": "Atlas 登记暂时无法读取读取失败：HTTP 503。未使用静态演示数据替代。重试读取"
+      }
+    },
+    {
+      "id": "G05C-ATLAS-003",
+      "name": "retry loads the exact public registry with eleven regions, twelve relations and six independent denominators",
+      "passed": true,
+      "details": {
+        "atlas": {
+          "open": true,
+          "state": "ready",
+          "selectedRegionId": "session-main",
+          "atlasRevision": "2026.12.03-g05c-a.1",
+          "regionCount": 11,
+          "dimensions": {
+            "components": 14,
+            "business_capabilities": 10,
+            "protocol_messages": 8,
+            "process_thread_mechanisms": 4,
+            "ipc_cross_process_relations": 2,
+            "research_questions": 11
+          },
+          "personalAssessmentWritable": false,
+          "worldSchedulingOwned": false
+        },
+        "regionIds": [
+          "session-main",
+          "proxy-transport",
+          "input",
+          "display",
+          "audio",
+          "usb-devices",
+          "clipboard",
+          "multi-display",
+          "guest-agent",
+          "user-session",
+          "execution-bus"
+        ],
+        "relations": 12,
+        "dimensions": {
+          "components": 14,
+          "business_capabilities": 10,
+          "protocol_messages": 8,
+          "process_thread_mechanisms": 4,
+          "ipc_cross_process_relations": 2,
+          "research_questions": 11
+        },
+        "revision": "2026.12.03-g05c-a.1",
+        "scope": "本地图只登记已核实的代表性工程单元与关系；六类数量分别计数，不代表完整 CTP 清单，也不生成全项目掌握百分比。",
+        "policy": "P 由玩家本人评估；打开地图、阅读或源码导航不会代填个人认知。",
+        "focusInside": true,
+        "activeElement": "project-atlas-return"
+      }
+    },
+    {
+      "id": "G05C-ATLAS-004",
+      "name": "successful retry leaves keyboard focus inside the Atlas dialog",
+      "passed": true,
+      "details": {
+        "activeElement": "project-atlas-return"
+      }
+    },
+    {
+      "id": "G05C-ATLAS-005",
+      "name": "Atlas consumes the sole continuing world Worker without owning scheduling or creating another Worker",
+      "passed": true,
+      "details": {
+        "tickBefore": 73,
+        "tick": 76,
+        "header": "tick 76 · Rover 世界持续运行 · 地图只读",
+        "workers": [
+          "http://127.0.0.1:64902/assets/world_worker-NHc3lpfD.js"
+        ],
+        "atlas": {
+          "open": true,
+          "state": "ready",
+          "selectedRegionId": "session-main",
+          "atlasRevision": "2026.12.03-g05c-a.1",
+          "regionCount": 11,
+          "dimensions": {
+            "components": 14,
+            "business_capabilities": 10,
+            "protocol_messages": 8,
+            "process_thread_mechanisms": 4,
+            "ipc_cross_process_relations": 2,
+            "research_questions": 11
+          },
+          "personalAssessmentWritable": false,
+          "worldSchedulingOwned": false
+        }
+      }
+    },
+    {
+      "id": "G05C-ATLAS-006",
+      "name": "a newly delivered frame is drawn but never visibly acknowledged while Atlas obscures it across continuing ticks",
+      "passed": true,
+      "details": {
+        "presentationAtEntry": {
+          "drawn": "rover-session-19776518-ef1e-4295-984c-946d293ad6ce:frame:7",
+          "presented": null,
+          "presentedCount": 6
+        },
+        "first": {
+          "tick": 79,
+          "drawn": "rover-session-19776518-ef1e-4295-984c-946d293ad6ce:frame:8",
+          "presented": null,
+          "presentedCount": 6
+        },
+        "later": {
+          "tick": 82,
+          "drawn": "rover-session-19776518-ef1e-4295-984c-946d293ad6ce:frame:8",
+          "presented": null,
+          "presentedCount": 6
+        }
+      }
+    },
+    {
+      "id": "G05C-ATLAS-007",
+      "name": "Tab, arrows, End and Home operate real region nodes and keep detail selection synchronized",
+      "passed": true,
+      "details": {
+        "tabFocus": "atlas-region-session-main",
+        "afterRight": "proxy-transport",
+        "afterEnd": "execution-bus",
+        "afterHome": {
+          "selected": "session-main",
+          "focus": "atlas-region-session-main",
+          "detail": "session-main"
+        }
+      }
+    },
+    {
+      "id": "G05C-ATLAS-008",
+      "name": "main-world movement and hotkeys do not leak through the modal Atlas",
+      "passed": true,
+      "details": {
+        "before": {
+          "player": [
+            0,
+            1.7,
+            6
+          ],
+          "view": "first",
+          "paused": false,
+          "operations": [
+            "rover-connect-0b8d55bc-8ede-4705-a4c2-3727bd735356",
+            "rover-input-a8441471-d4ab-47f9-8d3a-b5933b9026da",
+            "rover-input-054b4a0b-c4c0-4331-a53f-2957a30e325d"
+          ],
+          "knowledgePanel": false,
+          "selected": "session-main"
+        },
+        "after": {
+          "player": [
+            0,
+            1.7,
+            6
+          ],
+          "view": "first",
+          "paused": false,
+          "operations": [
+            "rover-connect-0b8d55bc-8ede-4705-a4c2-3727bd735356",
+            "rover-input-a8441471-d4ab-47f9-8d3a-b5933b9026da",
+            "rover-input-054b4a0b-c4c0-4331-a53f-2957a30e325d"
+          ],
+          "knowledgePanel": false,
+          "selected": "session-main",
+          "atlasOpen": true,
+          "driving": false
+        }
+      }
+    },
+    {
+      "id": "G05C-ATLAS-009",
+      "name": "Atlas exposes no personal-ledger writer and never converts reading into a P assessment",
+      "passed": true,
+      "details": {
+        "atlas": {
+          "open": true,
+          "state": "ready",
+          "selectedRegionId": "session-main",
+          "atlasRevision": "2026.12.03-g05c-a.1",
+          "regionCount": 11,
+          "dimensions": {
+            "components": 14,
+            "business_capabilities": 10,
+            "protocol_messages": 8,
+            "process_thread_mechanisms": 4,
+            "ipc_cross_process_relations": 2,
+            "research_questions": 11
+          },
+          "personalAssessmentWritable": false,
+          "worldSchedulingOwned": false
+        },
+        "editableControls": 0,
+        "personalWriterExposed": false,
+        "pText": "P · 个人认知由玩家本人评估AI 不代填P 由玩家本人评估；打开地图、阅读或源码导航不会代填个人认知。"
+      }
+    },
+    {
+      "id": "G05C-ATLAS-010",
+      "name": "an Atlas region reuses Source Navigator while preserving local evidence versus public redaction",
+      "passed": true,
+      "details": {
+        "publicStatic": "true",
+        "sourceContentRequests": 0,
+        "title": "研究课题：Rover 双通道就绪与原生 Session 连接计数 · G05B1-K-SESSION-READINESS-001",
+        "status": "公开静态说明已加载；未读取内部源码或本地 API。",
+        "atlasOpen": true,
+        "sourceButtons": 0
+      }
+    },
+    {
+      "id": "G05C-ATLAS-011",
+      "name": "the first Escape closes only Source Navigator and restores focus to its Atlas source button",
+      "passed": true,
+      "details": {
+        "activeKnowledgeId": "G05B1-K-SESSION-READINESS-001",
+        "activeElement": null,
+        "atlasOpen": true,
+        "sourceOpen": false
+      }
+    },
+    {
+      "id": "G05C-ATLAS-012",
+      "name": "the second Escape returns to the same Rover, restores its entry focus and acknowledges the already drawn obscured frame",
+      "passed": true,
+      "details": {
+        "presentationAtEntry": {
+          "drawn": "rover-session-19776518-ef1e-4295-984c-946d293ad6ce:frame:7",
+          "presented": null,
+          "presentedCount": 6
+        },
+        "obscured": {
+          "tick": 79,
+          "drawn": "rover-session-19776518-ef1e-4295-984c-946d293ad6ce:frame:8",
+          "presented": null,
+          "presentedCount": 6
+        },
+        "returned": {
+          "ready": true,
+          "driving": false,
+          "focus": "rover-atlas",
+          "drawn": "rover-session-19776518-ef1e-4295-984c-946d293ad6ce:frame:8",
+          "presented": "rover-session-19776518-ef1e-4295-984c-946d293ad6ce:frame:8",
+          "presentedCount": 7
+        }
+      }
+    },
+    {
+      "id": "G05C-ATLAS-013",
+      "name": "closing and reopening reuses the loaded DTO and the same sole Worker without another registry fetch",
+      "passed": true,
+      "details": {
+        "dataRequestsBeforeReopen": 2,
+        "dataRequestsAfterReopen": 2,
+        "moduleRequests": 1,
+        "atlas": {
+          "open": true,
+          "state": "ready",
+          "selectedRegionId": "session-main",
+          "atlasRevision": "2026.12.03-g05c-a.1",
+          "regionCount": 11,
+          "dimensions": {
+            "components": 14,
+            "business_capabilities": 10,
+            "protocol_messages": 8,
+            "process_thread_mechanisms": 4,
+            "ipc_cross_process_relations": 2,
+            "research_questions": 11
+          },
+          "personalAssessmentWritable": false,
+          "worldSchedulingOwned": false
+        },
+        "workers": [
+          "http://127.0.0.1:64902/assets/world_worker-NHc3lpfD.js"
+        ],
+        "selected": "session-main"
+      }
+    },
+    {
+      "id": "G05C-ATLAS-014",
+      "name": "the 700x640 layout keeps the Atlas, return control and all regions available without global horizontal overflow",
+      "passed": true,
+      "details": {
+        "width": 700,
+        "documentWidth": 700,
+        "overlay": {
+          "x": 0,
+          "y": 0,
+          "width": 700,
+          "height": 640,
+          "top": 0,
+          "right": 700,
+          "bottom": 640,
+          "left": 0
+        },
+        "returnRect": {
+          "x": 588.875,
+          "y": 12,
+          "width": 99.125,
+          "height": 33,
+          "top": 12,
+          "right": 688,
+          "bottom": 45,
+          "left": 588.875
+        },
+        "dimensionColumns": "334px 334px",
+        "nodes": 11
+      }
+    },
+    {
+      "id": "G05C-ATLAS-015",
+      "name": "the complete Atlas path respects its network boundary and never invokes real-component execution",
+      "passed": true,
+      "details": {
+        "publicStatic": true,
+        "internalApi": [],
+        "sourceContentRequests": [],
+        "realComponentRequests": []
+      }
+    },
+    {
+      "id": "G05C-ATLAS-016",
+      "name": "no unexpected browser errors occur; the intentional first 503 is separately accounted",
+      "passed": true,
+      "details": {
+        "unexpected": [],
+        "expectedFault": [
+          {
+            "message": "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+            "reason": "intentional_first_atlas_projection_failure"
+          }
+        ],
+        "expectedFaultResponses": 1
+      }
+    }
+  ],
+  "console_errors": [],
+  "expected_fault_console_errors": [
+    {
+      "message": "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "reason": "intentional_first_atlas_projection_failure"
+    }
+  ],
+  "expected_fault_responses": 1,
+  "internal_api_requests": [],
+  "source_content_requests": [],
+  "real_component_requests": [],
+  "atlas_module_requests": [
+    "GET"
+  ],
+  "atlas_data_requests": [
+    "GET",
+    "GET"
+  ],
+  "worker_urls": [
+    "http://127.0.0.1:64902/assets/world_worker-NHc3lpfD.js"
+  ],
+  "screenshots": [
+    "reports/g0.5c/atlas-ready-public.png",
+    "reports/g0.5c/atlas-source-public.png",
+    "reports/g0.5c/atlas-small-public.png"
+  ],
+  "video": "reports/g0.5c/atlas-browser-public.webm",
+  "video_decode_verified": false,
+  "production_ctp_execution_verified": false,
+  "x11_execution_verified": false,
+  "human_playtest": "not_performed_automation_cannot_judge_product_experience",
+  "summary": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0
+  }
+}

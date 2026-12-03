@@ -18,14 +18,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "tools"))
 from source_service import SourceService
+from project_atlas import load_and_project as load_and_project_atlas
 from public_evidence_sanitizer import PublicEvidenceError, inspect_public_json, registered_source_texts, sanitize_public_report
 
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".js", ".mjs", ".css", ".html", ".py", ".yaml", ".yml", ".csv", ".xml"}
-PUBLIC_VERSION = "G0.5b.2"
-PACKAGE_VERSION = "0.5.2"
-RELEASE_PREFIX = "g05b2"
+PUBLIC_VERSION = "G0.5c-A"
+PACKAGE_VERSION = "0.5.3"
+RELEASE_PREFIX = "g05ca"
 BASELINE_RELEASE_ID = "g05b-20261201T065931560Z-2d511ae912"
 BASELINE_SOURCE_COMMIT = "2d511ae9125e714e701cad5939a7de5559593282"
 CORE_FILES = [
@@ -37,6 +38,7 @@ CORE_FILES = [
     "docs/GENESIS_GAME_DESIGN.md",
     "docs/G04_PRODUCT_CORRECTION.md",
     "docs/G05_VERTICAL_SLICE_DESIGN.md",
+    "docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md",
     "game/main.js",
     "game/business_ui.js",
     "game/business_model.js",
@@ -50,6 +52,8 @@ CORE_FILES = [
     "game/input_research_model.js",
     "game/input_research_store.js",
     "game/input_research_ui.js",
+    "game/project_atlas_ui.js",
+    "game/project_atlas.json",
     "game/g05b_input_archive.json",
     "game/g05b1_coverage.json",
     "game/runtime_coverage.json",
@@ -75,10 +79,13 @@ CORE_FILES = [
     "tools/test_g05b2_input_research_model.mjs",
     "tools/test_g05b2_input_research_store.mjs",
     "tools/test_g05b2_input_research_browser.mjs",
+    "tools/test_g05c_atlas_browser.mjs",
     "tools/project_runtime_coverage.py",
     "tools/project_g05b1_coverage.py",
+    "tools/project_atlas.py",
     "tools/capture_public_review.mjs",
     "tests/test_public_review.py",
+    "tests/test_project_atlas.py",
 ]
 EVIDENCE_FILES = [
     "reports/g0.5/spike/spike_acceptance.json",
@@ -111,6 +118,13 @@ EVIDENCE_FILES = [
     "reports/g0.5b2/rover-entry-public.png",
     "reports/g0.5b2/space-following-public.png",
     "reports/g0.5b2/space-source-selected-public.png",
+    "reports/g0.5c/atlas_browser.json",
+    "reports/g0.5c/atlas_browser_public.json",
+    "reports/g0.5c/atlas_video_playback.json",
+    "reports/g0.5c/atlas-ready-public.png",
+    "reports/g0.5c/atlas-source-public.png",
+    "reports/g0.5c/atlas-small-public.png",
+    "reports/g0.5c/atlas-browser-public.webm",
     "reports/g0.4/world_acceptance.json",
     "reports/g0.4/business_acceptance.json",
 ]
@@ -133,6 +147,9 @@ SOURCE_BOUND_EVIDENCE_FILES = [
     "reports/g0.5b2/input_research_browser.json",
     "reports/g0.5b2/input_research_browser_public.json",
     "reports/g0.5b2/input_research_video_playback.json",
+    "reports/g0.5c/atlas_browser.json",
+    "reports/g0.5c/atlas_browser_public.json",
+    "reports/g0.5c/atlas_video_playback.json",
 ]
 EVIDENCE_METHODS = {
     "reports/g0.5/spike/spike_acceptance.json": "browser_automation_remote_image_bitmap_spike",
@@ -165,6 +182,13 @@ EVIDENCE_METHODS = {
     "reports/g0.5b2/rover-entry-public.png": "visually_inspected_public_static_direct_operation_entry_screenshot",
     "reports/g0.5b2/space-following-public.png": "visually_inspected_public_static_real_camera_message_follow_screenshot",
     "reports/g0.5b2/space-source-selected-public.png": "visually_inspected_public_static_raycast_source_entity_selection_screenshot",
+    "reports/g0.5c/atlas_browser.json": "local_atlas_dynamic_loading_keyboard_world_frame_source_and_focus_regression",
+    "reports/g0.5c/atlas_browser_public.json": "public_static_atlas_complete_path_with_zero_internal_api_and_real_component_calls",
+    "reports/g0.5c/atlas_video_playback.json": "actual_atlas_webm_decode_frame_count_and_playback_to_ended",
+    "reports/g0.5c/atlas-ready-public.png": "visually_inspected_public_atlas_regions_denominators_and_kwp_screenshot",
+    "reports/g0.5c/atlas-source-public.png": "visually_inspected_public_atlas_redacted_source_navigator_screenshot",
+    "reports/g0.5c/atlas-small-public.png": "visually_inspected_public_atlas_700x640_layout_screenshot",
+    "reports/g0.5c/atlas-browser-public.webm": "public_static_atlas_browser_recording_decoded_and_played_to_ended",
     "reports/g0.4/world_acceptance.json": "historical_experience_browser_regression",
     "reports/g0.4/business_acceptance.json": "historical_business_model_regression",
 }
@@ -207,9 +231,9 @@ def exclusion_reason(path: str) -> str:
         return "历史回放数据，仅本地启动验证与回放使用"
     if path.startswith("baseline/"):
         return "本机构建基线（含本机工具链路径），不公开"
-    if path.startswith("reports/") and not path.startswith("reports/g0.5/"):
-        return "历史阶段证据，超出当前 G0.5b 公开评审范围"
-    if path.startswith("reports/g0.5/"):
+    if path.startswith("reports/") and not path.startswith(("reports/g0.5/", "reports/g0.5c/")):
+        return "历史阶段证据，超出当前 G0.5c-A 公开评审范围"
+    if path.startswith(("reports/g0.5/", "reports/g0.5c/")):
         return "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
     if path in {"package-lock.json", "requirements.txt", "AGENTS.md", ".gitignore"}:
         return "工程配置或治理规则，评审不需要"
@@ -284,6 +308,9 @@ def validate_browser_projections() -> None:
     check_public_text("game/g05b_input_archive.json", (ROOT / "game/g05b_input_archive.json").read_bytes())
     check_public_text("game/g05b1_coverage.json", (ROOT / "game/g05b1_coverage.json").read_bytes())
     check_public_text("game/runtime_coverage.json", (ROOT / "game/runtime_coverage.json").read_bytes())
+    if load_and_project_atlas(ROOT / "knowledge/project_atlas.json") != (ROOT / "game/project_atlas.json").read_text(encoding="utf-8"):
+        raise ValueError("Project Atlas browser projection is stale")
+    check_public_text("game/project_atlas.json", (ROOT / "game/project_atlas.json").read_bytes())
 
 
 def scan_public_game_dist(directory: Path) -> None:
@@ -302,6 +329,14 @@ def scan_public_game_dist(directory: Path) -> None:
     for source in archive.get("source_files", []):
         sensitive.add(source["relative_path"])
         sensitive.add(source["sha256"])
+    atlas = read_json(ROOT / "knowledge/project_atlas.json")
+    for snapshot in atlas["source_baselines"].values():
+        sensitive.add(snapshot["root"])
+        sensitive.add(snapshot["commit"])
+    for region in atlas["regions"]:
+        for reference in [*region["source_refs"], *(ref for unit in region["units"] for ref in unit["source_refs"])]:
+            sensitive.add(reference["path"])
+            sensitive.add(reference["sha256"])
     scanned = 0
     for path in directory.rglob("*"):
         if not path.is_file() or path.suffix.lower() not in {".js", ".mjs", ".json", ".html", ".css", ".map"}:
@@ -357,6 +392,8 @@ def public_coverage(release_id: str = "local-static") -> bytes:
     for knowledge in source["knowledge"]:
         for source_record in knowledge.get("sources", []):
             replacements.extend([
+                (f"{source_record['branch']}@{source_record['commit']}", "[内部分支与提交已隐藏]"),
+                (source_record["commit"], "[内部提交哈希已隐藏]"),
                 (source_record["repo_root"], "[内部工程根已隐藏]"),
                 (source_record["relative_path"], "[内部源码路径已隐藏]"),
                 (source_record["repository"], "[内部工程名已隐藏]"),
@@ -372,7 +409,7 @@ def public_coverage(release_id: str = "local-static") -> bytes:
     data = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     check_public_text("public-sources.json", data)
     serialized = json.dumps(payload, ensure_ascii=False)
-    for forbidden_key in ("sources", "absolute_path", "repo_root", "relative_path", "source_id", "content"):
+    for forbidden_key in ("sources", "absolute_path", "repo_root", "relative_path", "source_id", "content", "branch", "commit"):
         if f'"{forbidden_key}"' in serialized:
             raise ValueError(f"Public knowledge contains withheld field: {forbidden_key}")
     return data
@@ -591,6 +628,9 @@ def main() -> None:
         "local input research browser path": ROOT / "reports/g0.5b2/input_research_browser.json",
         "public static input research browser path": ROOT / "reports/g0.5b2/input_research_browser_public.json",
         "input research video playback": ROOT / "reports/g0.5b2/input_research_video_playback.json",
+        "local Atlas browser path": ROOT / "reports/g0.5c/atlas_browser.json",
+        "public static Atlas browser path": ROOT / "reports/g0.5c/atlas_browser_public.json",
+        "Atlas video playback": ROOT / "reports/g0.5c/atlas_video_playback.json",
         "public static capture": ROOT / "reports/g0.5/public-expedition.json",
         "historical G0.4 world acceptance": ROOT / "reports/g0.4/world_acceptance.json",
         "historical G0.4 business acceptance": ROOT / "reports/g0.4/business_acceptance.json",
@@ -614,6 +654,8 @@ def main() -> None:
         "reports/g0.5b2/input_research_store.json": 10,
         "reports/g0.5b2/input_research_browser.json": 21,
         "reports/g0.5b2/input_research_browser_public.json": 22,
+        "reports/g0.5c/atlas_browser.json": 16,
+        "reports/g0.5c/atlas_browser_public.json": 16,
     }
     for path, expected in expected_check_counts.items():
         passed, total = report_summary(read_json(ROOT / path))
@@ -662,9 +704,56 @@ def main() -> None:
         )
     ):
         raise ValueError("Input research videos must actually decode and play to ended")
+    expected_research_paths = {
+        "runtime/g05b2-input-research/input-research-browser.webm",
+        "runtime/g05b2-input-research/input-research-browser-public.webm",
+    }
+    if {item.get("path") for item in playback_videos} != expected_research_paths:
+        raise ValueError("Input research playback report paths are incomplete")
+    for item in playback_videos:
+        if item.get("sha256") != sha256((ROOT / item["path"]).read_bytes()):
+            raise ValueError(f"Input research playback hash is stale: {item['path']}")
+        if item["path"].endswith("input-research-browser-public.webm") and item["sha256"] != sha256(
+            (ROOT / "reports/g0.5b2/input-research-browser-public.webm").read_bytes()
+        ):
+            raise ValueError("Public input research WebM does not match its playback report")
+    atlas_public = read_json(ROOT / "reports/g0.5c/atlas_browser_public.json")
+    atlas_local = read_json(ROOT / "reports/g0.5c/atlas_browser.json")
+    if (
+        not atlas_public.get("public_static")
+        or atlas_public.get("internal_api_requests")
+        or atlas_public.get("source_content_requests")
+        or atlas_public.get("real_component_requests")
+        or atlas_public.get("console_errors")
+    ):
+        raise ValueError("Public Atlas must be static with zero internal API/source/real-component requests and browser errors")
+    if atlas_local.get("public_static") or atlas_local.get("console_errors"):
+        raise ValueError("Local Atlas evidence has incorrect mode or browser errors")
+    for document in (atlas_local, atlas_public):
+        if (
+            document.get("execution_class") != "browser_operated_simulation_model_observation"
+            or document.get("production_ctp_execution_verified") is not False
+            or document.get("x11_execution_verified") is not False
+        ):
+            raise ValueError("Atlas evidence must preserve simulation and production non-execution boundaries")
+    atlas_playback = read_json(ROOT / "reports/g0.5c/atlas_video_playback.json")
+    atlas_videos = atlas_playback.get("videos", [])
+    if (
+        atlas_playback.get("execution_class") != "browser_video_decode_and_playback_verification"
+        or len(atlas_videos) != 1
+        or atlas_videos[0].get("path") != "reports/g0.5c/atlas-browser-public.webm"
+        or atlas_videos[0].get("sha256") != sha256((ROOT / "reports/g0.5c/atlas-browser-public.webm").read_bytes())
+        or not atlas_videos[0].get("passed")
+        or not atlas_videos[0].get("ended")
+        or atlas_videos[0].get("metadata", {}).get("duration", 0) <= 0
+        or atlas_videos[0].get("metadata", {}).get("videoWidth", 0) <= 0
+        or atlas_videos[0].get("metadata", {}).get("videoHeight", 0) <= 0
+        or atlas_videos[0].get("totalVideoFrames", 0) <= 0
+    ):
+        raise ValueError("Atlas public video must exactly match and actually decode to ended")
     python_regression = read_json(ROOT / "reports/g0.5b1/python_regression.json")
-    if python_regression.get("tests_run") != 50 or python_regression.get("discovered_tests") != 50:
-        raise ValueError("Complete Python regression must contain exactly the reviewed 50 tests")
+    if python_regression.get("tests_run") != 61 or python_regression.get("discovered_tests") != 61:
+        raise ValueError("Complete Python regression must contain exactly the reviewed 61 tests")
     ide = read_json(ROOT / "reports/g0.5b1/ide_navigation.json")
     if not ide.get("window_title_matched_registered_source_basename") or not ide.get("protocol_invocation_completed_without_os_error"):
         raise ValueError("IDE evidence does not verify a real file open")
@@ -777,12 +866,16 @@ def main() -> None:
         ("研究记录与故障恢复", "reports/g0.5b2/input_research_store.json"),
         ("本地真实键盘研究完整路径", "reports/g0.5b2/input_research_browser.json"),
         ("公开静态真实键盘研究完整路径", "reports/g0.5b2/input_research_browser_public.json"),
+        ("本地 Project Atlas 完整路径", "reports/g0.5c/atlas_browser.json"),
+        ("公开静态 Project Atlas 完整路径", "reports/g0.5c/atlas_browser_public.json"),
     ):
         document = read_json(ROOT / path)
         passed, total = report_summary(document)
         current_rows.append(f"| {label} | {document['result']}，{passed}/{total} | {document.get('generated_at')} |")
     playback_passed = sum(1 for item in playback_videos if item.get("passed") and item.get("ended"))
     current_rows.append(f"| 研究录像解码并播放至 ended | {research_playback['result']}，{playback_passed}/{len(playback_videos)} | {research_playback.get('generated_at')} |")
+    atlas_playback_passed = sum(1 for item in atlas_videos if item.get("passed") and item.get("ended"))
+    current_rows.append(f"| Atlas 公开录像解码并播放至 ended | {atlas_playback['result']}，{atlas_playback_passed}/{len(atlas_videos)} | {atlas_playback.get('generated_at')} |")
     current_rows.append(f"| 完整 Python 回归 | {python_regression['result']}，{python_regression['tests_run']}/{python_regression['discovered_tests']} | {python_regression.get('generated_at')} |")
     experiment_archive = read_json(ROOT / "game/g05b_input_archive.json")
     current_rows.append(f"| 独立真实 W 组件归档 | {experiment_archive['status']}，{experiment_archive['checks']['passed']}/{experiment_archive['checks']['total']} | {experiment_archive.get('captured_at')} |")
@@ -808,7 +901,7 @@ def main() -> None:
         "WORLD_GENERATED_AT": str(world.get("generated_at")),
         "PUBLIC_CAPTURE_RESULT": str(public_capture.get("result")),
         "PUBLIC_CAPTURE_GENERATED_AT": str(public_capture.get("generated_at")),
-        "G05B2_EVIDENCE_TABLE": "\n".join(current_rows),
+        "CURRENT_EVIDENCE_TABLE": "\n".join(current_rows),
         "REAL_COMPONENT_CAPTURE_ID": str(experiment_archive["capture_id"]),
         "IDE_RESULT": str(ide["result"]),
     }
@@ -980,6 +1073,9 @@ def main() -> None:
         "g05b2_research_browser_checks": f"{report_summary(research_local)[0]}/{report_summary(research_local)[1]}",
         "g05b2_public_research_browser_checks": f"{report_summary(research_public)[0]}/{report_summary(research_public)[1]}",
         "g05b2_research_videos_played_to_ended": f"{playback_passed}/{len(playback_videos)}",
+        "g05c_atlas_browser_checks": f"{report_summary(atlas_local)[0]}/{report_summary(atlas_local)[1]}",
+        "g05c_public_atlas_browser_checks": f"{report_summary(atlas_public)[0]}/{report_summary(atlas_public)[1]}",
+        "g05c_atlas_videos_played_to_ended": f"{atlas_playback_passed}/{len(atlas_videos)}",
         "python_tests": f"{python_regression['tests_run']}/{python_regression['discovered_tests']}",
         "real_component_capture_id": experiment_archive["capture_id"],
         "review_zip": zip_result,

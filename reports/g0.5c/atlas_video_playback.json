@@ -1,0 +1,31 @@
+{
+  "schema_version": "ctp_world.video-playback-verification.v1",
+  "generated_at": "2026-12-03T10:15:51.816Z",
+  "result": "passed",
+  "execution_class": "browser_video_decode_and_playback_verification",
+  "source_files": [
+    {
+      "path": "tools/verify_video_playback.mjs",
+      "sha256": "b107526037875c6e87a7faa00e49072ec773c1d4624c91c9ba637bfb54de929c"
+    }
+  ],
+  "git_commit": null,
+  "videos": [
+    {
+      "path": "reports/g0.5c/atlas-browser-public.webm",
+      "bytes": 4271254,
+      "sha256": "2e9e6a85e0e5dc5ffdf7b6836bb1d35678dda5b4f1bbc18a48083b867b67a3ce",
+      "passed": true,
+      "ended": true,
+      "currentTime": 11.44,
+      "metadata": {
+        "duration": 11.44,
+        "videoWidth": 1440,
+        "videoHeight": 900
+      },
+      "totalVideoFrames": 286,
+      "droppedVideoFrames": 8,
+      "readyState": 4
+    }
+  ]
+}

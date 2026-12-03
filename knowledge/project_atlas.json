@@ -1,0 +1,337 @@
+{
+  "schema_version": "ctp_world.project-atlas.v1",
+  "phase": "G0.5c-A",
+  "atlas_revision": "2026.12.03-g05c-a.1",
+  "scope": {
+    "kind": "versioned_registered_units_not_whole_project",
+    "statement": "本地图只登记已核实的代表性工程单元与关系；六类数量分别计数，不代表完整 CTP 清单，也不生成全项目掌握百分比。",
+    "whole_project_percentage": null
+  },
+  "source_baselines": {
+    "ontology": {
+      "kind": "ontology",
+      "root": "D:/prj/item/ontology",
+      "commit": "e6e6f7d434aa9e60a5c9f5f6fbffd2d47e5fffac",
+      "dirty": true,
+      "note": "唯一 Ontology；HEAD 加当前文件哈希共同绑定本修订，模型存在不等于生产运行。"
+    },
+    "client-core": {
+      "kind": "source",
+      "root": "D:/prj/item/ctp/ctp_client/ctp_sdk_core",
+      "commit": "9670afb2717647bd8252e0edaaab70ccf72ea8a8",
+      "dirty": false,
+      "note": "原生客户端核心只读快照；静态阅读未执行真实组件。"
+    },
+    "guest-agent": {
+      "kind": "source",
+      "root": "D:/prj/item/ctp/ctp_server/ctp_agent",
+      "commit": "81c0584b01d77056ebf128b9747f086dc55c99cd",
+      "dirty": true,
+      "note": "Guest Agent 外层仓库只读快照；嵌套仓库另用自己的快照，不借用此外层 HEAD。"
+    },
+    "common-protocol": {
+      "kind": "source",
+      "root": "D:/prj/item/ctp/ctp_common",
+      "commit": "15bad086dc3d73735c219876c8fa1037967846ac",
+      "dirty": true,
+      "note": "公共协议只读 dirty 工作树；消息语义以当前文件哈希为准。"
+    },
+    "usb-redirect": {
+      "kind": "source",
+      "root": "D:/prj/item/ctp/ctp_server/ctp_agent/src/services/redirect_service/cutt_redirect_service",
+      "commit": "0213ad205b37e6a10f58c6772743279ae0630f7d",
+      "dirty": false,
+      "note": "USB/IP 证据所在的独立嵌套仓库；只登记协议结构，不证明外设服务已运行。"
+    }
+  },
+  "regions": [
+    {
+      "id": "session-main",
+      "title": "Session 与 Main 建链",
+      "map": {"x": 18, "y": 18},
+      "summary": "观察异步 Session 启动、Proxy/Main/Display 连接计数和 Main 初始化后的通道附加请求。",
+      "existence": {"state": "静态建链规则已登记", "summary": "客户端会话与主通道实现及公共消息枚举共同证明此工程边界存在；没有在本游戏中运行原生建链。"},
+      "engineering_coverage": {"state": "代表性路径已核查", "evidence_class": "static_source_inspection", "summary": "已区分 Connect 返回、通道 connected、MainInit 与 AttachChannels；未覆盖全部错误和恢复分支。"},
+      "world_implementation_coverage": {"state": "Rover 简化模型", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "Rover 可执行自己的 Main/Input/Display 就绪模型；该规则不是原生 CTP 的 Session 成功判据。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["Connect 初始化并发起 Proxy 连接，返回值不表示 Session 已连接。", "当前静态分支只让 Proxy、Main、Display 参与既有成功计数。", "MainInit 处理路径发送 AttachChannels 请求。"],
+      "unknowns": ["真实网络、鉴权、线程回调和超时恢复尚未运行验证。", "连接成功、Display 首帧与实际呈现之间的完整时序尚未采集。"],
+      "next_research": ["在 G0.5c-B 用隔离事件模型比较 Rover 双通道 ready 与原生三项连接计数，不连接生产环境。"],
+      "knowledge_ids": ["G05B1-K-SESSION-READINESS-001"],
+      "source_refs": [
+        {"snapshot": "client-core", "path": "src/framework/CCtpSession.cpp", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "lines": "443-544", "note": "Connect 与通道连接计数。"},
+        {"snapshot": "client-core", "path": "src/framework/CCtpMainChannel.cpp", "sha256": "0e6d23ded447d063982e7cc11ab238b7e75a993f8b7d78a181b8d358d2c0dda1", "lines": "64-88", "note": "MainInit 与 AttachChannels。"}
+      ],
+      "ontology_refs": ["OBJ-CT-CLIENT-SESSION", "OBJ-CT-MAIN-CHANNEL"],
+      "units": [
+        {"id": "ATLAS-COMP-CLIENT-SESSION", "label": "客户端 Session", "dimension": "components", "summary": "组织一次客户端接入及通道生命周期。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": ["OBJ-CT-CLIENT-SESSION"], "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpSession.cpp", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec"}]},
+        {"id": "ATLAS-COMP-MAIN-CHANNEL", "label": "MainChannel", "dimension": "components", "summary": "处理主通道初始化及控制消息。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": ["OBJ-CT-MAIN-CHANNEL"], "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpMainChannel.cpp", "sha256": "0e6d23ded447d063982e7cc11ab238b7e75a993f8b7d78a181b8d358d2c0dda1"}]},
+        {"id": "ATLAS-CAP-ASYNC-SESSION-CONNECT", "label": "异步 Session 建链", "dimension": "business_capabilities", "summary": "先启动传输，再按通道回调推进连接状态。", "status": "静态规则已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpSession.cpp", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "lines": "443-544"}]},
+        {"id": "ATLAS-MSG-MAIN-ATTACH-CHANNELS", "label": "Main AttachChannels", "dimension": "protocol_messages", "summary": "MainInit 后发送的通道附加控制消息。", "status": "消息与发送点已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "common-protocol", "path": "protocol/ctp/enums.h", "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e", "lines": "512"}, {"snapshot": "client-core", "path": "src/framework/CCtpMainChannel.cpp", "sha256": "0e6d23ded447d063982e7cc11ab238b7e75a993f8b7d78a181b8d358d2c0dda1", "lines": "64-88"}]},
+        {"id": "ATLAS-Q-SESSION-READY", "label": "何种里程碑才能表示 Session 可用？", "dimension": "research_questions", "summary": "需要分别验证连接计数、首帧和实际呈现，不能用单一 ready 替代。", "status": "待隔离实验与真实轨迹", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpSession.cpp", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "lines": "470-544"}]}
+      ]
+    },
+    {
+      "id": "proxy-transport",
+      "title": "Proxy 与传输边界",
+      "map": {"x": 42, "y": 12},
+      "summary": "登记通道消息发送前的 Proxy 头与 socket 发送边界，以及传输对象在 Ontology 中的位置。",
+      "existence": {"state": "发送边界已登记", "summary": "通道实现和协议头提供静态存在证据；没有真实网关、网络吞吐或对端接收轨迹。"},
+      "engineering_coverage": {"state": "局部发送路径已核查", "evidence_class": "static_source_inspection", "summary": "只登记一个代表性发送函数及协议头，不把它扩展成所有传输方式的完备模型。"},
+      "world_implementation_coverage": {"state": "Rover 消息队列模型", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "游戏能观察虚拟输入消息入队与消费；队列深度不是 socket、Proxy 进程或生产网络指标。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["代表性发送路径在连接状态检查后添加 Proxy 头并调用 socket 发送。", "Ontology 单独建模传输对象和 ProxyChannel。"],
+      "unknowns": ["真实 Proxy 转发、背压、重连、加密与对端确认未验证。", "TCP 之外的传输方式没有在本修订中展开登记。"],
+      "next_research": ["采集一条带方向、消息身份和错误结果的真实传输轨迹，再与游戏队列对照。"],
+      "knowledge_ids": ["G04-K-PROXY-001", "G05B1-K-MESSAGE-BUFFER-001"],
+      "source_refs": [
+        {"snapshot": "client-core", "path": "src/framework/CCtpChannel.cpp", "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b", "lines": "443-458"},
+        {"snapshot": "common-protocol", "path": "protocol/ctp/protocol.h", "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5"}
+      ],
+      "ontology_refs": ["OBJ-CT-CTP-TRANSPORT", "OBJ-CT-PROXY-CHANNEL"],
+      "units": [
+        {"id": "ATLAS-COMP-PROXY-CHANNEL", "label": "Proxy 通道边界", "dimension": "components", "summary": "在 Ontology 与客户端发送路径中出现的代理传输边界。", "status": "模型与静态路径已核实", "evidence_class": "static_source_inspection", "ontology_refs": ["OBJ-CT-PROXY-CHANNEL"], "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpChannel.cpp", "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b"}]},
+        {"id": "ATLAS-CAP-PROXY-SEND", "label": "经 Proxy 发送通道消息", "dimension": "business_capabilities", "summary": "为通道消息添加代理头并交给底层 socket。", "status": "局部静态能力已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpChannel.cpp", "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b", "lines": "443-458"}]},
+        {"id": "ATLAS-MSG-PROXY-LINK-HEADER", "label": "Proxy 链路头", "dimension": "protocol_messages", "summary": "公共协议中的链路与代理封装边界。", "status": "协议结构已登记", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "common-protocol", "path": "protocol/ctp/protocol.h", "sha256": "01194965c388cfec95d50df744bff60ccc0e024fc769463b1accc65a6d94fec5"}]},
+        {"id": "ATLAS-Q-PROXY-DELIVERY", "label": "发送调用是否等于对端收到？", "dimension": "research_questions", "summary": "需要真实接收或确认轨迹反驳把 Send 返回当作端到端送达的假设。", "status": "待真实系统轨迹", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpChannel.cpp", "sha256": "3c5d058f9dedd01b301dda6e48e69c218d8f7d54f867ef41e00b7b983f57427b", "lines": "443-458"}]}
+      ]
+    },
+    {
+      "id": "input",
+      "title": "Input 键鼠输入",
+      "map": {"x": 68, "y": 20},
+      "summary": "连接客户端键鼠消息、Guest 入队与当前 W 键纵切片；生产链和游戏模型始终保持分账。",
+      "existence": {"state": "双端静态路径与游戏模型已登记", "summary": "客户端输入模块和 Guest 输入模块均有源码证据；当前游戏只执行自己的虚拟输入模型。"},
+      "engineering_coverage": {"state": "W 键相关代表路径已核查", "evidence_class": "static_source_inspection", "summary": "已核查键盘消息构造、Guest 入队和工作线程消费；未覆盖全部键鼠、坐标与平台映射。"},
+      "world_implementation_coverage": {"state": "Input Research 纵切片", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": true, "modifiable": true, "production_component_execution": false, "summary": "玩家可执行 W 键、观察因果闭包、运行隔离对照并改变虚拟应用状态；不会驱动生产 CTP。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["客户端构造 KeyDown/KeyUp 消息并经 InputChannel 发送。", "Guest 输入回调入队，工作线程取出后处理。", "当前世界只把 KeyW 作为已审定实验输入。"],
+      "unknowns": ["真实键码映射、X11 注入、坐标缩放和对端结果没有端到端证据。", "W 键模型不能推广为任意输入或通用 Session 能力。"],
+      "next_research": ["保留现有 W 键回归，在真实 Linux/X11 环境独立验证输入注入，不用游戏结果替代。"],
+      "knowledge_ids": ["G05B1-K-CLIENT-INPUT-001", "G05B1-K-MESSAGE-BUFFER-001"],
+      "source_refs": [
+        {"snapshot": "client-core", "path": "src/modules/input_module/InputModule.cpp", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "lines": "147-265"},
+        {"snapshot": "guest-agent", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "lines": "581-593,1211-1278"}
+      ],
+      "ontology_refs": ["OBJ-CT-INPUT-CHANNEL"],
+      "units": [
+        {"id": "ATLAS-COMP-CLIENT-INPUT", "label": "客户端 InputModule", "dimension": "components", "summary": "构造并发送客户端键鼠输入消息。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/input_module/InputModule.cpp", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79"}]},
+        {"id": "ATLAS-CAP-KEYBOARD-INPUT", "label": "键盘输入发送", "dimension": "business_capabilities", "summary": "将平台键码映射为按下与释放消息。", "status": "静态能力已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/input_module/InputModule.cpp", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "lines": "212-265"}]},
+        {"id": "ATLAS-MSG-INPUT-KEYBOARD", "label": "键盘 Down/Up 消息", "dimension": "protocol_messages", "summary": "客户端输入路径构造的一对代表性键盘消息语义。", "status": "发送路径已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/input_module/InputModule.cpp", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "lines": "212-265"}]},
+        {"id": "ATLAS-Q-INPUT-PRODUCTION", "label": "游戏输入闭环能否证明生产输入成功？", "dimension": "research_questions", "summary": "需要真实 Guest 注入与应用响应轨迹，当前答案是否定的。", "status": "生产验证未完成", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "lines": "1211-1278"}]}
+      ]
+    },
+    {
+      "id": "display",
+      "title": "Display 画面交付",
+      "map": {"x": 85, "y": 39},
+      "summary": "区分显示通道连接、流创建、MARK、解码器创建、首帧和真正呈现。",
+      "existence": {"state": "双端显示路径已登记", "summary": "客户端显示分派和 Guest 分片发送提供静态存在证据；没有真实视频帧或上屏轨迹。"},
+      "engineering_coverage": {"state": "代表消息路径已核查", "evidence_class": "static_source_inspection", "summary": "已登记 STREAM_CREATE、MARK 和分片发送，未宣称覆盖编码器、网络与渲染全过程。"},
+      "world_implementation_coverage": {"state": "Rover 显示交付模型", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "游戏可交付虚拟显示修订并在可见时确认呈现；Atlas 遮挡期间不确认新 Frame。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["客户端按显示消息类型分派创建、数据与 MARK 等处理。", "STREAM_CREATE 路径包含平台解码器创建步骤。", "Guest 存在按通道分片发送的局部实现。"],
+      "unknowns": ["真实编码、解码、首帧和最终上屏的端到端因果链未验证。", "游戏显示修订不是生产视频帧。"],
+      "next_research": ["为未来 Session 实验分别记录 Display connected、STREAM_CREATE、MARK、首帧与呈现，不合并里程碑。"],
+      "knowledge_ids": ["G05B-K-DISPLAY-001"],
+      "source_refs": [
+        {"snapshot": "client-core", "path": "src/modules/display_module/DisplayModule.cpp", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df", "lines": "305-382"},
+        {"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplayModule.cpp", "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a", "lines": "346-374"}
+      ],
+      "ontology_refs": ["OBJ-CT-DISPLAY-CHANNEL", "OBJ-CT-VIDEO-DECODER-FAMILY"],
+      "units": [
+        {"id": "ATLAS-COMP-CLIENT-DISPLAY", "label": "客户端 DisplayModule", "dimension": "components", "summary": "分派显示通道消息并衔接平台显示能力。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/display_module/DisplayModule.cpp", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df"}]},
+        {"id": "ATLAS-CAP-DISPLAY-DISPATCH", "label": "显示消息分派", "dimension": "business_capabilities", "summary": "将流创建、数据和 MARK 等消息交给不同处理路径。", "status": "静态能力已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/display_module/DisplayModule.cpp", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df", "lines": "305-382"}]},
+        {"id": "ATLAS-MSG-DISPLAY-STREAM-CREATE", "label": "Display STREAM_CREATE", "dimension": "protocol_messages", "summary": "创建显示流并衔接解码器的控制消息。", "status": "枚举与处理路径已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "common-protocol", "path": "protocol/ctp/enums.h", "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e", "lines": "550"}, {"snapshot": "client-core", "path": "src/modules/display_module/DisplayModule.cpp", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df", "lines": "305-382"}]},
+        {"id": "ATLAS-MSG-DISPLAY-MARK", "label": "Display MARK", "dimension": "protocol_messages", "summary": "独立于流创建和实际呈现的显示标记消息。", "status": "枚举与分派已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "common-protocol", "path": "protocol/ctp/enums.h", "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e", "lines": "543"}, {"snapshot": "client-core", "path": "src/modules/display_module/DisplayModule.cpp", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df", "lines": "305-382"}]},
+        {"id": "ATLAS-Q-DISPLAY-FIRST-FRAME", "label": "MARK 能否代表首帧已经呈现？", "dimension": "research_questions", "summary": "需要真实渲染轨迹区分协议标记、解码输出和屏幕呈现。", "status": "待真实显示轨迹", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/display_module/DisplayModule.cpp", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df", "lines": "305-382"}]}
+      ]
+    },
+    {
+      "id": "audio",
+      "title": "Audio 播放与录制",
+      "map": {"x": 79, "y": 68},
+      "summary": "登记音频下行播放、上行录制及代表消息；当前世界没有音频运行能力。",
+      "existence": {"state": "客户端音频模块已登记", "summary": "播放与录制模块源码证明这些工程单元存在；未执行音频设备、编解码或通道。"},
+      "engineering_coverage": {"state": "代表性模块与消息已核查", "evidence_class": "static_source_inspection", "summary": "仅覆盖客户端播放/录制入口及 Playback 数据分派，未形成 Guest 到终端的完整音频链。"},
+      "world_implementation_coverage": {"state": "世界未实现", "evidence_class": "unknown", "observable": false, "executable": false, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "Atlas 可阅读音频静态知识，但 Rover 没有音频观察、执行、实验或修改接口。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["播放模块持有平台音频解码器和渲染器。", "Playback 数据与开始消息在回调中分别分派。", "录制模块创建平台录制与编码实例。"],
+      "unknowns": ["真实设备初始化、音频格式、同步、播放和录音结果均未验证。", "Guest 音频链与客户端模块的完整对应关系未在本修订核查。"],
+      "next_research": ["先采集一个播放或录制纵切片的真实设备与通道轨迹，再决定是否进入世界模型。"],
+      "knowledge_ids": [],
+      "source_refs": [
+        {"snapshot": "client-core", "path": "src/modules/playback_module/PlaybackModule.cpp", "sha256": "073a0e1ef1a415d997ea37c4250bb4bb4afa4ee262ec00bff63ab7b22ce9f691", "lines": "57-64,181-208"},
+        {"snapshot": "client-core", "path": "src/modules/record_module/RecordModule.cpp", "sha256": "39d4a8c94f3750addd198cdbc5fa8ccbf5249bbb85ba10cff19174e90c66bff1", "lines": "55-71"}
+      ],
+      "ontology_refs": ["OBJ-CT-PLAYBACK-CHANNEL", "OBJ-CT-RECORD-CHANNEL", "OBJ-CT-AUDIO-DECODER-FAMILY"],
+      "units": [
+        {"id": "ATLAS-COMP-PLAYBACK-MODULE", "label": "PlaybackModule", "dimension": "components", "summary": "衔接播放通道、音频解码和渲染。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/playback_module/PlaybackModule.cpp", "sha256": "073a0e1ef1a415d997ea37c4250bb4bb4afa4ee262ec00bff63ab7b22ce9f691"}]},
+        {"id": "ATLAS-COMP-RECORD-MODULE", "label": "RecordModule", "dimension": "components", "summary": "衔接录制通道、平台录制和音频编码。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/record_module/RecordModule.cpp", "sha256": "39d4a8c94f3750addd198cdbc5fa8ccbf5249bbb85ba10cff19174e90c66bff1"}]},
+        {"id": "ATLAS-CAP-AUDIO-PLAYBACK", "label": "音频播放处理", "dimension": "business_capabilities", "summary": "接收播放消息并衔接解码与渲染资源。", "status": "静态入口已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/playback_module/PlaybackModule.cpp", "sha256": "073a0e1ef1a415d997ea37c4250bb4bb4afa4ee262ec00bff63ab7b22ce9f691", "lines": "57-64,181-208"}]},
+        {"id": "ATLAS-MSG-PLAYBACK-DATA", "label": "Playback DATA", "dimension": "protocol_messages", "summary": "音频播放数据消息的代表性登记单元。", "status": "枚举与分派已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "common-protocol", "path": "protocol/ctp/enums.h", "sha256": "4a449d04da90dc6bd765314b48445c421aa8d536ee86d8ffc8315076b59df99e", "lines": "621"}, {"snapshot": "client-core", "path": "src/modules/playback_module/PlaybackModule.cpp", "sha256": "073a0e1ef1a415d997ea37c4250bb4bb4afa4ee262ec00bff63ab7b22ce9f691", "lines": "181-208"}]},
+        {"id": "ATLAS-Q-AUDIO-READY", "label": "音频模块创建是否等于设备可播放？", "dimension": "research_questions", "summary": "需要真实初始化和输出轨迹区分对象创建、解码器就绪与实际播放。", "status": "待真实音频验证", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "client-core", "path": "src/modules/playback_module/PlaybackModule.cpp", "sha256": "073a0e1ef1a415d997ea37c4250bb4bb4afa4ee262ec00bff63ab7b22ce9f691", "lines": "57-65"}]}
+      ]
+    },
+    {
+      "id": "usb-devices",
+      "title": "USB 与外设重定向",
+      "map": {"x": 55, "y": 82},
+      "summary": "从独立嵌套仓库登记 USB/IP 控制与公共协议头；不把协议定义伪装为正在运行的外设设施。",
+      "existence": {"state": "USB/IP 协议边界已登记", "summary": "独立仓库中的协议结构证明此边界存在；本修订没有登记完整外设服务组件或运行轨迹。"},
+      "engineering_coverage": {"state": "仅协议结构抽样", "evidence_class": "static_source_inspection", "summary": "只登记公共操作头、设备导入请求和设备状态，不声称掌握全部 USB 重定向实现。"},
+      "world_implementation_coverage": {"state": "世界未实现", "evidence_class": "unknown", "observable": false, "executable": false, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "没有 USB 设备发现、导入、detach 或外设实验入口。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["USB/IP 公共操作头包含版本、操作码和状态。", "协议头定义设备导入与导出等操作。", "USB/IP 证据具有独立仓库版本，不能借用外层 Guest 版本。"],
+      "unknowns": ["真实设备枚举、驱动绑定、跨端 URB 与错误恢复完全未验证。", "尚未核查完整外设服务的组件边界和构建目标。"],
+      "next_research": ["先核查一个设备导入纵切片的实现、构建目标和真实运行轨迹，再补充组件与 IPC 分母。"],
+      "knowledge_ids": [],
+      "source_refs": [
+        {"snapshot": "usb-redirect", "path": "linux/usbip_network.h", "sha256": "f48d91aebfcd51871324ab43bf76722a6f1d02ed92cc1af6e227dd4ef42e0e4f", "lines": "13-27,65-155"},
+        {"snapshot": "usb-redirect", "path": "linux/usbip_common.h", "sha256": "dca6bec59c63c3e8ee17a3e4fadebbb255d3b3fc1384fe4b447d03c25fb1c1f0", "lines": "104-173"}
+      ],
+      "ontology_refs": ["OBJ-CT-USB-DRIVER"],
+      "units": [
+        {"id": "ATLAS-MSG-USBIP-OP-COMMON", "label": "USB/IP 公共操作头", "dimension": "protocol_messages", "summary": "承载版本、操作码和状态的公共协议语义单元。", "status": "协议结构已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "usb-redirect", "path": "linux/usbip_network.h", "sha256": "f48d91aebfcd51871324ab43bf76722a6f1d02ed92cc1af6e227dd4ef42e0e4f", "lines": "65-88"}]},
+        {"id": "ATLAS-MSG-USBIP-IMPORT", "label": "USB/IP Import", "dimension": "protocol_messages", "summary": "远程 USB 设备导入的代表性操作语义。", "status": "协议结构已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "usb-redirect", "path": "linux/usbip_network.h", "sha256": "f48d91aebfcd51871324ab43bf76722a6f1d02ed92cc1af6e227dd4ef42e0e4f", "lines": "113-128"}]},
+        {"id": "ATLAS-Q-USB-RUNTIME", "label": "协议结构存在能否证明 USB 服务运行？", "dimension": "research_questions", "summary": "需要实现、构建目标和真实设备轨迹；只有协议头时答案是否定的。", "status": "待组件与运行核查", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "usb-redirect", "path": "linux/usbip_network.h", "sha256": "f48d91aebfcd51871324ab43bf76722a6f1d02ed92cc1af6e227dd4ef42e0e4f"}]}
+      ]
+    },
+    {
+      "id": "clipboard",
+      "title": "Clipboard 剪贴板",
+      "map": {"x": 30, "y": 80},
+      "summary": "登记 MainService 事件到用户会话剪贴板处理器的静态接线及 X11 后端选择。",
+      "existence": {"state": "处理器与事件接线已登记", "summary": "剪贴板处理器源码证明事件和平台后端边界存在；没有真实复制粘贴运行证据。"},
+      "engineering_coverage": {"state": "代表事件链已核查", "evidence_class": "static_source_inspection", "summary": "已核查支持的主题、事件、来源服务和 X11 后端创建；未覆盖所有数据格式与双向时序。"},
+      "world_implementation_coverage": {"state": "世界未实现", "evidence_class": "unknown", "observable": false, "executable": false, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "没有剪贴板读写、事件回放或 X11 剪贴板实验。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["处理器声明 MainService 为来源服务并订阅剪贴板主题与事件。", "X11 后端通过既有剪贴板来源接口创建。", "Grab、Request、Data、Release 等事件有不同处理入口。"],
+      "unknowns": ["真实 X11 selection 所有权、格式转换、双向同步与丢事件行为未验证。", "静态订阅声明不等于跨进程消息已经送达。"],
+      "next_research": ["采集一条 MainService 到用户会话处理器的真实 ServiceBus 与 X11 剪贴板轨迹。"],
+      "knowledge_ids": [],
+      "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/processors/processor_clipboard/ClipboardProcessor.cpp", "sha256": "9c1aa026af87e00c2274ac30a378d843617b08ca7f7ef3a14ec5d32e14c5d706", "lines": "10-68,97-162"}],
+      "ontology_refs": [],
+      "units": [
+        {"id": "ATLAS-COMP-CLIPBOARD-PROCESSOR", "label": "用户会话剪贴板处理器", "dimension": "components", "summary": "消费主服务剪贴板事件并调用平台剪贴板来源。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/processors/processor_clipboard/ClipboardProcessor.cpp", "sha256": "9c1aa026af87e00c2274ac30a378d843617b08ca7f7ef3a14ec5d32e14c5d706"}]},
+        {"id": "ATLAS-CAP-CLIPBOARD-EVENTS", "label": "剪贴板事件处理", "dimension": "business_capabilities", "summary": "分别处理 Grab、Request、Data、Release 等事件。", "status": "静态能力已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/processors/processor_clipboard/ClipboardProcessor.cpp", "sha256": "9c1aa026af87e00c2274ac30a378d843617b08ca7f7ef3a14ec5d32e14c5d706", "lines": "97-162"}]},
+        {"id": "ATLAS-IPC-MAINSERVICE-CLIPBOARD", "label": "MainService → 用户会话剪贴板事件", "dimension": "ipc_cross_process_relations", "summary": "以来源服务、主题和 ServiceBus 处理器声明绑定的主要跨进程关系。", "status": "静态端点与载体已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/processors/processor_clipboard/ClipboardProcessor.cpp", "sha256": "9c1aa026af87e00c2274ac30a378d843617b08ca7f7ef3a14ec5d32e14c5d706", "lines": "97-162"}, {"snapshot": "guest-agent", "path": "src/middleware/service_bus/include/ServiceBus.h", "sha256": "4d0d89863a3565cf9c891211a907563eb85fac04ef9195bb61fb486f406cbf52", "lines": "32-42"}]},
+        {"id": "ATLAS-Q-CLIPBOARD-X11", "label": "事件订阅是否等于 X11 剪贴板已同步？", "dimension": "research_questions", "summary": "需要真实事件送达和 selection 所有权轨迹验证。", "status": "待真实跨进程与 X11 轨迹", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/processors/processor_clipboard/ClipboardProcessor.cpp", "sha256": "9c1aa026af87e00c2274ac30a378d843617b08ca7f7ef3a14ec5d32e14c5d706", "lines": "37-68"}]}
+      ]
+    },
+    {
+      "id": "multi-display",
+      "title": "Multi-display 会话路由",
+      "map": {"x": 10, "y": 52},
+      "summary": "登记远端会话、用户会话、通道与显示队列之间的路由接口；不宣称多显示器运行已验证。",
+      "existence": {"state": "显示会话路由接口已登记", "summary": "路由类及其绑定、通道和控制转发接口提供静态存在证据；未验证任何多屏场景。"},
+      "engineering_coverage": {"state": "路由头文件已核查", "evidence_class": "static_source_inspection", "summary": "只登记类职责和接口，不把头文件中的能力声明扩大为完整多显示器实现。"},
+      "world_implementation_coverage": {"state": "世界未实现", "evidence_class": "unknown", "observable": false, "executable": false, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "没有多显示器拓扑、路由切换或跨屏实验。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["路由接口支持远端会话与用户会话绑定。", "路由接口可登记和移除通道，并按队列或会话查找。", "存在显示控制转发与用户会话失效入口。"],
+      "unknowns": ["路由实现、实际显示器数量、主屏选择、并发会话与故障恢复未验证。", "接口声明不能证明多显示器生产行为正确。"],
+      "next_research": ["阅读路由实现和真实消费者，随后采集双显示器绑定、MARK 与呈现轨迹。"],
+      "knowledge_ids": [],
+      "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplaySessionRouter.h", "sha256": "1652ce06fe4ec088ae4a3445f7062c4f23de4b6ec4efd6d87226de7fe5d74a70", "lines": "13-38"}],
+      "ontology_refs": ["OBJ-CT-SUB-STREAM-CONTEXT"],
+      "units": [
+        {"id": "ATLAS-COMP-DISPLAY-SESSION-ROUTER", "label": "显示会话路由器", "dimension": "components", "summary": "维护远端会话、用户会话、通道和队列路由。", "status": "静态接口已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplaySessionRouter.h", "sha256": "1652ce06fe4ec088ae4a3445f7062c4f23de4b6ec4efd6d87226de7fe5d74a70"}]},
+        {"id": "ATLAS-CAP-DISPLAY-ROUTE-BINDING", "label": "显示会话路由绑定", "dimension": "business_capabilities", "summary": "绑定远端会话与用户会话并维护通道关系。", "status": "接口声明已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplaySessionRouter.h", "sha256": "1652ce06fe4ec088ae4a3445f7062c4f23de4b6ec4efd6d87226de7fe5d74a70", "lines": "18-30"}]},
+        {"id": "ATLAS-Q-MULTI-DISPLAY-PROOF", "label": "路由接口能否证明多显示器运行？", "dimension": "research_questions", "summary": "需要实现消费者和双屏真实轨迹，单有接口不能证明。", "status": "待实现与运行核查", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplaySessionRouter.h", "sha256": "1652ce06fe4ec088ae4a3445f7062c4f23de4b6ec4efd6d87226de7fe5d74a70"}]}
+      ]
+    },
+    {
+      "id": "guest-agent",
+      "title": "Guest Agent 业务模块",
+      "map": {"x": 37, "y": 40},
+      "summary": "观察 Guest 输入消费与显示发送的代表性模块，保持与客户端和生产执行的边界。",
+      "existence": {"state": "Guest 代表模块已登记", "summary": "输入与显示模块源码证明 Guest 侧工程单元存在；本游戏未启动这些进程或模块。"},
+      "engineering_coverage": {"state": "Input/Display 代表路径已核查", "evidence_class": "static_source_inspection", "summary": "只覆盖输入队列、工作线程和显示分片发送，不代表五个服务进程已全部登记。"},
+      "world_implementation_coverage": {"state": "虚拟 Guest 应用模型", "evidence_class": "simulation_model", "observable": true, "executable": true, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "游戏消费虚拟输入并改变虚拟应用状态；没有真实 Guest 进程、X11 或生产应用。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["Guest 输入模块使用队列和工作线程处理输入。", "Guest 显示模块存在分片发送路径。", "Ontology 中的业务模块对象不能单独证明生产进程运行。"],
+      "unknowns": ["真实进程启动、模块注册、ServiceBus 分发和应用注入结果未验证。", "游戏固定 tick 与真实线程调度没有等价关系。"],
+      "next_research": ["在独立真实环境采集输入入队、线程消费和应用变化轨迹，与游戏事件逐条对照。"],
+      "knowledge_ids": ["G05B1-K-GUEST-WORKER-001", "G05B1-K-X11-INPUT-001"],
+      "source_refs": [
+        {"snapshot": "guest-agent", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "lines": "581-593,1211-1278"},
+        {"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplayModule.cpp", "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a", "lines": "346-374"}
+      ],
+      "ontology_refs": ["OBJ-CT-BUSINESS-MODULE"],
+      "units": [
+        {"id": "ATLAS-COMP-GUEST-INPUT", "label": "Guest 输入模块", "dimension": "components", "summary": "接收输入包、入队并交给工作线程处理。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c"}]},
+        {"id": "ATLAS-COMP-GUEST-DISPLAY", "label": "Guest 显示模块", "dimension": "components", "summary": "提供显示数据分片发送的代表性实现。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplayModule.cpp", "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a"}]},
+        {"id": "ATLAS-CAP-GUEST-INPUT-CONSUME", "label": "Guest 输入排队消费", "dimension": "business_capabilities", "summary": "输入回调入队并由工作线程取出处理。", "status": "静态能力已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "lines": "581-593,1211-1278"}]},
+        {"id": "ATLAS-EXEC-GUEST-INPUT-WORKER", "label": "Guest 输入工作线程", "dimension": "process_thread_mechanisms", "summary": "等待输入队列、出队并在锁外调用处理函数的执行上下文。", "status": "静态线程路径已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "lines": "1211-1278"}]},
+        {"id": "ATLAS-Q-GUEST-APP-EFFECT", "label": "输入出队是否等于真实应用已响应？", "dimension": "research_questions", "summary": "需要后续注入和应用轨迹，队列消费本身不构成证明。", "status": "待真实 Guest 轨迹", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "lines": "1211-1260"}]}
+      ]
+    },
+    {
+      "id": "user-session",
+      "title": "用户会话进程协作",
+      "map": {"x": 14, "y": 88},
+      "summary": "登记用户会话中的主服务协作模块、直接消息入口和会话监控接口。",
+      "existence": {"state": "用户会话协作边界已登记", "summary": "主服务协作模块与监控接口提供静态存在证据；未启动独立用户会话进程。"},
+      "engineering_coverage": {"state": "代表模块和接口已核查", "evidence_class": "static_source_inspection", "summary": "已核查 ServiceBus 就绪检查、直接消息和监控回调接口，未覆盖全部 UI 与登录业务。"},
+      "world_implementation_coverage": {"state": "世界未实现", "evidence_class": "unknown", "observable": false, "executable": false, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "没有用户登录、会话切换、进程监控或 ServiceBus 实验。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["用户会话主服务协作模块通过 Framework 获取 ServiceBus。", "发送直接消息前检查 ServiceBus IsReady。", "会话监控接口定义 Start、Stop、IsRunning 与回调注册。"],
+      "unknowns": ["真实进程边界、用户切换、登录会话和消息时序未验证。", "接口存在不代表监控实现已部署或正在运行。"],
+      "next_research": ["核查监控实现与真实消费者，再采集用户会话启动、就绪和主服务消息轨迹。"],
+      "knowledge_ids": [],
+      "source_refs": [
+        {"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/MainServiceModule.cpp", "sha256": "901707d8dfc00b1bb42fb14d512c0b923b17a68d9269d86bfe852c5ef8d913a4", "lines": "97-149,193-208"},
+        {"snapshot": "guest-agent", "path": "src/system_abstraction/sys_helpers/include/IUserSessionMonitor.h", "sha256": "21013022e2d076289229e07f7f9264340866e7c4474a5d9f3afaf3346d116938", "lines": "12-25"}
+      ],
+      "ontology_refs": [],
+      "units": [
+        {"id": "ATLAS-COMP-USER-SESSION-MAIN-MODULE", "label": "用户会话主服务协作模块", "dimension": "components", "summary": "在用户会话侧衔接 Framework、事件路由和 ServiceBus。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/MainServiceModule.cpp", "sha256": "901707d8dfc00b1bb42fb14d512c0b923b17a68d9269d86bfe852c5ef8d913a4"}]},
+        {"id": "ATLAS-CAP-USER-SESSION-MESSAGING", "label": "用户会话直接消息", "dimension": "business_capabilities", "summary": "在总线就绪后向目标服务发送主题事件。", "status": "静态能力已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/MainServiceModule.cpp", "sha256": "901707d8dfc00b1bb42fb14d512c0b923b17a68d9269d86bfe852c5ef8d913a4", "lines": "193-208"}]},
+        {"id": "ATLAS-EXEC-USER-SESSION-PROCESS", "label": "用户会话进程协作边界", "dimension": "process_thread_mechanisms", "summary": "用户会话模块和独立监控接口所代表的进程级执行边界。", "status": "静态边界已登记", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/system_abstraction/sys_helpers/include/IUserSessionMonitor.h", "sha256": "21013022e2d076289229e07f7f9264340866e7c4474a5d9f3afaf3346d116938"}]},
+        {"id": "ATLAS-IPC-USER-SERVICE-DIRECT", "label": "用户会话 → 目标服务直接消息", "dimension": "ipc_cross_process_relations", "summary": "用户会话协作模块经 ServiceBus SendTo 向显式目标服务发送消息。", "status": "静态方向与载体已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/MainServiceModule.cpp", "sha256": "901707d8dfc00b1bb42fb14d512c0b923b17a68d9269d86bfe852c5ef8d913a4", "lines": "193-208"}, {"snapshot": "guest-agent", "path": "src/middleware/service_bus/include/ServiceBus.h", "sha256": "4d0d89863a3565cf9c891211a907563eb85fac04ef9195bb61fb486f406cbf52", "lines": "108-134"}]},
+        {"id": "ATLAS-Q-USER-SESSION-READY", "label": "ServiceBus ready 是否等于用户会话业务 ready？", "dimension": "research_questions", "summary": "需要进程、监控和实际业务轨迹区分总线就绪与用户会话可用。", "status": "待真实进程轨迹", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/MainServiceModule.cpp", "sha256": "901707d8dfc00b1bb42fb14d512c0b923b17a68d9269d86bfe852c5ef8d913a4", "lines": "193-208"}]}
+      ]
+    },
+    {
+      "id": "execution-bus",
+      "title": "ModuleBus 与 ServiceBus",
+      "map": {"x": 45, "y": 58},
+      "summary": "区分进程内固定线程池、有界队列和基于 fdbus 的跨服务消息机制。",
+      "existence": {"state": "两类执行与通信机制已登记", "summary": "总线头文件明确描述进程内线程池和跨服务通信；没有实测吞吐、线程亲和或跨进程送达。"},
+      "engineering_coverage": {"state": "核心契约已核查", "evidence_class": "static_source_inspection", "summary": "已登记 ModuleBus 背压和 ServiceBus ready/直接消息语义，未覆盖全部订阅与关闭行为。"},
+      "world_implementation_coverage": {"state": "世界未实现", "evidence_class": "unknown", "observable": false, "executable": false, "experimentable": false, "modifiable": false, "production_component_execution": false, "summary": "游戏 Worker 不是 ModuleBus 或 ServiceBus；Atlas 不建立第二套调度或 IPC。"},
+      "personal_coverage": {"state": "not_assessed_by_player", "assessed_by": null, "evidence": null, "ai_may_not_set": true},
+      "confirmed_facts": ["ModuleBus 是进程内固定线程池总线，使用有界队列。", "当前 ModuleBus 发布在队列满时等待空位，而不是简单丢任务。", "ServiceBus 封装 fdbus 发布订阅和直接消息，IsReady 有独立语义。"],
+      "unknowns": ["真实线程亲和、队列水位、阻塞时长和跨进程消息结果未测量。", "源码注释中的性能示例没有作为本修订的实测结果采纳。"],
+      "next_research": ["用独立测试或真实轨迹验证背压与线程亲和，避免把游戏 tick 当作总线调度证据。"],
+      "knowledge_ids": [],
+      "source_refs": [
+        {"snapshot": "guest-agent", "path": "src/middleware/module_bus/include/ModuleBus.h", "sha256": "5af7e801a6e3fc6edefd8cbbd6fae60621382f40b46293d42125e9a911fd7c2c", "lines": "38-62,80-96,149-162"},
+        {"snapshot": "guest-agent", "path": "src/middleware/service_bus/include/ServiceBus.h", "sha256": "4d0d89863a3565cf9c891211a907563eb85fac04ef9195bb61fb486f406cbf52", "lines": "32-42,108-134"}
+      ],
+      "ontology_refs": ["OBJ-CT-MODULE-BUS-MSG", "OBJ-CT-SERVICE-BUS-MSG"],
+      "units": [
+        {"id": "ATLAS-COMP-MODULE-BUS", "label": "ModuleBus", "dimension": "components", "summary": "进程内发布订阅与回调调度组件。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": ["OBJ-CT-MODULE-BUS-MSG"], "source_refs": [{"snapshot": "guest-agent", "path": "src/middleware/module_bus/include/ModuleBus.h", "sha256": "5af7e801a6e3fc6edefd8cbbd6fae60621382f40b46293d42125e9a911fd7c2c"}]},
+        {"id": "ATLAS-COMP-SERVICE-BUS", "label": "ServiceBus", "dimension": "components", "summary": "基于 fdbus 的跨服务发布订阅与直接消息组件。", "status": "静态存在已核实", "evidence_class": "static_source_inspection", "ontology_refs": ["OBJ-CT-SERVICE-BUS-MSG"], "source_refs": [{"snapshot": "guest-agent", "path": "src/middleware/service_bus/include/ServiceBus.h", "sha256": "4d0d89863a3565cf9c891211a907563eb85fac04ef9195bb61fb486f406cbf52"}]},
+        {"id": "ATLAS-CAP-MODULE-PUBSUB", "label": "进程内模块发布订阅", "dimension": "business_capabilities", "summary": "将事件分派给模块回调并提供背压契约。", "status": "静态能力已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/middleware/module_bus/include/ModuleBus.h", "sha256": "5af7e801a6e3fc6edefd8cbbd6fae60621382f40b46293d42125e9a911fd7c2c", "lines": "149-162"}]},
+        {"id": "ATLAS-EXEC-MODULE-THREAD-POOL", "label": "ModuleBus 固定线程池与有界队列", "dimension": "process_thread_mechanisms", "summary": "按固定工作线程执行回调，以全局有界队列提供背压。", "status": "静态机制已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/middleware/module_bus/include/ModuleBus.h", "sha256": "5af7e801a6e3fc6edefd8cbbd6fae60621382f40b46293d42125e9a911fd7c2c", "lines": "38-62,80-96"}]},
+        {"id": "ATLAS-EXEC-SERVICEBUS-OWNER-THREAD", "label": "ServiceBus 所属线程封送", "dimension": "process_thread_mechanisms", "summary": "跨线程调用封送到所属 Qt 线程，fdbus 回调也回到所属线程。", "status": "静态机制已核实", "evidence_class": "static_source_inspection", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/middleware/service_bus/include/ServiceBus.h", "sha256": "4d0d89863a3565cf9c891211a907563eb85fac04ef9195bb61fb486f406cbf52", "lines": "32-42,203-210"}]},
+        {"id": "ATLAS-Q-MODULE-BUS-BACKPRESSURE", "label": "有界队列满时系统实际如何表现？", "dimension": "research_questions", "summary": "需要真实压测区分接口契约、发布方阻塞和业务时延。", "status": "待独立背压实验", "evidence_class": "source_derived_hypothesis", "ontology_refs": [], "source_refs": [{"snapshot": "guest-agent", "path": "src/middleware/module_bus/include/ModuleBus.h", "sha256": "5af7e801a6e3fc6edefd8cbbd6fae60621382f40b46293d42125e9a911fd7c2c", "lines": "149-162"}]}
+      ]
+    }
+  ],
+  "relations": [
+    {"id": "ATLAS-REL-SESSION-PROXY", "from": "session-main", "to": "proxy-transport", "label": "Session 启动并依赖 Proxy 连接回调", "evidence_class": "static_source_inspection", "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpSession.cpp", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "lines": "443-488"}]},
+    {"id": "ATLAS-REL-SESSION-INPUT", "from": "session-main", "to": "input", "label": "Session 创建 InputChannel，但 Input 不参与既有三项成功计数", "evidence_class": "static_source_inspection", "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpSession.cpp", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "lines": "292-310,490-544"}]},
+    {"id": "ATLAS-REL-SESSION-DISPLAY", "from": "session-main", "to": "display", "label": "Display connected 是连接里程碑，不是首帧呈现", "evidence_class": "static_source_inspection", "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpSession.cpp", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "lines": "311-328,516-527"}]},
+    {"id": "ATLAS-REL-SESSION-AUDIO", "from": "session-main", "to": "audio", "label": "Playback 与 Record 通道由 Session 创建，但不计入既有成功计数", "evidence_class": "static_source_inspection", "source_refs": [{"snapshot": "client-core", "path": "src/framework/CCtpSession.cpp", "sha256": "3689606824aedc629e7153f20f9c80690fe0f1fcb0fe7e1be0242ed9de2268ec", "lines": "330-369,490-544"}]},
+    {"id": "ATLAS-REL-INPUT-GUEST", "from": "input", "to": "guest-agent", "label": "客户端输入与 Guest 入队消费构成待验证的跨端逻辑关系", "evidence_class": "source_derived_hypothesis", "source_refs": [{"snapshot": "client-core", "path": "src/modules/input_module/InputModule.cpp", "sha256": "a0455a870f7cc10ab095ce888ee825b9030053afc1a3edad92769f2e9dcdbd79", "lines": "212-265"}, {"snapshot": "guest-agent", "path": "src/services/main_service/modules/input_module/CInputModule.cpp", "sha256": "3dcefc5ca8507cf20e71874f9790db4f87c824bd5309d98df8a68ff92a81d36c", "lines": "581-593"}]},
+    {"id": "ATLAS-REL-GUEST-DISPLAY", "from": "guest-agent", "to": "display", "label": "Guest 显示发送与客户端显示分派是两个静态局部，不是已运行链", "evidence_class": "source_derived_hypothesis", "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplayModule.cpp", "sha256": "19a65b3687665c3604a39cff9deb7dd942e8ae06ab89b74c6308349ba7fc1a8a", "lines": "346-374"}, {"snapshot": "client-core", "path": "src/modules/display_module/DisplayModule.cpp", "sha256": "bb3e1705a5acd0759eacc821002c3eb1fbbe73d679351ee6f1c9b81fadb302df", "lines": "305-382"}]},
+    {"id": "ATLAS-REL-DISPLAY-MULTI", "from": "display", "to": "multi-display", "label": "显示业务需要会话路由，但多屏运行仍未验证", "evidence_class": "source_derived_hypothesis", "source_refs": [{"snapshot": "guest-agent", "path": "src/services/main_service/modules/display_module/CDisplaySessionRouter.h", "sha256": "1652ce06fe4ec088ae4a3445f7062c4f23de4b6ec4efd6d87226de7fe5d74a70"}]},
+    {"id": "ATLAS-REL-CLIPBOARD-USER", "from": "clipboard", "to": "user-session", "label": "剪贴板处理器运行在用户会话协作边界内", "evidence_class": "static_source_inspection", "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/processors/processor_clipboard/ClipboardProcessor.cpp", "sha256": "9c1aa026af87e00c2274ac30a378d843617b08ca7f7ef3a14ec5d32e14c5d706", "lines": "97-162"}]},
+    {"id": "ATLAS-REL-USER-BUS", "from": "user-session", "to": "execution-bus", "label": "用户会话协作模块通过 ServiceBus 发送直接消息", "evidence_class": "static_source_inspection", "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/MainServiceModule.cpp", "sha256": "901707d8dfc00b1bb42fb14d512c0b923b17a68d9269d86bfe852c5ef8d913a4", "lines": "193-208"}]},
+    {"id": "ATLAS-REL-CLIPBOARD-BUS", "from": "clipboard", "to": "execution-bus", "label": "剪贴板事件以 ServiceBus 来源、主题和事件声明接线", "evidence_class": "static_source_inspection", "source_refs": [{"snapshot": "guest-agent", "path": "src/services/user_session/modules/main_service_module/processors/processor_clipboard/ClipboardProcessor.cpp", "sha256": "9c1aa026af87e00c2274ac30a378d843617b08ca7f7ef3a14ec5d32e14c5d706", "lines": "97-162"}]},
+    {"id": "ATLAS-REL-GUEST-BUS", "from": "guest-agent", "to": "execution-bus", "label": "Guest 业务模块与两类总线属于不同执行边界，不能用游戏 Worker 替代", "evidence_class": "source_derived_hypothesis", "source_refs": [{"snapshot": "guest-agent", "path": "src/middleware/module_bus/include/ModuleBus.h", "sha256": "5af7e801a6e3fc6edefd8cbbd6fae60621382f40b46293d42125e9a911fd7c2c", "lines": "38-62"}, {"snapshot": "guest-agent", "path": "src/middleware/service_bus/include/ServiceBus.h", "sha256": "4d0d89863a3565cf9c891211a907563eb85fac04ef9195bb61fb486f406cbf52", "lines": "32-42"}]},
+    {"id": "ATLAS-REL-USB-PROXY", "from": "usb-devices", "to": "proxy-transport", "label": "外设协议与主传输是不同登记边界，端到端承载关系待核实", "evidence_class": "unknown", "source_refs": [{"snapshot": "usb-redirect", "path": "linux/usbip_network.h", "sha256": "f48d91aebfcd51871324ab43bf76722a6f1d02ed92cc1af6e227dd4ef42e0e4f"}]}
+  ]
+}

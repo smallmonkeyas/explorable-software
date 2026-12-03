@@ -1,25 +1,25 @@
-# CTP World G0.5b.2 公开交付摘要
+# CTP World G0.5c-A 公开交付摘要
 
 > 文档性质：面向公开评审的脱敏摘要，不是内部完整交付报告的镜像。  
 > 发布 ID：`{{RELEASE_ID}}`  
-> 版本：G0.5b.2 / `0.5.2`
+> 版本：G0.5c-A / `0.5.3`
 > 发布时间：`{{PUBLISHED_AT}}`  
 > Git commit：`{{GIT_COMMIT}}`（dirty={{GIT_DIRTY}}）  
 > 源码快照 SHA-256：`{{SOURCE_SNAPSHOT_SHA256}}`
 
 ## 1. 当前结论
 
-G0.5b.2 第二批已实现“驾驶探索车 → 从自己真实的 W 操作进入持续运行的三维软件空间 → 跟随同一 `message_id` 的实际视觉货物 → 拆解 Proxy/CTP DataHeader/Payload → 检查真实字段并比较 down/up → 连续下钻精确源码 → 本地重跑固定真实组件或公开模型对照 → 返回 Rover 世界”。空间位置与轨迹来自当前队列和保留事件；相机移动与视觉插值不伪装消息生命周期，字段偏移只来自实测布局，布局变化时拒绝沿用旧解释。
+G0.5c-A 已在正常 Rover 世界中实现只读 Project Atlas：玩家可观察 11 个登记区域、12 条关系、六类独立分母、K/W 证据边界和下一研究问题，并沿既有 Source Navigator 连续阅读。Atlas 与 Rover 消费同一世界快照，不拥有调度权，不创建第二个 Worker，不写入 P，也不把未知区域伪装成运行设施。
 
-当前状态是**第二批可操作协议工作台与自动化证据可供评审，真人产品试玩尚未执行**。公开版不能调用本地真实组件接口，只提供归档比较和明确标记的模型实验。X11 动态对照实验和 D 类生产 CTP 证据不属于本批完成范围；完整路径录像已落盘，但尚未专项验证解码至 ended。G0.2/G0.3 的真人否决继续有效；公开构建、测试数量、真实 C++ 独立实验和 IDE 能力均不等于产品体验通过。
+当前状态是**Atlas 最小可操作原型、能力复用分析、Session 纵切片设计与自动化证据可供评审，真人产品试玩尚未执行**。公开版只提供脱敏 DTO 和公开知识说明，不能调用内部源码或真实组件接口。Session 运行模型、Linux/X11 动态对照和生产 CTP 证据不属于本批完成范围；Atlas 公开录像必须实际解码并播放至 `ended` 才能进入公开快照。G0.2/G0.3 的真人否决继续有效；公开构建、测试数量、真实 C++ 独立实验和 IDE 能力均不等于产品体验通过。
 
 ## 2. 当前自动化与真实组件结果
 
 | 范围 | 结果 | 生成时间 |
 |---|---|---|
-{{G05B2_EVIDENCE_TABLE}}
+{{CURRENT_EVIDENCE_TABLE}}
 
-历史基础回归同时保留：Rover 纯模型 {{ROVER_RESULT}}，{{ROVER_PASSED}}/{{ROVER_TOTAL}}；G0.5a 世界与录像验收 {{WORLD_RESULT}}，{{WORLD_PASSED}}/{{WORLD_TOTAL}}；公开专用采集 {{PUBLIC_CAPTURE_RESULT}}。本轮没有改写旧报告正文，manifest 重新绑定当前文件字节和原始生成时间。
+历史基础回归同时保留并按当前源码绑定复验：Rover 纯模型 {{ROVER_RESULT}}，{{ROVER_PASSED}}/{{ROVER_TOTAL}}；G0.5a 世界与录像验收 {{WORLD_RESULT}}，{{WORLD_PASSED}}/{{WORLD_TOTAL}}；公开专用采集 {{PUBLIC_CAPTURE_RESULT}}。manifest 绑定各报告当前文件字节和各自生成时间，不把历史生成现场改写成干净提交或真人验收。
 
 本地 VS Code 实测结果为 `{{IDE_RESULT}}`：登记文件已打开，协议调用由系统接受，起始行已作为 `--goto` 参数传入；安全策略阻止桌面辅助功能读取，因此不声称光标行已视觉确认。
 
@@ -33,7 +33,9 @@ G0.5b.2 第二批已实现“驾驶探索车 → 从自己真实的 W 操作进�
 - 公开知识降级：`game/source_ui.js` 和 `public-sources.json`。
 - 完整玩家路径：`tools/test_g05b1_browser.mjs`；模型回归：`tools/test_g05b1_software_model.mjs`。
 - 第二批空间与协议路径：`tools/test_g05b2_space_browser.mjs`；空间投影、实测布局和共享因果回归：`tools/test_g05b2_space_model.mjs`。
-- 经目检的公开截图：`reports/g0.5b2/rover-entry-public.png`、`space-following-public.png` 和 `space-source-selected-public.png`；只含游戏与脱敏知识，不含内部路径、源码原文或 IDE。
+- Atlas 复用与 Session 设计：`docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md`；界面与公开 DTO：`game/project_atlas_ui.js`、`game/project_atlas.json`。
+- Atlas 本地/公开完整路径：`tools/test_g05c_atlas_browser.mjs`；公开截图：`reports/g0.5c/atlas-ready-public.png`、`atlas-source-public.png`、`atlas-small-public.png`；录像及解码：`atlas-browser-public.webm`、`atlas_video_playback.json`。
+- 经目检的既有公开截图：`reports/g0.5b2/rover-entry-public.png`、`space-following-public.png` 和 `space-source-selected-public.png`；只含游戏与脱敏知识，不含内部路径、源码原文或 IDE。
 - 文件站、manifest、差异索引、审计和版本信息：{{FILE_BASE_URL}}/index.html。
 - 可运行公开游戏：{{GAME_BASE_URL}}/。
 
@@ -48,9 +50,11 @@ G0.5b.2 第二批已实现“驾驶探索车 → 从自己真实的 W 操作进�
 - 实验 serial=1/2 与 Proxy id=7 是夹具，不属于当前 Rover 会话；归档与模型动作并排比较，不表示同一次生产调用。
 - X11 持续按键、Session 就绪与 VDI/GTK `QByteArray::constData()` 所有权均为静态研究课题，没有目标桌面动态复现、内存检查器或现网故障结论。
 - 公开静态知识只保留业务解释、模型证据、证据边界、未知项和内部登记数量；没有内部路径、源码原文、复制路径或 IDE 控件。公开完整路径已断言内部 API 请求为零。
+- Atlas 的 K/W 来自当前登记和游戏能力，P 仍由玩家本人评估；六类分母只统计当前修订的显式登记单元，不能相加或解释为全项目掌握百分比。
+- Atlas 不拥有世界调度权，不创建第二个 Worker，不推进或重置 Rover；公开 Atlas 路径同时断言源码正文与真实组件请求为零，证据类别保持浏览器操作的仿真模型观察。
 
 ## 5. 发布一致性与审计
 
 文件站、游戏 `VERSION.txt`、评审报告、manifest、差异索引和 ZIP 使用同一发布 ID `{{RELEASE_ID}}`。`PUBLIC_CHANGE_INDEX.json` 只比较白名单核心文件相对 G0.5b 基线的状态与哈希，不公开内部补丁内容。
 
-构建门禁校验公开 DTO 与内部归档逐字段一致、K/W 投影无漂移、模型绑定与证据源码哈希无漂移、检查数符合本轮契约、实际 Vite 产物无内部源码身份，并要求公开路径 `public_static=true` 且内部 API 请求为空。所有自动 enforcement 仍不能替代人工代码审查和真人试玩。
+构建门禁校验公开 DTO 与内部登记逐字段一致、Atlas/既有 K/W 投影无漂移、模型绑定与证据源码哈希无漂移、检查数符合本轮契约、实际 Vite 产物无内部源码身份，并要求 Atlas 与既有公开路径 `public_static=true` 且内部 API 请求为空。Atlas 公开录像还必须匹配当前 WebM 的 SHA-256，具有有效时长、尺寸和解码帧数并播放至 `ended`。所有自动 enforcement 仍不能替代人工代码审查和真人试玩。
