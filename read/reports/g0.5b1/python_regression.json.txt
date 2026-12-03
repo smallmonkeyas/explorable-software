@@ -1,10 +1,10 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-02T16:52:32.739Z",
+  "generated_at": "2026-12-02T19:35:38.753Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "4677cc2b679e0a2f9511aca79f641aa9efc1138a",
+  "git_commit": "1ae54e5c25b465b6bdff5389f6fecc54ce86a06d",
   "git_worktree_dirty": true,
   "tests_run": 50,
   "discovered_tests": 50,
@@ -94,11 +94,11 @@
     },
     {
       "path": "tests/test_public_review.py",
-      "sha256": "d5294b92d782181632e5607827f633b2e80eba6bbdbf6678befd8a6b106eb45b"
+      "sha256": "d60572470f3b89b402bd5177227deb3d7f860f213d4e089a6d8fc0c475af592e"
     },
     {
       "path": "tests/test_source_service.py",
-      "sha256": "1163c82c79e7e6188502feee8682d078bd30a46fdb87f0460a31e790188ed674"
+      "sha256": "09bd21307488b5e70464c13a326e8ca9f0f3822f2bfb5e57f1a5de7a08f0f33c"
     },
     {
       "path": "tests/world_process_fixture.py",
@@ -106,7 +106,7 @@
     },
     {
       "path": "tools/build_public_review.py",
-      "sha256": "0a0e14864f3b0aa242b3c051a0f49dc54369bd2585150902fbaaaeae80a1fd49"
+      "sha256": "2f45f3996a3542bb07885d72196be6833d5a3ec1d2e27fa930576e6c85e7d171"
     },
     {
       "path": "tools/public_evidence_sanitizer.py",
@@ -122,7 +122,7 @@
     },
     {
       "path": "tools/verify_video_playback.mjs",
-      "sha256": "0098fe7894ff657ae98e86cc41758c5321b6f2d1a3cf40dae5afd6d2f4a52666"
+      "sha256": "b107526037875c6e87a7faa00e49072ec773c1d4624c91c9ba637bfb54de929c"
     },
     {
       "path": "tools/project_runtime_coverage.py",
@@ -141,7 +141,7 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "989674207b85f95b8e0793111a3bdfc51dfb9b863ec3a3c34d159963e5f39055",
+    "internal_report_sha256": "70ed395a75b44e0a78551cf79ecc482fbefb780edef84d9b13a2f913446198bd",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 54,

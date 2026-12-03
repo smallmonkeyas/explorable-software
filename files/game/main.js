@@ -1703,6 +1703,7 @@ window.__gameTest = {
   getSoftwareView: () => softwareWorldUi.getView(),
   isSoftwareFollowingMessage: () => softwareWorldUi.isFollowingMessage(),
   getSoftwareSpatialState: () => softwareWorldUi.getSpatialState(),
+  getInputResearchState: () => softwareWorldUi.getInputResearchState(),
   openSoftwareWorld: operationId => softwareWorldUi.open(operationId),
   closeSoftwareWorld: () => softwareWorldUi.close(),
   getRoverProjection: () => ({

@@ -646,6 +646,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
       <button data-software-view="explore" data-active="true">① 空间与消息</button>
       <button data-software-view="experiment">② 协议拆解与真实组件</button>
       <button data-software-view="research">③ 研究课题与版本对照</button>
+      <button data-software-view="input_research">④ 双世界输入实验</button>
     </nav>
     <div class="software-world-content">
       <section id="software-view-explore" class="software-view" data-view-panel="explore">
@@ -719,9 +720,12 @@ export function createSoftwareWorldUi(callbacks = {}) {
         <section class="software-limitations"><h3>这份证据没有证明什么</h3><ul id="software-experiment-limitations"></ul></section>
       </section>
       <section id="software-view-research" class="software-view" data-view-panel="research" hidden>
-        <div class="software-section-heading"><div><span class="eyebrow">OPEN RESEARCH · NOT CONFIRMED PRODUCTION INCIDENTS</span><h3>带着证据继续研究</h3></div><small>静态风险 ≠ 现网已确认故障</small></div>
+        <div class="software-section-heading"><div><span class="eyebrow">OPEN RESEARCH · NOT CONFIRMED PRODUCTION INCIDENTS</span><h3>带着证据继续研究</h3></div><button id="software-open-input-lab" class="primary">用这次 W 创建双世界实验</button></div>
         <div id="software-research-topics" class="software-research-topics"></div>
         <section class="software-version-compare"><div class="software-section-heading"><div><h3>两条实现链独立对照</h3><p>它们可以比较设计与键码，但不能拼成同一次生产端到端调用。</p></div></div><div class="software-version-columns"><article><span class="eyebrow">原生 CTP / Guest</span><h4>InputModule → CTP Buffer → Channel / Transport</h4><p>Guest Input 队列与工作线程 → ServiceBus → user_session → X11。</p><button id="software-native-source">查看原生链源码</button></article><article><span class="eyebrow">VDI / GTK</span><h4>WebSocket JSON → control_sdk → gtk_control_sdk</h4><p>GTK RedKey / Set 1 → SPICE InputsChannel / SpiceMsgOut；不是原生 CTP 链的后段。</p><button id="software-vdi-source">查看 VDI/GTK 源码</button></article></div></section>
+      </section>
+      <section id="software-view-input-research" class="software-view" data-view-panel="input_research" hidden>
+        <div id="input-research-lab"><p>首次进入研究区域时加载本地双世界模型；不请求内部执行接口。</p></div>
       </section>
     </div>
     <footer class="software-world-footer"><span id="software-world-status" role="status">观察不拥有调度权；只释放驾驶意图，不暂停 Guest 或 Display。</span><span>个人认知由你本人标记 · 无全工程虚假百分比</span></footer>`;
@@ -744,6 +748,40 @@ export function createSoftwareWorldUi(callbacks = {}) {
   let spaceScene = null;
   let followingMessage = false;
   let spaceSceneFailed = false;
+  let inputResearchUi = null;
+  let inputResearchPromise = null;
+  let inputResearchLoadToken = 0;
+
+  async function ensureInputResearch() {
+    if (inputResearchUi) {
+      inputResearchUi.open(operationId);
+      return;
+    }
+    if (inputResearchPromise) return inputResearchPromise;
+    const token = ++inputResearchLoadToken;
+    inputResearchPromise = (async () => {
+      try {
+        const {createInputResearchUi} = await import('./input_research_ui.js');
+        if (token !== inputResearchLoadToken || !active) return;
+        inputResearchUi = createInputResearchUi({
+          container: byId('input-research-lab'),
+          getState: callbacks.getState,
+          onOpenSource: callbacks.onOpenSource,
+          onNotice: callbacks.onNotice
+        });
+        inputResearchUi.open(operationId);
+        renderSignature = '';
+        render();
+      } catch (error) {
+        if (token !== inputResearchLoadToken) return;
+        byId('input-research-lab').replaceChildren(element('p', 'input-research-error', `双世界模型加载失败：${error?.message || error}。既有 Rover 与研究课题仍可使用。`));
+        callbacks.onNotice?.('双世界模型未能加载；没有将失败写成实验通过。', 'error');
+      } finally {
+        if (token === inputResearchLoadToken) inputResearchPromise = null;
+      }
+    })();
+    return inputResearchPromise;
+  }
 
   function updateFollowControls() {
     const resolved = exploration?.messageIntegrity === 'resolved' && exploration?.space?.message?.visible;
@@ -919,6 +957,9 @@ export function createSoftwareWorldUi(callbacks = {}) {
       addFact('静态映射', 'Set 1 0x11 → X11 keycode 25');
       addFact('普通 W 行为', 'KeyDown 内立即 press+release+flush；KeyUp 再 release+flush');
       addFact('真实桌面效果', 'unknown · 未动态验证');
+      const openLab = button('用这次 W 创建双世界实验', () => setView('input_research'), 'primary');
+      openLab.id = 'software-x11-input-lab';
+      detail.append(openLab);
     }
     detail.append(facts);
     byId('software-entity-source').dataset.knowledgeId = entity.knowledgeId;
@@ -1370,12 +1411,13 @@ export function createSoftwareWorldUi(callbacks = {}) {
   }
 
   function setView(view) {
-    if (!['explore', 'experiment', 'research'].includes(view)) return;
+    if (!['explore', 'experiment', 'research', 'input_research'].includes(view)) return;
     overlay.dataset.view = view;
     for (const tab of overlay.querySelectorAll('[data-software-view]')) tab.dataset.active = String(tab.dataset.softwareView === view);
     for (const panel of overlay.querySelectorAll('[data-view-panel]')) panel.hidden = panel.dataset.viewPanel !== view;
     if (view === 'explore') spaceScene?.start();
     else spaceScene?.stop();
+    if (view === 'input_research') void ensureInputResearch();
     renderSignature = '';
     render();
   }
@@ -1415,6 +1457,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
   function close() {
     if (!active) return;
     active = false;
+    inputResearchLoadToken += 1;
     followingMessage = false;
     spaceScene?.setFollowing(false);
     spaceScene?.stop();
@@ -1448,10 +1491,12 @@ export function createSoftwareWorldUi(callbacks = {}) {
       };
     }
     render();
+    if (overlay.dataset.view === 'input_research') inputResearchUi?.refresh();
     spaceScene?.sync(exploration, selectedEntityId, followingMessage);
   }
 
   byId('software-world-return').addEventListener('click', close);
+  byId('software-open-input-lab').addEventListener('click', () => setView('input_research'));
   byId('software-counterpart').addEventListener('click', () => {if (exploration?.counterpart) open(exploration.counterpart.operation.operation_id);});
   byId('software-follow-message').addEventListener('click', () => setFollowing(!followingMessage));
   byId('software-scene-follow').addEventListener('click', () => setFollowing(!followingMessage));
@@ -1550,6 +1595,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
     getView: () => overlay.dataset.view,
     isFollowingMessage: () => followingMessage,
     getSpatialState: () => spaceScene?.getDebugState() || null,
+    getInputResearchState: () => inputResearchUi?.getDebugState() || null,
     focus() {if (active) byId('software-world-return').focus({preventScroll: true});},
     element: overlay
   };

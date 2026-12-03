@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b2_input_research_model.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b2_input_research_model.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {
+  buildInputResearchSequence,
+  createInputResearchInitialState,
+  INPUT_RESEARCH_DEFAULTS,
+  normalizeInputResearchParameters,
+  runInputResearchExperiment
+} from &#x27;../game/input_research_model.js&#x27;;
+import {advanceRover, connectRover, createRoverState, presentRoverFrame, submitRoverInput} from &#x27;../game/rover_model.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5b2&#x27;);
+const emitReport = process.env.G05B2_RESEARCH_NO_REPORT !== &#x27;1&#x27;;
+const report = {
+  schema_version: &#x27;ctp_world.g05b2-input-research-model-regression.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;executable_hypothesis_model_regression&#x27;,
+  production_ctp_execution_verified: false,
+  x11_execution_verified: false,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_product_experience&#x27;,
+  checks: []
+};
+
+function check(id, name, run) {
+  try {
+    const details = run();
+    report.checks.push({id, name, passed: true, ...(details === undefined ? {} : {details})});
+  } catch (error) {
+    report.checks.push({id, name, passed: false, error: String(error.stack || error)});
+  }
+}
+
+function readyRover() {
+  const state = createRoverState();
+  const events = [];
+  let tick = 0;
+  assert.ok(connectRover(state, tick, &#x27;research-connect&#x27;, &#x27;research-session&#x27;, event =&gt; events.push(event)));
+  while (!state.client.presented_frame_id &amp;&amp; tick &lt; 20) {
+    tick += 1;
+    advanceRover(state, tick, event =&gt; events.push(event), ({frame}) =&gt; ({renderer: &#x27;metadata_only_test&#x27;, payload_registered: true, frame_id: frame.frame_id}));
+    for (const event of events.filter(item =&gt; item.tick === tick &amp;&amp; item.type === &#x27;display_frame_delivered&#x27; &amp;&amp; !item.presentation_acknowledged)) {
+      if (presentRoverFrame(state, tick, event.frame_id, presented =&gt; events.push(presented))) event.presentation_acknowledged = true;
+    }
+  }
+  state.tick = tick;
+  return state;
+}
+
+function closePose(actual, expected, label) {
+  for (const key of [&#x27;x&#x27;, &#x27;y&#x27;, &#x27;heading&#x27;, &#x27;speed&#x27;]) assert.ok(Math.abs(actual[key] - expected[key]) &lt; 1e-9, `${label}.${key}: ${actual[key]} != ${expected[key]}`);
+}
+
+check(&#x27;G05B2-RESEARCH-MODEL-001&#x27;, &#x27;default experiment actually executes cloned worlds and computes a trajectory difference&#x27;, () =&gt; {
+  const experiment = runInputResearchExperiment({experimentId: &#x27;default-difference&#x27;});
+  assert.equal(experiment.result, &#x27;completed&#x27;);
+  assert.deepEqual(experiment.worlds.A.trajectory.map(item =&gt; item.timeMs), experiment.worlds.B.trajectory.map(item =&gt; item.timeMs));
+  assert.ok(experiment.worlds.A.metrics.pathLength &gt; 0);
+  assert.equal(experiment.worlds.B.metrics.pathLength, 0);
+  assert.ok(experiment.comparison.maxPositionSeparation &gt; 0);
+  assert.equal(experiment.comparison.firstTrajectoryDivergenceMs, 100);
+  assert.equal(experiment.comparison.comparisonClass, &#x27;computed_from_actually_executed_model_samples&#x27;);
+  assert.deepEqual(experiment.inputSequence, buildInputResearchSequence(experiment.parameters));
+  return {pathA: experiment.worlds.A.metrics.pathLength, pathB: experiment.worlds.B.metrics.pathLength, comparison: experiment.comparison};
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-002&#x27;, &#x27;strategy B emits the statically derived immediate release and later extra release only as hypotheses&#x27;, () =&gt; {
+  const experiment = runInputResearchExperiment({parameters: {repeatEnabled: false}});
+  const requests = experiment.worlds.B.injectionRequests;
+  assert.equal(new Set(experiment.inputSequence.map(item =&gt; item.inputId)).size, experiment.inputSequence.length);
+  assert.deepEqual(experiment.inputSequence.map(item =&gt; item.sequence), [1, 2]);
+  assert.deepEqual(requests.map(item =&gt; item.type), [&#x27;XCB_KEY_PRESS&#x27;, &#x27;XCB_KEY_RELEASE&#x27;, &#x27;XCB_KEY_RELEASE&#x27;]);
+  assert.ok(requests.every(item =&gt; item.requestClass.includes(&#x27;not_executed&#x27;) &amp;&amp; item.target === &#x27;focus_and_grab_unspecified&#x27;));
+  assert.equal(experiment.worlds.B.metrics.redundantReleaseCount, 1);
+  assert.ok(experiment.worlds.B.applicationEvents.every(item =&gt; item.evidenceClass.includes(&#x27;hypothetical&#x27;)));
+  assert.equal(experiment.x11Executed, false);
+  assert.equal(experiment.realCtpInputChainExecuted, false);
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-003&#x27;, &#x27;strategy A reproduces the unchanged real Rover movement and two-tick queue policy without browser repeats&#x27;, () =&gt; {
+  const state = readyRover();
+  const base = state.tick;
+  const initialState = {tick: base, rover: structuredClone(state)};
+  const parameters = normalizeInputResearchParameters({repeatEnabled: false});
+  const experiment = runInputResearchExperiment({initialState, parameters});
+  const before = JSON.stringify(state);
+  assert.ok(submitRoverInput(state, base, &#x27;research-w-down&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;, gesture_id: &#x27;research-w-gesture-1&#x27;}));
+  for (let tick = 0; tick &lt; parameters.durationMs / INPUT_RESEARCH_DEFAULTS.tickMs; tick += 1) {
+    if (tick === 9) assert.ok(submitRoverInput(state, base + 9, &#x27;research-w-up&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;up&#x27;, gesture_id: &#x27;research-w-gesture-1&#x27;}));
+    advanceRover(state, base + tick + 1, null, ({frame}) =&gt; ({renderer: &#x27;metadata_only_test&#x27;, payload_registered: true, frame_id: frame.frame_id}));
+    closePose(state.guest.rover, experiment.worlds.A.trajectory[tick].rover, `tick-${tick + 1}`);
+  }
+  assert.equal(JSON.stringify(state) === before, false);
+  closePose(state.guest.rover, experiment.worlds.A.finalState.rover, &#x27;final&#x27;);
+  return {samplesCompared: experiment.worlds.A.trajectory.length, final: experiment.worlds.A.finalState.rover};
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-004&#x27;, &#x27;repeat switches and intervals change executed event streams instead of a prewritten comparison&#x27;, () =&gt; {
+  const without = runInputResearchExperiment({parameters: {repeatEnabled: false}});
+  const withRepeats = runInputResearchExperiment({parameters: {repeatEnabled: true, repeatIntervalMs: 100}});
+  assert.equal(without.inputSequence.length, 2);
+  assert.equal(withRepeats.inputSequence.length, 6);
+  assert.equal(without.worlds.B.metrics.pressCount, 1);
+  assert.equal(withRepeats.worlds.B.metrics.pressCount, 5);
+  assert.equal(withRepeats.worlds.A.metrics.pressCount, 1);
+  assert.equal(withRepeats.worlds.A.metrics.repeatInputsConsumed, 4);
+  assert.ok(Math.abs(without.worlds.A.finalState.rover.x - withRepeats.worlds.A.finalState.rover.x) &lt; 1e-9);
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-005&#x27;, &#x27;consumption policy is a real experimental variable with pending and delayed input effects&#x27;, () =&gt; {
+  const parameters = {durationMs: 500, holdDurationMs: 450, repeatEnabled: false};
+  const delayed = runInputResearchExperiment({parameters: {...parameters, consumptionMode: &#x27;fifo_delay&#x27;}});
+  const immediate = runInputResearchExperiment({parameters: {...parameters, consumptionMode: &#x27;immediate&#x27;}});
+  assert.equal(delayed.worlds.A.pendingInputIds.length, 1);
+  assert.equal(immediate.worlds.A.pendingInputIds.length, 0);
+  assert.notEqual(delayed.worlds.A.applicationEvents[0].timeMs, immediate.worlds.A.applicationEvents[0].timeMs);
+  assert.notDeepEqual(delayed.worlds.A.trajectory.map(item =&gt; item.rover), immediate.worlds.A.trajectory.map(item =&gt; item.rover));
+  assert.ok(Math.abs(delayed.worlds.A.metrics.pathLength - immediate.worlds.A.metrics.pathLength) &lt; 1e-9);
+  assert.deepEqual(delayed.inputSequence, immediate.inputSequence);
+  assert.ok(delayed.virtualTimeContract.serviceDelayRule.includes(&#x27;inputServiceTicks&#x27;));
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-006&#x27;, &#x27;latest-only and bounded queue policies record actual drops rather than hiding them&#x27;, () =&gt; {
+  const latest = runInputResearchExperiment({parameters: {consumptionMode: &#x27;latest_only&#x27;, consumePerTick: 1, inputServiceTicks: 8, repeatIntervalMs: 25}});
+  assert.ok(latest.worlds.A.drops.some(item =&gt; item.reason === &#x27;latest_only_coalesced&#x27;));
+  assert.ok(latest.worlds.B.drops.some(item =&gt; item.reason === &#x27;latest_only_coalesced&#x27;));
+  const bounded = runInputResearchExperiment({parameters: {queueCapacity: 2, inputServiceTicks: 8, repeatIntervalMs: 10}});
+  assert.ok(bounded.worlds.A.drops.some(item =&gt; item.reason === &#x27;queue_capacity&#x27;));
+  assert.equal(bounded.worlds.A.metrics.maxQueueDepth &lt;= 2, true);
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-007&#x27;, &#x27;zero-duration hold is an executed counterexample to a universal terminal-pose difference claim&#x27;, () =&gt; {
+  const experiment = runInputResearchExperiment({parameters: {holdDurationMs: 0, repeatEnabled: true}});
+  assert.equal(experiment.comparison.finalPoseEqual, true);
+  assert.equal(experiment.comparison.universalTerminalDifferenceClaimFalsified, true);
+  assert.equal(experiment.worlds.A.metrics.pathLength, 0);
+  assert.equal(experiment.worlds.B.metrics.pathLength, 0);
+  assert.deepEqual(experiment.inputSequence.map(item =&gt; [item.inputId, item.phase, item.scheduledTimeMs]), [
+    [&#x27;research-input-1&#x27;, &#x27;down&#x27;, 0],
+    [&#x27;research-input-2&#x27;, &#x27;up&#x27;, 0]
+  ]);
+  assert.equal(experiment.worlds.B.metrics.releaseCount, 2);
+  assert.equal(experiment.worlds.B.metrics.redundantReleaseCount, 1);
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-008&#x27;, &#x27;an explicit press-impulse application hypothesis falsifies the claim that strategy B can never move&#x27;, () =&gt; {
+  const experiment = runInputResearchExperiment({parameters: {pressImpulseMs: 120, repeatEnabled: true}});
+  assert.ok(experiment.worlds.B.metrics.pathLength &gt; 0);
+  assert.ok(experiment.worlds.B.metrics.activeMotionTicks &gt; 0);
+  assert.ok(experiment.virtualTimeContract.movementRule.includes(&#x27;pressImpulseMs&#x27;));
+  assert.equal(experiment.evidencePartition.designMotive, &#x27;not_evidenced_by_this_model&#x27;);
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-009&#x27;, &#x27;parameter validation rejects ambiguous time, queue and repeat contracts before execution&#x27;, () =&gt; {
+  const invalid = [
+    {durationMs: 105},
+    {holdDurationMs: 1000},
+    {repeatEnabled: &#x27;yes&#x27;},
+    {repeatIntervalMs: 0},
+    {consumptionMode: &#x27;magic&#x27;},
+    {queueCapacity: 1},
+    {pressImpulseMs: -1}
+  ];
+  for (const overrides of invalid) assert.throws(() =&gt; normalizeInputResearchParameters(overrides));
+  assert.equal(normalizeInputResearchParameters({durationMs: 30000, holdDurationMs: 29999}).durationMs, 30000);
+  assert.throws(() =&gt; normalizeInputResearchParameters({durationMs: 30050, holdDurationMs: 29999}));
+  assert.throws(() =&gt; normalizeInputResearchParameters({durationMs: 30000, holdDurationMs: 30000}));
+  assert.equal(INPUT_RESEARCH_DEFAULTS.tickMs, 50);
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-010&#x27;, &#x27;experiments do not mutate the source Rover snapshot or take ownership of its live queues&#x27;, () =&gt; {
+  const state = readyRover();
+  const wrapper = {tick: state.tick, rover: state};
+  const before = JSON.stringify(wrapper);
+  const initial = createInputResearchInitialState(wrapper);
+  const experiment = runInputResearchExperiment({initialState: wrapper});
+  const replay = runInputResearchExperiment({initialState: initial});
+  assert.equal(initial.sourceWorldTick, state.tick);
+  assert.equal(replay.initialState.sourceWorldTick, state.tick);
+  assert.deepEqual(replay.initialState, initial);
+  assert.equal(JSON.stringify(wrapper), before);
+  assert.deepEqual(experiment.initialState, initial);
+  assert.equal(experiment.initialState.isolation, &#x27;same_cloned_pose_with_released_w_and_no_live_queue_or_display_ownership&#x27;);
+  assert.equal(experiment.sharedApplicationRules.normalRoverBusinessCodeModified, false);
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-011&#x27;, &#x27;identical conditions reproduce byte-identical experiment JSON and different conditions produce new results&#x27;, () =&gt; {
+  const state = readyRover();
+  const options = {initialState: {tick: state.tick, rover: state}, experimentId: &#x27;repeatable&#x27;, parameters: {repeatIntervalMs: 125}};
+  const first = runInputResearchExperiment(options);
+  const second = runInputResearchExperiment(options);
+  assert.equal(JSON.stringify(first), JSON.stringify(second));
+  const changed = runInputResearchExperiment({...options, experimentId: &#x27;changed&#x27;, parameters: {repeatIntervalMs: 150}});
+  assert.notEqual(JSON.stringify(first.worlds), JSON.stringify(changed.worlds));
+});
+
+check(&#x27;G05B2-RESEARCH-MODEL-012&#x27;, &#x27;knowledge, dynamic unknowns and player cognition remain separate&#x27;, () =&gt; {
+  const experiment = runInputResearchExperiment();
+  assert.equal(experiment.researchQuestionId, &#x27;G05B2-RQ-X11-W-001&#x27;);
+  assert.equal(experiment.knowledgeId, &#x27;G05B1-K-X11-INPUT-001&#x27;);
+  assert.ok(experiment.evidencePartition.staticSourceFacts.length &gt;= 2);
+  assert.ok(experiment.evidencePartition.dynamicValidationRequired.length &gt;= 2);
+  assert.deepEqual(experiment.personalCoverage, {state: &#x27;not_assessed_by_player&#x27;, assessedBy: null, aiMayNotSet: true});
+});
+
+const sourcePaths = [&#x27;game/input_research_model.js&#x27;, &#x27;game/rover_model.js&#x27;, &#x27;tools/test_g05b2_input_research_model.mjs&#x27;];
+report.source_files = sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)}));
+report.git_commit = execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim();
+report.git_worktree_dirty = Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim());
+report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
+report.result = report.summary.failed === 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+if (emitReport) {
+  mkdirSync(output, {recursive: true});
+  writeFileSync(resolve(output, &#x27;input_research_model.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+}
+console.log(JSON.stringify({result: report.result, summary: report.summary, failures: report.checks.filter(item =&gt; !item.passed), ...(emitReport ? {report: &#x27;reports/g0.5b2/input_research_model.json&#x27;} : {})}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

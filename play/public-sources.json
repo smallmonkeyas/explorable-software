@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g05b2-20261202T172450949Z-1ae54e5c25",
+  "release_id": "g05b2-20261203T002716040Z-3231d77791",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
@@ -239,7 +239,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f",
+            "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018",
             "symbols": [
               "onInput",
               "operationId"
@@ -417,7 +417,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f",
+            "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018",
             "symbols": [
               "onFramePresented",
               "rover_presented"
@@ -489,7 +489,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f",
+            "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018",
             "symbols": [
               "updateRoverWorld",
               "presented_findings"
@@ -545,7 +545,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
+            "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006",
             "symbols": [
               "createSoftwareWorldUi",
               "renderEntityDetail",
@@ -595,7 +595,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
+            "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006",
             "symbols": [
               "createSoftwareWorldUi",
               "renderExperiment",
@@ -645,7 +645,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
+            "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006",
             "symbols": [
               "createSoftwareWorldUi",
               "renderEntityDetail",
@@ -671,14 +671,14 @@
     },
     {
       "knowledge_id": "G05B1-K-X11-INPUT-001",
-      "title": "研究课题：原生 Guest 的 Set 1 到 X11 映射与保持键策略",
-      "business_summary": "Rover 用 down/up 表达持续控制；原生 X11 静态代码对普通 W 显示 KeyDown 内 press/release/flush、后续 KeyUp 再 release/flush。这是未做桌面动态复现的研究课题，不是现网确认故障。",
+      "title": "研究课题：从实际 Rover W 手势到双策略隔离模型与 X11 动态未知",
+      "business_summary": "玩家可绑定自己保留的完整 W down/up，从创建研究时的 Rover 位姿运行两个隔离输入世界、记录假设与按实验结论。策略 B 来自原生 X11 静态代码的普通键瞬时 press/release 假设；它不是 X11 运行结果，也不是现网确认故障。",
       "experience": "rover",
       "status": "current",
       "model_evidence": {
         "evidence_class": "simulation_model",
-        "summary": "RESEARCH_TOPICS 与 X11 边界卡片只组织模型控制语义和待验证问题，不模拟 X Server、焦点应用或真实注入结果。",
-        "implementation": "game/software_world_model.js#RESEARCH_TOPICS/SOFTWARE_ENTITIES; game/software_world_ui.js#renderResearch"
+        "summary": "RESEARCH_TOPICS 组织待验证问题；独立研究模型对共享输入序列实际执行固定虚拟 tick 并生成 A/B 轨迹。研究记录绑定手势、克隆位姿和执行结果；不模拟 X Server、焦点应用或真实注入结果，也不接管正常 Rover Worker。",
+        "implementation": "game/software_world_model.js#RESEARCH_TOPICS/SOFTWARE_ENTITIES; game/software_world_ui.js#renderResearch; game/input_research_model.js#runInputResearchExperiment; game/input_research_store.js#createInputResearchRecord/appendInputResearchExecution; game/input_research_ui.js#createInputResearchUi"
       },
       "model_binding": {
         "binding_id": "g05b1-x11-input-v1",
@@ -695,12 +695,53 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
+            "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006",
             "symbols": [
               "createSoftwareWorldUi",
               "renderResearch",
               "renderCoverage",
+              "input_research",
               "Set 1 0x11"
+            ]
+          },
+          {
+            "path": "game/input_research_model.js",
+            "sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a",
+            "symbols": [
+              "normalizeInputResearchParameters",
+              "createInputResearchInitialState",
+              "buildInputResearchSequence",
+              "runInputResearchExperiment",
+              "x11Executed"
+            ]
+          },
+          {
+            "path": "game/input_research_store.js",
+            "sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8",
+            "symbols": [
+              "listCompletedWGestures",
+              "createInputResearchRecord",
+              "appendInputResearchExecution",
+              "readInputResearchBook",
+              "personalCoverage"
+            ]
+          },
+          {
+            "path": "game/input_research_ui.js",
+            "sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45",
+            "symbols": [
+              "createInputResearchUi",
+              "runInputResearchExperiment",
+              "discuss",
+              "reload",
+              "getDebugState"
+            ]
+          },
+          {
+            "path": "game/main.js",
+            "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018",
+            "symbols": [
+              "getInputResearchState"
             ]
           }
         ]
@@ -745,7 +786,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
+            "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006",
             "symbols": [
               "createSoftwareWorldUi",
               "renderResearch",
@@ -795,7 +836,7 @@
           },
           {
             "path": "game/software_world_ui.js",
-            "sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd",
+            "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006",
             "symbols": [
               "createSoftwareWorldUi",
               "renderResearch",

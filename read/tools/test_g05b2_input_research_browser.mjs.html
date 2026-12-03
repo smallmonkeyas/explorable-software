@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b2_input_research_browser.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b2_input_research_browser.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {execFileSync, spawn} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {isDeepStrictEqual} from &#x27;node:util&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5b2&#x27;);
+const media = resolve(root, &#x27;runtime/g05b2-input-research&#x27;);
+mkdirSync(output, {recursive: true});
+mkdirSync(media, {recursive: true});
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+const publicStatic = process.env.PUBLIC_STATIC === &#x27;1&#x27;;
+const suffix = publicStatic ? &#x27;-public&#x27; : &#x27;&#x27;;
+const storageKey = &#x27;ctp-world-g05b2-input-research-v1&#x27;;
+const sourcePaths = [
+  &#x27;game/main.js&#x27;, &#x27;game/rover_model.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/world_worker.js&#x27;,
+  &#x27;game/software_world_model.js&#x27;, &#x27;game/software_world_ui.js&#x27;, &#x27;game/source_ui.js&#x27;,
+  &#x27;game/input_research_model.js&#x27;, &#x27;game/input_research_store.js&#x27;, &#x27;game/input_research_ui.js&#x27;,
+  &#x27;game/styles.css&#x27;, &#x27;backend/server.py&#x27;, &#x27;knowledge/source_catalog.json&#x27;,
+  &#x27;tools/test_g05b2_input_research_browser.mjs&#x27;
+];
+const report = {
+  schema_version: &#x27;ctp_world.g05b2-input-research-browser.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;browser_operated_executable_hypothesis_model&#x27;,
+  public_static: publicStatic,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+  source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
+  url: process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;,
+  checks: [],
+  console_errors: [],
+  internal_api_requests: [],
+  source_content_requests: [],
+  screenshots: [],
+  video: null,
+  production_ctp_execution_verified: false,
+  x11_execution_verified: false,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_product_experience&#x27;
+};
+
+function check(id, name, condition, details) {
+  const passed = Boolean(condition);
+  report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}${details === undefined ? &#x27;&#x27; : ` ${JSON.stringify(details)}`}`);
+}
+
+function metrics(experiment) {
+  return {
+    experimentId: experiment?.experimentId,
+    gestureId: experiment?.parameters?.gestureId,
+    sourceWorldTick: experiment?.initialState?.sourceWorldTick,
+    A: experiment?.worlds?.A?.metrics,
+    B: experiment?.worlds?.B?.metrics,
+    comparison: experiment?.comparison,
+    productionExecution: experiment?.productionExecution,
+    x11Executed: experiment?.x11Executed,
+    realCtpInputChainExecuted: experiment?.realCtpInputChainExecuted
+  };
+}
+
+function withoutExperimentId(experiment) {
+  const copy = structuredClone(experiment);
+  delete copy.experimentId;
+  return copy;
+}
+
+async function capture(page, name) {
+  const relative = `runtime/g05b2-input-research/${name}${suffix}.png`;
+  await page.screenshot({path: resolve(root, relative), fullPage: false});
+  report.screenshots.push(relative);
+}
+
+const localServer = process.env.GAME_URL ? null : spawn(&#x27;python&#x27;, [&#x27;backend/server.py&#x27;, &#x27;--port&#x27;, &#x27;0&#x27;], {cwd: root, stdio: [&#x27;ignore&#x27;, &#x27;pipe&#x27;, &#x27;pipe&#x27;]});
+if (localServer) {
+  report.url = await new Promise((resolveUrl, reject) =&gt; {
+    let stderr = &#x27;&#x27;;
+    localServer.stderr.on(&#x27;data&#x27;, chunk =&gt; {stderr += chunk;});
+    localServer.once(&#x27;error&#x27;, reject);
+    localServer.once(&#x27;exit&#x27;, code =&gt; reject(new Error(`local server exited ${code}: ${stderr}`)));
+    localServer.stdout.on(&#x27;data&#x27;, chunk =&gt; {
+      for (const line of String(chunk).split(/\r?\n/)) {
+        if (!line.startsWith(&#x27;{&#x27;)) continue;
+        try {resolveUrl(JSON.parse(line).url);} catch { /* Wait for the startup record. */ }
+      }
+    });
+  });
+}
+const entryUrl = new URL(report.url);
+if (publicStatic) entryUrl.searchParams.set(&#x27;public&#x27;, &#x27;1&#x27;);
+report.url = entryUrl.toString();
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+let context = null;
+let page = null;
+let video = null;
+
+try {
+  context = await browser.newContext({
+    viewport: {width: 1440, height: 900},
+    recordVideo: {dir: media, size: {width: 1440, height: 900}}
+  });
+  await context.addInitScript(key =&gt; {
+    const original = Storage.prototype.setItem;
+    window.__failResearchWrites = false;
+    Storage.prototype.setItem = function(name, value) {
+      if (name === key &amp;&amp; window.__failResearchWrites) {
+        throw new DOMException(&#x27;intentional research storage write denial&#x27;, &#x27;QuotaExceededError&#x27;);
+      }
+      return original.call(this, name, value);
+    };
+  }, storageKey);
+  page = await context.newPage();
+  video = page.video();
+  page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
+  page.on(&#x27;console&#x27;, message =&gt; {
+    if (message.type() === &#x27;error&#x27;) report.console_errors.push(`console: ${message.text()}`);
+  });
+  page.on(&#x27;request&#x27;, request =&gt; {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith(&#x27;/api/&#x27;)) report.internal_api_requests.push(`${request.method()} ${url.pathname}`);
+    if (url.pathname === &#x27;/api/sources/content&#x27;) report.source_content_requests.push(Object.fromEntries(url.searchParams));
+  });
+
+  async function readRecord(contextId) {
+    return page.evaluate(({key, id}) =&gt; {
+      const book = JSON.parse(localStorage.getItem(key) || &#x27;null&#x27;);
+      return book?.records?.find(item =&gt; item.contextId === id) || null;
+    }, {key: storageKey, id: contextId});
+  }
+
+  async function researchState() {
+    return page.evaluate(() =&gt; window.__gameTest.getInputResearchState());
+  }
+
+  async function waitExecution(count) {
+    await page.waitForFunction(expected =&gt; window.__gameTest.getInputResearchState()?.executionCount === expected, count);
+  }
+
+  async function setParameters(parameters) {
+    for (const [name, value] of Object.entries(parameters)) {
+      if (name === &#x27;repeatEnabled&#x27;) await page.locator(&#x27;input[name=&quot;repeatEnabled&quot;]&#x27;).setChecked(value);
+      else await page.locator(`[name=&quot;${name}&quot;]`).fill(String(value));
+    }
+  }
+
+  async function startAndCompleteW() {
+    await page.waitForFunction(() =&gt; {
+      const rover = window.__gameTest.getState().rover;
+      return rover.session.state === &#x27;disconnected&#x27; || (rover.session.state === &#x27;ready&#x27; &amp;&amp; rover.client.presented_frame_id);
+    });
+    const needsConnect = await page.evaluate(() =&gt; window.__gameTest.getState().rover.session.state === &#x27;disconnected&#x27;);
+    if (needsConnect) await page.locator(&#x27;#rover-connect&#x27;).click();
+    await page.waitForFunction(() =&gt; {
+      const rover = window.__gameTest.getState().rover;
+      return rover.session.state === &#x27;ready&#x27; &amp;&amp; rover.client.presented_frame_id;
+    });
+    await page.locator(&#x27;#rover-display&#x27;).click();
+    const before = await page.evaluate(() =&gt; window.__gameTest.getState().rover.operations.map(item =&gt; item.operation_id));
+    await page.keyboard.down(&#x27;KeyW&#x27;);
+    await page.waitForFunction(ids =&gt; window.__gameTest.getState().rover.operations.some(item =&gt;
+      !ids.includes(item.operation_id) &amp;&amp; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;down&#x27;
+    ), before);
+    const down = await page.evaluate(ids =&gt; window.__gameTest.getState().rover.operations.find(item =&gt;
+      !ids.includes(item.operation_id) &amp;&amp; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;down&#x27;
+    ), before);
+    await page.waitForFunction(tick =&gt; window.__gameTest.getState().tick &gt;= tick + 5, down.created_tick);
+    await page.keyboard.up(&#x27;KeyW&#x27;);
+    await page.waitForFunction(({ids, gestureId}) =&gt; window.__gameTest.getState().rover.operations.some(item =&gt;
+      !ids.includes(item.operation_id) &amp;&amp; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;up&#x27; &amp;&amp; item.action?.gesture_id === gestureId
+    ), {ids: before, gestureId: down.gesture_id});
+    const completed = await page.evaluate(({ids, gestureId}) =&gt; {
+      const state = window.__gameTest.getState();
+      return {
+        tick: state.tick,
+        up: state.rover.operations.find(item =&gt; !ids.includes(item.operation_id) &amp;&amp; item.action?.phase === &#x27;up&#x27; &amp;&amp; item.action?.gesture_id === gestureId),
+        pose: {...state.rover.guest.rover}
+      };
+    }, {ids: before, gestureId: down.gesture_id});
+    await page.waitForFunction(() =&gt; window.__gameTest.getState().rover.queues.input.length === 0 &amp;&amp; window.__gameTest.getState().rover.guest.held_controls.KeyW !== true);
+    await page.waitForFunction(id =&gt; {
+      const entry = document.querySelector(&#x27;#rover-enter-operation&#x27;);
+      return entry &amp;&amp; !entry.hidden &amp;&amp; entry.dataset.operationId === id;
+    }, completed.up.operation_id);
+    return {down, ...completed};
+  }
+
+  async function enterResearch(operationId) {
+    await page.locator(&#x27;#rover-enter-operation&#x27;).click();
+    await page.waitForFunction(id =&gt; window.__gameTest.isSoftwareWorldOpen() &amp;&amp; window.__gameTest.getSoftwareExploration()?.operation?.operation_id === id, operationId);
+    await page.locator(&#x27;[data-software-view=&quot;input_research&quot;]&#x27;).click();
+    await page.waitForFunction(() =&gt; window.__gameTest.getInputResearchState()?.contextId);
+  }
+
+  await page.goto(report.url, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await page.waitForFunction(() =&gt; window.__gameReady === true);
+  const gesture = await startAndCompleteW();
+  const holdDurationMs = (gesture.up.created_tick - gesture.down.created_tick) * 50;
+  check(&#x27;G05B2-RESEARCH-BROWSER-001&#x27;, &#x27;a real keyboard W down/up creates one retained gesture with Rover-tick timing&#x27;, gesture.down.gesture_id === gesture.up.gesture_id &amp;&amp; gesture.up.operation_id !== gesture.down.operation_id &amp;&amp; holdDurationMs &gt; 0, {downId: gesture.down.operation_id, upId: gesture.up.operation_id, gestureId: gesture.down.gesture_id, holdDurationMs, timingBasis: &#x27;rover_model_created_tick&#x27;});
+  await enterResearch(gesture.up.operation_id);
+  const initialDebug = await researchState();
+  const initialRecord = await readRecord(initialDebug.contextId);
+  const tickAtRead = await page.evaluate(() =&gt; window.__gameTest.getState().tick);
+  check(&#x27;G05B2-RESEARCH-BROWSER-002&#x27;, &#x27;entry binds the actual gesture and clones the creation-time pose without claiming key-down-time reconstruction&#x27;, initialDebug.gestureId === gesture.down.gesture_id &amp;&amp; initialDebug.executionCount === 0 &amp;&amp; initialRecord?.sourceGesture.down.operationId === gesture.down.operation_id &amp;&amp; initialRecord?.sourceGesture.up.operationId === gesture.up.operation_id &amp;&amp; initialRecord?.sourceGesture.holdDurationMs === holdDurationMs &amp;&amp; initialRecord?.parameters.holdDurationMs === holdDurationMs &amp;&amp; initialRecord?.initialState.sourceWorldTick &gt;= gesture.tick &amp;&amp; initialRecord?.initialState.sourceWorldTick &lt;= tickAtRead &amp;&amp; initialRecord?.initialState.rover.x === gesture.pose.x &amp;&amp; initialRecord?.initialState.rover.y === gesture.pose.y &amp;&amp; initialRecord?.initialState.rover.speed === 0, {debug: initialDebug, sourceWorldTick: initialRecord?.initialState.sourceWorldTick, initialPose: initialRecord?.initialState.rover, tickAtRead});
+
+  const normalOperationIds = await page.evaluate(() =&gt; window.__gameTest.getState().rover.operations.map(item =&gt; item.operation_id));
+  const hypothesis = &#x27;策略 B 在任何条件下都不会移动，且两个世界终态永远不同。&#x27;;
+  await page.locator(&#x27;#input-research-hypothesis&#x27;).fill(hypothesis);
+  await page.locator(&#x27;#input-research-discuss&#x27;).click();
+  const preRunDiscussion = await page.locator(&#x27;#input-research-dialogue&#x27;).textContent();
+  check(&#x27;G05B2-RESEARCH-BROWSER-003&#x27;, &#x27;the partner requires an actual execution before interpreting results and does not create an experiment&#x27;, (await researchState()).executionCount === 0 &amp;&amp; (await researchState()).discussionCount === 1 &amp;&amp; preRunDiscussion.includes(hypothesis) &amp;&amp; preRunDiscussion.includes(&#x27;请先运行两个隔离世界&#x27;), {discussionCount: (await researchState()).discussionCount});
+
+  await page.locator(&#x27;#input-research-run&#x27;).click();
+  await waitExecution(1);
+  const first = (await readRecord(initialDebug.contextId)).executions[0];
+  check(&#x27;G05B2-RESEARCH-BROWSER-004&#x27;, &#x27;the first actual model run computes divergent A/B trajectories while preserving production and X11 non-execution boundaries&#x27;, first.worlds.A.metrics.pathLength &gt; 0 &amp;&amp; first.worlds.B.metrics.pathLength === 0 &amp;&amp; first.worlds.A.metrics.activeMotionTicks &gt; 0 &amp;&amp; first.worlds.B.metrics.activeMotionTicks === 0 &amp;&amp; first.comparison.comparisonClass === &#x27;computed_from_actually_executed_model_samples&#x27; &amp;&amp; !first.comparison.finalPoseEqual &amp;&amp; first.productionExecution === false &amp;&amp; first.x11Executed === false &amp;&amp; first.realCtpInputChainExecuted === false, metrics(first));
+  const firstUi = await page.evaluate(() =&gt; ({a: document.querySelector(&#x27;#input-research-world-a&#x27;).textContent, b: document.querySelector(&#x27;#input-research-world-b&#x27;).textContent, x11: document.querySelector(&#x27;#input-research-lab&#x27;).dataset.x11Executed, executionClass: document.querySelector(&#x27;#input-research-lab&#x27;).dataset.executionClass}));
+  check(&#x27;G05B2-RESEARCH-BROWSER-005&#x27;, &#x27;the visible result cards quote the actual computed metrics rather than a preset verdict&#x27;, firstUi.a.includes(`路程=${first.worlds.A.metrics.pathLength.toFixed(3)}`) &amp;&amp; firstUi.b.includes(`路程=${first.worlds.B.metrics.pathLength.toFixed(3)}`) &amp;&amp; firstUi.b.includes(`release=${first.worlds.B.metrics.releaseCount}`) &amp;&amp; firstUi.x11 === &#x27;false&#x27; &amp;&amp; firstUi.executionClass === &#x27;executable_hypothesis_model&#x27;, firstUi);
+
+  const tickBeforeDiscussion = await page.evaluate(() =&gt; window.__gameTest.getState().tick);
+  await page.locator(&#x27;#input-research-discuss&#x27;).click();
+  await page.waitForFunction(tick =&gt; window.__gameTest.getState().tick &gt; tick, tickBeforeDiscussion);
+  const discussion = await page.locator(&#x27;#input-research-dialogue&#x27;).textContent();
+  const afterDiscussion = await researchState();
+  const operationsAfterResearch = await page.evaluate(() =&gt; window.__gameTest.getState().rover.operations.map(item =&gt; item.operation_id));
+  check(&#x27;G05B2-RESEARCH-BROWSER-006&#x27;, &#x27;partner discussion cites this run, adds no execution, and neither pauses nor writes into the normal Rover operation history&#x27;, afterDiscussion.executionCount === 1 &amp;&amp; afterDiscussion.discussionCount === 2 &amp;&amp; discussion.includes(`A 路程=${first.worlds.A.metrics.pathLength.toFixed(3)}`) &amp;&amp; discussion.includes(`B 路程=${first.worlds.B.metrics.pathLength.toFixed(3)}`) &amp;&amp; discussion.includes(&#x27;真实 X Server&#x27;) &amp;&amp; isDeepStrictEqual(operationsAfterResearch, normalOperationIds), {executionCount: afterDiscussion.executionCount, discussionCount: afterDiscussion.discussionCount, tickBeforeDiscussion, tickAfter: await page.evaluate(() =&gt; window.__gameTest.getState().tick), operationHistoryUnchanged: isDeepStrictEqual(operationsAfterResearch, normalOperationIds)});
+
+  const firstConclusion = &#x27;当前手势支持 A 保持会移动、默认 B 不保持则不移动；不能外推真实 X11。&#x27;;
+  await page.locator(&#x27;#input-research-conclusion&#x27;).fill(firstConclusion);
+  await page.locator(&#x27;#input-research-save-conclusion&#x27;).click();
+  const conclusionRecord = await readRecord(initialDebug.contextId);
+  check(&#x27;G05B2-RESEARCH-BROWSER-007&#x27;, &#x27;a player conclusion is saved for the selected experiment without AI assessing personal cognition&#x27;, conclusionRecord.conclusions[first.experimentId] === firstConclusion &amp;&amp; conclusionRecord.personalCoverage.state === &#x27;not_assessed_by_player&#x27; &amp;&amp; conclusionRecord.personalCoverage.assessedBy === null &amp;&amp; conclusionRecord.personalCoverage.aiMayNotSet === true &amp;&amp; (await researchState()).personalCoverage === &#x27;not_assessed_by_player&#x27;, {experimentId: first.experimentId, personalCoverage: conclusionRecord.personalCoverage});
+
+  await setParameters({holdDurationMs: 0, durationMs: 1000, repeatEnabled: true, pressImpulseMs: 0});
+  await page.locator(&#x27;#input-research-run&#x27;).click();
+  await waitExecution(2);
+  const secondRecord = await readRecord(initialDebug.contextId);
+  const zero = secondRecord.executions[1];
+  check(&#x27;G05B2-RESEARCH-BROWSER-008&#x27;, &#x27;a zero-duration real record run produces no repeat, two B releases and one redundant release from actual model state&#x27;, zero.inputSequence.length === 2 &amp;&amp; zero.worlds.A.metrics.pathLength === 0 &amp;&amp; zero.worlds.B.metrics.pathLength === 0 &amp;&amp; zero.worlds.B.metrics.releaseCount === 2 &amp;&amp; zero.worlds.B.metrics.redundantReleaseCount === 1 &amp;&amp; zero.comparison.finalPoseEqual &amp;&amp; zero.comparison.universalTerminalDifferenceClaimFalsified, {inputSequence: zero.inputSequence, ...metrics(zero)});
+  check(&#x27;G05B2-RESEARCH-BROWSER-009&#x27;, &#x27;the UI exposes the computed terminal-equality counterexample without calling it X11 evidence&#x27;, (await page.locator(&#x27;#input-research-findings&#x27;).textContent()).includes(&#x27;反驳了“两个世界终态永远不同”&#x27;) &amp;&amp; (await page.locator(&#x27;#input-research-lab&#x27;).getAttribute(&#x27;data-x11-executed&#x27;)) === &#x27;false&#x27;, {findings: await page.locator(&#x27;#input-research-findings&#x27;).textContent()});
+
+  await page.locator(&#x27;#input-research-executions&#x27;).selectOption(first.experimentId);
+  await page.locator(&#x27;#input-research-restore&#x27;).click();
+  const restored = await researchState();
+  const restoredForm = await page.evaluate(() =&gt; ({hold: document.querySelector(&#x27;[name=&quot;holdDurationMs&quot;]&#x27;).value, duration: document.querySelector(&#x27;[name=&quot;durationMs&quot;]&#x27;).value, conclusion: document.querySelector(&#x27;#input-research-conclusion&#x27;).value, status: document.querySelector(&#x27;#input-research-save-state&#x27;).textContent}));
+  check(&#x27;G05B2-RESEARCH-BROWSER-010&#x27;, &#x27;reviewing and restoring an old result restores its conditions and conclusion without registering a new execution&#x27;, restored.executionCount === 2 &amp;&amp; restored.selectedExperimentId === first.experimentId &amp;&amp; restoredForm.hold === String(first.parameters.holdDurationMs) &amp;&amp; restoredForm.duration === String(first.parameters.durationMs) &amp;&amp; restoredForm.conclusion === firstConclusion &amp;&amp; restoredForm.status.includes(&#x27;没有登记新实验&#x27;) === false &amp;&amp; restoredForm.status.includes(&#x27;点击“再执行”&#x27;), {debug: restored, form: restoredForm});
+
+  await page.locator(&#x27;#input-research-rerun&#x27;).click();
+  await waitExecution(3);
+  const replayedRecord = await readRecord(initialDebug.contextId);
+  const replay = replayedRecord.executions[2];
+  check(&#x27;G05B2-RESEARCH-BROWSER-011&#x27;, &#x27;an explicit rerun with identical conditions reproduces every modeled field except its new experiment identity&#x27;, replay.experimentId !== first.experimentId &amp;&amp; isDeepStrictEqual(withoutExperimentId(replay), withoutExperimentId(first)), {firstExperimentId: first.experimentId, replayExperimentId: replay.experimentId, sourceWorldTick: replay.initialState.sourceWorldTick, comparison: replay.comparison});
+
+  await setParameters({holdDurationMs: 0, durationMs: 1000, repeatEnabled: true, pressImpulseMs: 200});
+  await page.locator(&#x27;#input-research-run&#x27;).click();
+  await waitExecution(4);
+  const impulseRecord = await readRecord(initialDebug.contextId);
+  const impulse = impulseRecord.executions[3];
+  check(&#x27;G05B2-RESEARCH-BROWSER-012&#x27;, &#x27;an explicit 200ms press impulse creates a real model counterexample where B moves and both worlds share the same terminal pose&#x27;, impulse.worlds.A.metrics.pathLength &gt; 0 &amp;&amp; impulse.worlds.B.metrics.pathLength &gt; 0 &amp;&amp; impulse.worlds.A.metrics.pathLength === impulse.worlds.B.metrics.pathLength &amp;&amp; impulse.worlds.B.metrics.activeMotionTicks === 4 &amp;&amp; impulse.worlds.B.metrics.redundantReleaseCount === 1 &amp;&amp; impulse.comparison.finalPoseEqual &amp;&amp; impulse.comparison.universalTerminalDifferenceClaimFalsified &amp;&amp; impulse.parameters.pressImpulseMs === 200 &amp;&amp; impulse.x11Executed === false, metrics(impulse));
+  check(&#x27;G05B2-RESEARCH-BROWSER-013&#x27;, &#x27;the impulse counterexample is visibly labeled as an assumption rather than real Rover or X11 behavior&#x27;, (await page.locator(&#x27;#input-research-findings&#x27;).textContent()).includes(&#x27;pressImpulseMs&#x27;) &amp;&amp; (await page.locator(&#x27;#input-research-findings&#x27;).textContent()).includes(&#x27;不是已证实的 X11 或 Rover 行为&#x27;), {findings: await page.locator(&#x27;#input-research-findings&#x27;).textContent()});
+  const impulseConclusion = &#x27;pressImpulseMs=200ms 的显式假设反驳了 B 绝不移动；该反例只约束模型，不能外推真实 X11。&#x27;;
+  await page.locator(&#x27;#input-research-conclusion&#x27;).fill(impulseConclusion);
+  await page.locator(&#x27;#input-research-save-conclusion&#x27;).click();
+  await page.locator(&#x27;#input-research-results&#x27;).scrollIntoViewIfNeeded();
+  await capture(page, &#x27;research-results&#x27;);
+
+  const savedBeforeFailure = await readRecord(initialDebug.contextId);
+  await page.evaluate(() =&gt; {window.__failResearchWrites = true;});
+  await setParameters({pressImpulseMs: 250});
+  await page.locator(&#x27;#input-research-run&#x27;).click();
+  await waitExecution(5);
+  const failedWriteDebug = await researchState();
+  const storedDuringFailure = await readRecord(initialDebug.contextId);
+  const failedWriteStatus = await page.locator(&#x27;#input-research-save-state&#x27;).textContent();
+  const failedWriteResult = await page.locator(&#x27;#input-research-world-b&#x27;).textContent();
+  check(&#x27;G05B2-RESEARCH-BROWSER-014&#x27;, &#x27;injected storage denial leaves the new in-memory execution visible but explicitly unsaved and does not alter the persisted book&#x27;, failedWriteDebug.executionCount === 5 &amp;&amp; failedWriteDebug.storageError?.includes(&#x27;intentional research storage write denial&#x27;) &amp;&amp; failedWriteStatus.includes(&#x27;未保存&#x27;) &amp;&amp; failedWriteStatus.includes(&#x27;当前内存结果仍可查看&#x27;) &amp;&amp; failedWriteResult.includes(&#x27;路程=&#x27;) &amp;&amp; storedDuringFailure.executions.length === savedBeforeFailure.executions.length &amp;&amp; !storedDuringFailure.executions.some(item =&gt; item.experimentId === failedWriteDebug.selectedExperimentId), {faultInjection: &#x27;Storage.setItem QuotaExceededError for research key only&#x27;, debug: failedWriteDebug, status: failedWriteStatus, persistedExecutionCount: storedDuringFailure.executions.length});
+  await page.evaluate(() =&gt; {window.__failResearchWrites = false;});
+  await page.locator(&#x27;#input-research-conclusion&#x27;).fill(&#x27;故障注入期间仍保留内存结果；恢复写入后保存。&#x27;);
+  await page.locator(&#x27;#input-research-save-conclusion&#x27;).click();
+  const recoveredWrite = await readRecord(initialDebug.contextId);
+  check(&#x27;G05B2-RESEARCH-BROWSER-015&#x27;, &#x27;removing the injected denial allows the existing in-memory result and player conclusion to be saved&#x27;, recoveredWrite.executions.length === 5 &amp;&amp; recoveredWrite.selectedExperimentId === failedWriteDebug.selectedExperimentId &amp;&amp; recoveredWrite.conclusions[failedWriteDebug.selectedExperimentId] === &#x27;故障注入期间仍保留内存结果；恢复写入后保存。&#x27; &amp;&amp; (await researchState()).storageError === null, {executionCount: recoveredWrite.executions.length, selectedExperimentId: recoveredWrite.selectedExperimentId});
+
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  await page.waitForFunction(() =&gt; !window.__gameTest.isSoftwareWorldOpen());
+  const tickAfterClose = await page.evaluate(() =&gt; window.__gameTest.getState().tick);
+  await page.waitForFunction(tick =&gt; window.__gameTest.getState().tick &gt; tick, tickAfterClose);
+  await page.locator(&#x27;#rover-enter-operation&#x27;).click();
+  await page.waitForFunction(() =&gt; window.__gameTest.isSoftwareWorldOpen());
+  await page.locator(&#x27;[data-software-view=&quot;input_research&quot;]&#x27;).click();
+  await page.waitForFunction(id =&gt; window.__gameTest.getInputResearchState()?.contextId === id, initialDebug.contextId);
+  const reopened = await researchState();
+  check(&#x27;G05B2-RESEARCH-BROWSER-016&#x27;, &#x27;closing and reopening the same live operation restores the record without rerunning it, while the Rover world keeps advancing&#x27;, reopened.executionCount === 5 &amp;&amp; reopened.selectedExperimentId === failedWriteDebug.selectedExperimentId &amp;&amp; (await page.locator(&#x27;#input-research-conclusion&#x27;).inputValue()) === &#x27;故障注入期间仍保留内存结果；恢复写入后保存。&#x27;, {beforeCloseTick: tickAfterClose, afterReopenTick: await page.evaluate(() =&gt; window.__gameTest.getState().tick), debug: reopened});
+
+  await page.locator(&#x27;#input-research-source&#x27;).click();
+  await page.waitForFunction(() =&gt; !document.querySelector(&#x27;.source-navigator-overlay&#x27;).hidden &amp;&amp; document.querySelector(&#x27;#source-navigator-title&#x27;).textContent.includes(&#x27;G05B1-K-X11-INPUT-001&#x27;));
+  if (publicStatic) {
+    await page.waitForFunction(() =&gt; document.querySelector(&#x27;.source-navigator-overlay&#x27;).dataset.publicStatic === &#x27;true&#x27; &amp;&amp; document.querySelector(&#x27;.source-navigator-status&#x27;).textContent.includes(&#x27;公开静态说明&#x27;));
+    const publicSource = await page.evaluate(() =&gt; ({text: document.querySelector(&#x27;.source-navigator-overlay&#x27;).textContent, sourceButtons: document.querySelectorAll(&#x27;.source-navigator-sources [data-source-id]&#x27;).length}));
+    check(&#x27;G05B2-RESEARCH-BROWSER-017&#x27;, &#x27;public source drill-down retains the knowledge identity but withholds internal paths and source text&#x27;, publicSource.text.includes(&#x27;公开静态说明&#x27;) &amp;&amp; publicSource.text.includes(&#x27;G05B1-K-X11-INPUT-001&#x27;) &amp;&amp; publicSource.sourceButtons === 0 &amp;&amp; report.source_content_requests.length === 0, {publicStatic: true, sourceButtons: publicSource.sourceButtons, sourceContentRequests: report.source_content_requests.length});
+  } else {
+    await page.locator(&#x27;.source-navigator-sources [data-source-id=&quot;G05B1-S-X11-SET1-MAP-001&quot;]&#x27;).click();
+    await page.waitForFunction(() =&gt; document.querySelector(&#x27;.source-navigator-viewer pre code&#x27;)?.textContent.includes(&#x27;0x11&#x27;));
+    check(&#x27;G05B2-RESEARCH-BROWSER-017&#x27;, &#x27;local source drill-down reads the registered Set 1 map by exact source identity without recording source text&#x27;, report.source_content_requests.at(-1)?.knowledge_id === &#x27;G05B1-K-X11-INPUT-001&#x27; &amp;&amp; report.source_content_requests.at(-1)?.source_id === &#x27;G05B1-S-X11-SET1-MAP-001&#x27;, {request: report.source_content_requests.at(-1), rawSourceRecorded: false});
+  }
+  await page.locator(&#x27;[aria-label=&quot;关闭源码导航&quot;]&#x27;).click();
+
+  await page.setViewportSize({width: 700, height: 640});
+  await page.locator(&#x27;#input-research-results&#x27;).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(180);
+  const small = await page.evaluate(() =&gt; ({
+    width: innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    worldsColumns: getComputedStyle(document.querySelector(&#x27;.input-research-worlds&#x27;)).gridTemplateColumns,
+    controlsColumns: getComputedStyle(document.querySelector(&#x27;.input-research-controls&#x27;)).gridTemplateColumns,
+    footerVisible: document.querySelector(&#x27;.software-world-footer&#x27;).getBoundingClientRect().height &gt; 0
+  }));
+  check(&#x27;G05B2-RESEARCH-BROWSER-018&#x27;, &#x27;700x640 layout stacks the research controls and worlds without global horizontal overflow and retains a valid footer&#x27;, small.documentWidth &lt;= 700 &amp;&amp; !small.worldsColumns.includes(&#x27; &#x27;) &amp;&amp; !small.controlsColumns.includes(&#x27; &#x27;) &amp;&amp; small.footerVisible, small);
+  await capture(page, &#x27;research-small&#x27;);
+  await page.setViewportSize({width: 1440, height: 900});
+
+  const persistedBeforeReload = await readRecord(initialDebug.contextId);
+  await page.reload({waitUntil: &#x27;domcontentloaded&#x27;});
+  await page.waitForFunction(() =&gt; window.__gameReady === true);
+  const secondGesture = await startAndCompleteW();
+  await enterResearch(secondGesture.up.operation_id);
+  const newDebug = await researchState();
+  await page.locator(&#x27;#input-research-records&#x27;).selectOption(initialDebug.contextId);
+  await page.waitForFunction(id =&gt; window.__gameTest.getInputResearchState()?.contextId === id, initialDebug.contextId);
+  const restoredAfterReload = await researchState();
+  const restoredBookRecord = await readRecord(initialDebug.contextId);
+  check(&#x27;G05B2-RESEARCH-BROWSER-019&#x27;, &#x27;a full page reload restores the saved record, hypothesis, five executions and selected conclusion after a separate new real gesture&#x27;, newDebug.contextId !== initialDebug.contextId &amp;&amp; restoredAfterReload.executionCount === 5 &amp;&amp; restoredAfterReload.sourceWorldTick === persistedBeforeReload.initialState.sourceWorldTick &amp;&amp; restoredAfterReload.selectedExperimentId === persistedBeforeReload.selectedExperimentId &amp;&amp; restoredBookRecord.hypothesis === hypothesis &amp;&amp; restoredBookRecord.conclusions[first.experimentId] === firstConclusion &amp;&amp; restoredBookRecord.conclusions[impulse.experimentId] === impulseConclusion &amp;&amp; (await page.locator(&#x27;#input-research-conclusion&#x27;).inputValue()) === &#x27;故障注入期间仍保留内存结果；恢复写入后保存。&#x27;, {originalContextId: initialDebug.contextId, newContextId: newDebug.contextId, restored: restoredAfterReload});
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  await page.waitForFunction(() =&gt; !window.__gameTest.isSoftwareWorldOpen());
+  check(&#x27;G05B2-RESEARCH-BROWSER-020&#x27;, &#x27;Escape returns to a ready, running Rover after restoration&#x27;, await page.evaluate(() =&gt; window.__gameTest.getState().rover.session.state === &#x27;ready&#x27; &amp;&amp; !window.__gameTest.isRoverDriving()));
+  if (publicStatic) check(&#x27;G05B2-RESEARCH-BROWSER-PUBLIC-NO-API&#x27;, &#x27;the complete public research path, source drill-down and reload never request an internal API&#x27;, report.internal_api_requests.length === 0, report.internal_api_requests);
+  check(&#x27;G05B2-RESEARCH-BROWSER-CONSOLE&#x27;, &#x27;the complete research browser path has no unexpected console or page errors&#x27;, report.console_errors.length === 0, report.console_errors);
+} catch (error) {
+  report.scenario_error = String(error.stack || error);
+  console.error(error);
+} finally {
+  try {
+    await context?.close();
+    if (video) {
+      const relative = `runtime/g05b2-input-research/input-research-browser${suffix}.webm`;
+      await video.saveAs(resolve(root, relative));
+      report.video = relative;
+    }
+  } catch (error) {
+    report.video_error = String(error.stack || error);
+    report.scenario_error = [report.scenario_error, report.video_error].filter(Boolean).join(&#x27;\n&#x27;);
+  } finally {
+    report.result = report.checks.length &gt; 0 &amp;&amp; report.checks.every(item =&gt; item.passed) &amp;&amp; !report.scenario_error ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+    report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
+    const reportName = publicStatic ? &#x27;input_research_browser_public.json&#x27; : &#x27;input_research_browser.json&#x27;;
+    writeFileSync(resolve(output, reportName), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+    await browser.close();
+    localServer?.kill();
+  }
+}
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

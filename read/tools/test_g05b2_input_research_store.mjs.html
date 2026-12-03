@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05b2_input_research_store.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05b2_input_research_store.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {
+  appendInputResearchExecution,
+  createInputResearchRecord,
+  INPUT_RESEARCH_STORAGE_KEY,
+  listCompletedWGestures,
+  readInputResearchBook,
+  saveInputResearchConclusion,
+  writeInputResearchRecord
+} from &#x27;../game/input_research_store.js&#x27;;
+import {runInputResearchExperiment} from &#x27;../game/input_research_model.js&#x27;;
+import {advanceRover, connectRover, createRoverState, presentRoverFrame, submitRoverInput} from &#x27;../game/rover_model.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5b2&#x27;);
+const emitReport = process.env.G05B2_RESEARCH_NO_REPORT !== &#x27;1&#x27;;
+const report = {
+  schema_version: &#x27;ctp_world.g05b2-input-research-store-regression.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;executable_hypothesis_model_record_regression&#x27;,
+  production_ctp_execution_verified: false,
+  x11_execution_verified: false,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_product_experience&#x27;,
+  checks: []
+};
+
+function check(id, name, run) {
+  try {
+    const details = run();
+    report.checks.push({id, name, passed: true, ...(details === undefined ? {} : {details})});
+  } catch (error) {
+    report.checks.push({id, name, passed: false, error: String(error.stack || error)});
+  }
+}
+
+function readyRover() {
+  const state = createRoverState();
+  const events = [];
+  let tick = 0;
+  assert.ok(connectRover(state, tick, &#x27;research-store-connect&#x27;, &#x27;research-store-session&#x27;, event =&gt; events.push(event)));
+  while (!state.client.presented_frame_id &amp;&amp; tick &lt; 20) {
+    tick += 1;
+    advanceRover(state, tick, event =&gt; events.push(event), ({frame}) =&gt; ({renderer: &#x27;metadata_only_test&#x27;, payload_registered: true, frame_id: frame.frame_id}));
+    for (const event of events.filter(item =&gt; item.tick === tick &amp;&amp; item.type === &#x27;display_frame_delivered&#x27; &amp;&amp; !item.presentation_acknowledged)) {
+      if (presentRoverFrame(state, tick, event.frame_id, presented =&gt; events.push(presented))) event.presentation_acknowledged = true;
+    }
+  }
+  assert.equal(state.session.state, &#x27;ready&#x27;);
+  assert.ok(state.client.presented_frame_id);
+  state.tick = tick;
+  return state;
+}
+
+function completedGesture(holdTicks = 4) {
+  const state = readyRover();
+  const base = state.tick;
+  const gestureId = &#x27;player-w-gesture-1&#x27;;
+  assert.ok(submitRoverInput(state, base, &#x27;player-w-down&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;, gesture_id: gestureId}));
+  for (let offset = 1; offset &lt;= holdTicks; offset += 1) {
+    state.tick = base + offset;
+    advanceRover(state, state.tick, null, ({frame}) =&gt; ({renderer: &#x27;metadata_only_test&#x27;, payload_registered: true, frame_id: frame.frame_id}));
+  }
+  assert.ok(submitRoverInput(state, base + holdTicks, &#x27;player-w-up&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;up&#x27;, gesture_id: gestureId}));
+  for (let offset = holdTicks + 1; offset &lt;= holdTicks + 2; offset += 1) {
+    state.tick = base + offset;
+    advanceRover(state, state.tick, null, ({frame}) =&gt; ({renderer: &#x27;metadata_only_test&#x27;, payload_registered: true, frame_id: frame.frame_id}));
+  }
+  return {state, wrapper: {tick: state.tick, rover: state}, gestureId, downTick: base, upTick: base + holdTicks};
+}
+
+function recordFixture(contextId = &#x27;research-record-1&#x27;) {
+  const fixture = completedGesture();
+  const record = createInputResearchRecord(fixture.wrapper, fixture.gestureId, {contextId, now: &#x27;2026-12-02T18:00:00.000Z&#x27;});
+  return {...fixture, record};
+}
+
+function executedRecord(contextId = &#x27;research-record-1&#x27;) {
+  const fixture = recordFixture(contextId);
+  const experiment = runInputResearchExperiment({experimentId: &#x27;experiment-initial&#x27;, initialState: fixture.record.initialState, parameters: fixture.record.parameters});
+  return {...fixture, experiment, record: appendInputResearchExecution(fixture.record, experiment, &#x27;B never moves&#x27;)};
+}
+
+class MemoryStorage {
+  constructor() {this.values = new Map(); this.failWrites = false; this.failReads = false;}
+  getItem(key) {
+    if (this.failReads) throw new Error(&#x27;storage read denied&#x27;);
+    return this.values.has(key) ? this.values.get(key) : null;
+  }
+  setItem(key, value) {
+    if (this.failWrites) throw new Error(&#x27;quota exceeded&#x27;);
+    this.values.set(key, String(value));
+  }
+}
+
+check(&#x27;G05B2-RESEARCH-STORE-001&#x27;, &#x27;only complete retained W down/up pairs become selectable player gestures&#x27;, () =&gt; {
+  const fixture = completedGesture(4);
+  const gestures = listCompletedWGestures(fixture.wrapper);
+  assert.equal(gestures.length, 1);
+  assert.equal(gestures[0].gestureId, fixture.gestureId);
+  assert.equal(gestures[0].holdDurationMs, 200);
+  assert.equal(gestures[0].down.operationId, &#x27;player-w-down&#x27;);
+  assert.equal(gestures[0].up.operationId, &#x27;player-w-up&#x27;);
+  assert.ok(gestures[0].down.acceptedEventId &amp;&amp; gestures[0].up.acceptedEventId);
+  assert.equal(gestures[0].timingBasis, &#x27;rover_model_created_tick_not_wall_clock_or_production_input_timestamp&#x27;);
+  assert.ok(submitRoverInput(fixture.state, fixture.state.tick + 1, &#x27;incomplete-w-down&#x27;, {code: &#x27;KeyW&#x27;, phase: &#x27;down&#x27;, gesture_id: &#x27;incomplete-w-gesture&#x27;}));
+  assert.equal(listCompletedWGestures(fixture.wrapper).length, 1);
+  assert.throws(() =&gt; createInputResearchRecord(fixture.wrapper, &#x27;incomplete-w-gesture&#x27;), /incomplete|retained/);
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-002&#x27;, &#x27;record clones the creation-time Rover pose and preserves the source world tick without mutating live state&#x27;, () =&gt; {
+  const fixture = completedGesture(4);
+  const before = JSON.stringify(fixture.wrapper);
+  const startingPose = {x: 6, y: 23, heading: -0.62};
+  assert.notDeepEqual(fixture.state.guest.rover, startingPose);
+  const record = createInputResearchRecord(fixture.wrapper, fixture.gestureId, {contextId: &#x27;pose-record&#x27;, now: &#x27;2026-12-02T18:01:00.000Z&#x27;});
+  assert.equal(record.initialState.sourceWorldTick, fixture.state.tick);
+  assert.deepEqual(record.initialState.rover, {...fixture.state.guest.rover, speed: 0});
+  assert.equal(record.sourceGesture.holdDurationMs, 200);
+  assert.equal(record.parameters.holdDurationMs, 200);
+  assert.equal(record.initialStateBasis, &#x27;rover_pose_cloned_when_research_record_was_created_not_reconstructed_key_down_pose&#x27;);
+  fixture.state.guest.rover.x += 10;
+  assert.notEqual(record.initialState.rover.x, fixture.state.guest.rover.x);
+  assert.notEqual(JSON.stringify(fixture.wrapper), before);
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-003&#x27;, &#x27;long retained gestures are preserved exactly and unsupported ranges fail instead of being truncated&#x27;, () =&gt; {
+  for (const [holdTicks, expectedDuration] of [[100, 5050], [599, 30000]]) {
+    const fixture = completedGesture(0);
+    const up = fixture.state.operations.find(item =&gt; item.operation_id === &#x27;player-w-up&#x27;);
+    up.created_tick = fixture.downTick + holdTicks;
+    fixture.state.tick = up.created_tick + 2;
+    fixture.wrapper.tick = fixture.state.tick;
+    const record = createInputResearchRecord(fixture.wrapper, fixture.gestureId, {contextId: `long-record-${holdTicks}`});
+    assert.equal(record.sourceGesture.holdDurationMs, holdTicks * 50);
+    assert.equal(record.parameters.holdDurationMs, holdTicks * 50);
+    assert.equal(record.parameters.durationMs, expectedDuration);
+  }
+  const fixture = completedGesture(0);
+  fixture.state.operations.find(item =&gt; item.operation_id === &#x27;player-w-up&#x27;).created_tick = fixture.downTick + 600;
+  assert.throws(() =&gt; createInputResearchRecord(fixture.wrapper, fixture.gestureId), /durationMs|holdDurationMs/);
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-004&#x27;, &#x27;execution admission requires the same research question, player gesture and cloned initial state&#x27;, () =&gt; {
+  const fixture = recordFixture();
+  const experiment = runInputResearchExperiment({experimentId: &#x27;experiment-valid&#x27;, initialState: fixture.record.initialState, parameters: fixture.record.parameters});
+  const updated = appendInputResearchExecution(fixture.record, experiment, &#x27;initial hypothesis&#x27;);
+  assert.equal(updated.executions.length, 1);
+  assert.equal(updated.selectedExperimentId, &#x27;experiment-valid&#x27;);
+  assert.equal(updated.hypothesis, &#x27;initial hypothesis&#x27;);
+  assert.deepEqual(updated.parameters, experiment.parameters);
+  const wrongGesture = structuredClone(experiment);
+  wrongGesture.inputSequence[0].gestureId = &#x27;another-player-gesture&#x27;;
+  assert.throws(() =&gt; appendInputResearchExecution(fixture.record, wrongGesture), /gesture/);
+  const wrongPose = runInputResearchExperiment({experimentId: &#x27;experiment-other-pose&#x27;, initialState: {...fixture.record.initialState, rover: {...fixture.record.initialState.rover, x: fixture.record.initialState.rover.x + 1}}, parameters: fixture.record.parameters});
+  assert.throws(() =&gt; appendInputResearchExecution(fixture.record, wrongPose), /initial Rover pose/);
+  const wrongQuestion = {...experiment, researchQuestionId: &#x27;OTHER-QUESTION&#x27;};
+  assert.throws(() =&gt; appendInputResearchExecution(fixture.record, wrongQuestion), /research question/);
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-005&#x27;, &#x27;player conclusions bind to the selected experiment and never set personal cognition&#x27;, () =&gt; {
+  const fixture = recordFixture();
+  assert.throws(() =&gt; saveInputResearchConclusion(fixture.record, &#x27;too early&#x27;), /run or restore/);
+  let record = fixture.record;
+  for (const id of [&#x27;experiment-one&#x27;, &#x27;experiment-two&#x27;]) {
+    const experiment = runInputResearchExperiment({experimentId: id, initialState: record.initialState, parameters: record.parameters});
+    record = appendInputResearchExecution(record, experiment);
+  }
+  record = saveInputResearchConclusion(record, &#x27;Second result supports only this model condition.&#x27;);
+  record.selectedExperimentId = &#x27;experiment-one&#x27;;
+  record = saveInputResearchConclusion(record, &#x27;First result is reviewed separately.&#x27;);
+  assert.equal(record.conclusions[&#x27;experiment-one&#x27;], &#x27;First result is reviewed separately.&#x27;);
+  assert.equal(record.conclusions[&#x27;experiment-two&#x27;], &#x27;Second result supports only this model condition.&#x27;);
+  assert.deepEqual(record.personalCoverage, {state: &#x27;not_assessed_by_player&#x27;, assessedBy: null, aiMayNotSet: true});
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-006&#x27;, &#x27;storage roundtrip restores records and re-execution keeps the original snapshot tick without adding an execution by itself&#x27;, () =&gt; {
+  const fixture = executedRecord(&#x27;roundtrip-record&#x27;);
+  const storage = new MemoryStorage();
+  writeInputResearchRecord(fixture.record, storage);
+  const restored = readInputResearchBook(storage);
+  assert.equal(restored.records.length, 1);
+  assert.deepEqual(restored.recoveryWarnings, []);
+  const record = restored.records[0];
+  assert.equal(record.executions.length, 1);
+  assert.equal(record.selectedExperimentId, &#x27;experiment-initial&#x27;);
+  assert.equal(record.initialState.sourceWorldTick, fixture.state.tick);
+  assert.equal(record.conclusions &amp;&amp; typeof record.conclusions, &#x27;object&#x27;);
+  const replay = runInputResearchExperiment({experimentId: &#x27;experiment-after-reload&#x27;, initialState: record.initialState, parameters: record.parameters});
+  assert.equal(replay.initialState.sourceWorldTick, fixture.state.tick);
+  assert.equal(readInputResearchBook(storage).records[0].executions.length, 1);
+  assert.equal(replay.x11Executed, false);
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-007&#x27;, &#x27;corrupt books and invalid records produce recovery warnings instead of valid-looking experiments&#x27;, () =&gt; {
+  const storage = new MemoryStorage();
+  storage.setItem(INPUT_RESEARCH_STORAGE_KEY, &#x27;{not json&#x27;);
+  assert.deepEqual(readInputResearchBook(storage), {records: [], recoveryWarnings: [&#x27;discarded_invalid_research_book&#x27;]});
+  const valid = recordFixture(&#x27;valid-record&#x27;).record;
+  const invalid = {...recordFixture(&#x27;broken-record&#x27;).record, sourceGesture: {...recordFixture(&#x27;unused-record&#x27;).record.sourceGesture, holdDurationMs: 125}};
+  storage.setItem(INPUT_RESEARCH_STORAGE_KEY, JSON.stringify({schemaVersion: &#x27;ctp_world.g05b2-input-research-book.v1&#x27;, records: [invalid, valid]}));
+  const recovered = readInputResearchBook(storage);
+  assert.equal(recovered.records.length, 1);
+  assert.equal(recovered.records[0].contextId, &#x27;valid-record&#x27;);
+  assert.deepEqual(recovered.recoveryWarnings, [&#x27;discarded_invalid_record:broken-record&#x27;]);
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-008&#x27;, &#x27;restoration filters foreign or differently initialized executions and never selects a dropped result&#x27;, () =&gt; {
+  const fixture = executedRecord(&#x27;execution-filter-record&#x27;);
+  const storage = new MemoryStorage();
+  writeInputResearchRecord(fixture.record, storage);
+  const book = JSON.parse(storage.getItem(INPUT_RESEARCH_STORAGE_KEY));
+  const foreign = structuredClone(fixture.experiment);
+  foreign.experimentId = &#x27;experiment-foreign&#x27;;
+  foreign.inputSequence[0].gestureId = &#x27;foreign-gesture&#x27;;
+  const otherPose = structuredClone(fixture.experiment);
+  otherPose.experimentId = &#x27;experiment-other-pose&#x27;;
+  otherPose.initialState.rover.x += 1;
+  book.records[0].executions.push(foreign, otherPose);
+  book.records[0].selectedExperimentId = &#x27;experiment-foreign&#x27;;
+  storage.setItem(INPUT_RESEARCH_STORAGE_KEY, JSON.stringify(book));
+  const restored = readInputResearchBook(storage).records[0];
+  assert.deepEqual(restored.executions.map(item =&gt; item.experimentId), [&#x27;experiment-initial&#x27;]);
+  assert.equal(restored.selectedExperimentId, &#x27;experiment-initial&#x27;);
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-009&#x27;, &#x27;record and execution histories retain only the latest eight actual entries&#x27;, () =&gt; {
+  let fixture = recordFixture(&#x27;capped-executions&#x27;);
+  for (let index = 0; index &lt; 10; index += 1) {
+    const experiment = runInputResearchExperiment({experimentId: `experiment-${index}`, initialState: fixture.record.initialState, parameters: fixture.record.parameters});
+    fixture.record = appendInputResearchExecution(fixture.record, experiment);
+  }
+  assert.equal(fixture.record.executions.length, 8);
+  assert.deepEqual(fixture.record.executions.map(item =&gt; item.experimentId), Array.from({length: 8}, (_, index) =&gt; `experiment-${index + 2}`));
+  const storage = new MemoryStorage();
+  for (let index = 0; index &lt; 10; index += 1) {
+    const record = createInputResearchRecord(fixture.wrapper, fixture.gestureId, {contextId: `record-${index}`, now: `2026-12-02T18:10:${String(index).padStart(2, &#x27;0&#x27;)}.000Z`});
+    writeInputResearchRecord(record, storage);
+  }
+  const restored = readInputResearchBook(storage);
+  assert.equal(restored.records.length, 8);
+  assert.equal(restored.records[0].contextId, &#x27;record-9&#x27;);
+  assert.equal(restored.records.at(-1).contextId, &#x27;record-2&#x27;);
+});
+
+check(&#x27;G05B2-RESEARCH-STORE-010&#x27;, &#x27;storage denial and write failure remain explicit errors rather than successful persistence&#x27;, () =&gt; {
+  const fixture = recordFixture(&#x27;storage-failure-record&#x27;);
+  const storage = new MemoryStorage();
+  storage.failReads = true;
+  assert.deepEqual(readInputResearchBook(storage), {records: [], recoveryWarnings: [&#x27;storage_unavailable&#x27;]});
+  storage.failReads = false;
+  storage.failWrites = true;
+  assert.throws(() =&gt; writeInputResearchRecord(fixture.record, storage), /quota exceeded/);
+  assert.throws(() =&gt; writeInputResearchRecord(fixture.record, null), /storage_unavailable/);
+});
+
+const sourcePaths = [&#x27;game/input_research_model.js&#x27;, &#x27;game/input_research_store.js&#x27;, &#x27;game/rover_model.js&#x27;, &#x27;tools/test_g05b2_input_research_store.mjs&#x27;];
+report.source_files = sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)}));
+report.git_commit = execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim();
+report.git_worktree_dirty = Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim());
+report.summary = {total: report.checks.length, passed: report.checks.filter(item =&gt; item.passed).length, failed: report.checks.filter(item =&gt; !item.passed).length};
+report.result = report.summary.failed === 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+if (emitReport) {
+  mkdirSync(output, {recursive: true});
+  writeFileSync(resolve(output, &#x27;input_research_store.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+}
+console.log(JSON.stringify({result: report.result, summary: report.summary, failures: report.checks.filter(item =&gt; !item.passed), ...(emitReport ? {report: &#x27;reports/g0.5b2/input_research_store.json&#x27;} : {})}, null, 2));
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

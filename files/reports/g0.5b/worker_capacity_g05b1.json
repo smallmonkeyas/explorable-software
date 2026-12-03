@@ -1,14 +1,14 @@
 {
   "schema_version": "ctp_world.g05b-browser-risks.v1",
-  "generated_at": "2026-12-02T11:50:03.448Z",
+  "generated_at": "2026-12-02T19:43:20.879Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
-  "git_commit": "b33d0153a1905c654f9dec1513fee76bdd137337",
+  "git_commit": "1ae54e5c25b465b6bdff5389f6fecc54ce86a06d",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f"
+      "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018"
     },
     {
       "path": "game/rover_ui.js",
@@ -32,7 +32,7 @@
     }
   ],
   "rover_model_changed_from_head": false,
-  "url": "http://127.0.0.1:8765",
+  "url": "http://127.0.0.1:64108",
   "checks": [
     {
       "id": "G05B-WORKER-OP-CAPACITY",
@@ -98,7 +98,7 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "e5b50f5b8bfac85e54f471d4a798370bcb6b25bf4605cf3497884171cce3431b",
+    "internal_report_sha256": "af43e9a16bb3ad126a3fbadb85c0c2fb8e6a66bdb80dc8b12b6941c586b356be",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 54,

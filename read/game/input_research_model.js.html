@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/input_research_model.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/input_research_model.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {ROVER_MODEL_POLICY, ROVER_OBSTACLES} from &#x27;./rover_model.js&#x27;;
+
+export const INPUT_RESEARCH_QUESTION_ID = &#x27;G05B2-RQ-X11-W-001&#x27;;
+export const INPUT_RESEARCH_KNOWLEDGE_ID = &#x27;G05B1-K-X11-INPUT-001&#x27;;
+
+export const INPUT_RESEARCH_DEFAULTS = Object.freeze({
+  tickMs: ROVER_MODEL_POLICY.tick_ms,
+  durationMs: 1000,
+  holdDurationMs: 450,
+  repeatEnabled: true,
+  repeatIntervalMs: 100,
+  consumptionMode: &#x27;fifo_delay&#x27;,
+  inputServiceTicks: ROVER_MODEL_POLICY.input_service_ticks,
+  consumePerTick: 16,
+  queueCapacity: 64,
+  pressImpulseMs: 0,
+  gestureId: &#x27;research-w-gesture-1&#x27;
+});
+
+const CONSUMPTION_MODES = new Set([&#x27;fifo_delay&#x27;, &#x27;latest_only&#x27;, &#x27;immediate&#x27;]);
+const EPSILON = 1e-9;
+
+function integerParameter(parameters, name, minimum, maximum) {
+  const value = parameters[name];
+  if (!Number.isSafeInteger(value) || value &lt; minimum || value &gt; maximum) {
+    throw new RangeError(`${name} must be an integer in [${minimum}, ${maximum}]`);
+  }
+  return value;
+}
+
+export function normalizeInputResearchParameters(overrides = {}) {
+  const parameters = {...INPUT_RESEARCH_DEFAULTS, ...overrides};
+  integerParameter(parameters, &#x27;tickMs&#x27;, 10, 100);
+  integerParameter(parameters, &#x27;durationMs&#x27;, 100, 30000);
+  integerParameter(parameters, &#x27;holdDurationMs&#x27;, 0, 29999);
+  integerParameter(parameters, &#x27;repeatIntervalMs&#x27;, 10, 1000);
+  integerParameter(parameters, &#x27;inputServiceTicks&#x27;, 1, 8);
+  integerParameter(parameters, &#x27;consumePerTick&#x27;, 1, 16);
+  integerParameter(parameters, &#x27;queueCapacity&#x27;, 2, 64);
+  integerParameter(parameters, &#x27;pressImpulseMs&#x27;, 0, 5000);
+  if (parameters.durationMs % parameters.tickMs !== 0) throw new RangeError(&#x27;durationMs must be an integer number of virtual ticks&#x27;);
+  if (parameters.holdDurationMs &gt;= parameters.durationMs) throw new RangeError(&#x27;holdDurationMs must be shorter than durationMs&#x27;);
+  if (typeof parameters.repeatEnabled !== &#x27;boolean&#x27;) throw new TypeError(&#x27;repeatEnabled must be boolean&#x27;);
+  if (!CONSUMPTION_MODES.has(parameters.consumptionMode)) throw new RangeError(&#x27;unsupported consumptionMode&#x27;);
+  if (typeof parameters.gestureId !== &#x27;string&#x27; || !/^[A-Za-z0-9._:-]{3,128}$/.test(parameters.gestureId)) throw new TypeError(&#x27;gestureId must be a valid model gesture identity&#x27;);
+  return parameters;
+}
+
+export function createInputResearchInitialState(roverState = null) {
+  const source = roverState?.guest?.rover || roverState?.rover?.guest?.rover || roverState?.rover || {};
+  const pose = {
+    x: source.x ?? 6,
+    y: source.y ?? 23,
+    heading: source.heading ?? -0.62,
+    speed: 0
+  };
+  if (![&#x27;x&#x27;, &#x27;y&#x27;, &#x27;heading&#x27;].every(name =&gt; Number.isFinite(pose[name]))) throw new TypeError(&#x27;initial Rover pose must be finite&#x27;);
+  return {
+    application: &#x27;misty_valley_rover&#x27;,
+    rover: pose,
+    heldKey: false,
+    applicationRevision: 0,
+    sourceWorldTick: roverState?.tick ?? roverState?.sourceWorldTick ?? roverState?.rover?.tick ?? null,
+    isolation: &#x27;same_cloned_pose_with_released_w_and_no_live_queue_or_display_ownership&#x27;
+  };
+}
+
+export function buildInputResearchSequence(overrides = {}) {
+  const parameters = normalizeInputResearchParameters(overrides);
+  const events = [];
+  let sequence = 1;
+  const push = (scheduledTimeMs, phase, repeat) =&gt; {
+    events.push({
+      inputId: `research-input-${sequence}`,
+      sequence,
+      gestureId: parameters.gestureId,
+      code: &#x27;KeyW&#x27;,
+      phase,
+      repeat,
+      scheduledTimeMs
+    });
+    sequence += 1;
+  };
+  push(0, &#x27;down&#x27;, false);
+  if (parameters.repeatEnabled &amp;&amp; parameters.holdDurationMs &gt; 0) {
+    for (let timeMs = parameters.repeatIntervalMs; timeMs &lt; parameters.holdDurationMs; timeMs += parameters.repeatIntervalMs) {
+      push(timeMs, &#x27;down&#x27;, true);
+    }
+  }
+  push(parameters.holdDurationMs, &#x27;up&#x27;, false);
+  return events;
+}
+
+function collisionAt(x, y) {
+  if (x &lt; 1 || x &gt; 43 || y &lt; 1 || y &gt; 29) return true;
+  return ROVER_OBSTACLES.some(obstacle =&gt; Math.hypot(x - obstacle.x, y - obstacle.y) &lt; obstacle.radius + 0.55);
+}
+
+function createWorld(id, label, initialState) {
+  return {
+    id,
+    label,
+    rover: {...initialState.rover},
+    heldKey: initialState.heldKey,
+    applicationRevision: initialState.applicationRevision,
+    impulseUntilMs: 0,
+    queue: [],
+    nextInputIndex: 0,
+    consumedInputs: 0,
+    droppedInputs: 0,
+    maxQueueDepth: 0,
+    pressCount: 0,
+    releaseCount: 0,
+    redundantReleaseCount: 0,
+    repeatInputsConsumed: 0,
+    activeMotionTicks: 0,
+    pathLength: 0,
+    applicationEvents: [],
+    strategyEvents: [],
+    injectionRequests: [],
+    drops: [],
+    trajectory: []
+  };
+}
+
+function applicationEvent(world, type, input, parameters) {
+  const redundant = type === &#x27;release&#x27; &amp;&amp; !world.heldKey;
+  if (type === &#x27;press&#x27;) {
+    world.heldKey = true;
+    world.pressCount += 1;
+    if (parameters.pressImpulseMs &gt; 0) {
+      world.impulseUntilMs = Math.max(world.impulseUntilMs, input.consumedTimeMs + parameters.pressImpulseMs);
+    }
+  } else {
+    world.heldKey = false;
+    world.releaseCount += 1;
+    if (redundant) world.redundantReleaseCount += 1;
+  }
+  world.applicationRevision += 1;
+  world.applicationEvents.push({
+    timeMs: input.consumedTimeMs,
+    tick: input.consumedTick,
+    inputId: input.inputId,
+    type,
+    redundant,
+    evidenceClass: &#x27;hypothetical_application_delivery_not_observed_x11_event&#x27;
+  });
+}
+
+function injectionRequest(world, type, input) {
+  world.injectionRequests.push({
+    timeMs: input.consumedTimeMs,
+    tick: input.consumedTick,
+    inputId: input.inputId,
+    type,
+    requestClass: &#x27;statically_derived_hypothetical_xcb_request_not_executed&#x27;,
+    target: &#x27;focus_and_grab_unspecified&#x27;
+  });
+}
+
+function consume(world, input, parameters) {
+  world.consumedInputs += 1;
+  if (input.repeat) world.repeatInputsConsumed += 1;
+  if (world.id === &#x27;hold_until_key_up&#x27;) {
+    if (input.phase === &#x27;down&#x27;) {
+      if (input.repeat &amp;&amp; world.heldKey) {
+        world.strategyEvents.push({timeMs: input.consumedTimeMs, inputId: input.inputId, type: &#x27;repeat_while_held_no_new_press&#x27;});
+        return;
+      }
+      applicationEvent(world, &#x27;press&#x27;, input, parameters);
+      world.strategyEvents.push({timeMs: input.consumedTimeMs, inputId: input.inputId, type: &#x27;press_and_remain_held&#x27;});
+    } else {
+      applicationEvent(world, &#x27;release&#x27;, input, parameters);
+      world.strategyEvents.push({timeMs: input.consumedTimeMs, inputId: input.inputId, type: &#x27;release_on_original_key_up&#x27;});
+    }
+    return;
+  }
+  if (input.phase === &#x27;down&#x27;) {
+    injectionRequest(world, &#x27;XCB_KEY_PRESS&#x27;, input);
+    applicationEvent(world, &#x27;press&#x27;, input, parameters);
+    injectionRequest(world, &#x27;XCB_KEY_RELEASE&#x27;, input);
+    applicationEvent(world, &#x27;release&#x27;, input, parameters);
+    world.strategyEvents.push({timeMs: input.consumedTimeMs, inputId: input.inputId, type: &#x27;immediate_press_release_hypothesis&#x27;});
+  } else {
+    injectionRequest(world, &#x27;XCB_KEY_RELEASE&#x27;, input);
+    applicationEvent(world, &#x27;release&#x27;, input, parameters);
+    world.strategyEvents.push({timeMs: input.consumedTimeMs, inputId: input.inputId, type: &#x27;original_key_up_requests_another_release&#x27;});
+  }
+}
+
+function enqueueArrivals(world, sequence, tick, timeMs, parameters) {
+  while (world.nextInputIndex &lt; sequence.length &amp;&amp; sequence[world.nextInputIndex].scheduledTimeMs &lt;= timeMs) {
+    const input = sequence[world.nextInputIndex];
+    world.nextInputIndex += 1;
+    if (world.queue.length &gt;= parameters.queueCapacity) {
+      world.droppedInputs += 1;
+      world.drops.push({inputId: input.inputId, timeMs, reason: &#x27;queue_capacity&#x27;});
+      continue;
+    }
+    const delay = parameters.consumptionMode === &#x27;immediate&#x27; ? 0 : parameters.inputServiceTicks - 1;
+    world.queue.push({...input, arrivalTick: tick, enqueuedTimeMs: timeMs, readyTick: tick + delay});
+    world.maxQueueDepth = Math.max(world.maxQueueDepth, world.queue.length);
+  }
+}
+
+function consumeDue(world, tick, timeMs, parameters) {
+  const due = world.queue.filter(input =&gt; input.readyTick &lt;= tick);
+  world.queue = world.queue.filter(input =&gt; input.readyTick &gt; tick);
+  let selected = due;
+  if (parameters.consumptionMode === &#x27;latest_only&#x27; &amp;&amp; due.length &gt; parameters.consumePerTick) {
+    selected = due.slice(-parameters.consumePerTick);
+    for (const input of due.slice(0, -parameters.consumePerTick)) {
+      world.droppedInputs += 1;
+      world.drops.push({inputId: input.inputId, timeMs, reason: &#x27;latest_only_coalesced&#x27;});
+    }
+  } else if (due.length &gt; parameters.consumePerTick) {
+    selected = due.slice(0, parameters.consumePerTick);
+    world.queue.unshift(...due.slice(parameters.consumePerTick));
+  }
+  for (const input of selected) consume(world, {...input, consumedTick: tick, consumedTimeMs: timeMs}, parameters);
+}
+
+function advanceApplication(world, timeMs, parameters) {
+  const old = {...world.rover};
+  const active = world.heldKey || timeMs &lt; world.impulseUntilMs;
+  const desiredSpeed = active ? ROVER_MODEL_POLICY.forward_units_per_second : 0;
+  const dt = parameters.tickMs / 1000;
+  world.rover.speed = desiredSpeed;
+  let blocked = false;
+  if (desiredSpeed !== 0) {
+    const dx = Math.cos(world.rover.heading) * desiredSpeed * dt;
+    const dy = Math.sin(world.rover.heading) * desiredSpeed * dt;
+    const targetX = world.rover.x + dx;
+    const targetY = world.rover.y + dy;
+    if (!collisionAt(targetX, targetY)) {
+      world.rover.x = targetX;
+      world.rover.y = targetY;
+    } else if (!collisionAt(targetX, world.rover.y)) {
+      world.rover.x = targetX;
+      blocked = true;
+    } else if (!collisionAt(world.rover.x, targetY)) {
+      world.rover.y = targetY;
+      blocked = true;
+    } else {
+      world.rover.speed = 0;
+      blocked = true;
+    }
+  }
+  if (active) world.activeMotionTicks += 1;
+  world.pathLength += Math.hypot(world.rover.x - old.x, world.rover.y - old.y);
+  return {active, blocked};
+}
+
+function runWorld(id, label, initialState, sequence, parameters) {
+  const world = createWorld(id, label, initialState);
+  const totalTicks = parameters.durationMs / parameters.tickMs;
+  for (let tick = 0; tick &lt; totalTicks; tick += 1) {
+    const timeMs = tick * parameters.tickMs;
+    enqueueArrivals(world, sequence, tick, timeMs, parameters);
+    consumeDue(world, tick, timeMs, parameters);
+    const motion = advanceApplication(world, timeMs, parameters);
+    world.trajectory.push({
+      timeMs: timeMs + parameters.tickMs,
+      tick: tick + 1,
+      rover: {...world.rover},
+      heldKey: world.heldKey,
+      motionActive: motion.active,
+      blocked: motion.blocked,
+      queueDepth: world.queue.length,
+      consumedInputs: world.consumedInputs,
+      applicationRevision: world.applicationRevision
+    });
+  }
+  return world;
+}
+
+function publicWorld(world) {
+  return {
+    id: world.id,
+    label: world.label,
+    finalState: {
+      rover: {...world.rover},
+      heldKey: world.heldKey,
+      applicationRevision: world.applicationRevision,
+      impulseUntilMs: world.impulseUntilMs
+    },
+    metrics: {
+      consumedInputs: world.consumedInputs,
+      droppedInputs: world.droppedInputs,
+      pendingInputs: world.queue.length,
+      maxQueueDepth: world.maxQueueDepth,
+      pressCount: world.pressCount,
+      releaseCount: world.releaseCount,
+      redundantReleaseCount: world.redundantReleaseCount,
+      repeatInputsConsumed: world.repeatInputsConsumed,
+      activeMotionTicks: world.activeMotionTicks,
+      pathLength: world.pathLength
+    },
+    pendingInputIds: world.queue.map(input =&gt; input.inputId),
+    drops: world.drops,
+    applicationEvents: world.applicationEvents,
+    strategyEvents: world.strategyEvents,
+    injectionRequests: world.injectionRequests,
+    trajectory: world.trajectory
+  };
+}
+
+function samePose(left, right) {
+  return [&#x27;x&#x27;, &#x27;y&#x27;, &#x27;heading&#x27;, &#x27;speed&#x27;].every(name =&gt; Math.abs(left[name] - right[name]) &lt;= EPSILON);
+}
+
+function compareWorlds(left, right) {
+  let maxPositionSeparation = 0;
+  let firstTrajectoryDivergenceMs = null;
+  for (let index = 0; index &lt; left.trajectory.length; index += 1) {
+    const a = left.trajectory[index];
+    const b = right.trajectory[index];
+    const separation = Math.hypot(a.rover.x - b.rover.x, a.rover.y - b.rover.y);
+    maxPositionSeparation = Math.max(maxPositionSeparation, separation);
+    const diverged = separation &gt; EPSILON || a.rover.speed !== b.rover.speed || a.heldKey !== b.heldKey || a.queueDepth !== b.queueDepth;
+    if (diverged &amp;&amp; firstTrajectoryDivergenceMs === null) firstTrajectoryDivergenceMs = a.timeMs;
+  }
+  return {
+    comparisonClass: &#x27;computed_from_actually_executed_model_samples&#x27;,
+    finalPoseEqual: samePose(left.finalState.rover, right.finalState.rover),
+    finalPositionSeparation: Math.hypot(left.finalState.rover.x - right.finalState.rover.x, left.finalState.rover.y - right.finalState.rover.y),
+    maxPositionSeparation,
+    firstTrajectoryDivergenceMs,
+    pathLengthDifference: left.metrics.pathLength - right.metrics.pathLength,
+    activeMotionTickDifference: left.metrics.activeMotionTicks - right.metrics.activeMotionTicks,
+    universalTerminalDifferenceClaimFalsified: samePose(left.finalState.rover, right.finalState.rover)
+  };
+}
+
+export function runInputResearchExperiment(options = {}) {
+  const parameters = normalizeInputResearchParameters(options.parameters);
+  const initialState = createInputResearchInitialState(options.initialState);
+  const sequence = buildInputResearchSequence(parameters);
+  const initialJson = JSON.stringify(initialState);
+  const left = publicWorld(runWorld(&#x27;hold_until_key_up&#x27;, &#x27;策略 A · KeyDown 保持到原始 KeyUp&#x27;, initialState, sequence, parameters));
+  const right = publicWorld(runWorld(&#x27;immediate_press_release&#x27;, &#x27;策略 B · 普通键瞬时 press/release 假设&#x27;, initialState, sequence, parameters));
+  if (JSON.stringify(initialState) !== initialJson) throw new Error(&#x27;model mutated its initial state&#x27;);
+  return {
+    schemaVersion: &#x27;ctp_world.g05b2-input-research-experiment.v1&#x27;,
+    researchQuestionId: INPUT_RESEARCH_QUESTION_ID,
+    knowledgeId: INPUT_RESEARCH_KNOWLEDGE_ID,
+    experimentId: options.experimentId || &#x27;input-research-unnumbered&#x27;,
+    result: &#x27;completed&#x27;,
+    executionClass: &#x27;executable_hypothesis_model&#x27;,
+    productionExecution: false,
+    x11Executed: false,
+    realCtpInputChainExecuted: false,
+    parameters,
+    initialState,
+    inputSequence: sequence,
+    virtualTimeContract: {
+      unit: &#x27;integer_milliseconds&#x27;,
+      tickMs: parameters.tickMs,
+      phasesPerTick: [&#x27;enqueue_due_client_inputs&#x27;, &#x27;consume_ready_inputs_in_sequence_order&#x27;, &#x27;advance_application_one_fixed_tick&#x27;, &#x27;record_trajectory_sample&#x27;],
+      arrivalRule: &#x27;an input scheduled between ticks arrives at the first tick at or after its scheduled time&#x27;,
+      serviceDelayRule: &#x27;fifo_delay/latest_only use max(0,inputServiceTicks-1) additional ticks because arrivals join the current service visit; immediate ignores inputServiceTicks&#x27;,
+      movementRule: &#x27;the post-consumption key state drives one fixed Rover-style movement interval; pressImpulseMs is an explicit hypothetical application response and release does not cancel it&#x27;,
+      wallClockUsed: false
+    },
+    sharedApplicationRules: {
+      forwardUnitsPerSecond: ROVER_MODEL_POLICY.forward_units_per_second,
+      obstacleSet: &#x27;ROVER_OBSTACLES&#x27;,
+      boundary: &#x27;existing_rover_valley&#x27;,
+      normalRoverBusinessCodeModified: false
+    },
+    evidencePartition: {
+      staticSourceFacts: [
+        &#x27;Registered static source inspection reports ordinary W is not in HOLD_KEYS.&#x27;,
+        &#x27;Registered static source inspection reports KeyDown press+release+flush and original KeyUp release+flush for ordinary W.&#x27;
+      ],
+      executableHypotheses: [
+        &#x27;Strategy B assumes every modeled request reaches one focused held-state application in request order.&#x27;,
+        &#x27;Both worlds use the same cloned initial pose, input sequence, queue policy, fixed virtual ticks and movement rules.&#x27;
+      ],
+      dynamicValidationRequired: [
+        &#x27;Actual X Server merging/filtering, keyboard grabs, focus and application event delivery.&#x27;,
+        &#x27;Actual client repeat stream, deployed component versions, Guest queue timing and business outcome.&#x27;
+      ],
+      designMotive: &#x27;not_evidenced_by_this_model&#x27;
+    },
+    worlds: {A: left, B: right},
+    comparison: compareWorlds(left, right),
+    personalCoverage: {state: &#x27;not_assessed_by_player&#x27;, assessedBy: null, aiMayNotSet: true}
+  };
+}
+</pre></main></body></html>

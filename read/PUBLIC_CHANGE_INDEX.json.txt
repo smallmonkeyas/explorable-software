@@ -1,13 +1,13 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-public-change-index.v1",
-  "release_id": "g05b2-20261202T172450949Z-1ae54e5c25",
+  "release_id": "g05b2-20261203T002716040Z-3231d77791",
   "baseline_release_id": "g05b-20261201T065931560Z-2d511ae912",
   "baseline_source_commit": "2d511ae9125e714e701cad5939a7de5559593282",
   "baseline_source_snapshot_sha256": "5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505",
-  "current_source_snapshot_sha256": "43aebfbad9e947b1e251d4fe5f0a38b1151a665523c07e5ebfe11f791ed1c6f3",
+  "current_source_snapshot_sha256": "cdac44ec3bb798e3944093c7381f010d5bc9f311af0440537903084c748f02f3",
   "scope": "public_core_files_only_no_internal_source_or_patch_content",
   "summary": {
-    "added": 11,
+    "added": 17,
     "modified": 11,
     "unchanged": 22
   },
@@ -64,7 +64,7 @@
       "path": "game/main.js",
       "status": "modified",
       "baseline_sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
-      "current_public_sha256": "3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f"
+      "current_public_sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018"
     },
     {
       "path": "game/business_ui.js",
@@ -118,7 +118,25 @@
       "path": "game/software_world_ui.js",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd"
+      "current_public_sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006"
+    },
+    {
+      "path": "game/input_research_model.js",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a"
+    },
+    {
+      "path": "game/input_research_store.js",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8"
+    },
+    {
+      "path": "game/input_research_ui.js",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45"
     },
     {
       "path": "game/g05b_input_archive.json",
@@ -148,7 +166,7 @@
       "path": "game/styles.css",
       "status": "modified",
       "baseline_sha256": "10a27aadd0a89de8c4a0e724681811067c802a14149fca57aa3bdfd4f84a7402",
-      "current_public_sha256": "838aadfc76a5e21ee059d1655ad98ac24a8f0e6c2a089a31846677ebfd154c02"
+      "current_public_sha256": "9e8dd16df31941c5aa35cdc4655afbf28412928aefa6b2149be561aba8ad58b3"
     },
     {
       "path": "spikes/g05-remote-frame/index.html",
@@ -253,6 +271,24 @@
       "current_public_sha256": "87c758a4d9a59ada6a11b9b9181c54be86825c49817be45983ce3ad105706bba"
     },
     {
+      "path": "tools/test_g05b2_input_research_model.mjs",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "5399c3e4f80efab4b8a42c774ec2f7b2b6b77fb0814a424f225a42f5d3876bed"
+    },
+    {
+      "path": "tools/test_g05b2_input_research_store.mjs",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "ba70332347d44ed1f0c9ce40e2cc7d8eacf59215daaa46c43afc665c615eb4a9"
+    },
+    {
+      "path": "tools/test_g05b2_input_research_browser.mjs",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "c14ff0ba6edb8d7fb21529ec727d0dd7de714b1e3525c501d045cf0ccd1da652"
+    },
+    {
       "path": "tools/project_runtime_coverage.py",
       "status": "added",
       "baseline_sha256": null,
@@ -274,7 +310,7 @@
       "path": "tests/test_public_review.py",
       "status": "modified",
       "baseline_sha256": "08f571c8f5c18566b5041743b525ef8a2e3a3d46d1507454ab4a98401efc1de2",
-      "current_public_sha256": "d5294b92d782181632e5607827f633b2e80eba6bbdbf6678befd8a6b106eb45b"
+      "current_public_sha256": "d60572470f3b89b402bd5177227deb3d7f860f213d4e089a6d8fc0c475af592e"
     }
   ],
   "human_playtest": "not_judged_by_automation"

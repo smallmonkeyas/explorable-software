@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/input_research_ui.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/input_research_ui.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {normalizeInputResearchParameters, runInputResearchExperiment} from &#x27;./input_research_model.js&#x27;;
+import {
+  appendInputResearchExecution,
+  createInputResearchRecord,
+  listCompletedWGestures,
+  readInputResearchBook,
+  saveInputResearchConclusion,
+  writeInputResearchRecord
+} from &#x27;./input_research_store.js&#x27;;
+
+function node(tag, className = &#x27;&#x27;, text = &#x27;&#x27;) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+function button(text, className = &#x27;&#x27;) {
+  const element = node(&#x27;button&#x27;, className, text);
+  element.type = &#x27;button&#x27;;
+  return element;
+}
+
+function short(value) {
+  const text = String(value || &#x27;—&#x27;);
+  return text.length &gt; 28 ? `${text.slice(0, 15)}…${text.slice(-8)}` : text;
+}
+
+function fixed(value, digits = 3) {
+  return Number.isFinite(value) ? value.toFixed(digits) : &#x27;—&#x27;;
+}
+
+export function createInputResearchUi({container, getState, onOpenSource, onNotice = () =&gt; {}, storage = globalThis.localStorage}) {
+  container.innerHTML = `
+    &lt;div class=&quot;input-research-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;YOUR QUESTION · TWO EXECUTABLE WORLDS&lt;/span&gt;&lt;h3&gt;W 按住时，两个输入世界会发生什么？&lt;/h3&gt;&lt;p&gt;策略 B 来自静态源码的假设，不是 X11 运行。你可以提出错误假设、改变条件并用实际模型结果反驳它。&lt;/p&gt;&lt;/div&gt;&lt;button id=&quot;input-research-source&quot;&gt;与林博士核对真实源码&lt;/button&gt;&lt;/div&gt;
+    &lt;section class=&quot;input-research-boundary&quot;&gt;&lt;b&gt;G05B2-RQ-X11-W-001&lt;/b&gt;&lt;span&gt;同一克隆位姿 · 同一输入序列 · 整数虚拟时间 · 不接管 Rover Worker&lt;/span&gt;&lt;code&gt;x11Executed=false · realCtpInputChainExecuted=false&lt;/code&gt;&lt;/section&gt;
+    &lt;section class=&quot;input-research-selection&quot;&gt;
+      &lt;label&gt;刚完成的 W 手势&lt;select id=&quot;input-research-gesture&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+      &lt;button id=&quot;input-research-new&quot;&gt;从当前 Rover 位姿创建研究记录&lt;/button&gt;
+      &lt;label&gt;已保存的研究&lt;select id=&quot;input-research-records&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+      &lt;span id=&quot;input-research-gesture-detail&quot;&gt;&lt;/span&gt;
+    &lt;/section&gt;
+    &lt;section class=&quot;input-research-hypothesis&quot;&gt;&lt;label for=&quot;input-research-hypothesis&quot;&gt;我的假设（允许被实验推翻）&lt;/label&gt;&lt;textarea id=&quot;input-research-hypothesis&quot; rows=&quot;2&quot; maxlength=&quot;4000&quot; placeholder=&quot;例如：只要策略 B 不保持按下，它就绝不可能移动。&quot;&gt;&lt;/textarea&gt;&lt;small id=&quot;input-research-snapshot&quot;&gt;尚未创建研究记录&lt;/small&gt;&lt;/section&gt;
+    &lt;section class=&quot;input-research-partner&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;RESEARCH PARTNER · EVIDENCE BEFORE ANSWERS&lt;/span&gt;&lt;h3&gt;与林博士讨论机制，而不是领取标准答案&lt;/h3&gt;&lt;div id=&quot;input-research-dialogue&quot; class=&quot;input-research-dialogue&quot; aria-live=&quot;polite&quot;&gt;&lt;p&gt;&lt;b&gt;林博士&lt;/b&gt;先写下可被反驳的假设。执行后，我会只引用本次实际轨迹，并把静态源码、模型假设和真实 X11 未知项分开。&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;button id=&quot;input-research-discuss&quot;&gt;让林博士针对当前假设与结果提问&lt;/button&gt;&lt;/section&gt;
+    &lt;form id=&quot;input-research-controls&quot; class=&quot;input-research-controls&quot;&gt;
+      &lt;label&gt;手势持续 &lt;span&gt;&lt;input name=&quot;holdDurationMs&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;29999&quot; step=&quot;1&quot; required&gt; ms&lt;/span&gt;&lt;/label&gt;
+      &lt;label&gt;模拟时长 &lt;span&gt;&lt;input name=&quot;durationMs&quot; type=&quot;number&quot; min=&quot;100&quot; max=&quot;30000&quot; step=&quot;1&quot; required&gt; ms&lt;/span&gt;&lt;/label&gt;
+      &lt;label&gt;固定 tick &lt;span&gt;&lt;input name=&quot;tickMs&quot; type=&quot;number&quot; min=&quot;10&quot; max=&quot;100&quot; step=&quot;1&quot; required&gt; ms&lt;/span&gt;&lt;/label&gt;
+      &lt;label&gt;重复间隔 &lt;span&gt;&lt;input name=&quot;repeatIntervalMs&quot; type=&quot;number&quot; min=&quot;10&quot; max=&quot;1000&quot; step=&quot;1&quot; required&gt; ms&lt;/span&gt;&lt;/label&gt;
+      &lt;label class=&quot;input-research-check&quot;&gt;&lt;input name=&quot;repeatEnabled&quot; type=&quot;checkbox&quot;&gt; 加入重复 down 假设&lt;/label&gt;
+      &lt;label&gt;消费方式&lt;select name=&quot;consumptionMode&quot;&gt;&lt;option value=&quot;fifo_delay&quot;&gt;FIFO · 服务延迟&lt;/option&gt;&lt;option value=&quot;latest_only&quot;&gt;仅消费最新&lt;/option&gt;&lt;option value=&quot;immediate&quot;&gt;立即消费&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+      &lt;label&gt;输入服务 tick&lt;input name=&quot;inputServiceTicks&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;8&quot; step=&quot;1&quot; required&gt;&lt;/label&gt;
+      &lt;label&gt;每 tick 消费&lt;input name=&quot;consumePerTick&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;16&quot; step=&quot;1&quot; required&gt;&lt;/label&gt;
+      &lt;label&gt;队列容量&lt;input name=&quot;queueCapacity&quot; type=&quot;number&quot; min=&quot;2&quot; max=&quot;64&quot; step=&quot;1&quot; required&gt;&lt;/label&gt;
+      &lt;label&gt;press 后假设运动 &lt;span&gt;&lt;input name=&quot;pressImpulseMs&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;5000&quot; step=&quot;1&quot; required&gt; ms&lt;/span&gt;&lt;/label&gt;
+      &lt;button id=&quot;input-research-run&quot; class=&quot;primary&quot; type=&quot;submit&quot;&gt;实际执行两个隔离世界&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;p id=&quot;input-research-error&quot; class=&quot;input-research-error&quot; role=&quot;alert&quot; hidden&gt;&lt;/p&gt;
+    &lt;section id=&quot;input-research-empty&quot; class=&quot;input-research-empty&quot;&gt;&lt;h3&gt;先完成一次 W down/up，再进入这里&lt;/h3&gt;&lt;p&gt;也可以选择已保存的研究。单纯切换归档或恢复旧结果不会登记成新实验。&lt;/p&gt;&lt;/section&gt;
+    &lt;section id=&quot;input-research-results&quot; class=&quot;input-research-results&quot; hidden&gt;
+      &lt;div class=&quot;input-research-history&quot;&gt;&lt;label&gt;实验历史（选择 ≠ 执行）&lt;select id=&quot;input-research-executions&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;button id=&quot;input-research-restore&quot;&gt;恢复这次条件&lt;/button&gt;&lt;button id=&quot;input-research-rerun&quot;&gt;用当前条件再执行&lt;/button&gt;&lt;span id=&quot;input-research-save-state&quot; role=&quot;status&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div id=&quot;input-research-comparison&quot; class=&quot;input-research-comparison&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;input-research-worlds&quot;&gt;&lt;section&gt;&lt;h4&gt;A · KeyDown 保持到原始 KeyUp&lt;/h4&gt;&lt;div id=&quot;input-research-world-a&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section&gt;&lt;h4&gt;B · 瞬时 press/release 假设&lt;/h4&gt;&lt;div id=&quot;input-research-world-b&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;/div&gt;
+      &lt;section class=&quot;input-research-trajectory&quot;&gt;&lt;div class=&quot;software-section-heading&quot;&gt;&lt;h3&gt;真实执行样本：位置与按键状态&lt;/h3&gt;&lt;small&gt;每条轨迹来自当前模型的逐 tick 数组&lt;/small&gt;&lt;/div&gt;&lt;svg id=&quot;input-research-plot&quot; viewBox=&quot;0 0 680 210&quot; role=&quot;img&quot; aria-label=&quot;两个世界的 Rover 位置轨迹&quot;&gt;&lt;/svg&gt;&lt;div id=&quot;input-research-motion-strip&quot; class=&quot;input-research-motion-strip&quot;&gt;&lt;/div&gt;&lt;/section&gt;
+      &lt;details class=&quot;input-research-events&quot;&gt;&lt;summary&gt;下钻应用事件与未执行的 XCB 请求&lt;/summary&gt;&lt;div&gt;&lt;section&gt;&lt;h4&gt;A 应用事件&lt;/h4&gt;&lt;ol id=&quot;input-research-events-a&quot;&gt;&lt;/ol&gt;&lt;/section&gt;&lt;section&gt;&lt;h4&gt;B 假设应用事件 / XCB 请求&lt;/h4&gt;&lt;ol id=&quot;input-research-events-b&quot;&gt;&lt;/ol&gt;&lt;ul id=&quot;input-research-requests-b&quot;&gt;&lt;/ul&gt;&lt;/section&gt;&lt;/div&gt;&lt;/details&gt;
+      &lt;section class=&quot;input-research-counterexamples&quot;&gt;&lt;h3&gt;反例与未知边界&lt;/h3&gt;&lt;div id=&quot;input-research-findings&quot;&gt;&lt;/div&gt;&lt;ul id=&quot;input-research-unknowns&quot;&gt;&lt;/ul&gt;&lt;/section&gt;
+      &lt;section class=&quot;input-research-conclusion&quot;&gt;&lt;label for=&quot;input-research-conclusion&quot;&gt;我的结论（绑定当前选中的实验）&lt;/label&gt;&lt;textarea id=&quot;input-research-conclusion&quot; rows=&quot;3&quot; maxlength=&quot;4000&quot; placeholder=&quot;记录结果支持或反驳了什么，以及仍不能推出什么。&quot;&gt;&lt;/textarea&gt;&lt;button id=&quot;input-research-save-conclusion&quot;&gt;保存我的结论&lt;/button&gt;&lt;small&gt;保存结论或完成实验都不会自动认定你已经掌握知识。&lt;/small&gt;&lt;/section&gt;
+    &lt;/section&gt;`;
+
+  const byId = id =&gt; container.querySelector(`#${id}`);
+  const form = byId(&#x27;input-research-controls&#x27;);
+  let record = null;
+  let records = [];
+  let storageError = null;
+  let discussionCount = 0;
+
+  function status(message, error = false) {
+    byId(&#x27;input-research-save-state&#x27;).textContent = message;
+    byId(&#x27;input-research-save-state&#x27;).dataset.state = error ? &#x27;error&#x27; : &#x27;saved&#x27;;
+    if (error) onNotice(message, &#x27;error&#x27;);
+  }
+
+  function persist(message = &#x27;研究记录已保存到本机&#x27;) {
+    try {
+      records = writeInputResearchRecord(record, storage);
+      storageError = null;
+      status(message);
+      renderRecordOptions();
+      return true;
+    } catch (error) {
+      storageError = error?.message || String(error);
+      status(`未保存：${storageError}。当前内存结果仍可查看；关闭页面前请自行复制重要假设与结论。`, true);
+      return false;
+    }
+  }
+
+  function selectedExperiment() {
+    return record?.executions.find(item =&gt; item.experimentId === record.selectedExperimentId) || null;
+  }
+
+  function parametersFromForm() {
+    const data = new FormData(form);
+    const parameters = {gestureId: record.sourceGesture.gestureId, repeatEnabled: data.get(&#x27;repeatEnabled&#x27;) === &#x27;on&#x27;};
+    for (const name of [&#x27;holdDurationMs&#x27;, &#x27;durationMs&#x27;, &#x27;tickMs&#x27;, &#x27;repeatIntervalMs&#x27;, &#x27;inputServiceTicks&#x27;, &#x27;consumePerTick&#x27;, &#x27;queueCapacity&#x27;, &#x27;pressImpulseMs&#x27;]) parameters[name] = Number(data.get(name));
+    parameters.consumptionMode = data.get(&#x27;consumptionMode&#x27;);
+    return normalizeInputResearchParameters(parameters);
+  }
+
+  function fillParameters(parameters) {
+    for (const [name, value] of Object.entries(parameters)) {
+      const control = form.elements.namedItem(name);
+      if (!control) continue;
+      if (control.type === &#x27;checkbox&#x27;) control.checked = value === true;
+      else control.value = String(value);
+    }
+  }
+
+  function renderRecordOptions() {
+    const select = byId(&#x27;input-research-records&#x27;);
+    select.replaceChildren();
+    select.append(node(&#x27;option&#x27;, &#x27;&#x27;, &#x27;选择已保存研究…&#x27;));
+    if (record &amp;&amp; !records.some(item =&gt; item.contextId === record.contextId)) select.append(node(&#x27;option&#x27;, &#x27;&#x27;, &#x27;当前研究 · 未保存&#x27;));
+    for (const item of records) {
+      const option = node(&#x27;option&#x27;, &#x27;&#x27;, `${short(item.sourceGesture.gestureId)} · ${item.executions.length} 次执行 · ${item.createdAt.slice(0, 10)}`);
+      option.value = item.contextId;
+      option.selected = item.contextId === record?.contextId;
+      select.append(option);
+    }
+  }
+
+  function renderGestureOptions() {
+    const select = byId(&#x27;input-research-gesture&#x27;);
+    const previous = select.value || record?.sourceGesture.gestureId;
+    select.replaceChildren();
+    const gestures = listCompletedWGestures(getState());
+    if (!gestures.length) select.append(node(&#x27;option&#x27;, &#x27;&#x27;, &#x27;尚未保留完整 W down/up&#x27;));
+    for (const gesture of gestures) {
+      const option = node(&#x27;option&#x27;, &#x27;&#x27;, `${short(gesture.gestureId)} · tick ${gesture.down.createdTick}→${gesture.up.createdTick} · ${gesture.holdDurationMs}ms`);
+      option.value = gesture.gestureId;
+      option.selected = gesture.gestureId === previous;
+      select.append(option);
+    }
+    byId(&#x27;input-research-new&#x27;).disabled = !select.value;
+    const gesture = gestures.find(item =&gt; item.gestureId === select.value);
+    byId(&#x27;input-research-gesture-detail&#x27;).textContent = gesture
+      ? `实际操作：${short(gesture.down.operationId)} / ${short(gesture.up.operationId)} · 时长来自 Rover tick，不是生产时间测量`
+      : &#x27;已保存研究不受当前 Rover 历史裁剪影响&#x27;;
+  }
+
+  function renderWorld(world, target) {
+    target.replaceChildren();
+    if (!world) return;
+    const pose = world.finalState.rover;
+    const facts = [
+      [&#x27;终点&#x27;, `x=${fixed(pose.x)} · y=${fixed(pose.y)} · speed=${fixed(pose.speed, 1)}`],
+      [&#x27;应用状态&#x27;, `heldKey=${world.finalState.heldKey} · revision=${world.finalState.applicationRevision}`],
+      [&#x27;轨迹&#x27;, `路程=${fixed(world.metrics.pathLength)} · 活动 tick=${world.metrics.activeMotionTicks}`],
+      [&#x27;队列&#x27;, `消费=${world.metrics.consumedInputs} · 待处理=${world.metrics.pendingInputs} · 丢弃=${world.metrics.droppedInputs} · 峰值=${world.metrics.maxQueueDepth}`],
+      [&#x27;按键事件&#x27;, `press=${world.metrics.pressCount} · release=${world.metrics.releaseCount} · 冗余 release=${world.metrics.redundantReleaseCount}`]
+    ];
+    const list = node(&#x27;dl&#x27;, &#x27;input-research-facts&#x27;);
+    for (const [label, value] of facts) list.append(node(&#x27;dt&#x27;, &#x27;&#x27;, label), node(&#x27;dd&#x27;, &#x27;&#x27;, value));
+    target.append(list);
+  }
+
+  function renderPlot(experiment) {
+    const svg = byId(&#x27;input-research-plot&#x27;);
+    svg.replaceChildren();
+    const trajectories = [&#x27;A&#x27;, &#x27;B&#x27;].map(id =&gt; experiment.worlds[id].trajectory);
+    const points = trajectories.flat().map(item =&gt; item.rover);
+    const minX = Math.min(...points.map(item =&gt; item.x));
+    const maxX = Math.max(...points.map(item =&gt; item.x));
+    const minY = Math.min(...points.map(item =&gt; item.y));
+    const maxY = Math.max(...points.map(item =&gt; item.y));
+    const scale = Math.min(570 / Math.max(0.3, maxX - minX), 145 / Math.max(0.3, maxY - minY));
+    const origin = {x: 55, y: 175};
+    const project = pose =&gt; [origin.x + (pose.x - minX) * scale, origin.y - (pose.y - minY) * scale];
+    for (const [id, color] of [[&#x27;A&#x27;, &#x27;#76e1ae&#x27;], [&#x27;B&#x27;, &#x27;#e4ae68&#x27;]]) {
+      const path = experiment.worlds[id].trajectory.map((item, index) =&gt; {
+        const [x, y] = project(item.rover);
+        return `${index ? &#x27;L&#x27; : &#x27;M&#x27;}${fixed(x, 2)},${fixed(y, 2)}`;
+      }).join(&#x27; &#x27;);
+      const line = document.createElementNS(&#x27;http://www.w3.org/2000/svg&#x27;, &#x27;path&#x27;);
+      line.setAttribute(&#x27;d&#x27;, path);
+      line.setAttribute(&#x27;fill&#x27;, &#x27;none&#x27;);
+      line.setAttribute(&#x27;stroke&#x27;, color);
+      line.setAttribute(&#x27;stroke-width&#x27;, id === &#x27;A&#x27; ? &#x27;4&#x27; : &#x27;3&#x27;);
+      if (id === &#x27;B&#x27;) line.setAttribute(&#x27;stroke-dasharray&#x27;, &#x27;8 5&#x27;);
+      line.dataset.world = id;
+      svg.append(line);
+      const label = document.createElementNS(&#x27;http://www.w3.org/2000/svg&#x27;, &#x27;text&#x27;);
+      label.setAttribute(&#x27;x&#x27;, String(55 + (id === &#x27;A&#x27; ? 0 : 100)));
+      label.setAttribute(&#x27;y&#x27;, &#x27;25&#x27;);
+      label.setAttribute(&#x27;fill&#x27;, color);
+      label.textContent = `${id} · ${fixed(experiment.worlds[id].metrics.pathLength)} units`;
+      svg.append(label);
+    }
+    const axis = document.createElementNS(&#x27;http://www.w3.org/2000/svg&#x27;, &#x27;text&#x27;);
+    axis.setAttribute(&#x27;x&#x27;, &#x27;55&#x27;); axis.setAttribute(&#x27;y&#x27;, &#x27;202&#x27;); axis.setAttribute(&#x27;fill&#x27;, &#x27;#88aaa3&#x27;);
+    axis.textContent = `x ${fixed(minX)}…${fixed(maxX)} · y ${fixed(minY)}…${fixed(maxY)} · 非等比例轴，用于观察实际样本`;
+    svg.append(axis);
+    const strip = byId(&#x27;input-research-motion-strip&#x27;);
+    strip.replaceChildren();
+    for (const [index, a] of experiment.worlds.A.trajectory.entries()) {
+      const b = experiment.worlds.B.trajectory[index];
+      const sample = node(&#x27;span&#x27;, &#x27;&#x27;, `${a.timeMs}\n${a.motionActive ? &#x27;A动&#x27; : &#x27;A止&#x27;} / ${b.motionActive ? &#x27;B动&#x27; : &#x27;B止&#x27;}`);
+      sample.dataset.diverged = String(a.motionActive !== b.motionActive || Math.hypot(a.rover.x - b.rover.x, a.rover.y - b.rover.y) &gt; 1e-9);
+      sample.title = `tick=${a.tick} · A held=${a.heldKey}, B held=${b.heldKey}`;
+      strip.append(sample);
+    }
+  }
+
+  function renderEvents(experiment) {
+    const a = byId(&#x27;input-research-events-a&#x27;);
+    const b = byId(&#x27;input-research-events-b&#x27;);
+    const requests = byId(&#x27;input-research-requests-b&#x27;);
+    a.replaceChildren(); b.replaceChildren(); requests.replaceChildren();
+    for (const event of experiment.worlds.A.applicationEvents) a.append(node(&#x27;li&#x27;, &#x27;&#x27;, `${event.timeMs}ms · ${event.type}${event.redundant ? &#x27; · 冗余&#x27; : &#x27;&#x27;} · ${event.inputId}`));
+    for (const event of experiment.worlds.B.applicationEvents) b.append(node(&#x27;li&#x27;, &#x27;&#x27;, `${event.timeMs}ms · ${event.type}${event.redundant ? &#x27; · 冗余&#x27; : &#x27;&#x27;} · ${event.inputId} · 假设交付`));
+    for (const request of experiment.worlds.B.injectionRequests) requests.append(node(&#x27;li&#x27;, &#x27;&#x27;, `${request.timeMs}ms · ${request.type} · 未执行 · focus/grab 未指定`));
+  }
+
+  function renderExperiment() {
+    const experiment = selectedExperiment();
+    byId(&#x27;input-research-results&#x27;).hidden = !experiment;
+    byId(&#x27;input-research-empty&#x27;).hidden = Boolean(experiment);
+    if (!experiment) return;
+    const select = byId(&#x27;input-research-executions&#x27;);
+    select.replaceChildren();
+    for (const item of [...record.executions].reverse()) {
+      const option = node(&#x27;option&#x27;, &#x27;&#x27;, `${item.experimentId} · A ${fixed(item.worlds.A.metrics.pathLength)} / B ${fixed(item.worlds.B.metrics.pathLength)}`);
+      option.value = item.experimentId;
+      option.selected = item.experimentId === experiment.experimentId;
+      select.append(option);
+    }
+    const comparison = byId(&#x27;input-research-comparison&#x27;);
+    comparison.replaceChildren();
+    const metrics = [
+      [&#x27;最大位置分离&#x27;, fixed(experiment.comparison.maxPositionSeparation)],
+      [&#x27;首次轨迹分歧&#x27;, experiment.comparison.firstTrajectoryDivergenceMs === null ? &#x27;无&#x27; : `${experiment.comparison.firstTrajectoryDivergenceMs}ms`],
+      [&#x27;终态位姿&#x27;, experiment.comparison.finalPoseEqual ? &#x27;相同&#x27; : &#x27;不同&#x27;],
+      [&#x27;活动 tick 差&#x27;, String(experiment.comparison.activeMotionTickDifference)]
+    ];
+    for (const [label, value] of metrics) {
+      const card = node(&#x27;article&#x27;, &#x27;&#x27;, &#x27;&#x27;);
+      card.append(node(&#x27;span&#x27;, &#x27;&#x27;, label), node(&#x27;b&#x27;, &#x27;&#x27;, value));
+      comparison.append(card);
+    }
+    renderWorld(experiment.worlds.A, byId(&#x27;input-research-world-a&#x27;));
+    renderWorld(experiment.worlds.B, byId(&#x27;input-research-world-b&#x27;));
+    renderPlot(experiment);
+    renderEvents(experiment);
+    const findings = byId(&#x27;input-research-findings&#x27;);
+    findings.replaceChildren();
+    if (experiment.comparison.universalTerminalDifferenceClaimFalsified) findings.append(node(&#x27;p&#x27;, &#x27;input-research-counterexample&#x27;, &#x27;本次实际执行反驳了“两个世界终态永远不同”：在当前条件下终态相同。&#x27;));
+    if (experiment.parameters.pressImpulseMs &gt; 0 &amp;&amp; experiment.worlds.B.metrics.pathLength &gt; 0) findings.append(node(&#x27;p&#x27;, &#x27;input-research-counterexample&#x27;, &#x27;显式 pressImpulseMs 应用假设使 B 也发生运动；它不是已证实的 X11 或 Rover 行为。&#x27;));
+    if (experiment.worlds.A.drops.length || experiment.worlds.B.drops.length) findings.append(node(&#x27;p&#x27;, &#x27;&#x27;, `实际记录队列丢弃：A=${experiment.worlds.A.drops.length} · B=${experiment.worlds.B.drops.length}。`));
+    if (!findings.children.length) findings.append(node(&#x27;p&#x27;, &#x27;&#x27;, &#x27;当前条件未触发上述反例；这不证明反例不存在，可以继续改变条件。&#x27;));
+    const unknowns = byId(&#x27;input-research-unknowns&#x27;);
+    unknowns.replaceChildren(...experiment.evidencePartition.dynamicValidationRequired.map(item =&gt; node(&#x27;li&#x27;, &#x27;&#x27;, item)));
+    byId(&#x27;input-research-conclusion&#x27;).value = record.conclusions[experiment.experimentId] || &#x27;&#x27;;
+    container.dataset.experimentId = experiment.experimentId;
+    container.dataset.executionClass = experiment.executionClass;
+    container.dataset.x11Executed = String(experiment.x11Executed);
+  }
+
+  function render() {
+    renderGestureOptions();
+    renderRecordOptions();
+    if (!record) {
+      byId(&#x27;input-research-results&#x27;).hidden = true;
+      byId(&#x27;input-research-empty&#x27;).hidden = false;
+      return;
+    }
+    byId(&#x27;input-research-hypothesis&#x27;).value = record.hypothesis;
+    fillParameters(record.parameters);
+    byId(&#x27;input-research-snapshot&#x27;).textContent = `克隆位姿：x=${fixed(record.initialState.rover.x)}, y=${fixed(record.initialState.rover.y)}, heading=${fixed(record.initialState.rover.heading)} · 来自创建研究时 tick ${record.initialState.sourceWorldTick}，不是按下时历史位姿`;
+    container.dataset.contextId = record.contextId;
+    container.dataset.gestureId = record.sourceGesture.gestureId;
+    container.dataset.storageState = storageError ? &#x27;unsaved&#x27; : &#x27;saved&#x27;;
+    renderExperiment();
+  }
+
+  function loadRecord(next) {
+    record = structuredClone(next);
+    render();
+  }
+
+  function createRecord() {
+    const gestureId = byId(&#x27;input-research-gesture&#x27;).value;
+    try {
+      loadRecord(createInputResearchRecord(getState(), gestureId));
+      persist(&#x27;已从当前 Rover 位姿创建并保存研究记录&#x27;);
+    } catch (error) {showError(error);}
+  }
+
+  function showError(error) {
+    const target = byId(&#x27;input-research-error&#x27;);
+    target.hidden = false;
+    target.textContent = error?.message || String(error);
+  }
+
+  function run() {
+    byId(&#x27;input-research-error&#x27;).hidden = true;
+    if (!record) {showError(new Error(&#x27;请先选择实际手势并创建研究记录。&#x27;));return null;}
+    try {
+      const parameters = parametersFromForm();
+      record.parameters = parameters;
+      record.hypothesis = byId(&#x27;input-research-hypothesis&#x27;).value;
+      const experiment = runInputResearchExperiment({
+        experimentId: `experiment-${crypto.randomUUID()}`,
+        initialState: record.initialState,
+        parameters
+      });
+      record = appendInputResearchExecution(record, experiment, record.hypothesis);
+      persist(&#x27;两个世界已实际执行；本次结果已保存&#x27;);
+      render();
+      return experiment;
+    } catch (error) {showError(error);return null;}
+  }
+
+  function discuss() {
+    discussionCount += 1;
+    const dialogue = byId(&#x27;input-research-dialogue&#x27;);
+    const hypothesis = byId(&#x27;input-research-hypothesis&#x27;).value.trim();
+    dialogue.replaceChildren();
+    const player = node(&#x27;p&#x27;, &#x27;input-research-player-message&#x27;);
+    player.append(node(&#x27;b&#x27;, &#x27;&#x27;, &#x27;我的当前假设&#x27;), document.createTextNode(hypothesis || &#x27;我还没有写出明确假设。&#x27;));
+    dialogue.append(player);
+    const partner = node(&#x27;p&#x27;, &#x27;input-research-partner-message&#x27;);
+    const experiment = selectedExperiment();
+    if (!record) {
+      partner.append(node(&#x27;b&#x27;, &#x27;&#x27;, &#x27;林博士&#x27;), document.createTextNode(&#x27;先选择一个完整的实际 W 手势。我们要保留它来自哪次操作，以及实验克隆位姿并不是历史按下时刻位姿。&#x27;));
+    } else if (!experiment) {
+      partner.append(node(&#x27;b&#x27;, &#x27;&#x27;, &#x27;林博士&#x27;), document.createTextNode(&#x27;假设已经可以被执行检验了。请先运行两个隔离世界；我不会在结果出现前替你宣布哪条策略在现实 X11 中正确。&#x27;));
+    } else {
+      const a = experiment.worlds.A.metrics;
+      const b = experiment.worlds.B.metrics;
+      const observation = `本次实际模型样本：A 路程=${fixed(a.pathLength)}、活动 tick=${a.activeMotionTicks}；B 路程=${fixed(b.pathLength)}、活动 tick=${b.activeMotionTicks}；终态位姿${experiment.comparison.finalPoseEqual ? &#x27;相同&#x27; : &#x27;不同&#x27;}。`;
+      const question = &#x27;请指出你的假设中哪一部分被这些样本支持或反驳。若要把结论推广到真实 X Server 与焦点应用，还缺哪一种动态证据？&#x27;;
+      partner.append(node(&#x27;b&#x27;, &#x27;&#x27;, &#x27;林博士&#x27;), document.createTextNode(`${observation}${question}`));
+    }
+    dialogue.append(partner);
+  }
+
+  byId(&#x27;input-research-new&#x27;).addEventListener(&#x27;click&#x27;, createRecord);
+  byId(&#x27;input-research-gesture&#x27;).addEventListener(&#x27;change&#x27;, renderGestureOptions);
+  byId(&#x27;input-research-records&#x27;).addEventListener(&#x27;change&#x27;, event =&gt; {
+    const saved = records.find(item =&gt; item.contextId === event.target.value);
+    if (saved) loadRecord(saved);
+  });
+  byId(&#x27;input-research-executions&#x27;).addEventListener(&#x27;change&#x27;, event =&gt; {
+    record.selectedExperimentId = event.target.value;
+    renderExperiment();
+    status(&#x27;已回顾旧结果；没有登记新实验&#x27;);
+  });
+  byId(&#x27;input-research-restore&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    const experiment = selectedExperiment();
+    if (!experiment) return;
+    fillParameters(experiment.parameters);
+    record.parameters = {...experiment.parameters};
+    status(&#x27;已恢复这次参数；点击“再执行”才会产生新实验&#x27;);
+  });
+  byId(&#x27;input-research-rerun&#x27;).addEventListener(&#x27;click&#x27;, run);
+  byId(&#x27;input-research-discuss&#x27;).addEventListener(&#x27;click&#x27;, discuss);
+  form.addEventListener(&#x27;submit&#x27;, event =&gt; {event.preventDefault();run();});
+  byId(&#x27;input-research-save-conclusion&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    try {
+      record = saveInputResearchConclusion(record, byId(&#x27;input-research-conclusion&#x27;).value);
+      persist(&#x27;本人结论已保存；个人认知仍保持未由 AI 评估&#x27;);
+      renderExperiment();
+    } catch (error) {showError(error);}
+  });
+  byId(&#x27;input-research-source&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    onOpenSource?.(&#x27;G05B1-K-X11-INPUT-001&#x27;);
+    onNotice(&#x27;林博士：先区分静态请求、假设交付与真实 X Server 事件；任何反例都只约束当前模型。&#x27;, &#x27;research&#x27;);
+  });
+
+  function open(operationId = null) {
+    const operation = getState()?.rover?.operations?.find(item =&gt; item.operation_id === operationId);
+    const gestureId = operation?.gesture_id || operation?.action?.gesture_id || record?.sourceGesture.gestureId;
+    const saved = records.find(item =&gt; item.sourceGesture.gestureId === gestureId);
+    if (saved) loadRecord(saved);
+    else if (gestureId) {
+      try {loadRecord(createInputResearchRecord(getState(), gestureId));persist(&#x27;已保存这次实际手势与当前克隆位姿&#x27;);} catch (error) {showError(error);}
+    } else render();
+  }
+
+  function refresh() {
+    if (record &amp;&amp; records.some(item =&gt; item.contextId === record.contextId)) renderGestureOptions();
+    else render();
+  }
+
+  function reload() {
+    const book = readInputResearchBook(storage);
+    records = book.records;
+    if (book.recoveryWarnings.length) onNotice(`研究存档恢复了 ${records.length} 条；${book.recoveryWarnings.join(&#x27;、&#x27;)}`, &#x27;error&#x27;);
+    render();
+  }
+
+  reload();
+  return {
+    open,
+    refresh,
+    reload,
+    run,
+    getRecord: () =&gt; structuredClone(record),
+    getDebugState: () =&gt; ({contextId: record?.contextId || null, gestureId: record?.sourceGesture.gestureId || null, sourceWorldTick: record?.initialState.sourceWorldTick ?? null, selectedExperimentId: record?.selectedExperimentId || null, executionCount: record?.executions.length || 0, discussionCount, personalCoverage: record?.personalCoverage.state || &#x27;not_assessed_by_player&#x27;, x11Executed: false, storageError})
+  };
+}
+</pre></main></body></html>

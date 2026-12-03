@@ -1,0 +1,508 @@
+{
+  "schema_version": "ctp_world.g05b2-input-research-browser.v1",
+  "generated_at": "2026-12-02T19:18:59.385Z",
+  "result": "passed",
+  "execution_class": "browser_operated_executable_hypothesis_model",
+  "public_static": true,
+  "git_commit": "1ae54e5c25b465b6bdff5389f6fecc54ce86a06d",
+  "git_worktree_dirty": true,
+  "source_files": [
+    {
+      "path": "game/main.js",
+      "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018"
+    },
+    {
+      "path": "game/rover_model.js",
+      "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091"
+    },
+    {
+      "path": "game/rover_ui.js",
+      "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb"
+    },
+    {
+      "path": "game/world_worker.js",
+      "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f"
+    },
+    {
+      "path": "game/software_world_model.js",
+      "sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be"
+    },
+    {
+      "path": "game/software_world_ui.js",
+      "sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006"
+    },
+    {
+      "path": "game/source_ui.js",
+      "sha256": "8569496a6b0edeacedb0d60dffeb990949ef5cbdaa93f3179d7d41d68d4472db"
+    },
+    {
+      "path": "game/input_research_model.js",
+      "sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a"
+    },
+    {
+      "path": "game/input_research_store.js",
+      "sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8"
+    },
+    {
+      "path": "game/input_research_ui.js",
+      "sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45"
+    },
+    {
+      "path": "game/styles.css",
+      "sha256": "9e8dd16df31941c5aa35cdc4655afbf28412928aefa6b2149be561aba8ad58b3"
+    },
+    {
+      "path": "backend/server.py",
+      "sha256": "7b6bc3b7af7b3050e621a099eef4f5e451de8b6317ee7202d4ca99e6f76d9a92"
+    },
+    {
+      "path": "knowledge/source_catalog.json",
+      "sha256": "04f9c086dbfd0affc5d9354c01a4e37d5be4907e3f2db8e6d2573db2bf075198"
+    },
+    {
+      "path": "tools/test_g05b2_input_research_browser.mjs",
+      "sha256": "c14ff0ba6edb8d7fb21529ec727d0dd7de714b1e3525c501d045cf0ccd1da652"
+    }
+  ],
+  "url": "http://127.0.0.1:52306/?public=1",
+  "checks": [
+    {
+      "id": "G05B2-RESEARCH-BROWSER-001",
+      "name": "a real keyboard W down/up creates one retained gesture with Rover-tick timing",
+      "passed": true,
+      "details": {
+        "downId": "rover-input-ffe2aff8-ea19-4746-b354-a714b8407c3e",
+        "upId": "rover-input-d19255b8-34ba-4855-b476-0e9537cf6cf2",
+        "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+        "holdDurationMs": 300,
+        "timingBasis": "rover_model_created_tick"
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-002",
+      "name": "entry binds the actual gesture and clones the creation-time pose without claiming key-down-time reconstruction",
+      "passed": true,
+      "details": {
+        "debug": {
+          "contextId": "input-study-3ad26793-f0ed-41af-943f-6c345fbbf37d",
+          "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+          "sourceWorldTick": 85,
+          "selectedExperimentId": null,
+          "executionCount": 0,
+          "discussionCount": 0,
+          "personalCoverage": "not_assessed_by_player",
+          "x11Executed": false,
+          "storageError": null
+        },
+        "sourceWorldTick": 85,
+        "initialPose": {
+          "x": 7.220817684993799,
+          "y": 22.128447259194033,
+          "heading": -0.62,
+          "speed": 0
+        },
+        "tickAtRead": 90
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-003",
+      "name": "the partner requires an actual execution before interpreting results and does not create an experiment",
+      "passed": true,
+      "details": {
+        "discussionCount": 1
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-004",
+      "name": "the first actual model run computes divergent A/B trajectories while preserving production and X11 non-execution boundaries",
+      "passed": true,
+      "details": {
+        "experimentId": "experiment-35fd3fc8-1666-40fc-9983-b1e6ff9c78aa",
+        "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+        "sourceWorldTick": 85,
+        "A": {
+          "consumedInputs": 2,
+          "droppedInputs": 0,
+          "pendingInputs": 0,
+          "maxQueueDepth": 1,
+          "pressCount": 1,
+          "releaseCount": 1,
+          "redundantReleaseCount": 0,
+          "repeatInputsConsumed": 0,
+          "activeMotionTicks": 6,
+          "pathLength": 1.5000000000000053
+        },
+        "B": {
+          "consumedInputs": 2,
+          "droppedInputs": 0,
+          "pendingInputs": 0,
+          "maxQueueDepth": 1,
+          "pressCount": 1,
+          "releaseCount": 2,
+          "redundantReleaseCount": 1,
+          "repeatInputsConsumed": 0,
+          "activeMotionTicks": 0,
+          "pathLength": 0
+        },
+        "comparison": {
+          "comparisonClass": "computed_from_actually_executed_model_samples",
+          "finalPoseEqual": false,
+          "finalPositionSeparation": 1.5000000000000053,
+          "maxPositionSeparation": 1.5000000000000053,
+          "firstTrajectoryDivergenceMs": 100,
+          "pathLengthDifference": 1.5000000000000053,
+          "activeMotionTickDifference": 6,
+          "universalTerminalDifferenceClaimFalsified": false
+        },
+        "productionExecution": false,
+        "x11Executed": false,
+        "realCtpInputChainExecuted": false
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-005",
+      "name": "the visible result cards quote the actual computed metrics rather than a preset verdict",
+      "passed": true,
+      "details": {
+        "a": "终点x=8.442 · y=21.257 · speed=0.0应用状态heldKey=false · revision=2轨迹路程=1.500 · 活动 tick=6队列消费=2 · 待处理=0 · 丢弃=0 · 峰值=1按键事件press=1 · release=1 · 冗余 release=0",
+        "b": "终点x=7.221 · y=22.128 · speed=0.0应用状态heldKey=false · revision=3轨迹路程=0.000 · 活动 tick=0队列消费=2 · 待处理=0 · 丢弃=0 · 峰值=1按键事件press=1 · release=2 · 冗余 release=1",
+        "x11": "false",
+        "executionClass": "executable_hypothesis_model"
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-006",
+      "name": "partner discussion cites this run, adds no execution, and neither pauses nor writes into the normal Rover operation history",
+      "passed": true,
+      "details": {
+        "executionCount": 1,
+        "discussionCount": 2,
+        "tickBeforeDiscussion": 126,
+        "tickAfter": 143,
+        "operationHistoryUnchanged": true
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-007",
+      "name": "a player conclusion is saved for the selected experiment without AI assessing personal cognition",
+      "passed": true,
+      "details": {
+        "experimentId": "experiment-35fd3fc8-1666-40fc-9983-b1e6ff9c78aa",
+        "personalCoverage": {
+          "state": "not_assessed_by_player",
+          "assessedBy": null,
+          "aiMayNotSet": true
+        }
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-008",
+      "name": "a zero-duration real record run produces no repeat, two B releases and one redundant release from actual model state",
+      "passed": true,
+      "details": {
+        "inputSequence": [
+          {
+            "inputId": "research-input-1",
+            "sequence": 1,
+            "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+            "code": "KeyW",
+            "phase": "down",
+            "repeat": false,
+            "scheduledTimeMs": 0
+          },
+          {
+            "inputId": "research-input-2",
+            "sequence": 2,
+            "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+            "code": "KeyW",
+            "phase": "up",
+            "repeat": false,
+            "scheduledTimeMs": 0
+          }
+        ],
+        "experimentId": "experiment-3e407032-71a4-47f4-9d08-f57b50015b84",
+        "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+        "sourceWorldTick": 85,
+        "A": {
+          "consumedInputs": 2,
+          "droppedInputs": 0,
+          "pendingInputs": 0,
+          "maxQueueDepth": 2,
+          "pressCount": 1,
+          "releaseCount": 1,
+          "redundantReleaseCount": 0,
+          "repeatInputsConsumed": 0,
+          "activeMotionTicks": 0,
+          "pathLength": 0
+        },
+        "B": {
+          "consumedInputs": 2,
+          "droppedInputs": 0,
+          "pendingInputs": 0,
+          "maxQueueDepth": 2,
+          "pressCount": 1,
+          "releaseCount": 2,
+          "redundantReleaseCount": 1,
+          "repeatInputsConsumed": 0,
+          "activeMotionTicks": 0,
+          "pathLength": 0
+        },
+        "comparison": {
+          "comparisonClass": "computed_from_actually_executed_model_samples",
+          "finalPoseEqual": true,
+          "finalPositionSeparation": 0,
+          "maxPositionSeparation": 0,
+          "firstTrajectoryDivergenceMs": null,
+          "pathLengthDifference": 0,
+          "activeMotionTickDifference": 0,
+          "universalTerminalDifferenceClaimFalsified": true
+        },
+        "productionExecution": false,
+        "x11Executed": false,
+        "realCtpInputChainExecuted": false
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-009",
+      "name": "the UI exposes the computed terminal-equality counterexample without calling it X11 evidence",
+      "passed": true,
+      "details": {
+        "findings": "本次实际执行反驳了“两个世界终态永远不同”：在当前条件下终态相同。"
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-010",
+      "name": "reviewing and restoring an old result restores its conditions and conclusion without registering a new execution",
+      "passed": true,
+      "details": {
+        "debug": {
+          "contextId": "input-study-3ad26793-f0ed-41af-943f-6c345fbbf37d",
+          "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+          "sourceWorldTick": 85,
+          "selectedExperimentId": "experiment-35fd3fc8-1666-40fc-9983-b1e6ff9c78aa",
+          "executionCount": 2,
+          "discussionCount": 2,
+          "personalCoverage": "not_assessed_by_player",
+          "x11Executed": false,
+          "storageError": null
+        },
+        "form": {
+          "hold": "300",
+          "duration": "1000",
+          "conclusion": "当前手势支持 A 保持会移动、默认 B 不保持则不移动；不能外推真实 X11。",
+          "status": "已恢复这次参数；点击“再执行”才会产生新实验"
+        }
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-011",
+      "name": "an explicit rerun with identical conditions reproduces every modeled field except its new experiment identity",
+      "passed": true,
+      "details": {
+        "firstExperimentId": "experiment-35fd3fc8-1666-40fc-9983-b1e6ff9c78aa",
+        "replayExperimentId": "experiment-bda18f95-74b9-40fa-8744-52c850c2ae85",
+        "sourceWorldTick": 85,
+        "comparison": {
+          "comparisonClass": "computed_from_actually_executed_model_samples",
+          "finalPoseEqual": false,
+          "finalPositionSeparation": 1.5000000000000053,
+          "maxPositionSeparation": 1.5000000000000053,
+          "firstTrajectoryDivergenceMs": 100,
+          "pathLengthDifference": 1.5000000000000053,
+          "activeMotionTickDifference": 6,
+          "universalTerminalDifferenceClaimFalsified": false
+        }
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-012",
+      "name": "an explicit 200ms press impulse creates a real model counterexample where B moves and both worlds share the same terminal pose",
+      "passed": true,
+      "details": {
+        "experimentId": "experiment-7a6637ad-66ae-430f-8016-28027647bab0",
+        "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+        "sourceWorldTick": 85,
+        "A": {
+          "consumedInputs": 2,
+          "droppedInputs": 0,
+          "pendingInputs": 0,
+          "maxQueueDepth": 2,
+          "pressCount": 1,
+          "releaseCount": 1,
+          "redundantReleaseCount": 0,
+          "repeatInputsConsumed": 0,
+          "activeMotionTicks": 4,
+          "pathLength": 1.0000000000000027
+        },
+        "B": {
+          "consumedInputs": 2,
+          "droppedInputs": 0,
+          "pendingInputs": 0,
+          "maxQueueDepth": 2,
+          "pressCount": 1,
+          "releaseCount": 2,
+          "redundantReleaseCount": 1,
+          "repeatInputsConsumed": 0,
+          "activeMotionTicks": 4,
+          "pathLength": 1.0000000000000027
+        },
+        "comparison": {
+          "comparisonClass": "computed_from_actually_executed_model_samples",
+          "finalPoseEqual": true,
+          "finalPositionSeparation": 0,
+          "maxPositionSeparation": 0,
+          "firstTrajectoryDivergenceMs": null,
+          "pathLengthDifference": 0,
+          "activeMotionTickDifference": 0,
+          "universalTerminalDifferenceClaimFalsified": true
+        },
+        "productionExecution": false,
+        "x11Executed": false,
+        "realCtpInputChainExecuted": false
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-013",
+      "name": "the impulse counterexample is visibly labeled as an assumption rather than real Rover or X11 behavior",
+      "passed": true,
+      "details": {
+        "findings": "本次实际执行反驳了“两个世界终态永远不同”：在当前条件下终态相同。显式 pressImpulseMs 应用假设使 B 也发生运动；它不是已证实的 X11 或 Rover 行为。"
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-014",
+      "name": "injected storage denial leaves the new in-memory execution visible but explicitly unsaved and does not alter the persisted book",
+      "passed": true,
+      "details": {
+        "faultInjection": "Storage.setItem QuotaExceededError for research key only",
+        "debug": {
+          "contextId": "input-study-3ad26793-f0ed-41af-943f-6c345fbbf37d",
+          "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+          "sourceWorldTick": 85,
+          "selectedExperimentId": "experiment-e4837c0f-5f3a-46a2-969f-81a874bd2c98",
+          "executionCount": 5,
+          "discussionCount": 2,
+          "personalCoverage": "not_assessed_by_player",
+          "x11Executed": false,
+          "storageError": "intentional research storage write denial"
+        },
+        "status": "未保存：intentional research storage write denial。当前内存结果仍可查看；关闭页面前请自行复制重要假设与结论。",
+        "persistedExecutionCount": 4
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-015",
+      "name": "removing the injected denial allows the existing in-memory result and player conclusion to be saved",
+      "passed": true,
+      "details": {
+        "executionCount": 5,
+        "selectedExperimentId": "experiment-e4837c0f-5f3a-46a2-969f-81a874bd2c98"
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-016",
+      "name": "closing and reopening the same live operation restores the record without rerunning it, while the Rover world keeps advancing",
+      "passed": true,
+      "details": {
+        "beforeCloseTick": 350,
+        "afterReopenTick": 379,
+        "debug": {
+          "contextId": "input-study-3ad26793-f0ed-41af-943f-6c345fbbf37d",
+          "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+          "sourceWorldTick": 85,
+          "selectedExperimentId": "experiment-e4837c0f-5f3a-46a2-969f-81a874bd2c98",
+          "executionCount": 5,
+          "discussionCount": 2,
+          "personalCoverage": "not_assessed_by_player",
+          "x11Executed": false,
+          "storageError": null
+        }
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-017",
+      "name": "public source drill-down retains the knowledge identity but withholds internal paths and source text",
+      "passed": true,
+      "details": {
+        "publicStatic": true,
+        "sourceButtons": 0,
+        "sourceContentRequests": 0
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-018",
+      "name": "700x640 layout stacks the research controls and worlds without global horizontal overflow and retains a valid footer",
+      "passed": true,
+      "details": {
+        "width": 700,
+        "documentWidth": 700,
+        "worldsColumns": "676px",
+        "controlsColumns": "648px",
+        "footerVisible": true
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-019",
+      "name": "a full page reload restores the saved record, hypothesis, five executions and selected conclusion after a separate new real gesture",
+      "passed": true,
+      "details": {
+        "originalContextId": "input-study-3ad26793-f0ed-41af-943f-6c345fbbf37d",
+        "newContextId": "input-study-4c744c85-ac68-47aa-bfbc-af93c9f5a86c",
+        "restored": {
+          "contextId": "input-study-3ad26793-f0ed-41af-943f-6c345fbbf37d",
+          "gestureId": "gesture-5742331f-45cb-4f2e-b5b6-e3c39fdba57b",
+          "sourceWorldTick": 85,
+          "selectedExperimentId": "experiment-e4837c0f-5f3a-46a2-969f-81a874bd2c98",
+          "executionCount": 5,
+          "discussionCount": 0,
+          "personalCoverage": "not_assessed_by_player",
+          "x11Executed": false,
+          "storageError": null
+        }
+      }
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-020",
+      "name": "Escape returns to a ready, running Rover after restoration",
+      "passed": true
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-PUBLIC-NO-API",
+      "name": "the complete public research path, source drill-down and reload never request an internal API",
+      "passed": true,
+      "details": []
+    },
+    {
+      "id": "G05B2-RESEARCH-BROWSER-CONSOLE",
+      "name": "the complete research browser path has no unexpected console or page errors",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "console_errors": [],
+  "internal_api_requests": [],
+  "source_content_requests": [],
+  "screenshots": [
+    "runtime/g05b2-input-research/research-results-public.png",
+    "runtime/g05b2-input-research/research-small-public.png"
+  ],
+  "video": "runtime/g05b2-input-research/input-research-browser-public.webm",
+  "production_ctp_execution_verified": false,
+  "x11_execution_verified": false,
+  "human_playtest": "not_performed_automation_cannot_judge_product_experience",
+  "summary": {
+    "total": 22,
+    "passed": 22,
+    "failed": 0
+  },
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "6a42b8efea2082eab23de5235caef10bbe3dccf9693c4acca0b10278abf28ecc",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 54,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
+}

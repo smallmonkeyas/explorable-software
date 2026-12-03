@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/input_research_store.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/input_research_store.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {
+  createInputResearchInitialState,
+  INPUT_RESEARCH_DEFAULTS,
+  normalizeInputResearchParameters,
+  INPUT_RESEARCH_QUESTION_ID
+} from &#x27;./input_research_model.js&#x27;;
+
+export const INPUT_RESEARCH_STORAGE_KEY = &#x27;ctp-world-g05b2-input-research-v1&#x27;;
+const SCHEMA_VERSION = &#x27;ctp_world.g05b2-input-research-book.v1&#x27;;
+const MAX_RECORDS = 8;
+const MAX_EXECUTIONS = 8;
+const MAX_TEXT = 4000;
+
+function text(value, fallback = &#x27;&#x27;) {
+  return typeof value === &#x27;string&#x27; ? value.slice(0, MAX_TEXT) : fallback;
+}
+
+function identity(value) {
+  return typeof value === &#x27;string&#x27; &amp;&amp; /^[A-Za-z0-9._:-]{3,128}$/.test(value) ? value : null;
+}
+
+function copy(value) {
+  return structuredClone(value);
+}
+
+export function listCompletedWGestures(state) {
+  const gestures = new Map();
+  for (const operation of state?.rover?.operations || []) {
+    if (operation.kind !== &#x27;rover_input&#x27; || operation.action?.code !== &#x27;KeyW&#x27;) continue;
+    const gestureId = identity(operation.gesture_id || operation.action.gesture_id);
+    if (!gestureId || !Number.isSafeInteger(operation.created_tick)) continue;
+    const phase = operation.action.phase;
+    if (![&#x27;down&#x27;, &#x27;up&#x27;].includes(phase)) continue;
+    const current = gestures.get(gestureId) || {gestureId};
+    current[phase] = {
+      operationId: operation.operation_id,
+      createdTick: operation.created_tick,
+      acceptedEventId: state.rover.events?.find(event =&gt; event.operation_id === operation.operation_id &amp;&amp; event.type === &#x27;client_input_accepted&#x27;)?.event_id || null
+    };
+    gestures.set(gestureId, current);
+  }
+  return [...gestures.values()].filter(item =&gt; item.down &amp;&amp; item.up).map(item =&gt; ({
+    ...item,
+    holdDurationMs: Math.max(0, (item.up.createdTick - item.down.createdTick) * INPUT_RESEARCH_DEFAULTS.tickMs),
+    timingBasis: &#x27;rover_model_created_tick_not_wall_clock_or_production_input_timestamp&#x27;
+  })).sort((a, b) =&gt; b.down.createdTick - a.down.createdTick);
+}
+
+export function createInputResearchRecord(state, gestureId, identities = {}) {
+  const gesture = listCompletedWGestures(state).find(item =&gt; item.gestureId === gestureId);
+  if (!gesture) throw new RangeError(&#x27;selected W gesture is incomplete or no longer retained&#x27;);
+  const tickMs = INPUT_RESEARCH_DEFAULTS.tickMs;
+  const holdDurationMs = gesture.holdDurationMs;
+  const durationMs = Math.max(1000, Math.ceil((holdDurationMs + 1) / tickMs) * tickMs);
+  const contextId = identity(identities.contextId) || `input-study-${crypto.randomUUID()}`;
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    contextId,
+    researchQuestionId: INPUT_RESEARCH_QUESTION_ID,
+    createdAt: typeof identities.now === &#x27;string&#x27; ? identities.now : new Date().toISOString(),
+    sourceGesture: copy(gesture),
+    initialState: createInputResearchInitialState({tick: state.tick, rover: state.rover}),
+    initialStateBasis: &#x27;rover_pose_cloned_when_research_record_was_created_not_reconstructed_key_down_pose&#x27;,
+    parameters: normalizeInputResearchParameters({holdDurationMs, durationMs, repeatEnabled: false, gestureId}),
+    hypothesis: &#x27;&#x27;,
+    conclusions: {},
+    executions: [],
+    selectedExperimentId: null,
+    personalCoverage: {state: &#x27;not_assessed_by_player&#x27;, assessedBy: null, aiMayNotSet: true}
+  };
+}
+
+export function appendInputResearchExecution(record, experiment, hypothesis = &#x27;&#x27;) {
+  if (experiment?.researchQuestionId !== record.researchQuestionId || !identity(experiment?.experimentId)) throw new TypeError(&#x27;experiment does not belong to this research question&#x27;);
+  if (experiment.inputSequence?.[0]?.gestureId !== record.sourceGesture.gestureId) throw new RangeError(&#x27;experiment is not bound to the selected player gesture&#x27;);
+  if (JSON.stringify(experiment.initialState) !== JSON.stringify(record.initialState)) throw new RangeError(&#x27;experiment is not bound to the cloned initial Rover pose&#x27;);
+  return {
+    ...record,
+    parameters: copy(experiment.parameters),
+    hypothesis: text(hypothesis),
+    executions: [...record.executions, copy(experiment)].slice(-MAX_EXECUTIONS),
+    selectedExperimentId: experiment.experimentId
+  };
+}
+
+export function saveInputResearchConclusion(record, conclusion) {
+  if (!record.selectedExperimentId) throw new RangeError(&#x27;run or restore an experiment before writing its conclusion&#x27;);
+  return {
+    ...record,
+    conclusions: {...record.conclusions, [record.selectedExperimentId]: text(conclusion)}
+  };
+}
+
+export function readInputResearchBook(storage) {
+  const empty = {records: [], recoveryWarnings: []};
+  let raw;
+  try {raw = storage?.getItem(INPUT_RESEARCH_STORAGE_KEY);} catch {return {...empty, recoveryWarnings: [&#x27;storage_unavailable&#x27;]};}
+  if (!raw) return empty;
+  try {
+    const saved = JSON.parse(raw);
+    if (saved?.schemaVersion !== SCHEMA_VERSION || !Array.isArray(saved.records)) throw new TypeError(&#x27;unsupported research book&#x27;);
+    const records = [];
+    const recoveryWarnings = [];
+    for (const record of saved.records.slice(0, MAX_RECORDS)) {
+      try {
+        if (!identity(record.contextId) || record.researchQuestionId !== INPUT_RESEARCH_QUESTION_ID) throw new TypeError(&#x27;invalid record identity&#x27;);
+        if (typeof record.createdAt !== &#x27;string&#x27; || !Number.isFinite(Date.parse(record.createdAt))) throw new TypeError(&#x27;invalid record creation time&#x27;);
+        const sourceGesture = record.sourceGesture;
+        if (!identity(sourceGesture?.gestureId) || !record.initialState?.rover) throw new TypeError(&#x27;missing source gesture or initial pose&#x27;);
+        const downTick = sourceGesture.down?.createdTick;
+        const upTick = sourceGesture.up?.createdTick;
+        if (!Number.isSafeInteger(downTick) || !Number.isSafeInteger(upTick) || upTick &lt; downTick) throw new TypeError(&#x27;invalid source gesture ticks&#x27;);
+        if (sourceGesture.holdDurationMs !== (upTick - downTick) * INPUT_RESEARCH_DEFAULTS.tickMs || sourceGesture.timingBasis !== &#x27;rover_model_created_tick_not_wall_clock_or_production_input_timestamp&#x27;) throw new TypeError(&#x27;source gesture timing identity mismatch&#x27;);
+        if (!identity(sourceGesture.down?.operationId) || !identity(sourceGesture.up?.operationId)) throw new TypeError(&#x27;invalid source operation identity&#x27;);
+        if (record.initialStateBasis !== &#x27;rover_pose_cloned_when_research_record_was_created_not_reconstructed_key_down_pose&#x27;) throw new TypeError(&#x27;unknown initial state basis&#x27;);
+        const initialState = createInputResearchInitialState(record.initialState);
+        if (initialState.sourceWorldTick !== null &amp;&amp; (!Number.isSafeInteger(initialState.sourceWorldTick) || initialState.sourceWorldTick &lt; 0)) throw new TypeError(&#x27;invalid source world tick&#x27;);
+        const parameters = normalizeInputResearchParameters(record.parameters);
+        if (parameters.gestureId !== sourceGesture.gestureId) throw new RangeError(&#x27;record gesture mismatch&#x27;);
+        const executions = (Array.isArray(record.executions) ? record.executions : []).filter(experiment =&gt;
+          experiment?.researchQuestionId === INPUT_RESEARCH_QUESTION_ID &amp;&amp; identity(experiment.experimentId) &amp;&amp;
+          experiment.inputSequence?.[0]?.gestureId === parameters.gestureId &amp;&amp; experiment.result === &#x27;completed&#x27; &amp;&amp;
+          JSON.stringify(experiment.initialState) === JSON.stringify(initialState)
+        ).slice(-MAX_EXECUTIONS).map(copy);
+        records.push({
+          ...record,
+          initialState,
+          parameters,
+          hypothesis: text(record.hypothesis),
+          conclusions: Object.fromEntries(Object.entries(record.conclusions || {}).filter(([id, value]) =&gt; identity(id) &amp;&amp; typeof value === &#x27;string&#x27;).map(([id, value]) =&gt; [id, text(value)])),
+          executions,
+          selectedExperimentId: executions.some(item =&gt; item.experimentId === record.selectedExperimentId) ? record.selectedExperimentId : executions.at(-1)?.experimentId || null,
+          personalCoverage: {state: &#x27;not_assessed_by_player&#x27;, assessedBy: null, aiMayNotSet: true}
+        });
+      } catch {recoveryWarnings.push(`discarded_invalid_record:${String(record.contextId || &#x27;unknown&#x27;).slice(0, 128)}`);}
+    }
+    return {records, recoveryWarnings};
+  } catch {return {...empty, recoveryWarnings: [&#x27;discarded_invalid_research_book&#x27;]};}
+}
+
+export function writeInputResearchRecord(record, storage) {
+  if (!storage?.setItem) throw new Error(&#x27;storage_unavailable&#x27;);
+  const book = readInputResearchBook(storage);
+  const records = [copy(record), ...book.records.filter(item =&gt; item.contextId !== record.contextId)].slice(0, MAX_RECORDS);
+  storage.setItem(INPUT_RESEARCH_STORAGE_KEY, JSON.stringify({schemaVersion: SCHEMA_VERSION, records}));
+  return records;
+}
+</pre></main></body></html>

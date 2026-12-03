@@ -7,7 +7,7 @@
 <main><h1>knowledge/PUBLIC_COVERAGE_REGISTRY.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>{
   &quot;schema_version&quot;: &quot;ctp_world.public-coverage-registry.v1&quot;,
-  &quot;release_id&quot;: &quot;g05b2-20261202T172450949Z-1ae54e5c25&quot;,
+  &quot;release_id&quot;: &quot;g05b2-20261203T002716040Z-3231d77791&quot;,
   &quot;records&quot;: [
     {
       &quot;knowledge_id&quot;: &quot;G04-K-SESSION-001&quot;,
@@ -246,7 +246,7 @@
           },
           {
             &quot;path&quot;: &quot;game/main.js&quot;,
-            &quot;sha256&quot;: &quot;3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f&quot;,
+            &quot;sha256&quot;: &quot;ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018&quot;,
             &quot;symbols&quot;: [
               &quot;onInput&quot;,
               &quot;operationId&quot;
@@ -424,7 +424,7 @@
           },
           {
             &quot;path&quot;: &quot;game/main.js&quot;,
-            &quot;sha256&quot;: &quot;3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f&quot;,
+            &quot;sha256&quot;: &quot;ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018&quot;,
             &quot;symbols&quot;: [
               &quot;onFramePresented&quot;,
               &quot;rover_presented&quot;
@@ -496,7 +496,7 @@
           },
           {
             &quot;path&quot;: &quot;game/main.js&quot;,
-            &quot;sha256&quot;: &quot;3d85cbad554d035f10141877543f0c65a087ef8a5d29bfd81f09a0653760f77f&quot;,
+            &quot;sha256&quot;: &quot;ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018&quot;,
             &quot;symbols&quot;: [
               &quot;updateRoverWorld&quot;,
               &quot;presented_findings&quot;
@@ -552,7 +552,7 @@
           },
           {
             &quot;path&quot;: &quot;game/software_world_ui.js&quot;,
-            &quot;sha256&quot;: &quot;f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd&quot;,
+            &quot;sha256&quot;: &quot;bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006&quot;,
             &quot;symbols&quot;: [
               &quot;createSoftwareWorldUi&quot;,
               &quot;renderEntityDetail&quot;,
@@ -602,7 +602,7 @@
           },
           {
             &quot;path&quot;: &quot;game/software_world_ui.js&quot;,
-            &quot;sha256&quot;: &quot;f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd&quot;,
+            &quot;sha256&quot;: &quot;bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006&quot;,
             &quot;symbols&quot;: [
               &quot;createSoftwareWorldUi&quot;,
               &quot;renderExperiment&quot;,
@@ -652,7 +652,7 @@
           },
           {
             &quot;path&quot;: &quot;game/software_world_ui.js&quot;,
-            &quot;sha256&quot;: &quot;f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd&quot;,
+            &quot;sha256&quot;: &quot;bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006&quot;,
             &quot;symbols&quot;: [
               &quot;createSoftwareWorldUi&quot;,
               &quot;renderEntityDetail&quot;,
@@ -678,14 +678,14 @@
     },
     {
       &quot;knowledge_id&quot;: &quot;G05B1-K-X11-INPUT-001&quot;,
-      &quot;title&quot;: &quot;研究课题：原生 Guest 的 Set 1 到 X11 映射与保持键策略&quot;,
-      &quot;business_summary&quot;: &quot;Rover 用 down/up 表达持续控制；原生 X11 静态代码对普通 W 显示 KeyDown 内 press/release/flush、后续 KeyUp 再 release/flush。这是未做桌面动态复现的研究课题，不是现网确认故障。&quot;,
+      &quot;title&quot;: &quot;研究课题：从实际 Rover W 手势到双策略隔离模型与 X11 动态未知&quot;,
+      &quot;business_summary&quot;: &quot;玩家可绑定自己保留的完整 W down/up，从创建研究时的 Rover 位姿运行两个隔离输入世界、记录假设与按实验结论。策略 B 来自原生 X11 静态代码的普通键瞬时 press/release 假设；它不是 X11 运行结果，也不是现网确认故障。&quot;,
       &quot;experience&quot;: &quot;rover&quot;,
       &quot;status&quot;: &quot;current&quot;,
       &quot;model_evidence&quot;: {
         &quot;evidence_class&quot;: &quot;simulation_model&quot;,
-        &quot;summary&quot;: &quot;RESEARCH_TOPICS 与 X11 边界卡片只组织模型控制语义和待验证问题，不模拟 X Server、焦点应用或真实注入结果。&quot;,
-        &quot;implementation&quot;: &quot;game/software_world_model.js#RESEARCH_TOPICS/SOFTWARE_ENTITIES; game/software_world_ui.js#renderResearch&quot;
+        &quot;summary&quot;: &quot;RESEARCH_TOPICS 组织待验证问题；独立研究模型对共享输入序列实际执行固定虚拟 tick 并生成 A/B 轨迹。研究记录绑定手势、克隆位姿和执行结果；不模拟 X Server、焦点应用或真实注入结果，也不接管正常 Rover Worker。&quot;,
+        &quot;implementation&quot;: &quot;game/software_world_model.js#RESEARCH_TOPICS/SOFTWARE_ENTITIES; game/software_world_ui.js#renderResearch; game/input_research_model.js#runInputResearchExperiment; game/input_research_store.js#createInputResearchRecord/appendInputResearchExecution; game/input_research_ui.js#createInputResearchUi&quot;
       },
       &quot;model_binding&quot;: {
         &quot;binding_id&quot;: &quot;g05b1-x11-input-v1&quot;,
@@ -702,12 +702,53 @@
           },
           {
             &quot;path&quot;: &quot;game/software_world_ui.js&quot;,
-            &quot;sha256&quot;: &quot;f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd&quot;,
+            &quot;sha256&quot;: &quot;bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006&quot;,
             &quot;symbols&quot;: [
               &quot;createSoftwareWorldUi&quot;,
               &quot;renderResearch&quot;,
               &quot;renderCoverage&quot;,
+              &quot;input_research&quot;,
               &quot;Set 1 0x11&quot;
+            ]
+          },
+          {
+            &quot;path&quot;: &quot;game/input_research_model.js&quot;,
+            &quot;sha256&quot;: &quot;ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a&quot;,
+            &quot;symbols&quot;: [
+              &quot;normalizeInputResearchParameters&quot;,
+              &quot;createInputResearchInitialState&quot;,
+              &quot;buildInputResearchSequence&quot;,
+              &quot;runInputResearchExperiment&quot;,
+              &quot;x11Executed&quot;
+            ]
+          },
+          {
+            &quot;path&quot;: &quot;game/input_research_store.js&quot;,
+            &quot;sha256&quot;: &quot;f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8&quot;,
+            &quot;symbols&quot;: [
+              &quot;listCompletedWGestures&quot;,
+              &quot;createInputResearchRecord&quot;,
+              &quot;appendInputResearchExecution&quot;,
+              &quot;readInputResearchBook&quot;,
+              &quot;personalCoverage&quot;
+            ]
+          },
+          {
+            &quot;path&quot;: &quot;game/input_research_ui.js&quot;,
+            &quot;sha256&quot;: &quot;ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45&quot;,
+            &quot;symbols&quot;: [
+              &quot;createInputResearchUi&quot;,
+              &quot;runInputResearchExperiment&quot;,
+              &quot;discuss&quot;,
+              &quot;reload&quot;,
+              &quot;getDebugState&quot;
+            ]
+          },
+          {
+            &quot;path&quot;: &quot;game/main.js&quot;,
+            &quot;sha256&quot;: &quot;ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018&quot;,
+            &quot;symbols&quot;: [
+              &quot;getInputResearchState&quot;
             ]
           }
         ]
@@ -752,7 +793,7 @@
           },
           {
             &quot;path&quot;: &quot;game/software_world_ui.js&quot;,
-            &quot;sha256&quot;: &quot;f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd&quot;,
+            &quot;sha256&quot;: &quot;bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006&quot;,
             &quot;symbols&quot;: [
               &quot;createSoftwareWorldUi&quot;,
               &quot;renderResearch&quot;,
@@ -802,7 +843,7 @@
           },
           {
             &quot;path&quot;: &quot;game/software_world_ui.js&quot;,
-            &quot;sha256&quot;: &quot;f6d8373fa4d707e0aafcfa81a6f4fabc1f566cd158c4c0bb82ea86238bb758cd&quot;,
+            &quot;sha256&quot;: &quot;bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006&quot;,
             &quot;symbols&quot;: [
               &quot;createSoftwareWorldUi&quot;,
               &quot;renderResearch&quot;,

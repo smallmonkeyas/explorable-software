@@ -653,6 +653,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
       &lt;button data-software-view=&quot;explore&quot; data-active=&quot;true&quot;&gt;① 空间与消息&lt;/button&gt;
       &lt;button data-software-view=&quot;experiment&quot;&gt;② 协议拆解与真实组件&lt;/button&gt;
       &lt;button data-software-view=&quot;research&quot;&gt;③ 研究课题与版本对照&lt;/button&gt;
+      &lt;button data-software-view=&quot;input_research&quot;&gt;④ 双世界输入实验&lt;/button&gt;
     &lt;/nav&gt;
     &lt;div class=&quot;software-world-content&quot;&gt;
       &lt;section id=&quot;software-view-explore&quot; class=&quot;software-view&quot; data-view-panel=&quot;explore&quot;&gt;
@@ -726,9 +727,12 @@ export function createSoftwareWorldUi(callbacks = {}) {
         &lt;section class=&quot;software-limitations&quot;&gt;&lt;h3&gt;这份证据没有证明什么&lt;/h3&gt;&lt;ul id=&quot;software-experiment-limitations&quot;&gt;&lt;/ul&gt;&lt;/section&gt;
       &lt;/section&gt;
       &lt;section id=&quot;software-view-research&quot; class=&quot;software-view&quot; data-view-panel=&quot;research&quot; hidden&gt;
-        &lt;div class=&quot;software-section-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;OPEN RESEARCH · NOT CONFIRMED PRODUCTION INCIDENTS&lt;/span&gt;&lt;h3&gt;带着证据继续研究&lt;/h3&gt;&lt;/div&gt;&lt;small&gt;静态风险 ≠ 现网已确认故障&lt;/small&gt;&lt;/div&gt;
+        &lt;div class=&quot;software-section-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;OPEN RESEARCH · NOT CONFIRMED PRODUCTION INCIDENTS&lt;/span&gt;&lt;h3&gt;带着证据继续研究&lt;/h3&gt;&lt;/div&gt;&lt;button id=&quot;software-open-input-lab&quot; class=&quot;primary&quot;&gt;用这次 W 创建双世界实验&lt;/button&gt;&lt;/div&gt;
         &lt;div id=&quot;software-research-topics&quot; class=&quot;software-research-topics&quot;&gt;&lt;/div&gt;
         &lt;section class=&quot;software-version-compare&quot;&gt;&lt;div class=&quot;software-section-heading&quot;&gt;&lt;div&gt;&lt;h3&gt;两条实现链独立对照&lt;/h3&gt;&lt;p&gt;它们可以比较设计与键码，但不能拼成同一次生产端到端调用。&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;software-version-columns&quot;&gt;&lt;article&gt;&lt;span class=&quot;eyebrow&quot;&gt;原生 CTP / Guest&lt;/span&gt;&lt;h4&gt;InputModule → CTP Buffer → Channel / Transport&lt;/h4&gt;&lt;p&gt;Guest Input 队列与工作线程 → ServiceBus → user_session → X11。&lt;/p&gt;&lt;button id=&quot;software-native-source&quot;&gt;查看原生链源码&lt;/button&gt;&lt;/article&gt;&lt;article&gt;&lt;span class=&quot;eyebrow&quot;&gt;VDI / GTK&lt;/span&gt;&lt;h4&gt;WebSocket JSON → control_sdk → gtk_control_sdk&lt;/h4&gt;&lt;p&gt;GTK RedKey / Set 1 → SPICE InputsChannel / SpiceMsgOut；不是原生 CTP 链的后段。&lt;/p&gt;&lt;button id=&quot;software-vdi-source&quot;&gt;查看 VDI/GTK 源码&lt;/button&gt;&lt;/article&gt;&lt;/div&gt;&lt;/section&gt;
+      &lt;/section&gt;
+      &lt;section id=&quot;software-view-input-research&quot; class=&quot;software-view&quot; data-view-panel=&quot;input_research&quot; hidden&gt;
+        &lt;div id=&quot;input-research-lab&quot;&gt;&lt;p&gt;首次进入研究区域时加载本地双世界模型；不请求内部执行接口。&lt;/p&gt;&lt;/div&gt;
       &lt;/section&gt;
     &lt;/div&gt;
     &lt;footer class=&quot;software-world-footer&quot;&gt;&lt;span id=&quot;software-world-status&quot; role=&quot;status&quot;&gt;观察不拥有调度权；只释放驾驶意图，不暂停 Guest 或 Display。&lt;/span&gt;&lt;span&gt;个人认知由你本人标记 · 无全工程虚假百分比&lt;/span&gt;&lt;/footer&gt;`;
@@ -751,6 +755,40 @@ export function createSoftwareWorldUi(callbacks = {}) {
   let spaceScene = null;
   let followingMessage = false;
   let spaceSceneFailed = false;
+  let inputResearchUi = null;
+  let inputResearchPromise = null;
+  let inputResearchLoadToken = 0;
+
+  async function ensureInputResearch() {
+    if (inputResearchUi) {
+      inputResearchUi.open(operationId);
+      return;
+    }
+    if (inputResearchPromise) return inputResearchPromise;
+    const token = ++inputResearchLoadToken;
+    inputResearchPromise = (async () =&gt; {
+      try {
+        const {createInputResearchUi} = await import(&#x27;./input_research_ui.js&#x27;);
+        if (token !== inputResearchLoadToken || !active) return;
+        inputResearchUi = createInputResearchUi({
+          container: byId(&#x27;input-research-lab&#x27;),
+          getState: callbacks.getState,
+          onOpenSource: callbacks.onOpenSource,
+          onNotice: callbacks.onNotice
+        });
+        inputResearchUi.open(operationId);
+        renderSignature = &#x27;&#x27;;
+        render();
+      } catch (error) {
+        if (token !== inputResearchLoadToken) return;
+        byId(&#x27;input-research-lab&#x27;).replaceChildren(element(&#x27;p&#x27;, &#x27;input-research-error&#x27;, `双世界模型加载失败：${error?.message || error}。既有 Rover 与研究课题仍可使用。`));
+        callbacks.onNotice?.(&#x27;双世界模型未能加载；没有将失败写成实验通过。&#x27;, &#x27;error&#x27;);
+      } finally {
+        if (token === inputResearchLoadToken) inputResearchPromise = null;
+      }
+    })();
+    return inputResearchPromise;
+  }
 
   function updateFollowControls() {
     const resolved = exploration?.messageIntegrity === &#x27;resolved&#x27; &amp;&amp; exploration?.space?.message?.visible;
@@ -926,6 +964,9 @@ export function createSoftwareWorldUi(callbacks = {}) {
       addFact(&#x27;静态映射&#x27;, &#x27;Set 1 0x11 → X11 keycode 25&#x27;);
       addFact(&#x27;普通 W 行为&#x27;, &#x27;KeyDown 内立即 press+release+flush；KeyUp 再 release+flush&#x27;);
       addFact(&#x27;真实桌面效果&#x27;, &#x27;unknown · 未动态验证&#x27;);
+      const openLab = button(&#x27;用这次 W 创建双世界实验&#x27;, () =&gt; setView(&#x27;input_research&#x27;), &#x27;primary&#x27;);
+      openLab.id = &#x27;software-x11-input-lab&#x27;;
+      detail.append(openLab);
     }
     detail.append(facts);
     byId(&#x27;software-entity-source&#x27;).dataset.knowledgeId = entity.knowledgeId;
@@ -1377,12 +1418,13 @@ export function createSoftwareWorldUi(callbacks = {}) {
   }
 
   function setView(view) {
-    if (![&#x27;explore&#x27;, &#x27;experiment&#x27;, &#x27;research&#x27;].includes(view)) return;
+    if (![&#x27;explore&#x27;, &#x27;experiment&#x27;, &#x27;research&#x27;, &#x27;input_research&#x27;].includes(view)) return;
     overlay.dataset.view = view;
     for (const tab of overlay.querySelectorAll(&#x27;[data-software-view]&#x27;)) tab.dataset.active = String(tab.dataset.softwareView === view);
     for (const panel of overlay.querySelectorAll(&#x27;[data-view-panel]&#x27;)) panel.hidden = panel.dataset.viewPanel !== view;
     if (view === &#x27;explore&#x27;) spaceScene?.start();
     else spaceScene?.stop();
+    if (view === &#x27;input_research&#x27;) void ensureInputResearch();
     renderSignature = &#x27;&#x27;;
     render();
   }
@@ -1422,6 +1464,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
   function close() {
     if (!active) return;
     active = false;
+    inputResearchLoadToken += 1;
     followingMessage = false;
     spaceScene?.setFollowing(false);
     spaceScene?.stop();
@@ -1455,10 +1498,12 @@ export function createSoftwareWorldUi(callbacks = {}) {
       };
     }
     render();
+    if (overlay.dataset.view === &#x27;input_research&#x27;) inputResearchUi?.refresh();
     spaceScene?.sync(exploration, selectedEntityId, followingMessage);
   }
 
   byId(&#x27;software-world-return&#x27;).addEventListener(&#x27;click&#x27;, close);
+  byId(&#x27;software-open-input-lab&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; setView(&#x27;input_research&#x27;));
   byId(&#x27;software-counterpart&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {if (exploration?.counterpart) open(exploration.counterpart.operation.operation_id);});
   byId(&#x27;software-follow-message&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; setFollowing(!followingMessage));
   byId(&#x27;software-scene-follow&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; setFollowing(!followingMessage));
@@ -1557,6 +1602,7 @@ export function createSoftwareWorldUi(callbacks = {}) {
     getView: () =&gt; overlay.dataset.view,
     isFollowingMessage: () =&gt; followingMessage,
     getSpatialState: () =&gt; spaceScene?.getDebugState() || null,
+    getInputResearchState: () =&gt; inputResearchUi?.getDebugState() || null,
     focus() {if (active) byId(&#x27;software-world-return&#x27;).focus({preventScroll: true});},
     element: overlay
   };

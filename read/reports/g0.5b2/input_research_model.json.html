@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5b2/input_research_model.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5b2/input_research_model.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.g05b2-input-research-model-regression.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-02T19:29:08.905Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;executable_hypothesis_model_regression&quot;,
+  &quot;production_ctp_execution_verified&quot;: false,
+  &quot;x11_execution_verified&quot;: false,
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_product_experience&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-001&quot;,
+      &quot;name&quot;: &quot;default experiment actually executes cloned worlds and computes a trajectory difference&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;pathA&quot;: 2.250000000000006,
+        &quot;pathB&quot;: 0,
+        &quot;comparison&quot;: {
+          &quot;comparisonClass&quot;: &quot;computed_from_actually_executed_model_samples&quot;,
+          &quot;finalPoseEqual&quot;: false,
+          &quot;finalPositionSeparation&quot;: 2.2500000000000058,
+          &quot;maxPositionSeparation&quot;: 2.2500000000000058,
+          &quot;firstTrajectoryDivergenceMs&quot;: 100,
+          &quot;pathLengthDifference&quot;: 2.250000000000006,
+          &quot;activeMotionTickDifference&quot;: 9,
+          &quot;universalTerminalDifferenceClaimFalsified&quot;: false
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-002&quot;,
+      &quot;name&quot;: &quot;strategy B emits the statically derived immediate release and later extra release only as hypotheses&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-003&quot;,
+      &quot;name&quot;: &quot;strategy A reproduces the unchanged real Rover movement and two-tick queue policy without browser repeats&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;samplesCompared&quot;: 20,
+        &quot;final&quot;: {
+          &quot;x&quot;: 7.831226527490698,
+          &quot;y&quot;: 21.69267088879105,
+          &quot;heading&quot;: -0.62,
+          &quot;speed&quot;: 0
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-004&quot;,
+      &quot;name&quot;: &quot;repeat switches and intervals change executed event streams instead of a prewritten comparison&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-005&quot;,
+      &quot;name&quot;: &quot;consumption policy is a real experimental variable with pending and delayed input effects&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-006&quot;,
+      &quot;name&quot;: &quot;latest-only and bounded queue policies record actual drops rather than hiding them&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-007&quot;,
+      &quot;name&quot;: &quot;zero-duration hold is an executed counterexample to a universal terminal-pose difference claim&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-008&quot;,
+      &quot;name&quot;: &quot;an explicit press-impulse application hypothesis falsifies the claim that strategy B can never move&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-009&quot;,
+      &quot;name&quot;: &quot;parameter validation rejects ambiguous time, queue and repeat contracts before execution&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-010&quot;,
+      &quot;name&quot;: &quot;experiments do not mutate the source Rover snapshot or take ownership of its live queues&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-011&quot;,
+      &quot;name&quot;: &quot;identical conditions reproduce byte-identical experiment JSON and different conditions produce new results&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;G05B2-RESEARCH-MODEL-012&quot;,
+      &quot;name&quot;: &quot;knowledge, dynamic unknowns and player cognition remain separate&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/input_research_model.js&quot;,
+      &quot;sha256&quot;: &quot;ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/rover_model.js&quot;,
+      &quot;sha256&quot;: &quot;681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_g05b2_input_research_model.mjs&quot;,
+      &quot;sha256&quot;: &quot;5399c3e4f80efab4b8a42c774ec2f7b2b6b77fb0814a424f225a42f5d3876bed&quot;
+    }
+  ],
+  &quot;git_commit&quot;: &quot;1ae54e5c25b465b6bdff5389f6fecc54ce86a06d&quot;,
+  &quot;git_worktree_dirty&quot;: true,
+  &quot;summary&quot;: {
+    &quot;total&quot;: 12,
+    &quot;passed&quot;: 12,
+    &quot;failed&quot;: 0
+  },
+  &quot;public_redaction&quot;: {
+    &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
+    &quot;public_copy&quot;: true,
+    &quot;internal_report_sha256&quot;: &quot;4410e2e0a37c6415b33986f68ba9c256ea9c448e4328493a7f60a413bb76677f&quot;,
+    &quot;redacted_field_count&quot;: 0,
+    &quot;redacted_fields&quot;: [],
+    &quot;registered_source_ranges_scanned&quot;: 54,
+    &quot;sensitive_text_findings&quot;: 0,
+    &quot;conclusions_and_source_bindings_preserved&quot;: true
+  }
+}
+</pre></main></body></html>
