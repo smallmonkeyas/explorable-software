@@ -1,13 +1,13 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-02T19:35:38.753Z",
+  "generated_at": "2026-12-03T11:07:05.852Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "1ae54e5c25b465b6bdff5389f6fecc54ce86a06d",
+  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
   "git_worktree_dirty": true,
-  "tests_run": 50,
-  "discovered_tests": 50,
+  "tests_run": 61,
+  "discovered_tests": 61,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
@@ -19,6 +19,17 @@
     "test_evidence_tools.EvidenceToolTests.test_protocol_checks_are_scoped_and_unique",
     "test_evidence_tools.EvidenceToolTests.test_relative_artifacts_resolve_from_workspace_not_cwd",
     "test_evidence_tools.EvidenceToolTests.test_validation_has_real_schema_runtime_and_unique_names",
+    "test_project_atlas.ProjectAtlasTests.test_ai_cannot_fill_personal_coverage",
+    "test_project_atlas.ProjectAtlasTests.test_current_registry_covers_required_regions_and_six_independent_denominators",
+    "test_project_atlas.ProjectAtlasTests.test_dangling_or_unversioned_relation_is_rejected",
+    "test_project_atlas.ProjectAtlasTests.test_duplicate_unit_cannot_inflate_a_denominator",
+    "test_project_atlas.ProjectAtlasTests.test_every_region_explains_existence_evidence_gap_and_next_research",
+    "test_project_atlas.ProjectAtlasTests.test_public_dto_has_no_source_identity_or_personal_ledger",
+    "test_project_atlas.ProjectAtlasTests.test_public_projection_is_deterministic_and_checked_in",
+    "test_project_atlas.ProjectAtlasTests.test_public_validator_rejects_smuggled_source_or_personal_data",
+    "test_project_atlas.ProjectAtlasTests.test_source_binding_rejects_valid_shaped_hash_from_different_bytes",
+    "test_project_atlas.ProjectAtlasTests.test_source_binding_requires_snapshot_and_exact_file_hash",
+    "test_project_atlas.ProjectAtlasTests.test_unknown_world_region_cannot_claim_executable_capabilities",
     "test_protocol_service.HttpApiTests.test_cancel_requires_explicit_source_variant",
     "test_protocol_service.HttpApiTests.test_loopback_http_roundtrip_uses_real_component",
     "test_protocol_service.ProcessControlTests.test_component_process_failure_is_not_reported_as_success",
@@ -42,7 +53,7 @@
     "test_public_review.PublicReviewEncodingTests.test_public_change_index_compares_sanitized_charter_to_sanitized_baseline",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_is_release_bound_and_withholds_source_locations",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_refuses_stale_model_bindings",
-    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05b2",
+    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05ca",
     "test_public_review.PublicReviewEncodingTests.test_reader_navigation_targets_the_project_at_any_directory_depth",
     "test_public_review.PublicReviewEncodingTests.test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings",
     "test_public_review.PublicReviewEncodingTests.test_review_zip_contains_only_review_play_and_verified_manifest",
@@ -89,12 +100,16 @@
       "sha256": "92c1d246e86590f18df19fc5df4e40edf4e34cc76f858860972226e9858e2b54"
     },
     {
+      "path": "tests/test_project_atlas.py",
+      "sha256": "0c5cce34e8d6da125d0c3e925ee9d31c5451f863a4db74c6a499a10875741d1f"
+    },
+    {
       "path": "tests/test_protocol_service.py",
       "sha256": "10a9d257501244bf31c4cd96f6a01b0dbeac807d724e612015d6ef9bda3d3742"
     },
     {
       "path": "tests/test_public_review.py",
-      "sha256": "d60572470f3b89b402bd5177227deb3d7f860f213d4e089a6d8fc0c475af592e"
+      "sha256": "044c31fafb68f165a8e4b3a89b23f24643d3ba6f9679409caf32a8003606857e"
     },
     {
       "path": "tests/test_source_service.py",
@@ -106,7 +121,7 @@
     },
     {
       "path": "tools/build_public_review.py",
-      "sha256": "2f45f3996a3542bb07885d72196be6833d5a3ec1d2e27fa930576e6c85e7d171"
+      "sha256": "e4aa162f739ca9615296da4cb9d6c308ee28a90cc2a59e442d7cabbe1dd3ac39"
     },
     {
       "path": "tools/public_evidence_sanitizer.py",
@@ -133,15 +148,19 @@
       "sha256": "3d30ef1fc057cef599e76fbcf49184dcef215024d70303cd6746fd04c3051a31"
     },
     {
+      "path": "tools/project_atlas.py",
+      "sha256": "4098f196292bb5c992c6719971111b3fecf5003732a1789b28cbaf2ce88b9bfd"
+    },
+    {
       "path": "tools/test_python_regression.py",
-      "sha256": "3a07717aa92dcc60f960bd34738cc1c5b3321a40abbda58a306cda70308e8cbd"
+      "sha256": "2e4a6d6f05c56d3ac7509c212d27afc8b168b33d3dd7db611f1c22063d136d08"
     }
   ],
   "human_playtest": "not_performed_automation_cannot_judge_product_experience",
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "70ed395a75b44e0a78551cf79ecc482fbefb780edef84d9b13a2f913446198bd",
+    "internal_report_sha256": "ea38c61132bc200a17951b882566451cf0fa6dd094acc0de3bc9cbf7b1259973",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 54,

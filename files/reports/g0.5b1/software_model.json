@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g05b1-software-model.v1",
-  "generated_at": "2026-12-02T09:47:19.582Z",
+  "generated_at": "2026-12-03T10:51:09.964Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_execution_verified": false,
@@ -65,7 +65,7 @@
       "sha256": "d56f4cde3bfe7229761ef652583d548968c207208af22b30379fd91b3ef20dec"
     }
   ],
-  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
+  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
   "git_worktree_dirty": true,
   "summary": {
     "total": 8,
@@ -75,7 +75,7 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "422f9d6ce0174e2481951733f8cea6407addc2450da7e57dd2d4b508868ed9b2",
+    "internal_report_sha256": "6dbda779a0d66be9c7365f4d73bea1ebfb1930dfd3baa3da55caded1ba6067a1",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 54,

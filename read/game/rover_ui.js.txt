@@ -39,7 +39,7 @@ export function createRoverUi(callbacks) {
         <div class="rover-controls" aria-label="探索车操作">
           <button data-drive-key="KeyW">按住 W<br><small>前进</small></button><button data-drive-key="KeyA">A<br><small>左转</small></button><button data-drive-key="KeyD">D<br><small>右转</small></button><button data-drive-key="KeyS">S<br><small>后退</small></button><button class="scan-button" data-drive-key="Space">按住 Space<br><small>调查近处地点</small></button>
         </div>
-        <div class="rover-action-row"><button id="rover-leave" disabled>离开终端 <kbd>Esc</kbd></button><button id="rover-disconnect" class="danger" hidden>断开</button><button id="rover-companion">和林博士聊聊</button><button id="rover-legacy" title="打开 G0.4 历史回归界面">历史：远程观测</button></div>
+        <div class="rover-action-row"><button id="rover-leave" disabled>离开终端 <kbd>Esc</kbd></button><button id="rover-disconnect" class="danger" hidden>断开</button><button id="rover-atlas" title="只读查看版本化 CTP 工程疆域；不会暂停世界">CTP 疆域</button><button id="rover-companion">和林博士聊聊</button><button id="rover-legacy" title="打开 G0.4 历史回归界面">历史：远程观测</button></div>
         <p class="rover-status" id="rover-action-status" role="status">你可以直接开始，不必先读研发文档。</p>
       </section>
       <section class="rover-field-notes">
@@ -70,6 +70,7 @@ export function createRoverUi(callbacks) {
   let selectedOperationId = null;
   let traceSignature = '';
   let softwareExploration = false;
+  let atlasObservation = false;
   const desiredKeys = new Set();
   const gestures = new Map();
   const pendingInputs = new Map();
@@ -157,7 +158,7 @@ export function createRoverUi(callbacks) {
 
   function syncPresentation() {
     if (!latestDrawnFrame || latestPresentedFrame?.frame_id === latestDrawnFrame.frame_id) return false;
-    if (softwareExploration || panel.hidden || document.hidden || document.visibilityState === 'hidden' || !canvas.isConnected) return false;
+    if (softwareExploration || atlasObservation || panel.hidden || document.hidden || document.visibilityState === 'hidden' || !canvas.isConnected) return false;
     if (typeof callbacks.onFramePresented !== 'function') return false;
     const rect = canvas.getBoundingClientRect();
     const style = getComputedStyle(canvas);
@@ -303,6 +304,7 @@ export function createRoverUi(callbacks) {
   byId('rover-legacy').onclick = () => {leave('legacy_view'); callbacks.onShowLegacy?.();};
   canvas.addEventListener('pointerdown', () => {if (latestState?.rover.session.state === 'ready') setDriving(true);});
   byId('rover-companion').onclick = () => callbacks.onCompanion?.();
+  byId('rover-atlas').onclick = () => callbacks.onOpenAtlas?.();
   byId('rover-open-source').onclick = () => {
     const events = latestState?.rover.events || [];
     const event = [...events].reverse().find(item =>
@@ -368,6 +370,8 @@ export function createRoverUi(callbacks) {
     isDriving: () => driving,
     isSoftwareExplorationObscured: () => softwareExploration,
     setSoftwareExploration(value) {softwareExploration = Boolean(value); if (!softwareExploration) syncPresentation();},
+    isAtlasObservationObscured: () => atlasObservation,
+    setAtlasObservation(value) {atlasObservation = Boolean(value); if (!atlasObservation) syncPresentation();},
     releaseAll,
     getSelectedOperation: () => selectedOperationId,
     getPresentedFrame: () => latestPresentedFrame ? {...latestPresentedFrame} : null,

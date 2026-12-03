@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.g05b2-space-model.v1",
-  "generated_at": "2026-12-02T11:22:55.648Z",
+  "generated_at": "2026-12-03T10:51:12.695Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_execution_verified": false,
@@ -76,7 +76,7 @@
       "sha256": "8b025db27c05f9190e6ccf92441e73d07abeed98f64b2048873a30804ad34db3"
     }
   ],
-  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
+  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
   "git_worktree_dirty": true,
   "summary": {
     "total": 11,
@@ -86,7 +86,7 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "dea6f6122b3de3281250b11fb27a3af3f73164f63efb6bf1c684ca0c64ab8ea8",
+    "internal_report_sha256": "dffa03668ff5136e1a1038ee94a43a975d987a2e2dbe4bd410006570e095d6e8",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 54,

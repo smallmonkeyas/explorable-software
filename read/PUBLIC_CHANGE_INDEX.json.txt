@@ -1,13 +1,13 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-public-change-index.v1",
-  "release_id": "g05b2-20261203T002716040Z-3231d77791",
+  "release_id": "g05ca-20261203T150428938Z-605fd887ca",
   "baseline_release_id": "g05b-20261201T065931560Z-2d511ae912",
   "baseline_source_commit": "2d511ae9125e714e701cad5939a7de5559593282",
   "baseline_source_snapshot_sha256": "5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505",
-  "current_source_snapshot_sha256": "cdac44ec3bb798e3944093c7381f010d5bc9f311af0440537903084c748f02f3",
+  "current_source_snapshot_sha256": "d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676",
   "scope": "public_core_files_only_no_internal_source_or_patch_content",
   "summary": {
-    "added": 17,
+    "added": 23,
     "modified": 11,
     "unchanged": 22
   },
@@ -16,13 +16,13 @@
       "path": "README.md",
       "status": "modified",
       "baseline_sha256": "6f3b8ff44bdbdee8c78d338df2b9d66c6012d689ae8adc0e25aac13852340133",
-      "current_public_sha256": "789bd9c0afd3d22b9ab01ca08d712da88806bef14aa9d3759948316a3dd7b21a"
+      "current_public_sha256": "7bd1d3de2d25d9867669aeecaaee83eecf6756c40d4274c218c66b6ddb7263df"
     },
     {
       "path": "package.json",
       "status": "modified",
       "baseline_sha256": "be43e0802d5177fae6ffd565c1c70cc5e820b6db45384c7e43ccbdc027142658",
-      "current_public_sha256": "9b02ba64b39371ff0ba2c44e1f448c7a3a7fad57241d5d110969d9a47affd6e5"
+      "current_public_sha256": "80b1107407f37353e9431b0d9f6cae2d172254e2d915eac58c306473ed62dd0e"
     },
     {
       "path": "vite.config.js",
@@ -34,7 +34,7 @@
       "path": "index.html",
       "status": "modified",
       "baseline_sha256": "05b35db96f79edd73bae2804fb5c121904e73c1f9e8167ffecfd437e998301e4",
-      "current_public_sha256": "9af92e1d4d1752c97d6ceabd909f7b1be9698e8baee4f6aa84ea25341e0f0091"
+      "current_public_sha256": "eed8dd3c93cdac1c248fe9d24978b7c0ac882a793791ca0e7a35233153f43e9f"
     },
     {
       "path": "docs/PRODUCT_CHARTER.md",
@@ -61,10 +61,16 @@
       "current_public_sha256": "92b1d153839ca39f7c8a7e1c60b845eb8c078c240e44d003b9ba18b60c03b21b"
     },
     {
+      "path": "docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "2505202a8d9216490545e907b5dca0d8fe536fcea85d7eb1d82ab7798b24d3ff"
+    },
+    {
       "path": "game/main.js",
       "status": "modified",
       "baseline_sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
-      "current_public_sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018"
+      "current_public_sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d"
     },
     {
       "path": "game/business_ui.js",
@@ -94,7 +100,7 @@
       "path": "game/rover_ui.js",
       "status": "modified",
       "baseline_sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451",
-      "current_public_sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb"
+      "current_public_sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a"
     },
     {
       "path": "game/world_worker.js",
@@ -139,6 +145,18 @@
       "current_public_sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45"
     },
     {
+      "path": "game/project_atlas_ui.js",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "ac1ebd2d938deb027808b0773de90592cbc857981285fcf9fbd5187cc53f5c30"
+    },
+    {
+      "path": "game/project_atlas.json",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "56183954cf8273495c7ca2de3ebf1d23115c21099ea07d7286d8f49ce080a9d4"
+    },
+    {
       "path": "game/g05b_input_archive.json",
       "status": "added",
       "baseline_sha256": null,
@@ -160,13 +178,13 @@
       "path": "game/ui.js",
       "status": "modified",
       "baseline_sha256": "3b75a80cf254c483e9d10d0bc194cfbbc04d3b2302152b0367911a81c0a1c97f",
-      "current_public_sha256": "5bfa172691e518c9e2519f70d643215e05171129dd17001264c7e7fde703ea8d"
+      "current_public_sha256": "62273f7cd8a0ac77804209d0ed84adcb3ae66ce2a214f0d83c0c6a9f4a350c1e"
     },
     {
       "path": "game/styles.css",
       "status": "modified",
       "baseline_sha256": "10a27aadd0a89de8c4a0e724681811067c802a14149fca57aa3bdfd4f84a7402",
-      "current_public_sha256": "9e8dd16df31941c5aa35cdc4655afbf28412928aefa6b2149be561aba8ad58b3"
+      "current_public_sha256": "3e25d479ab275a2a732a5fe91ab289b08179d116aadf9d7b21a1ef8551b18d52"
     },
     {
       "path": "spikes/g05-remote-frame/index.html",
@@ -289,6 +307,12 @@
       "current_public_sha256": "c14ff0ba6edb8d7fb21529ec727d0dd7de714b1e3525c501d045cf0ccd1da652"
     },
     {
+      "path": "tools/test_g05c_atlas_browser.mjs",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "63de74895cbaac0d747a55dd91a6a6263aff2778dd7458ca24cf942cc76bdb57"
+    },
+    {
       "path": "tools/project_runtime_coverage.py",
       "status": "added",
       "baseline_sha256": null,
@@ -301,6 +325,12 @@
       "current_public_sha256": "3d30ef1fc057cef599e76fbcf49184dcef215024d70303cd6746fd04c3051a31"
     },
     {
+      "path": "tools/project_atlas.py",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "4098f196292bb5c992c6719971111b3fecf5003732a1789b28cbaf2ce88b9bfd"
+    },
+    {
       "path": "tools/capture_public_review.mjs",
       "status": "unchanged",
       "baseline_sha256": "f098443964b88f2c45ba548f267ee827f371687e4022c6dfbd8a503a66ef5b6d",
@@ -310,7 +340,13 @@
       "path": "tests/test_public_review.py",
       "status": "modified",
       "baseline_sha256": "08f571c8f5c18566b5041743b525ef8a2e3a3d46d1507454ab4a98401efc1de2",
-      "current_public_sha256": "d60572470f3b89b402bd5177227deb3d7f860f213d4e089a6d8fc0c475af592e"
+      "current_public_sha256": "044c31fafb68f165a8e4b3a89b23f24643d3ba6f9679409caf32a8003606857e"
+    },
+    {
+      "path": "tests/test_project_atlas.py",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "0c5cce34e8d6da125d0c3e925ee9d31c5451f863a4db74c6a499a10875741d1f"
     }
   ],
   "human_playtest": "not_judged_by_automation"

@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g05b2-20261203T002716040Z-3231d77791",
+  "release_id": "g05ca-20261203T150428938Z-605fd887ca",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
@@ -149,7 +149,7 @@
         "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
       },
       "unknowns": [
-        "VDI/GTK 仅有有限文件检索，未建立与本次登记的 CTP SDK develop@9670afb2717647bd8252e0edaaab70ccf72ea8a8 和 [内部工程名已隐藏] ctp-base@db1d4e99e74196b47368ceebe79d0b2f76b0381a 的直接生产调用链。",
+        "VDI/GTK 仅有有限文件检索，未建立与本次登记的 CTP SDK [内部分支与提交已隐藏] 和 [内部工程名已隐藏] [内部分支与提交已隐藏] 的直接生产调用链。",
         "未建立从真实客户端输入到真实 Guest 应用、真实编码显示再回到客户端呈现的端到端运行证据。",
         "虚拟观测站不是工业控制实体；模型目标完成不可外推为生产远控能力。"
       ],
@@ -214,7 +214,7 @@
       "status": "current",
       "model_evidence": {
         "evidence_class": "simulation_model",
-        "summary": "client_input_accepted、gesture_id 和输入释放重试属于当前 Rover 模型及 UI 协议，不是浏览器按键直接进入生产 CTP。",
+        "summary": "client_input_accepted、gesture_id、离开驾驶时的输入释放与重试属于当前 Rover 模型及 UI 协议，不是浏览器按键直接进入生产 CTP。",
         "implementation": "game/rover_model.js#submitRoverInput; game/rover_ui.js#sendKey/retryReleasedInputs"
       },
       "model_binding": {
@@ -230,7 +230,7 @@
           },
           {
             "path": "game/rover_ui.js",
-            "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb",
+            "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a",
             "symbols": [
               "createRoverUi",
               "sendKey",
@@ -239,7 +239,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018",
+            "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
             "symbols": [
               "onInput",
               "operationId"
@@ -383,7 +383,7 @@
       "status": "current",
       "model_evidence": {
         "evidence_class": "simulation_model",
-        "summary": "display_frame_produced、display_frame_delivered 与 client_view_presented 分离；技术视图中可持续生产和绘制，但不得确认可见呈现。",
+        "summary": "display_frame_produced、display_frame_delivered 与 client_view_presented 分离；技术视图、Atlas 等遮挡期间可持续生产和绘制，但不得确认可见呈现。",
         "implementation": "game/rover_frame_renderer.js#createRoverFrameRenderer; game/rover_ui.js#presentFrame/syncPresentation"
       },
       "model_binding": {
@@ -408,7 +408,7 @@
           },
           {
             "path": "game/rover_ui.js",
-            "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb",
+            "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a",
             "symbols": [
               "presentFrame",
               "syncPresentation",
@@ -417,7 +417,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018",
+            "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
             "symbols": [
               "onFramePresented",
               "rover_presented"
@@ -481,7 +481,7 @@
           },
           {
             "path": "game/rover_ui.js",
-            "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb",
+            "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a",
             "symbols": [
               "updateFindings",
               "presented_findings"
@@ -489,7 +489,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018",
+            "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
             "symbols": [
               "updateRoverWorld",
               "presented_findings"
@@ -739,7 +739,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018",
+            "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
             "symbols": [
               "getInputResearchState"
             ]

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/project_atlas.py · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/project_atlas.py</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>#!/usr/bin/env python3
+&quot;&quot;&quot;Validate the internal Project Atlas registry and emit its strict public DTO.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import copy
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY_PATH = ROOT / &quot;knowledge/project_atlas.json&quot;
+OUTPUT_PATH = ROOT / &quot;game/project_atlas.json&quot;
+INTERNAL_SCHEMA = &quot;ctp_world.project-atlas.v1&quot;
+PUBLIC_SCHEMA = &quot;ctp_world.project-atlas-public.v1&quot;
+DIMENSIONS = {
+    &quot;components&quot;: (&quot;组件&quot;, &quot;一个具有明确工程职责的组件、通道或服务单元。&quot;),
+    &quot;business_capabilities&quot;: (&quot;业务能力&quot;, &quot;一个可区分的业务能力或行为，不以文件或函数计数替代。&quot;),
+    &quot;protocol_messages&quot;: (&quot;协议消息&quot;, &quot;一个已核定的消息、协议头或通道控制语义单元。&quot;),
+    &quot;process_thread_mechanisms&quot;: (&quot;进程与线程机制&quot;, &quot;一个进程、线程池、执行上下文或线程亲和机制。&quot;),
+    &quot;ipc_cross_process_relations&quot;: (&quot;主要 IPC 与跨进程关系&quot;, &quot;一条方向明确、端点和载体已核定的主要跨进程关系。&quot;),
+    &quot;research_questions&quot;: (&quot;已研究与待研究问题&quot;, &quot;一个可反驳且具有下一证据动作的研究问题。&quot;),
+}
+REGION_IDS = (
+    &quot;session-main&quot;,
+    &quot;proxy-transport&quot;,
+    &quot;input&quot;,
+    &quot;display&quot;,
+    &quot;audio&quot;,
+    &quot;usb-devices&quot;,
+    &quot;clipboard&quot;,
+    &quot;multi-display&quot;,
+    &quot;guest-agent&quot;,
+    &quot;user-session&quot;,
+    &quot;execution-bus&quot;,
+)
+EVIDENCE_CLASSES = {
+    &quot;ontology_model&quot;,
+    &quot;static_source_inspection&quot;,
+    &quot;source_derived_hypothesis&quot;,
+    &quot;simulation_model&quot;,
+    &quot;real_component&quot;,
+    &quot;real_system_trace&quot;,
+    &quot;unknown&quot;,
+}
+PUBLIC_DOCUMENT_KEYS = {&quot;schema_version&quot;, &quot;phase&quot;, &quot;atlas_revision&quot;, &quot;scope&quot;, &quot;dimensions&quot;, &quot;regions&quot;, &quot;relations&quot;}
+PUBLIC_REGION_KEYS = {
+    &quot;id&quot;, &quot;title&quot;, &quot;map&quot;, &quot;summary&quot;, &quot;existence&quot;, &quot;engineering_coverage&quot;,
+    &quot;world_implementation_coverage&quot;, &quot;confirmed_facts&quot;, &quot;unknowns&quot;, &quot;next_research&quot;,
+    &quot;knowledge_ids&quot;, &quot;units&quot;,
+}
+PUBLIC_UNIT_KEYS = {&quot;id&quot;, &quot;label&quot;, &quot;dimension&quot;, &quot;evidence_class&quot;, &quot;status&quot;}
+FORBIDDEN_PUBLIC_KEYS = {
+    &quot;source_refs&quot;, &quot;sources&quot;, &quot;source_baselines&quot;, &quot;snapshots&quot;, &quot;snapshot&quot;, &quot;repository&quot;,
+    &quot;repo&quot;, &quot;repo_root&quot;, &quot;branch&quot;, &quot;commit&quot;, &quot;path&quot;, &quot;relative_path&quot;, &quot;absolute_path&quot;,
+    &quot;sha256&quot;, &quot;hash&quot;, &quot;lines&quot;, &quot;symbol&quot;, &quot;ontology_refs&quot;, &quot;personal_coverage&quot;, &quot;personal&quot;,
+    &quot;assessed_by&quot;, &quot;ai_may_not_set&quot;, &quot;source_content&quot;, &quot;content&quot;,
+}
+ABSOLUTE_PATH = re.compile(r&quot;(?:[A-Za-z]:[\\/]|\\\\|(?&lt;![\w])/(?:[^\s/]+/)*[^\s/]+)&quot;)
+COMMIT_OR_HASH = re.compile(r&quot;(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})&quot;)
+# Match internal repository-shaped identifiers without publishing the internal
+# repository allowlist itself. The public product/schema names are explicitly
+# excluded; the build pipeline performs a second literal scan of the registry.
+INTERNAL_REPOSITORY = re.compile(
+    r&quot;\b(?!(?:ctp_world|ctp-world)\b)(?:ctp|cutt|sdk)(?:[_-][a-z0-9]+)+\b&quot;,
+    re.IGNORECASE,
+)
+UNIT_ID = re.compile(r&quot;^ATLAS-(?:COMP|CAP|MSG|EXEC|IPC|Q)-[A-Z0-9-]+$&quot;)
+REGION_ID = re.compile(r&quot;^[a-z][a-z0-9-]+$&quot;)
+
+
+class AtlasError(ValueError):
+    &quot;&quot;&quot;The internal registry or public projection violates the Atlas contract.&quot;&quot;&quot;
+
+
+def fail(message: str) -&gt; None:
+    raise AtlasError(message)
+
+
+def require(condition: bool, message: str) -&gt; None:
+    if not condition:
+        fail(message)
+
+
+def nonempty_text(value: Any, location: str) -&gt; str:
+    require(isinstance(value, str) and bool(value.strip()), f&quot;{location} must be non-empty text&quot;)
+    return value
+
+
+def text_list(value: Any, location: str, *, allow_empty: bool = False) -&gt; list[str]:
+    require(isinstance(value, list), f&quot;{location} must be a list&quot;)
+    require(allow_empty or bool(value), f&quot;{location} must not be empty&quot;)
+    for index, item in enumerate(value):
+        nonempty_text(item, f&quot;{location}[{index}]&quot;)
+    return value
+
+
+def validate_source_ref(reference: Any, snapshots: dict[str, Any], location: str) -&gt; None:
+    require(isinstance(reference, dict), f&quot;{location} must be an object&quot;)
+    require(set(reference) &lt;= {&quot;snapshot&quot;, &quot;path&quot;, &quot;sha256&quot;, &quot;lines&quot;, &quot;note&quot;}, f&quot;{location} has unsupported keys&quot;)
+    snapshot_id = reference.get(&quot;snapshot&quot;)
+    require(snapshot_id in snapshots, f&quot;{location} references an unknown snapshot&quot;)
+    snapshot = snapshots[snapshot_id]
+    nonempty_text(reference.get(&quot;path&quot;), f&quot;{location}.path&quot;)
+    require(not Path(reference[&quot;path&quot;]).is_absolute() and &quot;..&quot; not in Path(reference[&quot;path&quot;]).parts, f&quot;{location}.path must be relative&quot;)
+    require(re.fullmatch(r&quot;[0-9a-f]{64}&quot;, reference.get(&quot;sha256&quot;, &quot;&quot;)) is not None, f&quot;{location}.sha256 must bind exact source bytes&quot;)
+    if &quot;lines&quot; in reference:
+        nonempty_text(reference[&quot;lines&quot;], f&quot;{location}.lines&quot;)
+    require(snapshot.get(&quot;kind&quot;) in {&quot;ontology&quot;, &quot;source&quot;}, f&quot;{location} snapshot has invalid kind&quot;)
+
+
+def validate_internal(registry: Any) -&gt; None:
+    require(isinstance(registry, dict), &quot;Atlas registry must be an object&quot;)
+    require(registry.get(&quot;schema_version&quot;) == INTERNAL_SCHEMA, f&quot;Internal schema must be {INTERNAL_SCHEMA}&quot;)
+    require(set(registry) == {
+        &quot;schema_version&quot;, &quot;phase&quot;, &quot;atlas_revision&quot;, &quot;scope&quot;, &quot;source_baselines&quot;, &quot;regions&quot;, &quot;relations&quot;,
+    }, &quot;Internal Atlas root violates its schema whitelist&quot;)
+    require(registry[&quot;phase&quot;] == &quot;G0.5c-A&quot;, &quot;This registry belongs to G0.5c-A&quot;)
+    nonempty_text(registry[&quot;atlas_revision&quot;], &quot;atlas_revision&quot;)
+    scope = registry[&quot;scope&quot;]
+    require(isinstance(scope, dict), &quot;scope must be an object&quot;)
+    require(scope.get(&quot;kind&quot;) == &quot;versioned_registered_units_not_whole_project&quot;, &quot;Atlas scope must remain a limited registered baseline&quot;)
+    require(scope.get(&quot;whole_project_percentage&quot;) is None, &quot;Whole-project percentage is forbidden&quot;)
+    nonempty_text(scope.get(&quot;statement&quot;), &quot;scope.statement&quot;)
+
+    snapshots = registry[&quot;source_baselines&quot;]
+    require(isinstance(snapshots, dict) and snapshots, &quot;source_baselines must be a non-empty object&quot;)
+    for snapshot_id, snapshot in snapshots.items():
+        require(re.fullmatch(r&quot;[a-z][a-z0-9-]*&quot;, snapshot_id) is not None, f&quot;Invalid snapshot ID: {snapshot_id}&quot;)
+        require(isinstance(snapshot, dict), f&quot;Snapshot {snapshot_id} must be an object&quot;)
+        require(set(snapshot) == {&quot;kind&quot;, &quot;root&quot;, &quot;commit&quot;, &quot;dirty&quot;, &quot;note&quot;}, f&quot;Snapshot {snapshot_id} violates its whitelist&quot;)
+        require(snapshot[&quot;kind&quot;] in {&quot;ontology&quot;, &quot;source&quot;}, f&quot;Snapshot {snapshot_id} has invalid kind&quot;)
+        nonempty_text(snapshot[&quot;root&quot;], f&quot;{snapshot_id}.root&quot;)
+        require(Path(snapshot[&quot;root&quot;]).is_absolute(), f&quot;{snapshot_id}.root must be absolute internally&quot;)
+        require(re.fullmatch(r&quot;[0-9a-f]{40}&quot;, snapshot[&quot;commit&quot;]) is not None, f&quot;{snapshot_id}.commit must be a full HEAD&quot;)
+        require(type(snapshot[&quot;dirty&quot;]) is bool, f&quot;{snapshot_id}.dirty must be boolean&quot;)
+        nonempty_text(snapshot[&quot;note&quot;], f&quot;{snapshot_id}.note&quot;)
+
+    regions = registry[&quot;regions&quot;]
+    require(isinstance(regions, list) and regions, &quot;regions must be a non-empty list&quot;)
+    region_ids = [region.get(&quot;id&quot;) if isinstance(region, dict) else None for region in regions]
+    require(len(region_ids) == len(set(region_ids)), &quot;Duplicate region IDs&quot;)
+    require(set(REGION_IDS) &lt;= set(region_ids), f&quot;Missing required regions: {sorted(set(REGION_IDS) - set(region_ids))}&quot;)
+    unit_ids: list[str] = []
+    knowledge_ids: set[str] = set()
+    for region in regions:
+        region_id = region.get(&quot;id&quot;, &quot;&lt;unknown&gt;&quot;)
+        require(isinstance(region, dict) and REGION_ID.fullmatch(region_id) is not None, f&quot;Invalid region: {region_id}&quot;)
+        require(set(region) == {
+            &quot;id&quot;, &quot;title&quot;, &quot;map&quot;, &quot;summary&quot;, &quot;existence&quot;, &quot;engineering_coverage&quot;,
+            &quot;world_implementation_coverage&quot;, &quot;personal_coverage&quot;, &quot;confirmed_facts&quot;, &quot;unknowns&quot;,
+            &quot;next_research&quot;, &quot;knowledge_ids&quot;, &quot;source_refs&quot;, &quot;ontology_refs&quot;, &quot;units&quot;,
+        }, f&quot;{region_id} violates the internal region whitelist&quot;)
+        nonempty_text(region[&quot;title&quot;], f&quot;{region_id}.title&quot;)
+        nonempty_text(region[&quot;summary&quot;], f&quot;{region_id}.summary&quot;)
+        position = region[&quot;map&quot;]
+        require(isinstance(position, dict) and set(position) == {&quot;x&quot;, &quot;y&quot;}, f&quot;{region_id}.map must contain x/y&quot;)
+        require(all(type(position[key]) is int and 5 &lt;= position[key] &lt;= 95 for key in (&quot;x&quot;, &quot;y&quot;)), f&quot;{region_id}.map coordinates must be within 5..95&quot;)
+        existence = region[&quot;existence&quot;]
+        require(isinstance(existence, dict) and set(existence) == {&quot;state&quot;, &quot;summary&quot;}, f&quot;{region_id}.existence is invalid&quot;)
+        nonempty_text(existence[&quot;state&quot;], f&quot;{region_id}.existence.state&quot;)
+        nonempty_text(existence[&quot;summary&quot;], f&quot;{region_id}.existence.summary&quot;)
+        engineering = region[&quot;engineering_coverage&quot;]
+        require(isinstance(engineering, dict) and set(engineering) == {&quot;state&quot;, &quot;evidence_class&quot;, &quot;summary&quot;}, f&quot;{region_id}.engineering_coverage is invalid&quot;)
+        nonempty_text(engineering[&quot;state&quot;], f&quot;{region_id}.engineering_coverage.state&quot;)
+        require(engineering[&quot;evidence_class&quot;] in EVIDENCE_CLASSES, f&quot;{region_id} has invalid K evidence&quot;)
+        nonempty_text(engineering[&quot;summary&quot;], f&quot;{region_id}.engineering_coverage.summary&quot;)
+        world = region[&quot;world_implementation_coverage&quot;]
+        world_keys = {&quot;state&quot;, &quot;evidence_class&quot;, &quot;observable&quot;, &quot;executable&quot;, &quot;experimentable&quot;, &quot;modifiable&quot;, &quot;production_component_execution&quot;, &quot;summary&quot;}
+        require(isinstance(world, dict) and set(world) == world_keys, f&quot;{region_id}.world_implementation_coverage is invalid&quot;)
+        nonempty_text(world[&quot;state&quot;], f&quot;{region_id}.world_implementation_coverage.state&quot;)
+        require(world[&quot;evidence_class&quot;] in EVIDENCE_CLASSES, f&quot;{region_id} has invalid W evidence&quot;)
+        require(all(type(world[key]) is bool for key in world_keys - {&quot;state&quot;, &quot;evidence_class&quot;, &quot;summary&quot;}), f&quot;{region_id} W flags must be boolean&quot;)
+        require(not world[&quot;production_component_execution&quot;], &quot;G0.5c-A cannot claim production component execution&quot;)
+        if world[&quot;evidence_class&quot;] == &quot;unknown&quot;:
+            require(not any(world[key] for key in (&quot;observable&quot;, &quot;executable&quot;, &quot;experimentable&quot;, &quot;modifiable&quot;)), f&quot;{region_id} unknown W cannot claim capabilities&quot;)
+        nonempty_text(world[&quot;summary&quot;], f&quot;{region_id}.world_implementation_coverage.summary&quot;)
+        personal = region[&quot;personal_coverage&quot;]
+        require(personal == {
+            &quot;state&quot;: &quot;not_assessed_by_player&quot;, &quot;assessed_by&quot;: None, &quot;evidence&quot;: None, &quot;ai_may_not_set&quot;: True,
+        }, f&quot;{region_id} P ledger must remain player-owned and unassessed&quot;)
+        text_list(region[&quot;confirmed_facts&quot;], f&quot;{region_id}.confirmed_facts&quot;)
+        text_list(region[&quot;unknowns&quot;], f&quot;{region_id}.unknowns&quot;)
+        text_list(region[&quot;next_research&quot;], f&quot;{region_id}.next_research&quot;)
+        text_list(region[&quot;knowledge_ids&quot;], f&quot;{region_id}.knowledge_ids&quot;, allow_empty=True)
+        knowledge_ids.update(region[&quot;knowledge_ids&quot;])
+        text_list(region[&quot;ontology_refs&quot;], f&quot;{region_id}.ontology_refs&quot;, allow_empty=True)
+        require(isinstance(region[&quot;source_refs&quot;], list) and region[&quot;source_refs&quot;], f&quot;{region_id} needs existence evidence&quot;)
+        for index, reference in enumerate(region[&quot;source_refs&quot;]):
+            validate_source_ref(reference, snapshots, f&quot;{region_id}.source_refs[{index}]&quot;)
+        require(isinstance(region[&quot;units&quot;], list) and region[&quot;units&quot;], f&quot;{region_id}.units must not be empty&quot;)
+        for index, unit in enumerate(region[&quot;units&quot;]):
+            location = f&quot;{region_id}.units[{index}]&quot;
+            require(isinstance(unit, dict), f&quot;{location} must be an object&quot;)
+            require(set(unit) == {&quot;id&quot;, &quot;label&quot;, &quot;dimension&quot;, &quot;summary&quot;, &quot;status&quot;, &quot;evidence_class&quot;, &quot;ontology_refs&quot;, &quot;source_refs&quot;}, f&quot;{location} violates its whitelist&quot;)
+            require(UNIT_ID.fullmatch(unit.get(&quot;id&quot;, &quot;&quot;)) is not None, f&quot;{location} has invalid local unit ID&quot;)
+            unit_ids.append(unit[&quot;id&quot;])
+            require(unit[&quot;dimension&quot;] in DIMENSIONS, f&quot;{location} has invalid dimension&quot;)
+            nonempty_text(unit[&quot;label&quot;], f&quot;{location}.label&quot;)
+            nonempty_text(unit[&quot;summary&quot;], f&quot;{location}.summary&quot;)
+            nonempty_text(unit[&quot;status&quot;], f&quot;{location}.status&quot;)
+            require(unit[&quot;evidence_class&quot;] in EVIDENCE_CLASSES, f&quot;{location} has invalid evidence class&quot;)
+            text_list(unit[&quot;ontology_refs&quot;], f&quot;{location}.ontology_refs&quot;, allow_empty=True)
+            require(isinstance(unit[&quot;source_refs&quot;], list), f&quot;{location}.source_refs must be a list&quot;)
+            if unit[&quot;evidence_class&quot;] in {&quot;ontology_model&quot;, &quot;unknown&quot;}:
+                require(unit[&quot;ontology_refs&quot;] or unit[&quot;source_refs&quot;], f&quot;{location} needs an existence reference&quot;)
+            else:
+                require(unit[&quot;source_refs&quot;], f&quot;{location} needs source binding&quot;)
+            for ref_index, reference in enumerate(unit[&quot;source_refs&quot;]):
+                validate_source_ref(reference, snapshots, f&quot;{location}.source_refs[{ref_index}]&quot;)
+        question_count = sum(unit[&quot;dimension&quot;] == &quot;research_questions&quot; for unit in region[&quot;units&quot;])
+        require(question_count &gt;= 1, f&quot;{region_id} needs at least one explicit research question&quot;)
+    require(len(unit_ids) == len(set(unit_ids)), &quot;Unit IDs must be globally unique; use relations instead of duplicate counting&quot;)
+    counts = Counter(unit[&quot;dimension&quot;] for region in regions for unit in region[&quot;units&quot;])
+    require(set(counts) == set(DIMENSIONS), f&quot;All six independent denominators are required: {counts}&quot;)
+
+    relations = registry[&quot;relations&quot;]
+    require(isinstance(relations, list), &quot;relations must be a list&quot;)
+    relation_ids = set()
+    for index, relation in enumerate(relations):
+        location = f&quot;relations[{index}]&quot;
+        require(isinstance(relation, dict) and set(relation) == {&quot;id&quot;, &quot;from&quot;, &quot;to&quot;, &quot;label&quot;, &quot;evidence_class&quot;, &quot;source_refs&quot;}, f&quot;{location} violates its whitelist&quot;)
+        nonempty_text(relation[&quot;id&quot;], f&quot;{location}.id&quot;)
+        require(relation[&quot;id&quot;] not in relation_ids, f&quot;Duplicate relation ID: {relation[&#x27;id&#x27;]}&quot;)
+        relation_ids.add(relation[&quot;id&quot;])
+        require(relation[&quot;from&quot;] in region_ids and relation[&quot;to&quot;] in region_ids and relation[&quot;from&quot;] != relation[&quot;to&quot;], f&quot;{location} has invalid endpoints&quot;)
+        nonempty_text(relation[&quot;label&quot;], f&quot;{location}.label&quot;)
+        require(relation[&quot;evidence_class&quot;] in EVIDENCE_CLASSES, f&quot;{location} has invalid evidence class&quot;)
+        require(isinstance(relation[&quot;source_refs&quot;], list), f&quot;{location}.source_refs must be a list&quot;)
+        for ref_index, reference in enumerate(relation[&quot;source_refs&quot;]):
+            validate_source_ref(reference, snapshots, f&quot;{location}.source_refs[{ref_index}]&quot;)
+
+
+def iter_source_refs(registry: dict[str, Any]):
+    for region in registry[&quot;regions&quot;]:
+        for reference in region[&quot;source_refs&quot;]:
+            yield reference
+        for unit in region[&quot;units&quot;]:
+            yield from unit[&quot;source_refs&quot;]
+    for relation in registry[&quot;relations&quot;]:
+        yield from relation[&quot;source_refs&quot;]
+
+
+def validate_source_bytes(registry: dict[str, Any]) -&gt; None:
+    &quot;&quot;&quot;Bind every internal claim to the exact bytes in its declared snapshot.&quot;&quot;&quot;
+    snapshots = registry[&quot;source_baselines&quot;]
+    roots = {
+        snapshot_id: Path(snapshot[&quot;root&quot;]).resolve()
+        for snapshot_id, snapshot in snapshots.items()
+    }
+    actual_hashes: dict[tuple[str, str], str] = {}
+    for reference in iter_source_refs(registry):
+        key = (reference[&quot;snapshot&quot;], reference[&quot;path&quot;])
+        if key not in actual_hashes:
+            source_path = (roots[key[0]] / key[1]).resolve()
+            require(source_path.is_relative_to(roots[key[0]]), f&quot;Evidence path escapes its snapshot: {key[1]}&quot;)
+            require(source_path.is_file(), f&quot;Evidence file is missing: {key[1]}&quot;)
+            actual_hashes[key] = hashlib.sha256(source_path.read_bytes()).hexdigest()
+        require(
+            actual_hashes[key] == reference[&quot;sha256&quot;],
+            f&quot;Evidence SHA-256 does not match current source bytes: {key[0]}:{key[1]}&quot;,
+        )
+
+
+def validate_public_scalars(value: Any, location: str = &quot;public&quot;) -&gt; None:
+    if isinstance(value, dict):
+        for key, nested in value.items():
+            normalized = str(key).lower()
+            require(normalized not in FORBIDDEN_PUBLIC_KEYS and &quot;personal&quot; not in normalized, f&quot;Forbidden public key at {location}: {key}&quot;)
+            require(not normalized.endswith((&quot;_path&quot;, &quot;_sha256&quot;, &quot;_hash&quot;, &quot;_commit&quot;)), f&quot;Forbidden public identity key at {location}: {key}&quot;)
+            validate_public_scalars(nested, f&quot;{location}.{key}&quot;)
+    elif isinstance(value, list):
+        for index, nested in enumerate(value):
+            validate_public_scalars(nested, f&quot;{location}[{index}]&quot;)
+    elif isinstance(value, str):
+        require(ABSOLUTE_PATH.search(value) is None, f&quot;Absolute path leaked at {location}&quot;)
+        require(COMMIT_OR_HASH.search(value) is None, f&quot;Commit or hash leaked at {location}&quot;)
+        require(INTERNAL_REPOSITORY.search(value) is None, f&quot;Internal repository identity leaked at {location}&quot;)
+        require(value != &quot;not_assessed_by_player&quot;, f&quot;Personal coverage state leaked at {location}&quot;)
+
+
+def validate_public(document: Any) -&gt; None:
+    require(isinstance(document, dict) and set(document) == PUBLIC_DOCUMENT_KEYS, &quot;Public Atlas root violates its whitelist&quot;)
+    require(document[&quot;schema_version&quot;] == PUBLIC_SCHEMA, f&quot;Public schema must be {PUBLIC_SCHEMA}&quot;)
+    require(document[&quot;phase&quot;] == &quot;G0.5c-A&quot;, &quot;Public Atlas phase mismatch&quot;)
+    require(set(document[&quot;scope&quot;]) == {&quot;kind&quot;, &quot;statement&quot;, &quot;whole_project&quot;, &quot;whole_project_percentage&quot;, &quot;player_policy&quot;}, &quot;Public Atlas scope violates its whitelist&quot;)
+    require(document[&quot;scope&quot;].get(&quot;whole_project&quot;) is False, &quot;Public Atlas must not claim whole-project coverage&quot;)
+    require(document[&quot;scope&quot;].get(&quot;whole_project_percentage&quot;) is None, &quot;Public whole-project percentage must remain null&quot;)
+    dimensions = document[&quot;dimensions&quot;]
+    require(isinstance(dimensions, list) and [item.get(&quot;id&quot;) for item in dimensions] == list(DIMENSIONS), &quot;Public dimensions must preserve the six independent order&quot;)
+    for dimension in dimensions:
+        require(set(dimension) == {&quot;id&quot;, &quot;label&quot;, &quot;registered_units&quot;, &quot;unit_definition&quot;, &quot;selection_scope&quot;, &quot;whole_project&quot;}, &quot;Public dimension violates its whitelist&quot;)
+        require(type(dimension[&quot;registered_units&quot;]) is int and dimension[&quot;registered_units&quot;] &gt; 0, &quot;Public denominator must be a positive integer&quot;)
+        require(dimension[&quot;whole_project&quot;] is False, &quot;Public dimension cannot claim a whole-project denominator&quot;)
+    regions = document[&quot;regions&quot;]
+    require(isinstance(regions, list) and regions, &quot;Public regions must not be empty&quot;)
+    region_ids = {region.get(&quot;id&quot;) for region in regions}
+    for region in regions:
+        require(isinstance(region, dict) and set(region) == PUBLIC_REGION_KEYS, &quot;Public region violates its whitelist&quot;)
+        require(region[&quot;id&quot;] in REGION_IDS, f&quot;Unknown public region {region[&#x27;id&#x27;]}&quot;)
+        for unit in region[&quot;units&quot;]:
+            require(isinstance(unit, dict) and set(unit) == PUBLIC_UNIT_KEYS, &quot;Public unit violates its whitelist&quot;)
+            require(unit[&quot;dimension&quot;] in DIMENSIONS, &quot;Public unit has invalid dimension&quot;)
+        require(&quot;personal_coverage&quot; not in region, &quot;P ledger leaked into public region&quot;)
+    for relation in document[&quot;relations&quot;]:
+        require(set(relation) == {&quot;id&quot;, &quot;from&quot;, &quot;to&quot;, &quot;label&quot;, &quot;evidence_class&quot;}, &quot;Public relation violates its whitelist&quot;)
+        require(relation[&quot;from&quot;] in region_ids and relation[&quot;to&quot;] in region_ids, &quot;Public relation has a dangling endpoint&quot;)
+    validate_public_scalars(document)
+
+
+def project_atlas(registry: Any) -&gt; dict[str, Any]:
+    validate_internal(registry)
+    validate_source_bytes(registry)
+    regions = []
+    counts: Counter[str] = Counter()
+    for region in registry[&quot;regions&quot;]:
+        public_region = {
+            key: copy.deepcopy(region[key])
+            for key in (
+                &quot;id&quot;, &quot;title&quot;, &quot;map&quot;, &quot;summary&quot;, &quot;existence&quot;, &quot;engineering_coverage&quot;,
+                &quot;world_implementation_coverage&quot;, &quot;confirmed_facts&quot;, &quot;unknowns&quot;, &quot;next_research&quot;, &quot;knowledge_ids&quot;,
+            )
+        }
+        public_region[&quot;units&quot;] = []
+        for unit in region[&quot;units&quot;]:
+            counts[unit[&quot;dimension&quot;]] += 1
+            public_region[&quot;units&quot;].append({
+                &quot;id&quot;: unit[&quot;id&quot;],
+                &quot;label&quot;: unit[&quot;label&quot;],
+                &quot;dimension&quot;: unit[&quot;dimension&quot;],
+                &quot;evidence_class&quot;: unit[&quot;evidence_class&quot;],
+                &quot;status&quot;: unit[&quot;status&quot;],
+            })
+        regions.append(public_region)
+    dimensions = [
+        {
+            &quot;id&quot;: dimension_id,
+            &quot;label&quot;: label,
+            &quot;registered_units&quot;: counts[dimension_id],
+            &quot;unit_definition&quot;: definition,
+            &quot;selection_scope&quot;: &quot;仅统计本 Atlas 修订中显式登记且带存在证据的唯一单元；不是全 CTP 完备分母。&quot;,
+            &quot;whole_project&quot;: False,
+        }
+        for dimension_id, (label, definition) in DIMENSIONS.items()
+    ]
+    document = {
+        &quot;schema_version&quot;: PUBLIC_SCHEMA,
+        &quot;phase&quot;: registry[&quot;phase&quot;],
+        &quot;atlas_revision&quot;: registry[&quot;atlas_revision&quot;],
+        &quot;scope&quot;: {
+            &quot;kind&quot;: registry[&quot;scope&quot;][&quot;kind&quot;],
+            &quot;statement&quot;: registry[&quot;scope&quot;][&quot;statement&quot;],
+            &quot;whole_project&quot;: False,
+            &quot;whole_project_percentage&quot;: None,
+            &quot;player_policy&quot;: &quot;P 由玩家本人评估；打开地图、阅读或源码导航不会代填个人认知。&quot;,
+        },
+        &quot;dimensions&quot;: dimensions,
+        &quot;regions&quot;: regions,
+        &quot;relations&quot;: [
+            {key: copy.deepcopy(relation[key]) for key in (&quot;id&quot;, &quot;from&quot;, &quot;to&quot;, &quot;label&quot;, &quot;evidence_class&quot;)}
+            for relation in registry[&quot;relations&quot;]
+        ],
+    }
+    validate_public(document)
+    return document
+
+
+def serialize(document: dict[str, Any]) -&gt; str:
+    validate_public(document)
+    return json.dumps(document, ensure_ascii=False, indent=2) + &quot;\n&quot;
+
+
+def load_and_project(registry_path: Path) -&gt; str:
+    registry = json.loads(registry_path.read_text(encoding=&quot;utf-8&quot;))
+    return serialize(project_atlas(registry))
+
+
+def main(argv: list[str] | None = None) -&gt; int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;--registry&quot;, type=Path, default=REGISTRY_PATH)
+    parser.add_argument(&quot;--output&quot;, type=Path, default=OUTPUT_PATH)
+    parser.add_argument(&quot;--check&quot;, action=&quot;store_true&quot;, help=&quot;Fail instead of writing when output differs&quot;)
+    arguments = parser.parse_args(argv)
+    try:
+        projected = load_and_project(arguments.registry)
+        if arguments.check:
+            if not arguments.output.is_file() or arguments.output.read_text(encoding=&quot;utf-8&quot;) != projected:
+                fail(f&quot;Public Atlas projection is stale or missing: {arguments.output}&quot;)
+        elif not arguments.output.is_file() or arguments.output.read_text(encoding=&quot;utf-8&quot;) != projected:
+            arguments.output.parent.mkdir(parents=True, exist_ok=True)
+            arguments.output.write_text(projected, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;)
+        document = json.loads(projected)
+        summary = {item[&quot;id&quot;]: item[&quot;registered_units&quot;] for item in document[&quot;dimensions&quot;]}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, AtlasError) as error:
+        print(f&quot;Project Atlas projection failed: {error}&quot;, file=sys.stderr)
+        return 1
+    print(json.dumps({&quot;result&quot;: &quot;passed&quot;, &quot;regions&quot;: len(document[&quot;regions&quot;]), &quot;denominators&quot;: summary, &quot;check_only&quot;: arguments.check}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</pre></main></body></html>

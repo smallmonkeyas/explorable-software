@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/project_atlas_ui.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/project_atlas_ui.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>const DIMENSION_ORDER = [
+  &#x27;components&#x27;, &#x27;business_capabilities&#x27;, &#x27;protocol_messages&#x27;,
+  &#x27;process_thread_mechanisms&#x27;, &#x27;ipc_cross_process_relations&#x27;, &#x27;research_questions&#x27;
+];
+
+function element(tag, className = &#x27;&#x27;, text = &#x27;&#x27;) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== &#x27;&#x27;) node.textContent = text;
+  return node;
+}
+
+function button(text, onClick, className = &#x27;&#x27;) {
+  const node = element(&#x27;button&#x27;, className, text);
+  node.type = &#x27;button&#x27;;
+  if (onClick) node.addEventListener(&#x27;click&#x27;, onClick);
+  return node;
+}
+
+function list(items, className = &#x27;&#x27;) {
+  const result = element(&#x27;ul&#x27;, className);
+  for (const item of items) result.append(element(&#x27;li&#x27;, &#x27;&#x27;, item));
+  return result;
+}
+
+function validDocument(value) {
+  return value?.schema_version === &#x27;ctp_world.project-atlas-public.v1&#x27;
+    &amp;&amp; value.phase === &#x27;G0.5c-A&#x27;
+    &amp;&amp; Array.isArray(value.regions) &amp;&amp; value.regions.length &gt; 0
+    &amp;&amp; Array.isArray(value.dimensions) &amp;&amp; value.dimensions.length === DIMENSION_ORDER.length
+    &amp;&amp; Array.isArray(value.relations)
+    &amp;&amp; value.scope?.whole_project === false
+    &amp;&amp; value.scope?.whole_project_percentage === null
+    &amp;&amp; typeof value.scope?.player_policy === &#x27;string&#x27;;
+}
+
+export function createProjectAtlasUi(callbacks = {}) {
+  const overlay = element(&#x27;section&#x27;, &#x27;project-atlas-overlay&#x27;);
+  overlay.id = &#x27;project-atlas&#x27;;
+  overlay.hidden = true;
+  overlay.dataset.open = &#x27;false&#x27;;
+  overlay.dataset.state = &#x27;idle&#x27;;
+  overlay.setAttribute(&#x27;role&#x27;, &#x27;dialog&#x27;);
+  overlay.setAttribute(&#x27;aria-modal&#x27;, &#x27;true&#x27;);
+  overlay.setAttribute(&#x27;aria-labelledby&#x27;, &#x27;project-atlas-title&#x27;);
+  overlay.innerHTML = `
+    &lt;header class=&quot;project-atlas-header&quot;&gt;
+      &lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;PROJECT ATLAS · G0.5c-A · VERSIONED KNOWLEDGE FRONTIER&lt;/span&gt;&lt;h2 id=&quot;project-atlas-title&quot;&gt;CTP 认知疆域&lt;/h2&gt;&lt;p id=&quot;project-atlas-scope&quot;&gt;正在读取版本化登记…&lt;/p&gt;&lt;/div&gt;
+      &lt;div class=&quot;project-atlas-header-actions&quot;&gt;&lt;span id=&quot;project-atlas-world-tick&quot;&gt;同一 Rover 世界持续运行&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;primary&quot; id=&quot;project-atlas-return&quot;&gt;返回雾溪谷 &lt;kbd&gt;Esc&lt;/kbd&gt;&lt;/button&gt;&lt;/div&gt;
+    &lt;/header&gt;
+    &lt;section class=&quot;project-atlas-dimensions&quot; id=&quot;project-atlas-dimensions&quot; aria-label=&quot;六类独立登记分母&quot;&gt;&lt;/section&gt;
+    &lt;div class=&quot;project-atlas-layout&quot;&gt;
+      &lt;section class=&quot;project-atlas-map-card&quot; aria-labelledby=&quot;project-atlas-map-title&quot;&gt;
+        &lt;div class=&quot;project-atlas-section-heading&quot;&gt;&lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;ENGINEERING TERRITORY&lt;/span&gt;&lt;h3 id=&quot;project-atlas-map-title&quot;&gt;选择一片真实工程区域&lt;/h3&gt;&lt;/div&gt;&lt;code id=&quot;project-atlas-revision&quot;&gt;—&lt;/code&gt;&lt;/div&gt;
+        &lt;p class=&quot;project-atlas-map-help&quot;&gt;Tab 选择节点；方向键在区域间移动，Home/End 到首尾。连线是登记的静态关系，不是生产流量。&lt;/p&gt;
+        &lt;div class=&quot;project-atlas-map&quot; id=&quot;project-atlas-map&quot;&gt;&lt;svg id=&quot;project-atlas-relations&quot; aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;&lt;/div&gt;
+        &lt;div class=&quot;project-atlas-legend&quot;&gt;&lt;span&gt;&lt;i data-kind=&quot;known&quot;&gt;&lt;/i&gt;已有静态/模型证据&lt;/span&gt;&lt;span&gt;&lt;i data-kind=&quot;world&quot;&gt;&lt;/i&gt;当前 Input 模型可观察&lt;/span&gt;&lt;span&gt;&lt;i data-kind=&quot;unknown&quot;&gt;&lt;/i&gt;世界仍待研究&lt;/span&gt;&lt;/div&gt;
+      &lt;/section&gt;
+      &lt;article class=&quot;project-atlas-detail&quot; id=&quot;project-atlas-detail&quot; aria-live=&quot;polite&quot;&gt;&lt;/article&gt;
+    &lt;/div&gt;
+    &lt;footer class=&quot;project-atlas-footer&quot;&gt;&lt;b&gt;K / W / P 永不分混：&lt;/b&gt;&lt;span id=&quot;project-atlas-personal&quot;&gt;P 由玩家本人评估；本地图不记录、不推断、不代填个人认知。&lt;/span&gt;&lt;span&gt;区域可打开 ≠ 该区域已在世界中运行&lt;/span&gt;&lt;/footer&gt;`;
+  (callbacks.mount || document.body).append(overlay);
+
+  const byId = id =&gt; overlay.querySelector(`#${id}`);
+  let active = false;
+  let data = null;
+  let loadPromise = null;
+  let loadToken = 0;
+  let selectedRegionId = &#x27;session-main&#x27;;
+  let previousFocus = null;
+  const nodeButtons = new Map();
+
+  function selectedRegion() {
+    return data?.regions.find(region =&gt; region.id === selectedRegionId) || data?.regions[0] || null;
+  }
+
+  function detailSection(title, items, className = &#x27;&#x27;) {
+    const section = element(&#x27;section&#x27;, `project-atlas-evidence-section ${className}`.trim());
+    section.append(element(&#x27;h4&#x27;, &#x27;&#x27;, title), list(items));
+    return section;
+  }
+
+  function renderDimensions() {
+    const container = byId(&#x27;project-atlas-dimensions&#x27;);
+    container.replaceChildren();
+    for (const dimension of data.dimensions) {
+      const card = element(&#x27;article&#x27;, &#x27;project-atlas-dimension&#x27;);
+      card.dataset.dimension = dimension.id;
+      card.append(
+        element(&#x27;span&#x27;, &#x27;&#x27;, dimension.label),
+        element(&#x27;b&#x27;, &#x27;&#x27;, String(dimension.registered_units)),
+        element(&#x27;small&#x27;, &#x27;&#x27;, &#x27;已登记单元 · 非全 CTP 总量&#x27;)
+      );
+      card.title = `${dimension.unit_definition}\n${dimension.selection_scope}`;
+      container.append(card);
+    }
+  }
+
+  function renderRelations() {
+    const svg = byId(&#x27;project-atlas-relations&#x27;);
+    svg.replaceChildren();
+    const regions = new Map(data.regions.map(region =&gt; [region.id, region]));
+    for (const relation of data.relations) {
+      const from = regions.get(relation.from);
+      const to = regions.get(relation.to);
+      if (!from || !to) continue;
+      const line = document.createElementNS(&#x27;http://www.w3.org/2000/svg&#x27;, &#x27;line&#x27;);
+      line.setAttribute(&#x27;x1&#x27;, `${from.map.x}%`);
+      line.setAttribute(&#x27;y1&#x27;, `${from.map.y}%`);
+      line.setAttribute(&#x27;x2&#x27;, `${to.map.x}%`);
+      line.setAttribute(&#x27;y2&#x27;, `${to.map.y}%`);
+      line.dataset.from = relation.from;
+      line.dataset.to = relation.to;
+      line.dataset.evidenceClass = relation.evidence_class;
+      svg.append(line);
+    }
+  }
+
+  function moveSelection(currentId, direction) {
+    const ids = data?.regions.map(region =&gt; region.id) || [];
+    if (!ids.length) return;
+    const current = Math.max(0, ids.indexOf(currentId));
+    const next = direction === &#x27;home&#x27; ? 0 : direction === &#x27;end&#x27; ? ids.length - 1 : (current + direction + ids.length) % ids.length;
+    selectRegion(ids[next], true);
+  }
+
+  function renderNodes() {
+    const map = byId(&#x27;project-atlas-map&#x27;);
+    map.querySelectorAll(&#x27;.project-atlas-node&#x27;).forEach(node =&gt; node.remove());
+    nodeButtons.clear();
+    data.regions.forEach((region, index) =&gt; {
+      const worldVisible = region.world_implementation_coverage.observable;
+      const node = button(&#x27;&#x27;, () =&gt; selectRegion(region.id), &#x27;project-atlas-node&#x27;);
+      node.id = `atlas-region-${region.id}`;
+      node.dataset.regionId = region.id;
+      node.dataset.worldObservable = String(worldVisible);
+      node.style.left = `${region.map.x}%`;
+      node.style.top = `${region.map.y}%`;
+      node.setAttribute(&#x27;aria-pressed&#x27;, String(region.id === selectedRegionId));
+      node.setAttribute(&#x27;aria-label&#x27;, `${region.title}。K ${region.engineering_coverage.state}；W ${region.world_implementation_coverage.state}`);
+      node.append(
+        element(&#x27;span&#x27;, &#x27;project-atlas-node-index&#x27;, `ZONE ${String(index + 1).padStart(2, &#x27;0&#x27;)}`),
+        element(&#x27;b&#x27;, &#x27;&#x27;, region.title),
+        element(&#x27;small&#x27;, &#x27;&#x27;, worldVisible ? &#x27;当前模型可观察&#x27; : &#x27;知识区域 · 世界待研究&#x27;)
+      );
+      node.addEventListener(&#x27;keydown&#x27;, event =&gt; {
+        const directions = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: &#x27;home&#x27;, End: &#x27;end&#x27;};
+        if (!(event.key in directions)) return;
+        event.preventDefault();
+        moveSelection(region.id, directions[event.key]);
+      });
+      nodeButtons.set(region.id, node);
+      map.append(node);
+    });
+  }
+
+  function renderUnitGroups(region, dimensionLabels) {
+    const container = element(&#x27;section&#x27;, &#x27;project-atlas-units&#x27;);
+    container.append(element(&#x27;h4&#x27;, &#x27;&#x27;, &#x27;本区域登记单元&#x27;));
+    for (const dimensionId of DIMENSION_ORDER) {
+      const units = region.units.filter(unit =&gt; unit.dimension === dimensionId);
+      if (!units.length) continue;
+      const group = element(&#x27;details&#x27;, &#x27;project-atlas-unit-group&#x27;);
+      if (dimensionId === &#x27;research_questions&#x27;) group.open = true;
+      const summary = element(&#x27;summary&#x27;, &#x27;&#x27;, `${dimensionLabels.get(dimensionId)} · ${units.length}`);
+      const unitList = element(&#x27;ul&#x27;);
+      for (const unit of units) {
+        const item = element(&#x27;li&#x27;);
+        item.dataset.unitId = unit.id;
+        item.append(element(&#x27;b&#x27;, &#x27;&#x27;, unit.label), element(&#x27;small&#x27;, &#x27;&#x27;, `${unit.status} · ${unit.evidence_class}`));
+        unitList.append(item);
+      }
+      group.append(summary, unitList);
+      container.append(group);
+    }
+    return container;
+  }
+
+  function renderDetail() {
+    const detail = byId(&#x27;project-atlas-detail&#x27;);
+    detail.replaceChildren();
+    const region = selectedRegion();
+    if (!region) return;
+    selectedRegionId = region.id;
+    detail.dataset.regionId = region.id;
+    const heading = element(&#x27;div&#x27;, &#x27;project-atlas-detail-heading&#x27;);
+    const title = element(&#x27;div&#x27;);
+    title.append(element(&#x27;span&#x27;, &#x27;eyebrow&#x27;, region.id.toUpperCase()), element(&#x27;h3&#x27;, &#x27;&#x27;, region.title), element(&#x27;p&#x27;, &#x27;&#x27;, region.summary));
+    heading.append(title, element(&#x27;span&#x27;, &#x27;project-atlas-existence&#x27;, region.existence.state));
+    detail.append(heading);
+
+    const existence = element(&#x27;p&#x27;, &#x27;project-atlas-existence-reason&#x27;, region.existence.summary);
+    detail.append(existence);
+    const accounts = element(&#x27;div&#x27;, &#x27;project-atlas-accounts&#x27;);
+    const k = element(&#x27;article&#x27;);
+    k.dataset.account = &#x27;K&#x27;;
+    k.append(element(&#x27;span&#x27;, &#x27;&#x27;, &#x27;K · 工程知识&#x27;), element(&#x27;b&#x27;, &#x27;&#x27;, region.engineering_coverage.state), element(&#x27;small&#x27;, &#x27;&#x27;, region.engineering_coverage.evidence_class), element(&#x27;p&#x27;, &#x27;&#x27;, region.engineering_coverage.summary));
+    const w = element(&#x27;article&#x27;);
+    w.dataset.account = &#x27;W&#x27;;
+    const capabilities = [&#x27;observable&#x27;, &#x27;executable&#x27;, &#x27;experimentable&#x27;, &#x27;modifiable&#x27;]
+      .filter(key =&gt; region.world_implementation_coverage[key])
+      .map(key =&gt; ({observable: &#x27;可观察&#x27;, executable: &#x27;可执行&#x27;, experimentable: &#x27;可实验&#x27;, modifiable: &#x27;可修改&#x27;})[key]);
+    w.append(element(&#x27;span&#x27;, &#x27;&#x27;, &#x27;W · 世界实现&#x27;), element(&#x27;b&#x27;, &#x27;&#x27;, region.world_implementation_coverage.state), element(&#x27;small&#x27;, &#x27;&#x27;, `${region.world_implementation_coverage.evidence_class} · ${capabilities.join(&#x27; / &#x27;) || &#x27;无运行能力&#x27;}`), element(&#x27;p&#x27;, &#x27;&#x27;, region.world_implementation_coverage.summary));
+    const p = element(&#x27;article&#x27;);
+    p.dataset.account = &#x27;P&#x27;;
+    p.append(element(&#x27;span&#x27;, &#x27;&#x27;, &#x27;P · 个人认知&#x27;), element(&#x27;b&#x27;, &#x27;&#x27;, &#x27;由玩家本人评估&#x27;), element(&#x27;small&#x27;, &#x27;&#x27;, &#x27;AI 不代填&#x27;), element(&#x27;p&#x27;, &#x27;&#x27;, data.scope.player_policy));
+    accounts.append(k, w, p);
+    detail.append(accounts);
+
+    const evidenceGrid = element(&#x27;div&#x27;, &#x27;project-atlas-evidence-grid&#x27;);
+    evidenceGrid.append(
+      detailSection(&#x27;已确认事实&#x27;, region.confirmed_facts, &#x27;confirmed&#x27;),
+      detailSection(&#x27;仍缺少的证据&#x27;, region.unknowns, &#x27;unknown&#x27;),
+      detailSection(&#x27;下一研究入口&#x27;, region.next_research, &#x27;next&#x27;)
+    );
+    detail.append(evidenceGrid);
+    detail.append(renderUnitGroups(region, new Map(data.dimensions.map(item =&gt; [item.id, item.label]))));
+
+    const sources = element(&#x27;section&#x27;, &#x27;project-atlas-sources&#x27;);
+    sources.append(element(&#x27;h4&#x27;, &#x27;&#x27;, &#x27;沿用现有 Source Navigator&#x27;));
+    if (region.knowledge_ids.length) {
+      const actions = element(&#x27;div&#x27;);
+      for (const knowledgeId of region.knowledge_ids) {
+        const sourceButton = button(`查看 ${knowledgeId} 的脱敏知识与源码`, () =&gt; callbacks.onOpenSource?.(knowledgeId));
+        sourceButton.dataset.knowledgeId = knowledgeId;
+        actions.append(sourceButton);
+      }
+      sources.append(actions);
+    } else {
+      sources.append(element(&#x27;p&#x27;, &#x27;&#x27;, &#x27;本区域尚无已审定的连续源码入口；保留未知，不跳转到名称相近的其他组件。&#x27;));
+    }
+    detail.append(sources);
+  }
+
+  function selectRegion(regionId, focus = false) {
+    if (!data?.regions.some(region =&gt; region.id === regionId)) return false;
+    selectedRegionId = regionId;
+    overlay.dataset.selectedRegion = regionId;
+    for (const [id, node] of nodeButtons) {
+      node.dataset.active = String(id === regionId);
+      node.setAttribute(&#x27;aria-pressed&#x27;, String(id === regionId));
+    }
+    renderDetail();
+    if (focus) nodeButtons.get(regionId)?.focus({preventScroll: true});
+    return true;
+  }
+
+  function renderLoaded() {
+    overlay.dataset.state = &#x27;ready&#x27;;
+    byId(&#x27;project-atlas-scope&#x27;).textContent = data.scope.statement;
+    byId(&#x27;project-atlas-revision&#x27;).textContent = data.atlas_revision;
+    byId(&#x27;project-atlas-personal&#x27;).textContent = data.scope.player_policy;
+    renderDimensions();
+    renderRelations();
+    renderNodes();
+    selectRegion(selectedRegionId);
+  }
+
+  function focusAfterLoad(loaded) {
+    if (!active) return;
+    const target = loaded
+      ? byId(&#x27;project-atlas-return&#x27;)
+      : byId(&#x27;project-atlas-detail&#x27;).querySelector(&#x27;button&#x27;);
+    target?.focus({preventScroll: true});
+  }
+
+  function renderError(message) {
+    overlay.dataset.state = &#x27;error&#x27;;
+    const detail = byId(&#x27;project-atlas-detail&#x27;);
+    detail.replaceChildren();
+    detail.append(element(&#x27;h3&#x27;, &#x27;&#x27;, &#x27;Atlas 登记暂时无法读取&#x27;), element(&#x27;p&#x27;, &#x27;project-atlas-load-error&#x27;, message));
+    detail.append(button(&#x27;重试读取&#x27;, () =&gt; {void load().then(focusAfterLoad);}, &#x27;primary&#x27;));
+  }
+
+  async function load() {
+    if (data) {
+      if (active) renderLoaded();
+      return true;
+    }
+    if (loadPromise) return loadPromise;
+    const token = ++loadToken;
+    overlay.dataset.state = &#x27;loading&#x27;;
+    const detail = byId(&#x27;project-atlas-detail&#x27;);
+    detail.replaceChildren(element(&#x27;p&#x27;, &#x27;project-atlas-loading&#x27;, &#x27;正在读取版本化疆域与六类独立分母；世界不会因此暂停。&#x27;));
+    loadPromise = (async () =&gt; {
+      try {
+        const response = await fetch(new URL(&#x27;./project_atlas.json&#x27;, import.meta.url), {cache: &#x27;no-store&#x27;});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const candidate = await response.json();
+        if (!validDocument(candidate)) throw new Error(&#x27;Atlas schema、阶段或分母结构不符合公开 DTO&#x27;);
+        data = candidate;
+        if (active &amp;&amp; token === loadToken) renderLoaded();
+        return true;
+      } catch (error) {
+        data = null;
+        if (active &amp;&amp; token === loadToken) renderError(`读取失败：${error.message}。未使用静态演示数据替代。`);
+        return false;
+      } finally {
+        loadPromise = null;
+      }
+    })();
+    return loadPromise;
+  }
+
+  function open(state) {
+    if (!active) previousFocus = document.activeElement;
+    active = true;
+    overlay.hidden = false;
+    overlay.dataset.open = &#x27;true&#x27;;
+    update(state);
+    void load().then(focusAfterLoad);
+    return true;
+  }
+
+  function close() {
+    if (!active) return;
+    active = false;
+    overlay.hidden = true;
+    overlay.dataset.open = &#x27;false&#x27;;
+    callbacks.onReturn?.();
+    if (previousFocus?.isConnected) previousFocus.focus({preventScroll: true});
+    previousFocus = null;
+  }
+
+  function update(state) {
+    if (!active || !state) return;
+    byId(&#x27;project-atlas-world-tick&#x27;).textContent = `tick ${state.tick} · ${state.paused ? &#x27;玩家已显式暂停&#x27; : &#x27;Rover 世界持续运行&#x27;} · 地图只读`;
+  }
+
+  byId(&#x27;project-atlas-return&#x27;).addEventListener(&#x27;click&#x27;, close);
+  document.addEventListener(&#x27;keydown&#x27;, event =&gt; {
+    if (!active || event.key !== &#x27;Escape&#x27; || callbacks.hasModalOverlay?.()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    close();
+  }, true);
+
+  return {
+    open,
+    close,
+    update,
+    isOpen: () =&gt; active,
+    selectRegion,
+    focus() {if (active) byId(&#x27;project-atlas-return&#x27;).focus({preventScroll: true});},
+    getDebugState: () =&gt; ({
+      open: active,
+      state: overlay.dataset.state,
+      selectedRegionId,
+      atlasRevision: data?.atlas_revision || null,
+      regionCount: data?.regions.length || 0,
+      dimensions: Object.fromEntries((data?.dimensions || []).map(item =&gt; [item.id, item.registered_units])),
+      personalAssessmentWritable: false,
+      worldSchedulingOwned: false
+    }),
+    element: overlay
+  };
+}
+</pre></main></body></html>

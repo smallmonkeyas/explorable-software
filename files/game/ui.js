@@ -73,7 +73,7 @@ export function createGameUi(registry) {
       <div class="stats technical-only" id="stats"></div>
       <div class="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
       <div class="interaction-prompt" id="interaction-prompt"><span class="interaction-key" id="interaction-key">E</span><div><b id="interaction-name">寻找加工台</b><small id="interaction-action">靠近并将准星对准设施</small></div><span id="proximity" hidden></span></div>
-      <div class="toolbar"><button id="open-business" class="business-only">云电脑终端</button><button id="view"><kbd>V</kbd> 俯视</button><button id="follow" class="technical-only"><kbd>F</kbd> 伙伴跟随</button><button id="data-follow" class="technical-only"><kbd>G</kbd> 跟随货物</button><button id="interact"><kbd>E</kbd> 交互</button><span class="toolbar-spacer"></span><button id="map" class="technical-only"><kbd>K</kbd> 知识</button><button id="history" class="technical-only">研究记录</button><button id="pause"><kbd>P</kbd> 暂停</button><button id="save">保存</button></div>
+      <div class="toolbar"><button id="open-business" class="business-only">云电脑终端</button><button id="view"><kbd>V</kbd> 俯视</button><button id="follow" class="technical-only"><kbd>F</kbd> 伙伴跟随</button><button id="data-follow" class="technical-only"><kbd>G</kbd> 跟随货物</button><button id="interact"><kbd>E</kbd> 交互</button><span class="toolbar-spacer"></span><button id="map" class="business-only" title="打开 Project Atlas 只读疆域"><kbd>M</kbd> 疆域</button><button id="history" class="technical-only">研究记录</button><button id="pause"><kbd>P</kbd> 暂停</button><button id="save">保存</button></div>
     </div>`;
 
   const elements = {};
@@ -165,7 +165,7 @@ export function createGameUi(registry) {
     const businessMode = state.mode !== 'technical_lab';
     document.body.dataset.mode = businessMode ? 'business' : 'technical_lab';
     elements['mode-description'].textContent = businessMode
-      ? experience === 'rover' ? 'G0.5b.2 · 从一次自主勘察进入活着的 Input 世界' : 'G0.4 · 从一次云电脑操作理解真实软件'
+      ? experience === 'rover' ? 'G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域' : 'G0.4 · 从一次云电脑操作理解真实软件'
       : '独立技术实验 · 与正常业务状态隔离';
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);

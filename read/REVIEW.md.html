@@ -5,11 +5,11 @@
 <style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
 </head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
 <main><h1>REVIEW.md</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
-<pre># CTP World G0.5b.2 在线评审
+<pre># CTP World G0.5c-A 在线评审
 
-&gt; 发布 ID：`g05b2-20261203T002716040Z-3231d77791`  
-&gt; 发布时间：`2026-12-03T00:27:16.040Z`  
-&gt; Git commit：`3231d7779175b18e94e92b6098cee7c62f3ee9ce`（工作树快照，dirty=false）
+&gt; 发布 ID：`g05ca-20261203T150428938Z-605fd887ca`  
+&gt; 发布时间：`2026-12-03T15:04:28.938Z`  
+&gt; Git commit：`605fd887caa68ec5b390855c5bf17df6eaf38090`（工作树快照，dirty=false）
 
 ## 评审入口
 
@@ -23,20 +23,20 @@
 
 ## 当前产品状态
 
-当前公开快照为 **G0.5b.2 第二批可操作协议世界**。玩家从《雾溪谷远程勘察》的实际驾驶出发，通过远程画面内的直接入口进入同一次 W `operation_id` 的三维软件空间，跟随同一 `message_id` 的实际视觉货物从 queue 迁移到 Guest，再把消息拆成 Proxy 运输箱、CTP DataHeader 分层运单和 W Payload 业务货物，检查真实字段、比较 down/up、连续下钻源码，并在本地授权版重跑固定真实组件实验后返回 Rover。
+当前公开快照为 **G0.5c-A Project Atlas**。玩家可从正常《雾溪谷远程勘察》世界打开“CTP 疆域”，查看 11 个已登记区域、12 条关系、六类独立登记分母以及各区域已确认事实、未知项和下一研究问题。Atlas 是同一世界的只读观察视图，不是第二个仿真或研究平台；既有 W 操作、三维软件空间、协议拆解和输入研究路径继续保留。
 
-公开版保留同一次操作探索、协议拆解、归档比较和明确标记的模型实验；内部源码路径、原文及真实组件执行接口均不开放。公开完整路径断言内部 API 请求为零。**本批不包含 X11 动态对照实验或 D 类生产 CTP 证据；完整路径录像已落盘但未专项验证解码至 ended。真人试玩尚未执行，不宣称好玩、清晰或愿意回访**。G0.2/G0.3 的真人否决仍有效，自动化通过不替代产品验收。
+公开版只消费脱敏投影，不包含内部源码路径、源码正文、参考仓库身份、提交哈希或个人认知账本。公开 Atlas 完整路径断言内部 API、源码正文和真实组件请求均为零。**本批不实现 Session 运行模型，不包含 Linux/X11 或生产 CTP 动态证据；真人试玩尚未执行，不宣称好玩、清晰或愿意回访**。G0.2/G0.3 的真人否决仍有效，自动化通过不替代产品验收。
 
 ## 核心变更
 
-1. 远程画面直接显示当前 W 操作的软件空间入口；无需展开技术折叠区，仍绑定同一 `operation_id`，down/up 不合并消息。
-2. 相机跟随插值后的实际 Three.js 货物；浏览器采集同一消息从 `live_queue_observation` 到 `retained_event_history` 的中间位置和最终收敛样本，业务策略保持 50ms Worker 与 2 tick 输入服务。
-3. 以实测布局生成 Proxy、CTP DataHeader、Payload 三层可操作货物，支持拆解、字段值/hex/字节范围、W down/up 比较和超过 2^53 的 serial 字符串精度。
-4. 字段携带精确 knowledge/source ID，连续进入结构定义、字段写入、CreateCtpMsgOutBuffer/AddProxyHeader 和只读发送边界；本地证据失效与公开静态说明明确分离。
-5. 本地固定 W 场景只允许 request_id 与 scenario，真实执行客户端缓冲区组件并逐请求存证；新旧实验先校验布局，布局不同即拒绝按旧字段语义比较。公开版无真实执行入口，仅提供归档与模型实验。
-6. A/B/C/D 证据台账与五类能力矩阵区分当前模型、归档、新实验和未采集生产证据；共享 Guest/Frame 不归因于 W 独占。
-7. 第二批证据包括空间/协议模型 11/11、本地完整路径 41/41、公开静态路径 38/38、W 服务 13/13；旧模型 8/8、旧本地路径 11/11、旧世界 33/33、浏览器风险 32/32 和 Python 47/47 保持通过。
-8. 实际 Vite 产物执行内部路径、源码身份和哈希扫描；新增公开报告全部进入源码漂移门禁。默认、小窗口、近景、拆解和实验截图已自动布局复核与图像目检，但不等于真人试玩。
+1. Atlas 通过动态 import 和版本化 JSON 首次加载；失败显示明确错误并可重试，旧异步结果不能覆盖新状态，关闭重开复用已加载 DTO。
+2. 六类分母分别统计组件、业务能力、协议消息、进程/线程机制、主要跨进程关系和研究问题；只描述当前修订显式登记集合，不相加、不换算成全项目掌握百分比。
+3. K/W/P 三账分离：K 保留证据类别与未知边界，W 只描述游戏实际能力，P 只能由玩家本人评估；未知区域显示知识迷雾，不伪装成运行设施。
+4. 打开 Atlas 的同一同步路径释放驾驶输入并启用遮挡保护；唯一 Worker 和世界 tick 继续，遮挡期间不确认 Frame 已可见呈现，返回后确认已绘制的同一 Frame。
+5. 区域支持 Tab、方向键、Home/End 和 Escape；Source Navigator 第一层 Escape 返回 Atlas 知识按钮，第二层才返回 Rover 入口，重试成功后的焦点也留在 Atlas 内。
+6. 本地 Atlas 可沿既有知识入口读取登记证据；公开版只加载脱敏 Source Navigator 说明，不请求内部 API、源码正文或真实组件执行。
+7. 当前证据包括 Atlas 本地/公开完整路径各 16/16、公开 Atlas 录像实际解码并播放至 `ended`、完整 Python 61/61；既有 Rover、空间、输入研究和公开安全报告按当前源码哈希重新执行，不沿用漂移 PASS。
+8. Session 建链纵切片仅形成下一阶段实施契约；本批没有实现通用 Session 引擎、研究记录演进、研究伙伴或持久化研究平台。
 
 ## 重要文件入口
 
@@ -44,6 +44,9 @@
 |---|---|
 | 产品宪章（脱敏副本） | [PRODUCT_CHARTER.md](https://smallmonkeyas.github.io/explorable-software/read/docs/PRODUCT_CHARTER.md.html) |
 | G0.5 纵切片设计 | [G05_VERTICAL_SLICE_DESIGN.md](https://smallmonkeyas.github.io/explorable-software/read/docs/G05_VERTICAL_SLICE_DESIGN.md.html) |
+| Atlas 复用与 Session 设计 | [G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md](https://smallmonkeyas.github.io/explorable-software/read/docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md.html) |
+| Atlas 界面与公开 DTO | [project_atlas_ui.js](https://smallmonkeyas.github.io/explorable-software/read/game/project_atlas_ui.js.html) · [project_atlas.json](https://smallmonkeyas.github.io/explorable-software/read/game/project_atlas.json.html) |
+| Atlas 完整浏览器专项 | [test_g05c_atlas_browser.mjs](https://smallmonkeyas.github.io/explorable-software/read/tools/test_g05c_atlas_browser.mjs.html) |
 | Rover 业务与因果模型 | [game/rover_model.js](https://smallmonkeyas.github.io/explorable-software/read/game/rover_model.js.html) |
 | Guest 图像生成 | [game/rover_frame_renderer.js](https://smallmonkeyas.github.io/explorable-software/read/game/rover_frame_renderer.js.html) |
 | 远程终端交互 | [game/rover_ui.js](https://smallmonkeyas.github.io/explorable-software/read/game/rover_ui.js.html) |
@@ -81,10 +84,17 @@
 | 空间/协议模型 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/space_model.json.html) | 11/11，实测布局、序列号精度、队列/保留轨迹与共享因果 |
 | 本地完整空间与协议路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/space_browser.json.html) | 41/41，含实际货物迁移、真实 W 重跑、C/B 比较与布局拒绝 |
 | 公开静态完整空间与协议路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/space_browser_public.json.html) | 38/38，内部 API、真实组件请求与非预期浏览器错误均为 0 |
+| 本地真实键盘研究完整路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/input_research_browser.json.html) | 21/21，双策略对照、记录恢复与连续源码路径 |
+| 公开静态真实键盘研究完整路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/input_research_browser_public.json.html) | 22/22，内部 API、源码正文请求与浏览器错误均为 0 |
+| 输入研究录像解码 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b2/input_research_video_playback.json.html) | 2/2 实际解码并播放至 `ended`，不等于真人观看 |
+| 本地 Project Atlas 完整路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5c/atlas_browser.json.html) | 16/16，动态加载、世界持续、遮挡、键盘、焦点与源码层叠 |
+| 公开静态 Project Atlas 完整路径 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5c/atlas_browser_public.json.html) | 16/16，内部 API、源码正文、真实组件请求与浏览器错误均为 0 |
+| Atlas 公开截图 | [区域](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5c/atlas-ready-public.png) · [知识](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5c/atlas-source-public.png) · [小窗口](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5c/atlas-small-public.png) | 已目检桌面、公开脱敏和 700×640 布局 |
+| Atlas 公开录像与解码记录 | [WebM](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5c/atlas-browser-public.webm) · [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5c/atlas_video_playback.json.html) | 绑定当前录像 SHA-256，实际解码并播放至 `ended` |
 | W 操作直接入口 | [PNG](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5b2/rover-entry-public.png) | 公开构建截图，已目检，无内部路径或 IDE |
 | 真实相机消息跟随 | [PNG](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5b2/space-following-public.png) | 公开构建截图，消息位置来自模型与保留事件 |
 | 三维静态实体选择 | [PNG](https://smallmonkeyas.github.io/explorable-software/files/reports/g0.5b2/space-source-selected-public.png) | InputModule 为静态参照，本次未执行；画面已目检 |
-| 完整 Python 回归 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/python_regression.json.html) | 47/47，含全部公开证据的源码绑定、安全门禁和差异索引测试 |
+| 完整 Python 回归 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/python_regression.json.html) | 61/61，含 Atlas、全部公开证据的源码绑定、安全门禁和差异索引测试 |
 | 本地 IDE 实测 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5b1/ide_navigation.json.html) | 文件打开已核实；光标行未视觉确认 |
 | 真实 W 组件公开归档 | [JSON](https://smallmonkeyas.github.io/explorable-software/read/game/g05b_input_archive.json.html) | `g05b1-w-20261201T124910495199Z`，38/38，独立归档 |
 | 远程 Frame Spike | [JSON](https://smallmonkeyas.github.io/explorable-software/read/reports/g0.5/spike/spike_acceptance.json.html) | 最小技术验证，不是完整游戏验收 |
@@ -98,5 +108,6 @@
 - 三个研究课题只有静态差异或风险候选，没有目标桌面动态复现、内存检查器或现网故障结论。
 - 公开知识文件保留业务解释、模型证据、证据边界、未知项和内部登记数量；内部仓库路径、源码位置清单、源码原文、个人认知账本均已移除。
 - 公开快照不包含企业内部 CTP、VDI、GTK 或 Ontology 源码，不包含任意文件读取、真实组件执行或 IDE 启动接口。
+- Atlas 公开 DTO 只包含登记区域、关系、六类分母、K/W 安全解释和通用玩家策略；内部源码引用、仓库/提交身份、文件哈希与个人 P 账本均不公开。
 - 发布成功、自动化通过、截图和录像解码均不能替代真人产品体验验收。
 </pre></main></body></html>

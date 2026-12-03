@@ -80,7 +80,7 @@ export function createGameUi(registry) {
       &lt;div class=&quot;stats technical-only&quot; id=&quot;stats&quot;&gt;&lt;/div&gt;
       &lt;div class=&quot;crosshair&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;interaction-prompt&quot; id=&quot;interaction-prompt&quot;&gt;&lt;span class=&quot;interaction-key&quot; id=&quot;interaction-key&quot;&gt;E&lt;/span&gt;&lt;div&gt;&lt;b id=&quot;interaction-name&quot;&gt;寻找加工台&lt;/b&gt;&lt;small id=&quot;interaction-action&quot;&gt;靠近并将准星对准设施&lt;/small&gt;&lt;/div&gt;&lt;span id=&quot;proximity&quot; hidden&gt;&lt;/span&gt;&lt;/div&gt;
-      &lt;div class=&quot;toolbar&quot;&gt;&lt;button id=&quot;open-business&quot; class=&quot;business-only&quot;&gt;云电脑终端&lt;/button&gt;&lt;button id=&quot;view&quot;&gt;&lt;kbd&gt;V&lt;/kbd&gt; 俯视&lt;/button&gt;&lt;button id=&quot;follow&quot; class=&quot;technical-only&quot;&gt;&lt;kbd&gt;F&lt;/kbd&gt; 伙伴跟随&lt;/button&gt;&lt;button id=&quot;data-follow&quot; class=&quot;technical-only&quot;&gt;&lt;kbd&gt;G&lt;/kbd&gt; 跟随货物&lt;/button&gt;&lt;button id=&quot;interact&quot;&gt;&lt;kbd&gt;E&lt;/kbd&gt; 交互&lt;/button&gt;&lt;span class=&quot;toolbar-spacer&quot;&gt;&lt;/span&gt;&lt;button id=&quot;map&quot; class=&quot;technical-only&quot;&gt;&lt;kbd&gt;K&lt;/kbd&gt; 知识&lt;/button&gt;&lt;button id=&quot;history&quot; class=&quot;technical-only&quot;&gt;研究记录&lt;/button&gt;&lt;button id=&quot;pause&quot;&gt;&lt;kbd&gt;P&lt;/kbd&gt; 暂停&lt;/button&gt;&lt;button id=&quot;save&quot;&gt;保存&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;toolbar&quot;&gt;&lt;button id=&quot;open-business&quot; class=&quot;business-only&quot;&gt;云电脑终端&lt;/button&gt;&lt;button id=&quot;view&quot;&gt;&lt;kbd&gt;V&lt;/kbd&gt; 俯视&lt;/button&gt;&lt;button id=&quot;follow&quot; class=&quot;technical-only&quot;&gt;&lt;kbd&gt;F&lt;/kbd&gt; 伙伴跟随&lt;/button&gt;&lt;button id=&quot;data-follow&quot; class=&quot;technical-only&quot;&gt;&lt;kbd&gt;G&lt;/kbd&gt; 跟随货物&lt;/button&gt;&lt;button id=&quot;interact&quot;&gt;&lt;kbd&gt;E&lt;/kbd&gt; 交互&lt;/button&gt;&lt;span class=&quot;toolbar-spacer&quot;&gt;&lt;/span&gt;&lt;button id=&quot;map&quot; class=&quot;business-only&quot; title=&quot;打开 Project Atlas 只读疆域&quot;&gt;&lt;kbd&gt;M&lt;/kbd&gt; 疆域&lt;/button&gt;&lt;button id=&quot;history&quot; class=&quot;technical-only&quot;&gt;研究记录&lt;/button&gt;&lt;button id=&quot;pause&quot;&gt;&lt;kbd&gt;P&lt;/kbd&gt; 暂停&lt;/button&gt;&lt;button id=&quot;save&quot;&gt;保存&lt;/button&gt;&lt;/div&gt;
     &lt;/div&gt;`;
 
   const elements = {};
@@ -172,7 +172,7 @@ export function createGameUi(registry) {
     const businessMode = state.mode !== &#x27;technical_lab&#x27;;
     document.body.dataset.mode = businessMode ? &#x27;business&#x27; : &#x27;technical_lab&#x27;;
     elements[&#x27;mode-description&#x27;].textContent = businessMode
-      ? experience === &#x27;rover&#x27; ? &#x27;G0.5b.2 · 从一次自主勘察进入活着的 Input 世界&#x27; : &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;
+      ? experience === &#x27;rover&#x27; ? &#x27;G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域&#x27; : &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;
       : &#x27;独立技术实验 · 与正常业务状态隔离&#x27;;
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);

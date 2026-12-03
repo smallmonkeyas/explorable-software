@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/g0.5c/atlas_video_playback.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/g0.5c/atlas_video_playback.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.video-playback-verification.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-03T10:15:51.816Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;browser_video_decode_and_playback_verification&quot;,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;tools/verify_video_playback.mjs&quot;,
+      &quot;sha256&quot;: &quot;b107526037875c6e87a7faa00e49072ec773c1d4624c91c9ba637bfb54de929c&quot;
+    }
+  ],
+  &quot;git_commit&quot;: null,
+  &quot;videos&quot;: [
+    {
+      &quot;path&quot;: &quot;reports/g0.5c/atlas-browser-public.webm&quot;,
+      &quot;bytes&quot;: 4271254,
+      &quot;sha256&quot;: &quot;2e9e6a85e0e5dc5ffdf7b6836bb1d35678dda5b4f1bbc18a48083b867b67a3ce&quot;,
+      &quot;passed&quot;: true,
+      &quot;ended&quot;: true,
+      &quot;currentTime&quot;: 11.44,
+      &quot;metadata&quot;: {
+        &quot;duration&quot;: 11.44,
+        &quot;videoWidth&quot;: 1440,
+        &quot;videoHeight&quot;: 900
+      },
+      &quot;totalVideoFrames&quot;: 286,
+      &quot;droppedVideoFrames&quot;: 8,
+      &quot;readyState&quot;: 4
+    }
+  ],
+  &quot;public_redaction&quot;: {
+    &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
+    &quot;public_copy&quot;: true,
+    &quot;internal_report_sha256&quot;: &quot;54b9192f3fdbf9b3a3485adc1ea2bf996407027504f09de803c458c558d40bfb&quot;,
+    &quot;redacted_field_count&quot;: 0,
+    &quot;redacted_fields&quot;: [],
+    &quot;registered_source_ranges_scanned&quot;: 54,
+    &quot;sensitive_text_findings&quot;: 0,
+    &quot;conclusions_and_source_bindings_preserved&quot;: true
+  }
+}
+</pre></main></body></html>

@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/project_atlas.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/project_atlas.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.project-atlas-public.v1&quot;,
+  &quot;phase&quot;: &quot;G0.5c-A&quot;,
+  &quot;atlas_revision&quot;: &quot;2026.12.03-g05c-a.1&quot;,
+  &quot;scope&quot;: {
+    &quot;kind&quot;: &quot;versioned_registered_units_not_whole_project&quot;,
+    &quot;statement&quot;: &quot;本地图只登记已核实的代表性工程单元与关系；六类数量分别计数，不代表完整 CTP 清单，也不生成全项目掌握百分比。&quot;,
+    &quot;whole_project&quot;: false,
+    &quot;whole_project_percentage&quot;: null,
+    &quot;player_policy&quot;: &quot;P 由玩家本人评估；打开地图、阅读或源码导航不会代填个人认知。&quot;
+  },
+  &quot;dimensions&quot;: [
+    {
+      &quot;id&quot;: &quot;components&quot;,
+      &quot;label&quot;: &quot;组件&quot;,
+      &quot;registered_units&quot;: 14,
+      &quot;unit_definition&quot;: &quot;一个具有明确工程职责的组件、通道或服务单元。&quot;,
+      &quot;selection_scope&quot;: &quot;仅统计本 Atlas 修订中显式登记且带存在证据的唯一单元；不是全 CTP 完备分母。&quot;,
+      &quot;whole_project&quot;: false
+    },
+    {
+      &quot;id&quot;: &quot;business_capabilities&quot;,
+      &quot;label&quot;: &quot;业务能力&quot;,
+      &quot;registered_units&quot;: 10,
+      &quot;unit_definition&quot;: &quot;一个可区分的业务能力或行为，不以文件或函数计数替代。&quot;,
+      &quot;selection_scope&quot;: &quot;仅统计本 Atlas 修订中显式登记且带存在证据的唯一单元；不是全 CTP 完备分母。&quot;,
+      &quot;whole_project&quot;: false
+    },
+    {
+      &quot;id&quot;: &quot;protocol_messages&quot;,
+      &quot;label&quot;: &quot;协议消息&quot;,
+      &quot;registered_units&quot;: 8,
+      &quot;unit_definition&quot;: &quot;一个已核定的消息、协议头或通道控制语义单元。&quot;,
+      &quot;selection_scope&quot;: &quot;仅统计本 Atlas 修订中显式登记且带存在证据的唯一单元；不是全 CTP 完备分母。&quot;,
+      &quot;whole_project&quot;: false
+    },
+    {
+      &quot;id&quot;: &quot;process_thread_mechanisms&quot;,
+      &quot;label&quot;: &quot;进程与线程机制&quot;,
+      &quot;registered_units&quot;: 4,
+      &quot;unit_definition&quot;: &quot;一个进程、线程池、执行上下文或线程亲和机制。&quot;,
+      &quot;selection_scope&quot;: &quot;仅统计本 Atlas 修订中显式登记且带存在证据的唯一单元；不是全 CTP 完备分母。&quot;,
+      &quot;whole_project&quot;: false
+    },
+    {
+      &quot;id&quot;: &quot;ipc_cross_process_relations&quot;,
+      &quot;label&quot;: &quot;主要 IPC 与跨进程关系&quot;,
+      &quot;registered_units&quot;: 2,
+      &quot;unit_definition&quot;: &quot;一条方向明确、端点和载体已核定的主要跨进程关系。&quot;,
+      &quot;selection_scope&quot;: &quot;仅统计本 Atlas 修订中显式登记且带存在证据的唯一单元；不是全 CTP 完备分母。&quot;,
+      &quot;whole_project&quot;: false
+    },
+    {
+      &quot;id&quot;: &quot;research_questions&quot;,
+      &quot;label&quot;: &quot;已研究与待研究问题&quot;,
+      &quot;registered_units&quot;: 11,
+      &quot;unit_definition&quot;: &quot;一个可反驳且具有下一证据动作的研究问题。&quot;,
+      &quot;selection_scope&quot;: &quot;仅统计本 Atlas 修订中显式登记且带存在证据的唯一单元；不是全 CTP 完备分母。&quot;,
+      &quot;whole_project&quot;: false
+    }
+  ],
+  &quot;regions&quot;: [
+    {
+      &quot;id&quot;: &quot;session-main&quot;,
+      &quot;title&quot;: &quot;Session 与 Main 建链&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 18,
+        &quot;y&quot;: 18
+      },
+      &quot;summary&quot;: &quot;观察异步 Session 启动、Proxy/Main/Display 连接计数和 Main 初始化后的通道附加请求。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;静态建链规则已登记&quot;,
+        &quot;summary&quot;: &quot;客户端会话与主通道实现及公共消息枚举共同证明此工程边界存在；没有在本游戏中运行原生建链。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;代表性路径已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;已区分 Connect 返回、通道 connected、MainInit 与 AttachChannels；未覆盖全部错误和恢复分支。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;Rover 简化模型&quot;,
+        &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+        &quot;observable&quot;: true,
+        &quot;executable&quot;: true,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;Rover 可执行自己的 Main/Input/Display 就绪模型；该规则不是原生 CTP 的 Session 成功判据。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;Connect 初始化并发起 Proxy 连接，返回值不表示 Session 已连接。&quot;,
+        &quot;当前静态分支只让 Proxy、Main、Display 参与既有成功计数。&quot;,
+        &quot;MainInit 处理路径发送 AttachChannels 请求。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实网络、鉴权、线程回调和超时恢复尚未运行验证。&quot;,
+        &quot;连接成功、Display 首帧与实际呈现之间的完整时序尚未采集。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;在 G0.5c-B 用隔离事件模型比较 Rover 双通道 ready 与原生三项连接计数，不连接生产环境。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [
+        &quot;G05B1-K-SESSION-READINESS-001&quot;
+      ],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-CLIENT-SESSION&quot;,
+          &quot;label&quot;: &quot;客户端 Session&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-MAIN-CHANNEL&quot;,
+          &quot;label&quot;: &quot;MainChannel&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-ASYNC-SESSION-CONNECT&quot;,
+          &quot;label&quot;: &quot;异步 Session 建链&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态规则已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-MSG-MAIN-ATTACH-CHANNELS&quot;,
+          &quot;label&quot;: &quot;Main AttachChannels&quot;,
+          &quot;dimension&quot;: &quot;protocol_messages&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;消息与发送点已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-SESSION-READY&quot;,
+          &quot;label&quot;: &quot;何种里程碑才能表示 Session 可用？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待隔离实验与真实轨迹&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;proxy-transport&quot;,
+      &quot;title&quot;: &quot;Proxy 与传输边界&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 42,
+        &quot;y&quot;: 12
+      },
+      &quot;summary&quot;: &quot;登记通道消息发送前的 Proxy 头与 socket 发送边界，以及传输对象在 Ontology 中的位置。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;发送边界已登记&quot;,
+        &quot;summary&quot;: &quot;通道实现和协议头提供静态存在证据；没有真实网关、网络吞吐或对端接收轨迹。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;局部发送路径已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;只登记一个代表性发送函数及协议头，不把它扩展成所有传输方式的完备模型。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;Rover 消息队列模型&quot;,
+        &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+        &quot;observable&quot;: true,
+        &quot;executable&quot;: true,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;游戏能观察虚拟输入消息入队与消费；队列深度不是 socket、Proxy 进程或生产网络指标。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;代表性发送路径在连接状态检查后添加 Proxy 头并调用 socket 发送。&quot;,
+        &quot;Ontology 单独建模传输对象和 ProxyChannel。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实 Proxy 转发、背压、重连、加密与对端确认未验证。&quot;,
+        &quot;TCP 之外的传输方式没有在本修订中展开登记。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;采集一条带方向、消息身份和错误结果的真实传输轨迹，再与游戏队列对照。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [
+        &quot;G04-K-PROXY-001&quot;,
+        &quot;G05B1-K-MESSAGE-BUFFER-001&quot;
+      ],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-PROXY-CHANNEL&quot;,
+          &quot;label&quot;: &quot;Proxy 通道边界&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;模型与静态路径已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-PROXY-SEND&quot;,
+          &quot;label&quot;: &quot;经 Proxy 发送通道消息&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;局部静态能力已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-MSG-PROXY-LINK-HEADER&quot;,
+          &quot;label&quot;: &quot;Proxy 链路头&quot;,
+          &quot;dimension&quot;: &quot;protocol_messages&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;协议结构已登记&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-PROXY-DELIVERY&quot;,
+          &quot;label&quot;: &quot;发送调用是否等于对端收到？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待真实系统轨迹&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;input&quot;,
+      &quot;title&quot;: &quot;Input 键鼠输入&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 68,
+        &quot;y&quot;: 20
+      },
+      &quot;summary&quot;: &quot;连接客户端键鼠消息、Guest 入队与当前 W 键纵切片；生产链和游戏模型始终保持分账。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;双端静态路径与游戏模型已登记&quot;,
+        &quot;summary&quot;: &quot;客户端输入模块和 Guest 输入模块均有源码证据；当前游戏只执行自己的虚拟输入模型。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;W 键相关代表路径已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;已核查键盘消息构造、Guest 入队和工作线程消费；未覆盖全部键鼠、坐标与平台映射。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;Input Research 纵切片&quot;,
+        &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+        &quot;observable&quot;: true,
+        &quot;executable&quot;: true,
+        &quot;experimentable&quot;: true,
+        &quot;modifiable&quot;: true,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;玩家可执行 W 键、观察因果闭包、运行隔离对照并改变虚拟应用状态；不会驱动生产 CTP。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;客户端构造 KeyDown/KeyUp 消息并经 InputChannel 发送。&quot;,
+        &quot;Guest 输入回调入队，工作线程取出后处理。&quot;,
+        &quot;当前世界只把 KeyW 作为已审定实验输入。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实键码映射、X11 注入、坐标缩放和对端结果没有端到端证据。&quot;,
+        &quot;W 键模型不能推广为任意输入或通用 Session 能力。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;保留现有 W 键回归，在真实 Linux/X11 环境独立验证输入注入，不用游戏结果替代。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [
+        &quot;G05B1-K-CLIENT-INPUT-001&quot;,
+        &quot;G05B1-K-MESSAGE-BUFFER-001&quot;
+      ],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-CLIENT-INPUT&quot;,
+          &quot;label&quot;: &quot;客户端 InputModule&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-KEYBOARD-INPUT&quot;,
+          &quot;label&quot;: &quot;键盘输入发送&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态能力已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-MSG-INPUT-KEYBOARD&quot;,
+          &quot;label&quot;: &quot;键盘 Down/Up 消息&quot;,
+          &quot;dimension&quot;: &quot;protocol_messages&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;发送路径已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-INPUT-PRODUCTION&quot;,
+          &quot;label&quot;: &quot;游戏输入闭环能否证明生产输入成功？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;生产验证未完成&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;display&quot;,
+      &quot;title&quot;: &quot;Display 画面交付&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 85,
+        &quot;y&quot;: 39
+      },
+      &quot;summary&quot;: &quot;区分显示通道连接、流创建、MARK、解码器创建、首帧和真正呈现。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;双端显示路径已登记&quot;,
+        &quot;summary&quot;: &quot;客户端显示分派和 Guest 分片发送提供静态存在证据；没有真实视频帧或上屏轨迹。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;代表消息路径已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;已登记 STREAM_CREATE、MARK 和分片发送，未宣称覆盖编码器、网络与渲染全过程。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;Rover 显示交付模型&quot;,
+        &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+        &quot;observable&quot;: true,
+        &quot;executable&quot;: true,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;游戏可交付虚拟显示修订并在可见时确认呈现；Atlas 遮挡期间不确认新 Frame。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;客户端按显示消息类型分派创建、数据与 MARK 等处理。&quot;,
+        &quot;STREAM_CREATE 路径包含平台解码器创建步骤。&quot;,
+        &quot;Guest 存在按通道分片发送的局部实现。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实编码、解码、首帧和最终上屏的端到端因果链未验证。&quot;,
+        &quot;游戏显示修订不是生产视频帧。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;为未来 Session 实验分别记录 Display connected、STREAM_CREATE、MARK、首帧与呈现，不合并里程碑。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [
+        &quot;G05B-K-DISPLAY-001&quot;
+      ],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-CLIENT-DISPLAY&quot;,
+          &quot;label&quot;: &quot;客户端 DisplayModule&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-DISPLAY-DISPATCH&quot;,
+          &quot;label&quot;: &quot;显示消息分派&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态能力已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-MSG-DISPLAY-STREAM-CREATE&quot;,
+          &quot;label&quot;: &quot;Display STREAM_CREATE&quot;,
+          &quot;dimension&quot;: &quot;protocol_messages&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;枚举与处理路径已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-MSG-DISPLAY-MARK&quot;,
+          &quot;label&quot;: &quot;Display MARK&quot;,
+          &quot;dimension&quot;: &quot;protocol_messages&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;枚举与分派已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-DISPLAY-FIRST-FRAME&quot;,
+          &quot;label&quot;: &quot;MARK 能否代表首帧已经呈现？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待真实显示轨迹&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;audio&quot;,
+      &quot;title&quot;: &quot;Audio 播放与录制&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 79,
+        &quot;y&quot;: 68
+      },
+      &quot;summary&quot;: &quot;登记音频下行播放、上行录制及代表消息；当前世界没有音频运行能力。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;客户端音频模块已登记&quot;,
+        &quot;summary&quot;: &quot;播放与录制模块源码证明这些工程单元存在；未执行音频设备、编解码或通道。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;代表性模块与消息已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;仅覆盖客户端播放/录制入口及 Playback 数据分派，未形成 Guest 到终端的完整音频链。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;世界未实现&quot;,
+        &quot;evidence_class&quot;: &quot;unknown&quot;,
+        &quot;observable&quot;: false,
+        &quot;executable&quot;: false,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;Atlas 可阅读音频静态知识，但 Rover 没有音频观察、执行、实验或修改接口。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;播放模块持有平台音频解码器和渲染器。&quot;,
+        &quot;Playback 数据与开始消息在回调中分别分派。&quot;,
+        &quot;录制模块创建平台录制与编码实例。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实设备初始化、音频格式、同步、播放和录音结果均未验证。&quot;,
+        &quot;Guest 音频链与客户端模块的完整对应关系未在本修订核查。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;先采集一个播放或录制纵切片的真实设备与通道轨迹，再决定是否进入世界模型。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-PLAYBACK-MODULE&quot;,
+          &quot;label&quot;: &quot;PlaybackModule&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-RECORD-MODULE&quot;,
+          &quot;label&quot;: &quot;RecordModule&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-AUDIO-PLAYBACK&quot;,
+          &quot;label&quot;: &quot;音频播放处理&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态入口已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-MSG-PLAYBACK-DATA&quot;,
+          &quot;label&quot;: &quot;Playback DATA&quot;,
+          &quot;dimension&quot;: &quot;protocol_messages&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;枚举与分派已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-AUDIO-READY&quot;,
+          &quot;label&quot;: &quot;音频模块创建是否等于设备可播放？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待真实音频验证&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;usb-devices&quot;,
+      &quot;title&quot;: &quot;USB 与外设重定向&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 55,
+        &quot;y&quot;: 82
+      },
+      &quot;summary&quot;: &quot;从独立嵌套仓库登记 USB/IP 控制与公共协议头；不把协议定义伪装为正在运行的外设设施。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;USB/IP 协议边界已登记&quot;,
+        &quot;summary&quot;: &quot;独立仓库中的协议结构证明此边界存在；本修订没有登记完整外设服务组件或运行轨迹。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;仅协议结构抽样&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;只登记公共操作头、设备导入请求和设备状态，不声称掌握全部 USB 重定向实现。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;世界未实现&quot;,
+        &quot;evidence_class&quot;: &quot;unknown&quot;,
+        &quot;observable&quot;: false,
+        &quot;executable&quot;: false,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;没有 USB 设备发现、导入、detach 或外设实验入口。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;USB/IP 公共操作头包含版本、操作码和状态。&quot;,
+        &quot;协议头定义设备导入与导出等操作。&quot;,
+        &quot;USB/IP 证据具有独立仓库版本，不能借用外层 Guest 版本。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实设备枚举、驱动绑定、跨端 URB 与错误恢复完全未验证。&quot;,
+        &quot;尚未核查完整外设服务的组件边界和构建目标。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;先核查一个设备导入纵切片的实现、构建目标和真实运行轨迹，再补充组件与 IPC 分母。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-MSG-USBIP-OP-COMMON&quot;,
+          &quot;label&quot;: &quot;USB/IP 公共操作头&quot;,
+          &quot;dimension&quot;: &quot;protocol_messages&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;协议结构已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-MSG-USBIP-IMPORT&quot;,
+          &quot;label&quot;: &quot;USB/IP Import&quot;,
+          &quot;dimension&quot;: &quot;protocol_messages&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;协议结构已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-USB-RUNTIME&quot;,
+          &quot;label&quot;: &quot;协议结构存在能否证明 USB 服务运行？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待组件与运行核查&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;clipboard&quot;,
+      &quot;title&quot;: &quot;Clipboard 剪贴板&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 30,
+        &quot;y&quot;: 80
+      },
+      &quot;summary&quot;: &quot;登记 MainService 事件到用户会话剪贴板处理器的静态接线及 X11 后端选择。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;处理器与事件接线已登记&quot;,
+        &quot;summary&quot;: &quot;剪贴板处理器源码证明事件和平台后端边界存在；没有真实复制粘贴运行证据。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;代表事件链已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;已核查支持的主题、事件、来源服务和 X11 后端创建；未覆盖所有数据格式与双向时序。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;世界未实现&quot;,
+        &quot;evidence_class&quot;: &quot;unknown&quot;,
+        &quot;observable&quot;: false,
+        &quot;executable&quot;: false,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;没有剪贴板读写、事件回放或 X11 剪贴板实验。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;处理器声明 MainService 为来源服务并订阅剪贴板主题与事件。&quot;,
+        &quot;X11 后端通过既有剪贴板来源接口创建。&quot;,
+        &quot;Grab、Request、Data、Release 等事件有不同处理入口。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实 X11 selection 所有权、格式转换、双向同步与丢事件行为未验证。&quot;,
+        &quot;静态订阅声明不等于跨进程消息已经送达。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;采集一条 MainService 到用户会话处理器的真实 ServiceBus 与 X11 剪贴板轨迹。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-CLIPBOARD-PROCESSOR&quot;,
+          &quot;label&quot;: &quot;用户会话剪贴板处理器&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-CLIPBOARD-EVENTS&quot;,
+          &quot;label&quot;: &quot;剪贴板事件处理&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态能力已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-IPC-MAINSERVICE-CLIPBOARD&quot;,
+          &quot;label&quot;: &quot;MainService → 用户会话剪贴板事件&quot;,
+          &quot;dimension&quot;: &quot;ipc_cross_process_relations&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态端点与载体已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-CLIPBOARD-X11&quot;,
+          &quot;label&quot;: &quot;事件订阅是否等于 X11 剪贴板已同步？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待真实跨进程与 X11 轨迹&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;multi-display&quot;,
+      &quot;title&quot;: &quot;Multi-display 会话路由&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 10,
+        &quot;y&quot;: 52
+      },
+      &quot;summary&quot;: &quot;登记远端会话、用户会话、通道与显示队列之间的路由接口；不宣称多显示器运行已验证。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;显示会话路由接口已登记&quot;,
+        &quot;summary&quot;: &quot;路由类及其绑定、通道和控制转发接口提供静态存在证据；未验证任何多屏场景。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;路由头文件已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;只登记类职责和接口，不把头文件中的能力声明扩大为完整多显示器实现。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;世界未实现&quot;,
+        &quot;evidence_class&quot;: &quot;unknown&quot;,
+        &quot;observable&quot;: false,
+        &quot;executable&quot;: false,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;没有多显示器拓扑、路由切换或跨屏实验。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;路由接口支持远端会话与用户会话绑定。&quot;,
+        &quot;路由接口可登记和移除通道，并按队列或会话查找。&quot;,
+        &quot;存在显示控制转发与用户会话失效入口。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;路由实现、实际显示器数量、主屏选择、并发会话与故障恢复未验证。&quot;,
+        &quot;接口声明不能证明多显示器生产行为正确。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;阅读路由实现和真实消费者，随后采集双显示器绑定、MARK 与呈现轨迹。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-DISPLAY-SESSION-ROUTER&quot;,
+          &quot;label&quot;: &quot;显示会话路由器&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态接口已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-DISPLAY-ROUTE-BINDING&quot;,
+          &quot;label&quot;: &quot;显示会话路由绑定&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;接口声明已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-MULTI-DISPLAY-PROOF&quot;,
+          &quot;label&quot;: &quot;路由接口能否证明多显示器运行？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待实现与运行核查&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;guest-agent&quot;,
+      &quot;title&quot;: &quot;Guest Agent 业务模块&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 37,
+        &quot;y&quot;: 40
+      },
+      &quot;summary&quot;: &quot;观察 Guest 输入消费与显示发送的代表性模块，保持与客户端和生产执行的边界。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;Guest 代表模块已登记&quot;,
+        &quot;summary&quot;: &quot;输入与显示模块源码证明 Guest 侧工程单元存在；本游戏未启动这些进程或模块。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;Input/Display 代表路径已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;只覆盖输入队列、工作线程和显示分片发送，不代表五个服务进程已全部登记。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;虚拟 Guest 应用模型&quot;,
+        &quot;evidence_class&quot;: &quot;simulation_model&quot;,
+        &quot;observable&quot;: true,
+        &quot;executable&quot;: true,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;游戏消费虚拟输入并改变虚拟应用状态；没有真实 Guest 进程、X11 或生产应用。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;Guest 输入模块使用队列和工作线程处理输入。&quot;,
+        &quot;Guest 显示模块存在分片发送路径。&quot;,
+        &quot;Ontology 中的业务模块对象不能单独证明生产进程运行。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实进程启动、模块注册、ServiceBus 分发和应用注入结果未验证。&quot;,
+        &quot;游戏固定 tick 与真实线程调度没有等价关系。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;在独立真实环境采集输入入队、线程消费和应用变化轨迹，与游戏事件逐条对照。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [
+        &quot;G05B1-K-GUEST-WORKER-001&quot;,
+        &quot;G05B1-K-X11-INPUT-001&quot;
+      ],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-GUEST-INPUT&quot;,
+          &quot;label&quot;: &quot;Guest 输入模块&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-GUEST-DISPLAY&quot;,
+          &quot;label&quot;: &quot;Guest 显示模块&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-GUEST-INPUT-CONSUME&quot;,
+          &quot;label&quot;: &quot;Guest 输入排队消费&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态能力已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-EXEC-GUEST-INPUT-WORKER&quot;,
+          &quot;label&quot;: &quot;Guest 输入工作线程&quot;,
+          &quot;dimension&quot;: &quot;process_thread_mechanisms&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态线程路径已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-GUEST-APP-EFFECT&quot;,
+          &quot;label&quot;: &quot;输入出队是否等于真实应用已响应？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待真实 Guest 轨迹&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;user-session&quot;,
+      &quot;title&quot;: &quot;用户会话进程协作&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 14,
+        &quot;y&quot;: 88
+      },
+      &quot;summary&quot;: &quot;登记用户会话中的主服务协作模块、直接消息入口和会话监控接口。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;用户会话协作边界已登记&quot;,
+        &quot;summary&quot;: &quot;主服务协作模块与监控接口提供静态存在证据；未启动独立用户会话进程。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;代表模块和接口已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;已核查 ServiceBus 就绪检查、直接消息和监控回调接口，未覆盖全部 UI 与登录业务。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;世界未实现&quot;,
+        &quot;evidence_class&quot;: &quot;unknown&quot;,
+        &quot;observable&quot;: false,
+        &quot;executable&quot;: false,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;没有用户登录、会话切换、进程监控或 ServiceBus 实验。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;用户会话主服务协作模块通过 Framework 获取 ServiceBus。&quot;,
+        &quot;发送直接消息前检查 ServiceBus IsReady。&quot;,
+        &quot;会话监控接口定义 Start、Stop、IsRunning 与回调注册。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实进程边界、用户切换、登录会话和消息时序未验证。&quot;,
+        &quot;接口存在不代表监控实现已部署或正在运行。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;核查监控实现与真实消费者，再采集用户会话启动、就绪和主服务消息轨迹。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-USER-SESSION-MAIN-MODULE&quot;,
+          &quot;label&quot;: &quot;用户会话主服务协作模块&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-USER-SESSION-MESSAGING&quot;,
+          &quot;label&quot;: &quot;用户会话直接消息&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态能力已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-EXEC-USER-SESSION-PROCESS&quot;,
+          &quot;label&quot;: &quot;用户会话进程协作边界&quot;,
+          &quot;dimension&quot;: &quot;process_thread_mechanisms&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态边界已登记&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-IPC-USER-SERVICE-DIRECT&quot;,
+          &quot;label&quot;: &quot;用户会话 → 目标服务直接消息&quot;,
+          &quot;dimension&quot;: &quot;ipc_cross_process_relations&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态方向与载体已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-USER-SESSION-READY&quot;,
+          &quot;label&quot;: &quot;ServiceBus ready 是否等于用户会话业务 ready？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待真实进程轨迹&quot;
+        }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;execution-bus&quot;,
+      &quot;title&quot;: &quot;ModuleBus 与 ServiceBus&quot;,
+      &quot;map&quot;: {
+        &quot;x&quot;: 45,
+        &quot;y&quot;: 58
+      },
+      &quot;summary&quot;: &quot;区分进程内固定线程池、有界队列和基于 fdbus 的跨服务消息机制。&quot;,
+      &quot;existence&quot;: {
+        &quot;state&quot;: &quot;两类执行与通信机制已登记&quot;,
+        &quot;summary&quot;: &quot;总线头文件明确描述进程内线程池和跨服务通信；没有实测吞吐、线程亲和或跨进程送达。&quot;
+      },
+      &quot;engineering_coverage&quot;: {
+        &quot;state&quot;: &quot;核心契约已核查&quot;,
+        &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+        &quot;summary&quot;: &quot;已登记 ModuleBus 背压和 ServiceBus ready/直接消息语义，未覆盖全部订阅与关闭行为。&quot;
+      },
+      &quot;world_implementation_coverage&quot;: {
+        &quot;state&quot;: &quot;世界未实现&quot;,
+        &quot;evidence_class&quot;: &quot;unknown&quot;,
+        &quot;observable&quot;: false,
+        &quot;executable&quot;: false,
+        &quot;experimentable&quot;: false,
+        &quot;modifiable&quot;: false,
+        &quot;production_component_execution&quot;: false,
+        &quot;summary&quot;: &quot;游戏 Worker 不是 ModuleBus 或 ServiceBus；Atlas 不建立第二套调度或 IPC。&quot;
+      },
+      &quot;confirmed_facts&quot;: [
+        &quot;ModuleBus 是进程内固定线程池总线，使用有界队列。&quot;,
+        &quot;当前 ModuleBus 发布在队列满时等待空位，而不是简单丢任务。&quot;,
+        &quot;ServiceBus 封装 fdbus 发布订阅和直接消息，IsReady 有独立语义。&quot;
+      ],
+      &quot;unknowns&quot;: [
+        &quot;真实线程亲和、队列水位、阻塞时长和跨进程消息结果未测量。&quot;,
+        &quot;源码注释中的性能示例没有作为本修订的实测结果采纳。&quot;
+      ],
+      &quot;next_research&quot;: [
+        &quot;用独立测试或真实轨迹验证背压与线程亲和，避免把游戏 tick 当作总线调度证据。&quot;
+      ],
+      &quot;knowledge_ids&quot;: [],
+      &quot;units&quot;: [
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-MODULE-BUS&quot;,
+          &quot;label&quot;: &quot;ModuleBus&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-COMP-SERVICE-BUS&quot;,
+          &quot;label&quot;: &quot;ServiceBus&quot;,
+          &quot;dimension&quot;: &quot;components&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态存在已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-CAP-MODULE-PUBSUB&quot;,
+          &quot;label&quot;: &quot;进程内模块发布订阅&quot;,
+          &quot;dimension&quot;: &quot;business_capabilities&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态能力已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-EXEC-MODULE-THREAD-POOL&quot;,
+          &quot;label&quot;: &quot;ModuleBus 固定线程池与有界队列&quot;,
+          &quot;dimension&quot;: &quot;process_thread_mechanisms&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态机制已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-EXEC-SERVICEBUS-OWNER-THREAD&quot;,
+          &quot;label&quot;: &quot;ServiceBus 所属线程封送&quot;,
+          &quot;dimension&quot;: &quot;process_thread_mechanisms&quot;,
+          &quot;evidence_class&quot;: &quot;static_source_inspection&quot;,
+          &quot;status&quot;: &quot;静态机制已核实&quot;
+        },
+        {
+          &quot;id&quot;: &quot;ATLAS-Q-MODULE-BUS-BACKPRESSURE&quot;,
+          &quot;label&quot;: &quot;有界队列满时系统实际如何表现？&quot;,
+          &quot;dimension&quot;: &quot;research_questions&quot;,
+          &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;,
+          &quot;status&quot;: &quot;待独立背压实验&quot;
+        }
+      ]
+    }
+  ],
+  &quot;relations&quot;: [
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-SESSION-PROXY&quot;,
+      &quot;from&quot;: &quot;session-main&quot;,
+      &quot;to&quot;: &quot;proxy-transport&quot;,
+      &quot;label&quot;: &quot;Session 启动并依赖 Proxy 连接回调&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-SESSION-INPUT&quot;,
+      &quot;from&quot;: &quot;session-main&quot;,
+      &quot;to&quot;: &quot;input&quot;,
+      &quot;label&quot;: &quot;Session 创建 InputChannel，但 Input 不参与既有三项成功计数&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-SESSION-DISPLAY&quot;,
+      &quot;from&quot;: &quot;session-main&quot;,
+      &quot;to&quot;: &quot;display&quot;,
+      &quot;label&quot;: &quot;Display connected 是连接里程碑，不是首帧呈现&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-SESSION-AUDIO&quot;,
+      &quot;from&quot;: &quot;session-main&quot;,
+      &quot;to&quot;: &quot;audio&quot;,
+      &quot;label&quot;: &quot;Playback 与 Record 通道由 Session 创建，但不计入既有成功计数&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-INPUT-GUEST&quot;,
+      &quot;from&quot;: &quot;input&quot;,
+      &quot;to&quot;: &quot;guest-agent&quot;,
+      &quot;label&quot;: &quot;客户端输入与 Guest 入队消费构成待验证的跨端逻辑关系&quot;,
+      &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-GUEST-DISPLAY&quot;,
+      &quot;from&quot;: &quot;guest-agent&quot;,
+      &quot;to&quot;: &quot;display&quot;,
+      &quot;label&quot;: &quot;Guest 显示发送与客户端显示分派是两个静态局部，不是已运行链&quot;,
+      &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-DISPLAY-MULTI&quot;,
+      &quot;from&quot;: &quot;display&quot;,
+      &quot;to&quot;: &quot;multi-display&quot;,
+      &quot;label&quot;: &quot;显示业务需要会话路由，但多屏运行仍未验证&quot;,
+      &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-CLIPBOARD-USER&quot;,
+      &quot;from&quot;: &quot;clipboard&quot;,
+      &quot;to&quot;: &quot;user-session&quot;,
+      &quot;label&quot;: &quot;剪贴板处理器运行在用户会话协作边界内&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-USER-BUS&quot;,
+      &quot;from&quot;: &quot;user-session&quot;,
+      &quot;to&quot;: &quot;execution-bus&quot;,
+      &quot;label&quot;: &quot;用户会话协作模块通过 ServiceBus 发送直接消息&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-CLIPBOARD-BUS&quot;,
+      &quot;from&quot;: &quot;clipboard&quot;,
+      &quot;to&quot;: &quot;execution-bus&quot;,
+      &quot;label&quot;: &quot;剪贴板事件以 ServiceBus 来源、主题和事件声明接线&quot;,
+      &quot;evidence_class&quot;: &quot;static_source_inspection&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-GUEST-BUS&quot;,
+      &quot;from&quot;: &quot;guest-agent&quot;,
+      &quot;to&quot;: &quot;execution-bus&quot;,
+      &quot;label&quot;: &quot;Guest 业务模块与两类总线属于不同执行边界，不能用游戏 Worker 替代&quot;,
+      &quot;evidence_class&quot;: &quot;source_derived_hypothesis&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ATLAS-REL-USB-PROXY&quot;,
+      &quot;from&quot;: &quot;usb-devices&quot;,
+      &quot;to&quot;: &quot;proxy-transport&quot;,
+      &quot;label&quot;: &quot;外设协议与主传输是不同登记边界，端到端承载关系待核实&quot;,
+      &quot;evidence_class&quot;: &quot;unknown&quot;
+    }
+  ]
+}
+</pre></main></body></html>

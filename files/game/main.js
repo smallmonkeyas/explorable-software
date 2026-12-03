@@ -636,6 +636,9 @@ function reconcileProtocolCache() {
   }
 }
 
+let projectAtlasUi = null;
+let atlasOpening = false;
+let atlasOpenToken = 0;
 const worker = new Worker(new URL('./world_worker.js', import.meta.url), {type: 'module'});
 worker.onmessage = event => {
   const message = event.data;
@@ -653,6 +656,7 @@ worker.onmessage = event => {
     businessUi.update(latestState, businessExperience === 'g04');
     roverUi.update(latestState, businessExperience === 'rover');
     softwareWorldUi.update(latestState);
+    projectAtlasUi?.update(latestState);
     if (roverUi.isDriving()) keys.clear();
     if (!playerInitialized) {
       player.set(latestState.player.x, latestState.player.y, latestState.player.z);
@@ -729,9 +733,50 @@ worker.onmessage = event => {
 const sourceNavigator = createSourceNavigator({
   onNotice: (text, kind = 'research') => ui.notify(text, kind),
   onClose({focusRestored}) {
-    if (!focusRestored && softwareWorldUi.isOpen()) softwareWorldUi.focus();
+    if (!focusRestored && projectAtlasUi?.isOpen()) projectAtlasUi.focus();
+    else if (!focusRestored && softwareWorldUi.isOpen()) softwareWorldUi.focus();
   }
 });
+
+async function openProjectAtlas() {
+  if (atlasOpening || projectAtlasUi?.isOpen() || softwareWorldUi.isOpen() || sourceNavigator.isOpen()) return false;
+  const token = ++atlasOpenToken;
+  atlasOpening = true;
+  roverUi.leave('atlas_observation');
+  roverUi.setAtlasObservation(true);
+  keys.clear();
+  ui.closePanels();
+  try {
+    if (!projectAtlasUi) {
+      const {createProjectAtlasUi} = await import('./project_atlas_ui.js');
+      if (token !== atlasOpenToken) return false;
+      projectAtlasUi = createProjectAtlasUi({
+        onOpenSource: knowledgeId => sourceNavigator.open(knowledgeId),
+        onReturn: () => roverUi.setAtlasObservation(false),
+        hasModalOverlay: () => sourceNavigator.isOpen()
+      });
+    }
+    if (token !== atlasOpenToken) return false;
+    projectAtlasUi.open(latestState);
+    return true;
+  } catch (error) {
+    if (token === atlasOpenToken) {
+      roverUi.setAtlasObservation(false);
+      ui.notify(`Atlas 模块加载失败：${error instanceof Error ? error.message : String(error)}`, 'error');
+    }
+    return false;
+  } finally {
+    if (token === atlasOpenToken) atlasOpening = false;
+  }
+}
+
+function closeProjectAtlas() {
+  atlasOpenToken += 1;
+  atlasOpening = false;
+  projectAtlasUi?.close();
+  roverUi.setAtlasObservation(false);
+}
+
 const businessUi = createBusinessUi({
   onConnect: () => worker.postMessage({
     type: 'business_connect',
@@ -776,6 +821,7 @@ const roverUi = createRoverUi({
   },
   onShowLegacy() {setBusinessExperience('g04');},
   onEnterSoftwareWorld(operationId) {softwareWorldUi.open(operationId);},
+  onOpenAtlas() {void openProjectAtlas();},
   onCompanion() {worker.postMessage({type: 'rover_companion'});},
   onNotice(text, kind) {ui.notify(text, kind);}
 });
@@ -1295,7 +1341,7 @@ ui.elements.view.onclick = toggleView;
 ui.elements.follow.onclick = toggleCompanion;
 ui.elements['data-follow'].onclick = toggleDataFollow;
 ui.elements.interact.onclick = interact;
-ui.elements.map.onclick = () => ui.togglePanel('knowledge-panel');
+ui.elements.map.onclick = () => {void openProjectAtlas();};
 ui.elements.history.onclick = () => ui.togglePanel('history-panel');
 ui.elements.save.onclick = () => worker.postMessage({type: 'save', manual: true});
 ui.elements.pause.onclick = togglePause;
@@ -1317,8 +1363,14 @@ ui.setKnowledgeFocus(id => {
 });
 
 addEventListener('keydown', event => {
-  if (roverUi.isDriving() || softwareWorldUi.isOpen()) return;
+  if (atlasOpening && event.code === 'Escape') {
+    event.preventDefault();
+    closeProjectAtlas();
+    return;
+  }
+  if (roverUi.isDriving() || softwareWorldUi.isOpen() || projectAtlasUi?.isOpen()) return;
   if (event.code === 'Escape') {
+    closeProjectAtlas();
     sourceNavigator.close();
     ui.closePanels();
     document.activeElement?.blur();
@@ -1328,7 +1380,8 @@ addEventListener('keydown', event => {
   if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target?.isContentEditable) return;
   keys.add(event.code);
   if (event.repeat) return;
-  if (['KeyV', 'KeyF', 'KeyG', 'KeyE', 'KeyK', 'KeyP', 'Space'].includes(event.code)) event.preventDefault();
+  if (['KeyV', 'KeyF', 'KeyG', 'KeyE', 'KeyK', 'KeyM', 'KeyP', 'Space'].includes(event.code)) event.preventDefault();
+  if (event.code === 'KeyM') {void openProjectAtlas(); return;}
   if (event.code === 'KeyV') toggleView();
   if (event.code === 'KeyF' && latestState?.mode === 'technical_lab') toggleCompanion();
   if (event.code === 'KeyG' && latestState?.mode === 'technical_lab') toggleDataFollow();
@@ -1460,7 +1513,7 @@ function frame(now) {
   const forward = new THREE.Vector3(Math.sin(yaw), 0, -Math.cos(yaw));
   const right = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
   const movement = new THREE.Vector3();
-  if (!roverUi.isDriving()) {
+  if (!roverUi.isDriving() && !projectAtlasUi?.isOpen()) {
     if (keys.has('KeyW')) movement.add(forward);
     if (keys.has('KeyS')) movement.sub(forward);
     if (keys.has('KeyD')) movement.add(right);
@@ -1693,6 +1746,12 @@ window.__gameTest = {
   getRoverFrame: () => roverUi.getPresentedFrame(),
   getRoverPixelSignature: () => roverUi.getPixelSignature(),
   isRoverDriving: () => roverUi.isDriving(),
+  getProjectAtlasState: () => projectAtlasUi?.getDebugState() || {
+    open: false, state: atlasOpening ? 'loading-module' : 'unloaded', regionCount: 0,
+    personalAssessmentWritable: false, worldSchedulingOwned: false
+  },
+  openProjectAtlas,
+  closeProjectAtlas,
   getSelectedRoverOperation: () => roverUi.getSelectedOperation(),
   getRoverEvents: operationId => (latestState?.rover.events || []).filter(event => !operationId || event.operation_id === operationId),
   isSoftwareWorldOpen: () => softwareWorldUi.isOpen(),

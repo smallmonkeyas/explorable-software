@@ -1,9 +1,9 @@
 ﻿{
   "schema_version": "ctp_world.g05a-world-acceptance.v1",
-  "generated_at": "2026-12-02T19:41:43.540Z",
+  "generated_at": "2026-12-03T10:39:44.851Z",
   "result": "passed",
   "execution_class": "simulation_model",
-  "url": "http://127.0.0.1:64224",
+  "url": "http://127.0.0.1:8765",
   "checks": [
     {
       "id": "G05-WORLD-001",
@@ -30,11 +30,11 @@
       "name": "Guest creates and Client actually presents an identified 640x360 ImageBitmap frame",
       "passed": true,
       "details": {
-        "frame_id": "rover-session-c78f5c2b-4437-4a29-b634-a4f4809af41b:frame:1",
+        "frame_id": "rover-session-027655e1-3756-4768-887f-f32b59e22f59:frame:1",
         "sequence": 1,
         "revision": 0,
-        "created_tick": 34,
-        "operation_id": "rover-connect-2b965494-9b9f-4915-8da9-d39a743fd44b",
+        "created_tick": 44,
+        "operation_id": "rover-connect-ef86b3be-f925-41c5-8194-162132da97f6",
         "width": 640,
         "height": 360,
         "format": "ImageBitmap",
@@ -53,7 +53,7 @@
         "payload_registered": true,
         "renderer": "OffscreenCanvas2D",
         "produced_event_id": "rover-event-9",
-        "delivered_tick": 35,
+        "delivered_tick": 45,
         "bitmap": null
       }
     },
@@ -116,34 +116,34 @@
       "passed": true,
       "details": {
         "operation": {
-          "operation_id": "rover-input-d2f74416-6a85-43d1-84be-a3f52694474f",
+          "operation_id": "rover-input-a4c179e6-adf6-4afd-a913-45675f6d7327",
           "kind": "rover_input",
           "action": {
             "code": "KeyW",
             "phase": "down",
-            "gesture_id": "gesture-0738a797-4733-46f8-a5bd-0aa920575ee2",
+            "gesture_id": "gesture-34f01b0f-7699-4952-aa0a-1501a283f2cf",
             "reason": null,
             "source": "studio.cloud_terminal"
           },
-          "gesture_id": "gesture-0738a797-4733-46f8-a5bd-0aa920575ee2",
+          "gesture_id": "gesture-34f01b0f-7699-4952-aa0a-1501a283f2cf",
           "status": "superseded",
-          "created_tick": 116,
-          "guest_revision": 34,
+          "created_tick": 143,
+          "guest_revision": 37,
           "delivered_revision": null,
           "delivered_frame_id": null,
-          "consumed_event_id": "rover-event-109",
-          "last_event_id": "rover-event-113",
+          "consumed_event_id": "rover-event-115",
+          "last_event_id": "rover-event-119",
           "terminal_reason": "guest_revision_superseded",
           "frame_ids": []
         },
-        "hidden_frame_id": "rover-session-c78f5c2b-4437-4a29-b634-a4f4809af41b:frame:18",
+        "hidden_frame_id": "rover-session-027655e1-3756-4768-887f-f32b59e22f59:frame:19",
         "hidden_presented_frame_id": null,
-        "restored_presented_frame_id": "rover-session-c78f5c2b-4437-4a29-b634-a4f4809af41b:frame:18",
+        "restored_presented_frame_id": "rover-session-027655e1-3756-4768-887f-f32b59e22f59:frame:19",
         "hidden_metrics": {
-          "drawn": 18,
-          "presented": 17
+          "drawn": 19,
+          "presented": 18
         },
-        "restored_presented": 18
+        "restored_presented": 19
       }
     },
     {
@@ -167,11 +167,11 @@
       "passed": true,
       "details": {
         "site_id": "moss_hollow",
-        "frame_id": "rover-session-c78f5c2b-4437-4a29-b634-a4f4809af41b:frame:40",
-        "discovered_tick": 232,
-        "produced_tick": 232,
-        "delivered_tick": 233,
-        "presented_tick": 234,
+        "frame_id": "rover-session-027655e1-3756-4768-887f-f32b59e22f59:frame:39",
+        "discovered_tick": 276,
+        "produced_tick": 276,
+        "delivered_tick": 277,
+        "presented_tick": 278,
         "ordered_before_delivery": true
       }
     },
@@ -185,9 +185,9 @@
       "name": "live follows new accepted operations, pinned history stays fixed, and follow-live resumes the newest operation",
       "passed": true,
       "details": {
-        "liveTraceOperation": "rover-input-1e372d12-ee91-40ad-becb-27735d7a5ad0",
-        "goal": "rover-input-5cbc3386-09cc-4287-8a6e-f8c3d1967516",
-        "pinnedNewOperation": "rover-input-bd7524ab-0068-40ba-942b-ceb9c24a0486",
+        "liveTraceOperation": "rover-input-c0936e22-4bcc-41f6-a473-176adee7c5ee",
+        "goal": "rover-input-4767206e-3c92-4911-b17d-0fb8901c3a24",
+        "pinnedNewOperation": "rover-input-13219bb5-cdc7-409a-bd37-598705a04b63",
         "liveFollowsLatest": true,
         "pinnedToGoal": true,
         "newOperationDidNotSteal": true,
@@ -200,11 +200,11 @@
       "passed": true,
       "details": {
         "site_id": "wind_tablet",
-        "frame_id": "rover-session-c78f5c2b-4437-4a29-b634-a4f4809af41b:frame:132",
-        "discovered_tick": 461,
-        "produced_tick": 461,
-        "delivered_tick": 466,
-        "presented_tick": 466,
+        "frame_id": "rover-session-027655e1-3756-4768-887f-f32b59e22f59:frame:139",
+        "discovered_tick": 527,
+        "produced_tick": 527,
+        "delivered_tick": 529,
+        "presented_tick": 530,
         "ordered_before_delivery": true
       }
     },
@@ -260,7 +260,7 @@
       "passed": true,
       "details": {
         "rendered_frames": 116,
-        "average_frame_ms": 44.88017241297097,
+        "average_frame_ms": 56.972413793925575,
         "pixel_ratio": 1
       }
     },
@@ -276,9 +276,9 @@
       "passed": true,
       "details": {
         "browser_reached_ended": true,
-        "duration_s": 38.6,
-        "presented_frames": 965,
-        "dropped_frames": 18,
+        "duration_s": 47.44,
+        "presented_frames": 1186,
+        "dropped_frames": 19,
         "media_error": null
       }
     }
@@ -292,18 +292,18 @@
     "g05a-compact": "reports/g0.5/g05a-compact.png"
   },
   "operations": {
-    "first_key_down": "rover-input-1623d26c-59f9-44c6-8391-35b946c5e478",
-    "first_finding": "rover-input-5cbc3386-09cc-4287-8a6e-f8c3d1967516"
+    "first_key_down": "rover-input-ef1a8525-5a59-49b2-aa49-37cc782bb281",
+    "first_finding": "rover-input-4767206e-3c92-4911-b17d-0fb8901c3a24"
   },
   "video": {
     "path": "reports/g0.5/g05a-first-expedition.webm",
-    "bytes": 11611617,
-    "sha256": "6d78098cc91ba1b5d069fe2f53d0849bc06db13645db08352db8a2720350616a",
+    "bytes": 13686489,
+    "sha256": "5645e9a6e7d74ced24e0fcdfdd5dac81030161cedcb7f983c91fd2b3527a5409",
     "browser_decode_verified": true,
     "browser_reached_ended": true,
-    "duration_s": 38.6,
-    "presented_frames": 965,
-    "dropped_frames": 18,
+    "duration_s": 47.44,
+    "presented_frames": 1186,
+    "dropped_frames": 19,
     "media_error": null
   },
   "production_ctp_video_verified": false,
@@ -311,25 +311,25 @@
   "test_driver_note": "Playwright may read Guest diagnostics for navigation assertions; Client rendering consumes only delivered ImageBitmap frames.",
   "human_playtest": "not_performed_automation_cannot_judge_fun",
   "final_state": {
-    "tick": 590,
-    "session_id": "rover-session-1518549b-732d-4f31-8635-ea9f2383df8a",
+    "tick": 680,
+    "session_id": "rover-session-79fde8c3-f753-45bf-9486-4d53dc5e45ea",
     "findings": [
       "moss_hollow",
       "wind_tablet"
     ],
-    "frame_id": "rover-session-1518549b-732d-4f31-8635-ea9f2383df8a:frame:140",
+    "frame_id": "rover-session-79fde8c3-f753-45bf-9486-4d53dc5e45ea:frame:147",
     "rendered_frames": 116,
-    "average_frame_ms": 44.88017241297097
+    "average_frame_ms": 56.972413793925575
   },
   "check_count": 33,
   "passed_checks": 33,
-  "git_commit": "1ae54e5c25b465b6bdff5389f6fecc54ce86a06d",
+  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
   "git_worktree_dirty": true,
-  "source_snapshot_sha256": "ac1de28e09a95184f3a4a08543fb245da441ba5170f6474d0f517f7fbeb9cecc",
+  "source_snapshot_sha256": "45054b899afe6dd24eae8d624d7cd21cd56ce51957a502805ff37dc20cf55206",
   "source_files": [
     {
       "path": "index.html",
-      "sha256": "9af92e1d4d1752c97d6ceabd909f7b1be9698e8baee4f6aa84ea25341e0f0091"
+      "sha256": "eed8dd3c93cdac1c248fe9d24978b7c0ac882a793791ca0e7a35233153f43e9f"
     },
     {
       "path": "game/business_ui.js",
@@ -337,7 +337,7 @@
     },
     {
       "path": "game/main.js",
-      "sha256": "ce802cefa3d0635ccfcd76ecf8b1d25691d6ef4b91cf4ededd8659a9249fb018"
+      "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d"
     },
     {
       "path": "game/rover_frame_renderer.js",
@@ -349,7 +349,7 @@
     },
     {
       "path": "game/rover_ui.js",
-      "sha256": "deec4da315d1aa554ef37062e3df526731019f60f7c21c16a48181d4f01065eb"
+      "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a"
     },
     {
       "path": "game/source_ui.js",
@@ -357,11 +357,11 @@
     },
     {
       "path": "game/styles.css",
-      "sha256": "9e8dd16df31941c5aa35cdc4655afbf28412928aefa6b2149be561aba8ad58b3"
+      "sha256": "3e25d479ab275a2a732a5fe91ab289b08179d116aadf9d7b21a1ef8551b18d52"
     },
     {
       "path": "game/ui.js",
-      "sha256": "5bfa172691e518c9e2519f70d643215e05171129dd17001264c7e7fde703ea8d"
+      "sha256": "62273f7cd8a0ac77804209d0ed84adcb3ae66ce2a214f0d83c0c6a9f4a350c1e"
     },
     {
       "path": "game/world_worker.js",
@@ -375,7 +375,7 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "846e0f5c2b9f3ba550bf24a3b1d60d996308391b7e2674d810af25f59b5b969c",
+    "internal_report_sha256": "5cd5eab29877aef025d897f3609403ce3c26c4ed21b7390f0ba62af39df2e7c9",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 54,

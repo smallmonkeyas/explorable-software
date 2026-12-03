@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g05-rover-model.v1",
-  "generated_at": "2026-12-02T09:47:16.190Z",
+  "generated_at": "2026-12-03T10:51:04.629Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_video_verified": false,
@@ -88,7 +88,7 @@
     "passed": 15,
     "failed": 0
   },
-  "git_commit": "20c72042e4ee638b25b9ac3fb9426c25c2aaa642",
+  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
   "git_worktree_dirty": true,
   "source_snapshot_sha256": "5eaab56d1d8a0d459593a226e92d43d7a252ec726a8659105093cd2ffd25e9e9",
   "source_files": [
@@ -104,7 +104,7 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "6500c52ba81d0eac2f1791fb017e4be80e08f8c334e02fafff6741e568856759",
+    "internal_report_sha256": "3887165a3bbfc827f355cfdfb15efc3e9945a4267847f91859c62ca06ad935a0",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 54,

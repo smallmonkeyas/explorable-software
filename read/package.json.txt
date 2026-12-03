@@ -1,12 +1,12 @@
 ﻿{
   "name": "ctp-world-genesis",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "python tools/project_runtime_coverage.py && python tools/project_g05b1_coverage.py && vite build && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
-    "build:public": "python tools/project_runtime_coverage.py && python tools/project_g05b1_coverage.py && vite build --base=/explorable-software/play/ && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
+    "build": "python tools/project_runtime_coverage.py && python tools/project_g05b1_coverage.py && python tools/project_atlas.py && vite build && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
+    "build:public": "python tools/project_runtime_coverage.py && python tools/project_g05b1_coverage.py && python tools/project_atlas.py && vite build --base=/explorable-software/play/ && python tools/build_public_review.py --public-sources-output dist/public-sources.json",
     "preview": "vite preview --host 127.0.0.1",
     "test:unit": "python -m unittest discover -s tests -v",
     "test:world": "node tools/test_g02_world.mjs",
@@ -20,6 +20,8 @@
     "test:g05b1:browser": "node tools/test_g05b1_browser.mjs",
     "test:g05b2:space-model": "node tools/test_g05b2_space_model.mjs",
     "test:g05b2:space-browser": "node tools/test_g05b2_space_browser.mjs",
+    "test:g05c:atlas": "node tools/test_g05c_atlas_browser.mjs",
+    "test:g05c:atlas-public": "node tools/test_g05c_atlas_browser.mjs --public",
     "capture:public": "node tools/capture_public_review.mjs",
     "start": "python backend/server.py"
   },

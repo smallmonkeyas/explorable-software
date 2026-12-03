@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_g05c_atlas_browser.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_g05c_atlas_browser.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {execFileSync, spawn} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/g0.5c&#x27;);
+const runtime = resolve(root, &#x27;runtime/g05c-atlas&#x27;);
+mkdirSync(output, {recursive: true});
+mkdirSync(runtime, {recursive: true});
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+const publicStatic = process.env.PUBLIC_STATIC === &#x27;1&#x27; || process.argv.includes(&#x27;--public&#x27;);
+const suffix = publicStatic ? &#x27;-public&#x27; : &#x27;&#x27;;
+const expectedRegions = [
+  &#x27;session-main&#x27;, &#x27;proxy-transport&#x27;, &#x27;input&#x27;, &#x27;display&#x27;, &#x27;audio&#x27;, &#x27;usb-devices&#x27;,
+  &#x27;clipboard&#x27;, &#x27;multi-display&#x27;, &#x27;guest-agent&#x27;, &#x27;user-session&#x27;, &#x27;execution-bus&#x27;
+];
+const expectedDimensions = {
+  components: 14,
+  business_capabilities: 10,
+  protocol_messages: 8,
+  process_thread_mechanisms: 4,
+  ipc_cross_process_relations: 2,
+  research_questions: 11
+};
+const sourcePaths = [
+  &#x27;game/main.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/project_atlas_ui.js&#x27;, &#x27;game/project_atlas.json&#x27;,
+  &#x27;game/source_ui.js&#x27;, &#x27;game/styles.css&#x27;, &#x27;game/world_worker.js&#x27;, &#x27;backend/server.py&#x27;,
+  &#x27;tools/test_g05c_atlas_browser.mjs&#x27;
+];
+const report = {
+  schema_version: &#x27;ctp_world.g05c-atlas-browser.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;browser_operated_simulation_model_observation&#x27;,
+  public_static: publicStatic,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+  source_files: sourcePaths.map(path =&gt; ({
+    path,
+    sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)
+  })),
+  url: process.env.GAME_URL || &#x27;http://127.0.0.1:8765&#x27;,
+  checks: [],
+  console_errors: [],
+  expected_fault_console_errors: [],
+  expected_fault_responses: 0,
+  internal_api_requests: [],
+  source_content_requests: [],
+  real_component_requests: [],
+  atlas_module_requests: [],
+  atlas_data_requests: [],
+  worker_urls: [],
+  screenshots: [],
+  video: null,
+  video_decode_verified: false,
+  production_ctp_execution_verified: false,
+  x11_execution_verified: false,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_product_experience&#x27;
+};
+
+function check(id, name, condition, details) {
+  const passed = Boolean(condition);
+  report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}${details === undefined ? &#x27;&#x27; : ` ${JSON.stringify(details)}`}`);
+}
+
+const reportPath = resolve(output, publicStatic ? &#x27;atlas_browser_public.json&#x27; : &#x27;atlas_browser.json&#x27;);
+function writeReport() {
+  report.result = report.checks.length === 16 &amp;&amp; report.checks.every(item =&gt; item.passed) &amp;&amp; !report.scenario_error ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+  report.summary = {
+    total: report.checks.length,
+    passed: report.checks.filter(item =&gt; item.passed).length,
+    failed: report.checks.filter(item =&gt; !item.passed).length
+  };
+  writeFileSync(reportPath, JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+}
+
+async function capture(page, name) {
+  const relative = publicStatic
+    ? `reports/g0.5c/${name}-public.png`
+    : `runtime/g05c-atlas/${name}.png`;
+  await page.screenshot({path: resolve(root, relative), fullPage: false});
+  report.screenshots.push(relative);
+}
+
+let localServer = null;
+try {
+  if (!process.env.GAME_URL) {
+    for (const script of [&#x27;project_runtime_coverage.py&#x27;, &#x27;project_g05b1_coverage.py&#x27;, &#x27;project_atlas.py&#x27;]) {
+      execFileSync(&#x27;python&#x27;, [`tools/${script}`], {cwd: root, stdio: &#x27;inherit&#x27;});
+    }
+    execFileSync(process.execPath, [&#x27;node_modules/vite/bin/vite.js&#x27;, &#x27;build&#x27;], {cwd: root, stdio: &#x27;inherit&#x27;});
+    execFileSync(&#x27;python&#x27;, [&#x27;tools/build_public_review.py&#x27;, &#x27;--public-sources-output&#x27;, &#x27;dist/public-sources.json&#x27;], {
+      cwd: root,
+      stdio: &#x27;inherit&#x27;
+    });
+    localServer = spawn(
+      &#x27;python&#x27;, [&#x27;backend/server.py&#x27;, &#x27;--port&#x27;, &#x27;0&#x27;, &#x27;--static-root&#x27;, &#x27;dist&#x27;],
+      {cwd: root, stdio: [&#x27;ignore&#x27;, &#x27;pipe&#x27;, &#x27;pipe&#x27;]}
+    );
+    report.url = await new Promise((resolveUrl, reject) =&gt; {
+      let stderr = &#x27;&#x27;;
+      localServer.stderr.on(&#x27;data&#x27;, chunk =&gt; {stderr += chunk;});
+      localServer.once(&#x27;error&#x27;, reject);
+      localServer.once(&#x27;exit&#x27;, code =&gt; reject(new Error(`local server exited ${code}: ${stderr}`)));
+      localServer.stdout.on(&#x27;data&#x27;, chunk =&gt; {
+        for (const line of String(chunk).split(/\r?\n/)) {
+          if (!line.startsWith(&#x27;{&#x27;)) continue;
+          try {resolveUrl(JSON.parse(line).url);} catch { /* Wait for the startup record. */ }
+        }
+      });
+    });
+  }
+  const entryUrl = new URL(report.url);
+  if (publicStatic) entryUrl.searchParams.set(&#x27;public&#x27;, &#x27;1&#x27;);
+  report.url = entryUrl.toString();
+} catch (error) {
+  report.failure_stage = &#x27;preflight&#x27;;
+  report.scenario_error = String(error.stack || error);
+  writeReport();
+  console.error(error);
+  localServer?.kill();
+  process.exit(1);
+}
+let browser = null;
+let context = null;
+let page = null;
+let video = null;
+
+try {
+  browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+  context = await browser.newContext({
+    viewport: {width: 1440, height: 900},
+    recordVideo: {dir: runtime, size: {width: 1440, height: 900}}
+  });
+  await context.addInitScript(() =&gt; {
+    const NativeWorker = window.Worker;
+    window.__atlasWorkerUrls = [];
+    window.Worker = class extends NativeWorker {
+      constructor(url, options) {
+        super(url, options);
+        window.__atlasWorkerUrls.push(String(url));
+      }
+    };
+  });
+  page = await context.newPage();
+  video = page.video();
+  page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
+  page.on(&#x27;console&#x27;, message =&gt; {
+    if (message.type() !== &#x27;error&#x27;) return;
+    const entry = `console: ${message.text()}`;
+    if (entry.includes(&#x27;503&#x27;) &amp;&amp; report.expected_fault_console_errors.length &lt; report.expected_fault_responses) {
+      report.expected_fault_console_errors.push({message: entry, reason: &#x27;intentional_first_atlas_projection_failure&#x27;});
+    } else report.console_errors.push(entry);
+  });
+  page.on(&#x27;request&#x27;, request =&gt; {
+    const url = new URL(request.url());
+    const pathname = url.pathname;
+    if (pathname.startsWith(&#x27;/api/&#x27;)) report.internal_api_requests.push(`${request.method()} ${pathname}`);
+    if (pathname === &#x27;/api/sources/content&#x27;) report.source_content_requests.push(Object.fromEntries(url.searchParams));
+    if (pathname === &#x27;/api/g05b-input/execute&#x27;) report.real_component_requests.push(request.method());
+    const basename = pathname.split(&#x27;/&#x27;).at(-1) || &#x27;&#x27;;
+    if (/^project_atlas_ui(?:-[\w-]+)?\.js$/.test(basename)) report.atlas_module_requests.push(request.method());
+    if (/^project_atlas(?:-[\w-]+)?\.json$/.test(basename)) report.atlas_data_requests.push(request.method());
+  });
+
+  const atlasDataRoute = /\/project_atlas(?:-[\w-]+)?\.json(?:\?|$)/;
+  const failFirstAtlasRead = async route =&gt; {
+    report.expected_fault_responses += 1;
+    await route.fulfill({
+      status: 503,
+      contentType: &#x27;application/json&#x27;,
+      body: JSON.stringify({error: &#x27;intentional_atlas_read_failure&#x27;})
+    });
+  };
+  await page.route(atlasDataRoute, failFirstAtlasRead);
+  await page.goto(report.url, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await page.waitForFunction(() =&gt; window.__gameReady === true);
+  await page.locator(&#x27;#rover-connect&#x27;).click();
+  await page.waitForFunction(() =&gt; {
+    const rover = window.__gameTest.getState().rover;
+    return rover.session.state === &#x27;ready&#x27; &amp;&amp; rover.client.presented_frame_id;
+  });
+  await page.locator(&#x27;#rover-display&#x27;).click();
+  await page.keyboard.down(&#x27;KeyW&#x27;);
+  await page.waitForFunction(() =&gt; window.__gameTest.getState().rover.operations.some(
+    item =&gt; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;down&#x27;
+  ));
+  const down = await page.evaluate(() =&gt; window.__gameTest.getState().rover.operations.find(
+    item =&gt; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;down&#x27;
+  ));
+  await page.locator(&#x27;#rover-atlas&#x27;).click();
+  const presentationAtEntry = await page.evaluate(() =&gt; ({
+    drawn: document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId || null,
+    presented: window.__gameTest.getState().rover.client.presented_frame_id,
+    presentedCount: window.__gameTest.getState().rover.metrics.presented_frames
+  }));
+  await page.keyboard.up(&#x27;KeyW&#x27;);
+  await page.waitForFunction(() =&gt; window.__gameTest.getProjectAtlasState().state === &#x27;error&#x27;);
+  await page.unroute(atlasDataRoute, failFirstAtlasRead);
+  await page.waitForFunction(gestureId =&gt; window.__gameTest.getState().rover.operations.some(
+    item =&gt; item.action?.code === &#x27;KeyW&#x27; &amp;&amp; item.action?.phase === &#x27;up&#x27;
+      &amp;&amp; item.action?.gesture_id === gestureId &amp;&amp; item.action?.reason === &#x27;atlas_observation&#x27;
+  ), down.gesture_id);
+  const entry = await page.evaluate(() =&gt; ({
+    atlas: window.__gameTest.getProjectAtlasState(),
+    driving: window.__gameTest.isRoverDriving(),
+    operations: window.__gameTest.getState().rover.operations.map(item =&gt; ({
+      id: item.operation_id,
+      code: item.action?.code,
+      phase: item.action?.phase,
+      gestureId: item.action?.gesture_id,
+      reason: item.action?.reason
+    })),
+    errorText: document.querySelector(&#x27;#project-atlas-detail&#x27;).textContent,
+    nodes: document.querySelectorAll(&#x27;.project-atlas-node&#x27;).length
+  }));
+  check(&#x27;G05C-ATLAS-001&#x27;, &#x27;the normal Rover button dynamically opens Atlas and releases the actual held W gesture&#x27;, report.atlas_module_requests.length === 1 &amp;&amp; report.atlas_data_requests.length === 1 &amp;&amp; !entry.driving &amp;&amp; entry.operations.some(item =&gt; item.phase === &#x27;up&#x27; &amp;&amp; item.gestureId === down.gesture_id &amp;&amp; item.reason === &#x27;atlas_observation&#x27;), {downId: down.operation_id, moduleRequests: report.atlas_module_requests.length, dataRequests: report.atlas_data_requests.length, ...entry});
+  check(&#x27;G05C-ATLAS-002&#x27;, &#x27;an intentional projection failure stays explicit and never falls back to static demo regions&#x27;, entry.atlas.open &amp;&amp; entry.atlas.state === &#x27;error&#x27; &amp;&amp; entry.atlas.regionCount === 0 &amp;&amp; entry.nodes === 0 &amp;&amp; entry.errorText.includes(&#x27;读取失败&#x27;) &amp;&amp; entry.errorText.includes(&#x27;未使用静态演示数据替代&#x27;), {state: entry.atlas, errorText: entry.errorText});
+
+  await page.locator(&#x27;#project-atlas-detail button.primary&#x27;).click();
+  await page.waitForFunction(() =&gt; window.__gameTest.getProjectAtlasState().state === &#x27;ready&#x27;);
+  const loaded = await page.evaluate(() =&gt; ({
+    atlas: window.__gameTest.getProjectAtlasState(),
+    regionIds: [...document.querySelectorAll(&#x27;.project-atlas-node&#x27;)].map(node =&gt; node.dataset.regionId),
+    relations: document.querySelectorAll(&#x27;#project-atlas-relations line&#x27;).length,
+    dimensions: Object.fromEntries([...document.querySelectorAll(&#x27;.project-atlas-dimension&#x27;)].map(node =&gt; [node.dataset.dimension, Number(node.querySelector(&#x27;b&#x27;).textContent)])),
+    revision: document.querySelector(&#x27;#project-atlas-revision&#x27;).textContent,
+    scope: document.querySelector(&#x27;#project-atlas-scope&#x27;).textContent,
+    policy: document.querySelector(&#x27;#project-atlas-personal&#x27;).textContent,
+    focusInside: document.querySelector(&#x27;#project-atlas&#x27;).contains(document.activeElement),
+    activeElement: document.activeElement?.id || null
+  }));
+  check(&#x27;G05C-ATLAS-003&#x27;, &#x27;retry loads the exact public registry with eleven regions, twelve relations and six independent denominators&#x27;, JSON.stringify(loaded.regionIds) === JSON.stringify(expectedRegions) &amp;&amp; JSON.stringify(loaded.dimensions) === JSON.stringify(expectedDimensions) &amp;&amp; loaded.relations === 12 &amp;&amp; loaded.atlas.regionCount === 11 &amp;&amp; loaded.revision === &#x27;2026.12.03-g05c-a.1&#x27; &amp;&amp; loaded.scope.includes(&#x27;不代表完整 CTP&#x27;) &amp;&amp; loaded.scope.includes(&#x27;不生成全项目掌握百分比&#x27;) &amp;&amp; loaded.policy.includes(&#x27;P 由玩家本人评估&#x27;), loaded);
+  check(&#x27;G05C-ATLAS-004&#x27;, &#x27;successful retry leaves keyboard focus inside the Atlas dialog&#x27;, loaded.focusInside, {activeElement: loaded.activeElement});
+  await capture(page, &#x27;atlas-ready&#x27;);
+
+  const tickBefore = await page.evaluate(() =&gt; window.__gameTest.getState().tick);
+  await page.waitForFunction(tick =&gt; window.__gameTest.getState().tick &gt;= tick + 3, tickBefore);
+  const continuing = await page.evaluate(() =&gt; ({
+    tick: window.__gameTest.getState().tick,
+    header: document.querySelector(&#x27;#project-atlas-world-tick&#x27;).textContent,
+    workers: window.__atlasWorkerUrls.slice(),
+    atlas: window.__gameTest.getProjectAtlasState()
+  }));
+  report.worker_urls = continuing.workers;
+  check(&#x27;G05C-ATLAS-005&#x27;, &#x27;Atlas consumes the sole continuing world Worker without owning scheduling or creating another Worker&#x27;, continuing.tick &gt;= tickBefore + 3 &amp;&amp; continuing.header.includes(&#x27;Rover 世界持续运行&#x27;) &amp;&amp; continuing.workers.length === 1 &amp;&amp; continuing.workers[0].includes(&#x27;world_worker&#x27;) &amp;&amp; !continuing.atlas.worldSchedulingOwned, {tickBefore, ...continuing});
+
+  await page.waitForFunction(baseline =&gt; {
+    const state = window.__gameTest.getState();
+    const drawn = document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId;
+    return drawn &amp;&amp; drawn !== baseline.drawn &amp;&amp; state.rover.metrics.presented_frames === baseline.presentedCount;
+  }, presentationAtEntry);
+  const obscured = await page.evaluate(() =&gt; ({
+    tick: window.__gameTest.getState().tick,
+    drawn: document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId,
+    presented: window.__gameTest.getState().rover.client.presented_frame_id,
+    presentedCount: window.__gameTest.getState().rover.metrics.presented_frames
+  }));
+  await page.waitForFunction(tick =&gt; window.__gameTest.getState().tick &gt;= tick + 3, obscured.tick);
+  const stillObscured = await page.evaluate(() =&gt; ({
+    tick: window.__gameTest.getState().tick,
+    drawn: document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId,
+    presented: window.__gameTest.getState().rover.client.presented_frame_id,
+    presentedCount: window.__gameTest.getState().rover.metrics.presented_frames
+  }));
+  check(&#x27;G05C-ATLAS-006&#x27;, &#x27;a newly delivered frame is drawn but never visibly acknowledged while Atlas obscures it across continuing ticks&#x27;, stillObscured.presentedCount === presentationAtEntry.presentedCount &amp;&amp; obscured.presentedCount === presentationAtEntry.presentedCount &amp;&amp; obscured.drawn !== presentationAtEntry.drawn &amp;&amp; stillObscured.drawn !== stillObscured.presented &amp;&amp; stillObscured.presented === obscured.presented, {presentationAtEntry, first: obscured, later: stillObscured});
+
+  await page.locator(&#x27;#project-atlas-return&#x27;).focus();
+  await page.keyboard.press(&#x27;Tab&#x27;);
+  const tabFocus = await page.evaluate(() =&gt; document.activeElement?.id);
+  await page.keyboard.press(&#x27;ArrowRight&#x27;);
+  const afterRight = await page.evaluate(() =&gt; window.__gameTest.getProjectAtlasState().selectedRegionId);
+  await page.keyboard.press(&#x27;End&#x27;);
+  const afterEnd = await page.evaluate(() =&gt; window.__gameTest.getProjectAtlasState().selectedRegionId);
+  await page.keyboard.press(&#x27;Home&#x27;);
+  const afterHome = await page.evaluate(() =&gt; ({
+    selected: window.__gameTest.getProjectAtlasState().selectedRegionId,
+    focus: document.activeElement?.id,
+    detail: document.querySelector(&#x27;#project-atlas-detail&#x27;).dataset.regionId
+  }));
+  check(&#x27;G05C-ATLAS-007&#x27;, &#x27;Tab, arrows, End and Home operate real region nodes and keep detail selection synchronized&#x27;, tabFocus === &#x27;atlas-region-session-main&#x27; &amp;&amp; afterRight === &#x27;proxy-transport&#x27; &amp;&amp; afterEnd === &#x27;execution-bus&#x27; &amp;&amp; afterHome.selected === &#x27;session-main&#x27; &amp;&amp; afterHome.focus === &#x27;atlas-region-session-main&#x27; &amp;&amp; afterHome.detail === &#x27;session-main&#x27;, {tabFocus, afterRight, afterEnd, afterHome});
+
+  const beforeShortcuts = await page.evaluate(() =&gt; ({
+    player: window.__gameTest.getPlayer(),
+    view: window.__gameTest.getView(),
+    paused: window.__gameTest.getState().paused,
+    operations: window.__gameTest.getState().rover.operations.map(item =&gt; item.operation_id),
+    knowledgePanel: window.__gameTest.isPanelVisible(&#x27;knowledge-panel&#x27;),
+    selected: window.__gameTest.getProjectAtlasState().selectedRegionId
+  }));
+  for (const key of [&#x27;KeyW&#x27;, &#x27;KeyV&#x27;, &#x27;KeyF&#x27;, &#x27;KeyG&#x27;, &#x27;KeyE&#x27;, &#x27;KeyK&#x27;, &#x27;KeyM&#x27;, &#x27;KeyP&#x27;, &#x27;Space&#x27;]) {
+    await page.keyboard.press(key);
+  }
+  await page.waitForTimeout(180);
+  const afterShortcuts = await page.evaluate(() =&gt; ({
+    player: window.__gameTest.getPlayer(),
+    view: window.__gameTest.getView(),
+    paused: window.__gameTest.getState().paused,
+    operations: window.__gameTest.getState().rover.operations.map(item =&gt; item.operation_id),
+    knowledgePanel: window.__gameTest.isPanelVisible(&#x27;knowledge-panel&#x27;),
+    selected: window.__gameTest.getProjectAtlasState().selectedRegionId,
+    atlasOpen: window.__gameTest.getProjectAtlasState().open,
+    driving: window.__gameTest.isRoverDriving()
+  }));
+  check(&#x27;G05C-ATLAS-008&#x27;, &#x27;main-world movement and hotkeys do not leak through the modal Atlas&#x27;, afterShortcuts.atlasOpen &amp;&amp; !afterShortcuts.driving &amp;&amp; JSON.stringify(afterShortcuts.player) === JSON.stringify(beforeShortcuts.player) &amp;&amp; afterShortcuts.view === beforeShortcuts.view &amp;&amp; afterShortcuts.paused === beforeShortcuts.paused &amp;&amp; JSON.stringify(afterShortcuts.operations) === JSON.stringify(beforeShortcuts.operations) &amp;&amp; afterShortcuts.knowledgePanel === beforeShortcuts.knowledgePanel &amp;&amp; afterShortcuts.selected === beforeShortcuts.selected, {before: beforeShortcuts, after: afterShortcuts});
+
+  const accounts = await page.evaluate(() =&gt; ({
+    atlas: window.__gameTest.getProjectAtlasState(),
+    editableControls: document.querySelectorAll(&#x27;#project-atlas input, #project-atlas textarea, #project-atlas select, #project-atlas [contenteditable=&quot;true&quot;]&#x27;).length,
+    personalWriterExposed: typeof window.__gameTest.setPersonalCoverage !== &#x27;undefined&#x27;,
+    pText: document.querySelector(&#x27;#project-atlas-detail [data-account=&quot;P&quot;]&#x27;).textContent
+  }));
+  check(&#x27;G05C-ATLAS-009&#x27;, &#x27;Atlas exposes no personal-ledger writer and never converts reading into a P assessment&#x27;, !accounts.atlas.personalAssessmentWritable &amp;&amp; !accounts.personalWriterExposed &amp;&amp; accounts.editableControls === 0 &amp;&amp; accounts.pText.includes(&#x27;由玩家本人评估&#x27;) &amp;&amp; accounts.pText.includes(&#x27;AI 不代填&#x27;), accounts);
+
+  const knowledgeId = &#x27;G05B1-K-SESSION-READINESS-001&#x27;;
+  await page.locator(`#project-atlas-detail [data-knowledge-id=&quot;${knowledgeId}&quot;]`).click();
+  await page.waitForFunction(id =&gt; window.__gameTest.isSourceOpen()
+    &amp;&amp; document.querySelector(&#x27;#source-navigator-title&#x27;).textContent.includes(id)
+    &amp;&amp; !document.querySelector(&#x27;.source-navigator-status&#x27;).textContent.includes(&#x27;正在读取&#x27;), knowledgeId);
+  const source = await page.evaluate(() =&gt; ({
+    title: document.querySelector(&#x27;#source-navigator-title&#x27;).textContent,
+    status: document.querySelector(&#x27;.source-navigator-status&#x27;).textContent,
+    publicStatic: document.querySelector(&#x27;.source-navigator-overlay&#x27;).dataset.publicStatic,
+    atlasOpen: window.__gameTest.getProjectAtlasState().open,
+    sourceButtons: document.querySelectorAll(&#x27;.source-navigator-sources [data-source-id]&#x27;).length
+  }));
+  check(&#x27;G05C-ATLAS-010&#x27;, &#x27;an Atlas region reuses Source Navigator while preserving local evidence versus public redaction&#x27;, source.atlasOpen &amp;&amp; source.title.includes(knowledgeId) &amp;&amp; source.publicStatic === String(publicStatic) &amp;&amp; (publicStatic ? source.status.includes(&#x27;公开静态说明已加载&#x27;) &amp;&amp; source.sourceButtons === 0 &amp;&amp; report.source_content_requests.length === 0 : source.status.includes(&#x27;已登记&#x27;) &amp;&amp; source.publicStatic === &#x27;false&#x27;), {publicStatic, sourceContentRequests: report.source_content_requests.length, ...source});
+  await capture(page, &#x27;atlas-source&#x27;);
+
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  await page.waitForFunction(() =&gt; !window.__gameTest.isSourceOpen() &amp;&amp; window.__gameTest.getProjectAtlasState().open);
+  const afterSourceEscape = await page.evaluate(() =&gt; ({
+    activeKnowledgeId: document.activeElement?.dataset?.knowledgeId || null,
+    activeElement: document.activeElement?.id || null,
+    atlasOpen: window.__gameTest.getProjectAtlasState().open,
+    sourceOpen: window.__gameTest.isSourceOpen()
+  }));
+  check(&#x27;G05C-ATLAS-011&#x27;, &#x27;the first Escape closes only Source Navigator and restores focus to its Atlas source button&#x27;, afterSourceEscape.atlasOpen &amp;&amp; !afterSourceEscape.sourceOpen &amp;&amp; afterSourceEscape.activeKnowledgeId === knowledgeId, afterSourceEscape);
+
+  await page.keyboard.press(&#x27;Escape&#x27;);
+  await page.waitForFunction(() =&gt; !window.__gameTest.getProjectAtlasState().open);
+  await page.waitForFunction(frame =&gt; window.__gameTest.getState().rover.client.presented_frame_id === frame, obscured.drawn);
+  const returned = await page.evaluate(() =&gt; ({
+    ready: window.__gameTest.getState().rover.session.state === &#x27;ready&#x27;,
+    driving: window.__gameTest.isRoverDriving(),
+    focus: document.activeElement?.id,
+    drawn: document.querySelector(&#x27;#rover-panel&#x27;).dataset.clientFrameId,
+    presented: window.__gameTest.getState().rover.client.presented_frame_id,
+    presentedCount: window.__gameTest.getState().rover.metrics.presented_frames
+  }));
+  check(&#x27;G05C-ATLAS-012&#x27;, &#x27;the second Escape returns to the same Rover, restores its entry focus and acknowledges the already drawn obscured frame&#x27;, returned.ready &amp;&amp; !returned.driving &amp;&amp; returned.focus === &#x27;rover-atlas&#x27; &amp;&amp; returned.presented === obscured.drawn &amp;&amp; returned.drawn === returned.presented &amp;&amp; returned.presentedCount === presentationAtEntry.presentedCount + 1, {presentationAtEntry, obscured, returned});
+
+  const dataRequestsBeforeReopen = report.atlas_data_requests.length;
+  await page.locator(&#x27;#rover-atlas&#x27;).click();
+  await page.waitForFunction(() =&gt; window.__gameTest.getProjectAtlasState().state === &#x27;ready&#x27;);
+  const reopened = await page.evaluate(() =&gt; ({
+    atlas: window.__gameTest.getProjectAtlasState(),
+    workers: window.__atlasWorkerUrls.slice(),
+    selected: window.__gameTest.getProjectAtlasState().selectedRegionId
+  }));
+  check(&#x27;G05C-ATLAS-013&#x27;, &#x27;closing and reopening reuses the loaded DTO and the same sole Worker without another registry fetch&#x27;, reopened.atlas.open &amp;&amp; reopened.selected === &#x27;session-main&#x27; &amp;&amp; report.atlas_data_requests.length === dataRequestsBeforeReopen &amp;&amp; report.atlas_module_requests.length === 1 &amp;&amp; reopened.workers.length === 1, {dataRequestsBeforeReopen, dataRequestsAfterReopen: report.atlas_data_requests.length, moduleRequests: report.atlas_module_requests.length, ...reopened});
+
+  await page.setViewportSize({width: 700, height: 640});
+  await page.waitForTimeout(180);
+  const small = await page.evaluate(() =&gt; ({
+    width: innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    overlay: document.querySelector(&#x27;#project-atlas&#x27;).getBoundingClientRect().toJSON(),
+    returnRect: document.querySelector(&#x27;#project-atlas-return&#x27;).getBoundingClientRect().toJSON(),
+    dimensionColumns: getComputedStyle(document.querySelector(&#x27;#project-atlas-dimensions&#x27;)).gridTemplateColumns,
+    nodes: document.querySelectorAll(&#x27;.project-atlas-node&#x27;).length
+  }));
+  check(&#x27;G05C-ATLAS-014&#x27;, &#x27;the 700x640 layout keeps the Atlas, return control and all regions available without global horizontal overflow&#x27;, small.documentWidth &lt;= 700 &amp;&amp; small.overlay.width === 700 &amp;&amp; small.returnRect.width &gt; 0 &amp;&amp; small.returnRect.left &gt;= 0 &amp;&amp; small.returnRect.right &lt;= 700 &amp;&amp; small.nodes === 11 &amp;&amp; small.dimensionColumns.split(&#x27; &#x27;).length === 2, small);
+  await capture(page, &#x27;atlas-small&#x27;);
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.locator(&#x27;#project-atlas-return&#x27;).click();
+  await page.waitForFunction(() =&gt; !window.__gameTest.getProjectAtlasState().open);
+
+  const networkBoundary = publicStatic
+    ? report.internal_api_requests.length === 0 &amp;&amp; report.source_content_requests.length === 0 &amp;&amp; report.real_component_requests.length === 0
+    : report.internal_api_requests.every(item =&gt; item === &#x27;GET /api/health&#x27; || item === &#x27;GET /api/sources&#x27;) &amp;&amp; report.source_content_requests.length === 0 &amp;&amp; report.real_component_requests.length === 0;
+  check(&#x27;G05C-ATLAS-015&#x27;, &#x27;the complete Atlas path respects its network boundary and never invokes real-component execution&#x27;, networkBoundary, {publicStatic, internalApi: report.internal_api_requests, sourceContentRequests: report.source_content_requests, realComponentRequests: report.real_component_requests});
+  check(&#x27;G05C-ATLAS-016&#x27;, &#x27;no unexpected browser errors occur; the intentional first 503 is separately accounted&#x27;, report.console_errors.length === 0 &amp;&amp; report.expected_fault_console_errors.length === 1 &amp;&amp; report.expected_fault_responses === 1, {unexpected: report.console_errors, expectedFault: report.expected_fault_console_errors, expectedFaultResponses: report.expected_fault_responses});
+} catch (error) {
+  report.failure_stage = &#x27;browser_scenario&#x27;;
+  report.scenario_error = String(error.stack || error);
+  console.error(error);
+} finally {
+  try {
+    await context?.close();
+    if (video) {
+      const relative = publicStatic
+        ? &#x27;reports/g0.5c/atlas-browser-public.webm&#x27;
+        : &#x27;runtime/g05c-atlas/atlas-browser.webm&#x27;;
+      await video.saveAs(resolve(root, relative));
+      report.video = relative;
+    }
+  } catch (error) {
+    report.video_error = String(error.stack || error);
+    report.scenario_error = [report.scenario_error, report.video_error].filter(Boolean).join(&#x27;\n&#x27;);
+  } finally {
+    writeReport();
+    await browser?.close();
+    localServer?.kill();
+  }
+}
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

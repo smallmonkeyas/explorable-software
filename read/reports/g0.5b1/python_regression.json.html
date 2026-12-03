@@ -7,14 +7,14 @@
 <main><h1>reports/g0.5b1/python_regression.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>{
   &quot;schema_version&quot;: &quot;ctp_world.g05b1-python-regression.v1&quot;,
-  &quot;generated_at&quot;: &quot;2026-12-02T19:35:38.753Z&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-03T11:07:05.852Z&quot;,
   &quot;result&quot;: &quot;passed&quot;,
   &quot;execution_class&quot;: &quot;local_test_regression&quot;,
   &quot;command&quot;: &quot;python tools/test_python_regression.py&quot;,
-  &quot;git_commit&quot;: &quot;1ae54e5c25b465b6bdff5389f6fecc54ce86a06d&quot;,
+  &quot;git_commit&quot;: &quot;3231d7779175b18e94e92b6098cee7c62f3ee9ce&quot;,
   &quot;git_worktree_dirty&quot;: true,
-  &quot;tests_run&quot;: 50,
-  &quot;discovered_tests&quot;: 50,
+  &quot;tests_run&quot;: 61,
+  &quot;discovered_tests&quot;: 61,
   &quot;failures&quot;: 0,
   &quot;errors&quot;: 0,
   &quot;skipped&quot;: 0,
@@ -26,6 +26,17 @@
     &quot;test_evidence_tools.EvidenceToolTests.test_protocol_checks_are_scoped_and_unique&quot;,
     &quot;test_evidence_tools.EvidenceToolTests.test_relative_artifacts_resolve_from_workspace_not_cwd&quot;,
     &quot;test_evidence_tools.EvidenceToolTests.test_validation_has_real_schema_runtime_and_unique_names&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_ai_cannot_fill_personal_coverage&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_current_registry_covers_required_regions_and_six_independent_denominators&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_dangling_or_unversioned_relation_is_rejected&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_duplicate_unit_cannot_inflate_a_denominator&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_every_region_explains_existence_evidence_gap_and_next_research&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_public_dto_has_no_source_identity_or_personal_ledger&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_public_projection_is_deterministic_and_checked_in&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_public_validator_rejects_smuggled_source_or_personal_data&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_source_binding_rejects_valid_shaped_hash_from_different_bytes&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_source_binding_requires_snapshot_and_exact_file_hash&quot;,
+    &quot;test_project_atlas.ProjectAtlasTests.test_unknown_world_region_cannot_claim_executable_capabilities&quot;,
     &quot;test_protocol_service.HttpApiTests.test_cancel_requires_explicit_source_variant&quot;,
     &quot;test_protocol_service.HttpApiTests.test_loopback_http_roundtrip_uses_real_component&quot;,
     &quot;test_protocol_service.ProcessControlTests.test_component_process_failure_is_not_reported_as_success&quot;,
@@ -49,7 +60,7 @@
     &quot;test_public_review.PublicReviewEncodingTests.test_public_change_index_compares_sanitized_charter_to_sanitized_baseline&quot;,
     &quot;test_public_review.PublicReviewEncodingTests.test_public_coverage_is_release_bound_and_withholds_source_locations&quot;,
     &quot;test_public_review.PublicReviewEncodingTests.test_public_coverage_refuses_stale_model_bindings&quot;,
-    &quot;test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05b2&quot;,
+    &quot;test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05ca&quot;,
     &quot;test_public_review.PublicReviewEncodingTests.test_reader_navigation_targets_the_project_at_any_directory_depth&quot;,
     &quot;test_public_review.PublicReviewEncodingTests.test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings&quot;,
     &quot;test_public_review.PublicReviewEncodingTests.test_review_zip_contains_only_review_play_and_verified_manifest&quot;,
@@ -96,12 +107,16 @@
       &quot;sha256&quot;: &quot;92c1d246e86590f18df19fc5df4e40edf4e34cc76f858860972226e9858e2b54&quot;
     },
     {
+      &quot;path&quot;: &quot;tests/test_project_atlas.py&quot;,
+      &quot;sha256&quot;: &quot;0c5cce34e8d6da125d0c3e925ee9d31c5451f863a4db74c6a499a10875741d1f&quot;
+    },
+    {
       &quot;path&quot;: &quot;tests/test_protocol_service.py&quot;,
       &quot;sha256&quot;: &quot;10a9d257501244bf31c4cd96f6a01b0dbeac807d724e612015d6ef9bda3d3742&quot;
     },
     {
       &quot;path&quot;: &quot;tests/test_public_review.py&quot;,
-      &quot;sha256&quot;: &quot;d60572470f3b89b402bd5177227deb3d7f860f213d4e089a6d8fc0c475af592e&quot;
+      &quot;sha256&quot;: &quot;044c31fafb68f165a8e4b3a89b23f24643d3ba6f9679409caf32a8003606857e&quot;
     },
     {
       &quot;path&quot;: &quot;tests/test_source_service.py&quot;,
@@ -113,7 +128,7 @@
     },
     {
       &quot;path&quot;: &quot;tools/build_public_review.py&quot;,
-      &quot;sha256&quot;: &quot;2f45f3996a3542bb07885d72196be6833d5a3ec1d2e27fa930576e6c85e7d171&quot;
+      &quot;sha256&quot;: &quot;e4aa162f739ca9615296da4cb9d6c308ee28a90cc2a59e442d7cabbe1dd3ac39&quot;
     },
     {
       &quot;path&quot;: &quot;tools/public_evidence_sanitizer.py&quot;,
@@ -140,15 +155,19 @@
       &quot;sha256&quot;: &quot;3d30ef1fc057cef599e76fbcf49184dcef215024d70303cd6746fd04c3051a31&quot;
     },
     {
+      &quot;path&quot;: &quot;tools/project_atlas.py&quot;,
+      &quot;sha256&quot;: &quot;4098f196292bb5c992c6719971111b3fecf5003732a1789b28cbaf2ce88b9bfd&quot;
+    },
+    {
       &quot;path&quot;: &quot;tools/test_python_regression.py&quot;,
-      &quot;sha256&quot;: &quot;3a07717aa92dcc60f960bd34738cc1c5b3321a40abbda58a306cda70308e8cbd&quot;
+      &quot;sha256&quot;: &quot;2e4a6d6f05c56d3ac7509c212d27afc8b168b33d3dd7db611f1c22063d136d08&quot;
     }
   ],
   &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_product_experience&quot;,
   &quot;public_redaction&quot;: {
     &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
     &quot;public_copy&quot;: true,
-    &quot;internal_report_sha256&quot;: &quot;70ed395a75b44e0a78551cf79ecc482fbefb780edef84d9b13a2f913446198bd&quot;,
+    &quot;internal_report_sha256&quot;: &quot;ea38c61132bc200a17951b882566451cf0fa6dd094acc0de3bc9cbf7b1259973&quot;,
     &quot;redacted_field_count&quot;: 0,
     &quot;redacted_fields&quot;: [],
     &quot;registered_source_ranges_scanned&quot;: 54,
