@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.g04-world-acceptance.v1",
-  "generated_at": "2026-11-30T17:50:57.541Z",
+  "generated_at": "2026-12-06T00:31:54.257Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "url": "http://127.0.0.1:8765/?experience=g04",
@@ -42,8 +42,8 @@
       "name": "click is accepted without local client echo",
       "passed": true,
       "details": {
-        "tick": 40,
-        "operation_id": "input-8af2fab8-745f-48f7-9afd-f19b3e10543e",
+        "tick": 31,
+        "operation_id": "input-567d4787-d4c6-465f-87b6-016abfc1d11c",
         "status": "input_queued",
         "guest_angle": 0,
         "client_angle": 0,
@@ -55,8 +55,8 @@
       "name": "click does not directly mutate Guest",
       "passed": true,
       "details": {
-        "tick": 40,
-        "operation_id": "input-8af2fab8-745f-48f7-9afd-f19b3e10543e",
+        "tick": 31,
+        "operation_id": "input-567d4787-d4c6-465f-87b6-016abfc1d11c",
         "status": "input_queued",
         "guest_angle": 0,
         "client_angle": 0,
@@ -68,8 +68,8 @@
       "name": "Guest changes before client presentation",
       "passed": true,
       "details": {
-        "tick": 43,
-        "operation_id": "input-8af2fab8-745f-48f7-9afd-f19b3e10543e",
+        "tick": 34,
+        "operation_id": "input-567d4787-d4c6-465f-87b6-016abfc1d11c",
         "status": "display_pending",
         "guest_angle": 45,
         "client_angle": 0,
@@ -112,7 +112,7 @@
       "passed": true,
       "details": {
         "world_visible": true,
-        "technical_visible": true,
+        "technical_visible": false,
         "guest_angle_deg": 45,
         "client_angle_deg": 45,
         "guest_lamp_on": false,
@@ -197,16 +197,16 @@
       "passed": true,
       "details": {
         "browser_reached_ended": true,
-        "duration_s": 22.84,
-        "presented_frames": 571,
-        "dropped_frames": 26,
+        "duration_s": 13,
+        "presented_frames": 325,
+        "dropped_frames": 19,
         "media_error": null
       }
     }
   ],
   "operations": [
     {
-      "operation_id": "input-8af2fab8-745f-48f7-9afd-f19b3e10543e",
+      "operation_id": "input-567d4787-d4c6-465f-87b6-016abfc1d11c",
       "action": {
         "type": "rotate_to",
         "value": 45
@@ -274,7 +274,7 @@
       ]
     },
     {
-      "operation_id": "input-496aacb3-f42b-4178-89ef-b8d615a604a9",
+      "operation_id": "input-ed434907-702a-4e3c-ab3e-7a552470cc6d",
       "action": {
         "type": "set_lamp",
         "value": true
@@ -335,7 +335,7 @@
       ]
     },
     {
-      "operation_id": "input-d7643c2f-2486-43cf-b18d-0acb13530982",
+      "operation_id": "input-77311688-6f99-4346-9fe0-ab207ae2f0b9",
       "action": {
         "type": "rotate_to",
         "value": 90
@@ -396,7 +396,7 @@
       ]
     },
     {
-      "operation_id": "input-c5a699bb-ae09-4615-bdbe-7fe79c41affd",
+      "operation_id": "input-c4cca659-f4d2-4c8a-900f-0831c5c24942",
       "action": {
         "type": "rotate_to",
         "value": 135
@@ -466,13 +466,13 @@
   },
   "video": {
     "path": "reports/g0.4/g04-first-business-loop.webm",
-    "bytes": 5386293,
-    "sha256": "53e36a19fd270de5caf3425794bf34525e606946888978fad2c3161b4b1ee9c2",
+    "bytes": 3598731,
+    "sha256": "a1f574bfbcc8950cbaab5736682f331c01d32eaa529cce4f347c50027e6c6e0e",
     "browser_decode_verified": true,
     "browser_reached_ended": true,
-    "duration_s": 22.84,
-    "presented_frames": 571,
-    "dropped_frames": 26,
+    "duration_s": 13,
+    "presented_frames": 325,
+    "dropped_frames": 19,
     "media_error": null
   },
   "source_navigator": {
@@ -485,10 +485,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "2428ee695a92870b3eccd9d43637b439c9ed5c6660fb4729310bd4a646e0dbf9",
+    "internal_report_sha256": "4378eff138cc416cc0cc165a748f418b3fe2440709e1799f0e5819c56d3c3d53",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 54,
+    "registered_source_ranges_scanned": 56,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

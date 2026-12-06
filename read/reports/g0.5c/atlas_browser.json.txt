@@ -1,15 +1,15 @@
 ﻿{
   "schema_version": "ctp_world.g05c-atlas-browser.v1",
-  "generated_at": "2026-12-03T10:08:54.970Z",
+  "generated_at": "2026-12-06T00:43:02.560Z",
   "result": "passed",
   "execution_class": "browser_operated_simulation_model_observation",
   "public_static": false,
-  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
+  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
   "git_worktree_dirty": true,
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d"
+      "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197"
     },
     {
       "path": "game/rover_ui.js",
@@ -29,11 +29,11 @@
     },
     {
       "path": "game/styles.css",
-      "sha256": "3e25d479ab275a2a732a5fe91ab289b08179d116aadf9d7b21a1ef8551b18d52"
+      "sha256": "04f5e10af840dec2401aeb76e562cab98d0b791fdf0773f7744a3f76583c9004"
     },
     {
       "path": "game/world_worker.js",
-      "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f"
+      "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f"
     },
     {
       "path": "backend/server.py",
@@ -44,14 +44,14 @@
       "sha256": "63de74895cbaac0d747a55dd91a6a6263aff2778dd7458ca24cf942cc76bdb57"
     }
   ],
-  "url": "http://127.0.0.1:49684/",
+  "url": "http://127.0.0.1:52432/",
   "checks": [
     {
       "id": "G05C-ATLAS-001",
       "name": "the normal Rover button dynamically opens Atlas and releases the actual held W gesture",
       "passed": true,
       "details": {
-        "downId": "rover-input-9f7207db-7fc1-4885-8d09-157bb367814a",
+        "downId": "rover-input-81f206fd-9d4a-4393-981c-00b937f56a47",
         "moduleRequests": 1,
         "dataRequests": 1,
         "atlas": {
@@ -67,20 +67,20 @@
         "driving": false,
         "operations": [
           {
-            "id": "rover-connect-51bbfce3-40b9-40dc-a5c0-e9f251f14dd7"
+            "id": "rover-connect-579799b6-f21e-41d2-9d43-0e72212f18b0"
           },
           {
-            "id": "rover-input-9f7207db-7fc1-4885-8d09-157bb367814a",
+            "id": "rover-input-81f206fd-9d4a-4393-981c-00b937f56a47",
             "code": "KeyW",
             "phase": "down",
-            "gestureId": "gesture-0a19c3c3-df47-4fa6-a9b1-3cfd3968ef0a",
+            "gestureId": "gesture-0b078f1f-4587-4394-97fd-c8eddd23be30",
             "reason": null
           },
           {
-            "id": "rover-input-91568b35-01a9-4c1e-9141-00bebd8fdb45",
+            "id": "rover-input-a213895f-92a0-474d-aef6-c440fc1d3d62",
             "code": "KeyW",
             "phase": "up",
-            "gestureId": "gesture-0a19c3c3-df47-4fa6-a9b1-3cfd3968ef0a",
+            "gestureId": "gesture-0b078f1f-4587-4394-97fd-c8eddd23be30",
             "reason": "atlas_observation"
           }
         ],
@@ -170,11 +170,11 @@
       "name": "Atlas consumes the sole continuing world Worker without owning scheduling or creating another Worker",
       "passed": true,
       "details": {
-        "tickBefore": 85,
-        "tick": 88,
-        "header": "tick 88 · Rover 世界持续运行 · 地图只读",
+        "tickBefore": 66,
+        "tick": 69,
+        "header": "tick 69 · Rover 世界持续运行 · 地图只读",
         "workers": [
-          "http://127.0.0.1:49684/assets/world_worker-NHc3lpfD.js"
+          "http://127.0.0.1:52432/assets/world_worker-CCgDyPTx.js"
         ],
         "atlas": {
           "open": true,
@@ -201,21 +201,21 @@
       "passed": true,
       "details": {
         "presentationAtEntry": {
-          "drawn": "rover-session-43cc43e9-f275-4fb6-bb52-7b649d028818:frame:8",
+          "drawn": "rover-session-9cfded86-8450-4eb1-8b9a-7d8d5d47bfed:frame:6",
           "presented": null,
-          "presentedCount": 7
+          "presentedCount": 5
         },
         "first": {
-          "tick": 91,
-          "drawn": "rover-session-43cc43e9-f275-4fb6-bb52-7b649d028818:frame:9",
+          "tick": 71,
+          "drawn": "rover-session-9cfded86-8450-4eb1-8b9a-7d8d5d47bfed:frame:8",
           "presented": null,
-          "presentedCount": 7
+          "presentedCount": 5
         },
         "later": {
-          "tick": 94,
-          "drawn": "rover-session-43cc43e9-f275-4fb6-bb52-7b649d028818:frame:9",
+          "tick": 74,
+          "drawn": "rover-session-9cfded86-8450-4eb1-8b9a-7d8d5d47bfed:frame:8",
           "presented": null,
-          "presentedCount": 7
+          "presentedCount": 5
         }
       }
     },
@@ -248,9 +248,9 @@
           "view": "first",
           "paused": false,
           "operations": [
-            "rover-connect-51bbfce3-40b9-40dc-a5c0-e9f251f14dd7",
-            "rover-input-9f7207db-7fc1-4885-8d09-157bb367814a",
-            "rover-input-91568b35-01a9-4c1e-9141-00bebd8fdb45"
+            "rover-connect-579799b6-f21e-41d2-9d43-0e72212f18b0",
+            "rover-input-81f206fd-9d4a-4393-981c-00b937f56a47",
+            "rover-input-a213895f-92a0-474d-aef6-c440fc1d3d62"
           ],
           "knowledgePanel": false,
           "selected": "session-main"
@@ -264,9 +264,9 @@
           "view": "first",
           "paused": false,
           "operations": [
-            "rover-connect-51bbfce3-40b9-40dc-a5c0-e9f251f14dd7",
-            "rover-input-9f7207db-7fc1-4885-8d09-157bb367814a",
-            "rover-input-91568b35-01a9-4c1e-9141-00bebd8fdb45"
+            "rover-connect-579799b6-f21e-41d2-9d43-0e72212f18b0",
+            "rover-input-81f206fd-9d4a-4393-981c-00b937f56a47",
+            "rover-input-a213895f-92a0-474d-aef6-c440fc1d3d62"
           ],
           "knowledgePanel": false,
           "selected": "session-main",
@@ -332,23 +332,23 @@
       "passed": true,
       "details": {
         "presentationAtEntry": {
-          "drawn": "rover-session-43cc43e9-f275-4fb6-bb52-7b649d028818:frame:8",
+          "drawn": "rover-session-9cfded86-8450-4eb1-8b9a-7d8d5d47bfed:frame:6",
           "presented": null,
-          "presentedCount": 7
+          "presentedCount": 5
         },
         "obscured": {
-          "tick": 91,
-          "drawn": "rover-session-43cc43e9-f275-4fb6-bb52-7b649d028818:frame:9",
+          "tick": 71,
+          "drawn": "rover-session-9cfded86-8450-4eb1-8b9a-7d8d5d47bfed:frame:8",
           "presented": null,
-          "presentedCount": 7
+          "presentedCount": 5
         },
         "returned": {
           "ready": true,
           "driving": false,
           "focus": "rover-atlas",
-          "drawn": "rover-session-43cc43e9-f275-4fb6-bb52-7b649d028818:frame:9",
-          "presented": "rover-session-43cc43e9-f275-4fb6-bb52-7b649d028818:frame:9",
-          "presentedCount": 8
+          "drawn": "rover-session-9cfded86-8450-4eb1-8b9a-7d8d5d47bfed:frame:8",
+          "presented": "rover-session-9cfded86-8450-4eb1-8b9a-7d8d5d47bfed:frame:8",
+          "presentedCount": 6
         }
       }
     },
@@ -378,7 +378,7 @@
           "worldSchedulingOwned": false
         },
         "workers": [
-          "http://127.0.0.1:49684/assets/world_worker-NHc3lpfD.js"
+          "http://127.0.0.1:52432/assets/world_worker-CCgDyPTx.js"
         ],
         "selected": "session-main"
       }
@@ -423,8 +423,7 @@
         "internalApi": [
           "GET /api/health",
           "GET /api/health",
-          "GET /api/sources",
-          "GET /api/health"
+          "GET /api/sources"
         ],
         "sourceContentRequests": [],
         "realComponentRequests": []
@@ -457,8 +456,7 @@
   "internal_api_requests": [
     "GET /api/health",
     "GET /api/health",
-    "GET /api/sources",
-    "GET /api/health"
+    "GET /api/sources"
   ],
   "source_content_requests": [],
   "real_component_requests": [],
@@ -470,7 +468,7 @@
     "GET"
   ],
   "worker_urls": [
-    "http://127.0.0.1:49684/assets/world_worker-NHc3lpfD.js"
+    "http://127.0.0.1:52432/assets/world_worker-CCgDyPTx.js"
   ],
   "screenshots": [
     "runtime/g05c-atlas/atlas-ready.png",
@@ -490,10 +488,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "495d261b5ad223f9b5636f0a71d8f081be346d257d0f67e155e84adca2365aac",
+    "internal_report_sha256": "37581855f5f8075b638b3dec6c7508e1e6757d7154d9bdc0af7ea0768c7f8657",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 54,
+    "registered_source_ranges_scanned": 56,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

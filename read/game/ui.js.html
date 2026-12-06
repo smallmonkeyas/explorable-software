@@ -171,8 +171,13 @@ export function createGameUi(registry) {
     latestState = state;
     const businessMode = state.mode !== &#x27;technical_lab&#x27;;
     document.body.dataset.mode = businessMode ? &#x27;business&#x27; : &#x27;technical_lab&#x27;;
+    const businessDescriptions = {
+      rover: &#x27;G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域&#x27;,
+      g04: &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;,
+      aurora: &#x27;Project Aurora · 先在这里生活，再决定想创造什么&#x27;
+    };
     elements[&#x27;mode-description&#x27;].textContent = businessMode
-      ? experience === &#x27;rover&#x27; ? &#x27;G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域&#x27; : &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;
+      ? businessDescriptions[experience]
       : &#x27;独立技术实验 · 与正常业务状态隔离&#x27;;
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);
@@ -312,9 +317,16 @@ export function createGameUi(registry) {
     showCargo,
     showResponse,
     setBusinessExperience(value) {
-      experience = value === &#x27;g04&#x27; ? &#x27;g04&#x27; : &#x27;rover&#x27;;
-      elements[&#x27;brand-title&#x27;].innerHTML = experience === &#x27;rover&#x27; ? &#x27;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&#x27; : &#x27;远程观测研究室 &lt;b&gt;07&lt;/b&gt;&#x27;;
-      elements[&#x27;return-business&#x27;].textContent = experience === &#x27;rover&#x27; ? &#x27;← 返回雾溪谷研究站&#x27; : &#x27;← 返回远程观测&#x27;;
+      experience = [&#x27;g04&#x27;, &#x27;rover&#x27;, &#x27;aurora&#x27;].includes(value) ? value : &#x27;rover&#x27;;
+      document.body.dataset.experience = experience;
+      const titles = {
+        rover: &#x27;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&#x27;,
+        g04: &#x27;远程观测研究室 &lt;b&gt;07&lt;/b&gt;&#x27;,
+        aurora: &#x27;林间居所 &lt;b&gt;AURORA&lt;/b&gt;&#x27;
+      };
+      elements[&#x27;brand-title&#x27;].innerHTML = titles[experience];
+      elements[&#x27;return-business&#x27;].textContent = experience === &#x27;rover&#x27; ? &#x27;← 返回雾溪谷研究站&#x27; : experience === &#x27;aurora&#x27; ? &#x27;← 返回林间居所&#x27; : &#x27;← 返回远程观测&#x27;;
+      elements[&#x27;open-business&#x27;].textContent = experience === &#x27;aurora&#x27; ? &#x27;居所&#x27; : experience === &#x27;rover&#x27; ? &#x27;云电脑终端&#x27; : &#x27;云电脑终端&#x27;;
     },
     setBusy(busy, cancellable = false) {
       elements.execute.disabled = busy || !deviceAvailable;

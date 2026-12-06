@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g04-business-acceptance.v1",
-  "generated_at": "2026-11-30T17:44:16.842Z",
+  "generated_at": "2026-12-06T02:29:04.202Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "human_playtest": "not_judged_by_automation",
@@ -331,10 +331,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "aac659a8b0682d08df0762295a8f912b85bc630bf4d8311e6ea5405433ce214e",
+    "internal_report_sha256": "9f926e5b55ec200cd6ce3717a85ef4481d808586ea59b957054687ee1011cc39",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 54,
+    "registered_source_ranges_scanned": 56,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

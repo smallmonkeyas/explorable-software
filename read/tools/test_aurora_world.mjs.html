@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_aurora_world.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_aurora_world.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {createServer} from &#x27;node:http&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/aurora&#x27;);
+mkdirSync(output, {recursive: true});
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+const sourcePaths = [
+  &#x27;game/world_worker.js&#x27;,
+  &#x27;game/aurora_model.js&#x27;,
+  &#x27;game/guest_tool_model.js&#x27;,
+  &#x27;game/business_model.js&#x27;,
+  &#x27;game/rover_model.js&#x27;,
+  &#x27;game/rover_frame_renderer.js&#x27;,
+  &#x27;tools/test_aurora_world.mjs&#x27;
+];
+const report = {
+  schema_version: &#x27;ctp_world.aurora-worker.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;browser_worker_simulation_model&#x27;,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+  source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
+  checks: [],
+  scenario_errors: [],
+  console_errors: [],
+  observations: null,
+  productionExecution: false,
+  guestToolExecutorExecuted: false,
+  realCtpInputChainExecuted: false,
+  human_playtest: &#x27;not_performed_automation_cannot_judge_belonging_or_character_appeal&#x27;
+};
+
+function check(id, name, condition, details) {
+  const passed = Boolean(condition);
+  report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}`);
+}
+
+const server = createServer((request, response) =&gt; {
+  const pathname = new URL(request.url, &#x27;http://127.0.0.1&#x27;).pathname;
+  if (pathname === &#x27;/&#x27;) {
+    response.writeHead(200, {&#x27;Content-Type&#x27;: &#x27;text/html; charset=utf-8&#x27;, &#x27;Cache-Control&#x27;: &#x27;no-store&#x27;});
+    response.end(&#x27;&lt;!doctype html&gt;&lt;html&gt;&lt;body&gt;Aurora Worker contract&lt;/body&gt;&lt;/html&gt;&#x27;);
+    return;
+  }
+  if (pathname === &#x27;/favicon.ico&#x27;) {
+    response.writeHead(204, {&#x27;Cache-Control&#x27;: &#x27;no-store&#x27;});
+    response.end();
+    return;
+  }
+  const match = /^\/game\/([A-Za-z0-9_]+)\.js$/.exec(pathname);
+  if (!match) {
+    response.writeHead(404, {&#x27;Content-Type&#x27;: &#x27;text/plain&#x27;});
+    response.end(&#x27;not found&#x27;);
+    return;
+  }
+  try {
+    const body = readFileSync(resolve(root, &#x27;game&#x27;, `${match[1]}.js`));
+    response.writeHead(200, {&#x27;Content-Type&#x27;: &#x27;text/javascript; charset=utf-8&#x27;, &#x27;Cache-Control&#x27;: &#x27;no-store&#x27;});
+    response.end(body);
+  } catch {
+    response.writeHead(404, {&#x27;Content-Type&#x27;: &#x27;text/plain&#x27;});
+    response.end(&#x27;not found&#x27;);
+  }
+});
+await new Promise((resolveListen, rejectListen) =&gt; {
+  server.once(&#x27;error&#x27;, rejectListen);
+  server.listen(0, &#x27;127.0.0.1&#x27;, resolveListen);
+});
+const address = server.address();
+const url = `http://127.0.0.1:${address.port}/`;
+report.url = url;
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+const context = await browser.newContext({viewport: {width: 1100, height: 720}});
+const page = await context.newPage();
+page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
+page.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#x27;) report.console_errors.push(`console: ${message.text()}`);});
+
+try {
+  await page.goto(url, {waitUntil: &#x27;domcontentloaded&#x27;});
+  report.observations = await page.evaluate(async () =&gt; {
+    const messages = [];
+    const worker = new Worker(&#x27;/game/world_worker.js&#x27;, {type: &#x27;module&#x27;});
+    worker.addEventListener(&#x27;error&#x27;, event =&gt; messages.push({type: &#x27;test_worker_error&#x27;, message: event.message, filename: event.filename, lineno: event.lineno}));
+    worker.addEventListener(&#x27;messageerror&#x27;, event =&gt; messages.push({type: &#x27;test_worker_message_error&#x27;, message: String(event.data)}));
+    worker.addEventListener(&#x27;message&#x27;, event =&gt; {
+      const message = event.data;
+      messages.push(message?.type === &#x27;rover_frame&#x27; ? {...message, frame: {...message.frame, bitmap: undefined}} : message);
+      if (message?.type === &#x27;rover_frame&#x27;) {
+        message.frame.bitmap?.close();
+        worker.postMessage({type: &#x27;rover_presented&#x27;, frame_id: message.frame.frame_id});
+      }
+    });
+    const waitFor = async (predicate, label, timeout = 30000) =&gt; {
+      const deadline = Date.now() + timeout;
+      while (Date.now() &lt; deadline) {
+        const found = messages.findLast(predicate);
+        if (found) return found;
+        const workerError = messages.find(message =&gt; message.type === &#x27;test_worker_error&#x27; || message.type === &#x27;test_worker_message_error&#x27;);
+        if (workerError) throw new Error(`${label}: ${JSON.stringify(workerError)}`);
+        await new Promise(resolveWait =&gt; setTimeout(resolveWait, 10));
+      }
+      throw new Error(`Worker contract timeout: ${label}; messages=${JSON.stringify(messages.slice(-10))}`);
+    };
+    const action = async (name, operationId, value = null) =&gt; {
+      worker.postMessage({type: &#x27;aurora_action&#x27;, action: name, operation_id: operationId, value});
+      return waitFor(message =&gt; message.type === &#x27;aurora_action_result&#x27; &amp;&amp; message.operation_id === operationId, `action ${name}`);
+    };
+    try {
+      await waitFor(message =&gt; message.type === &#x27;ready&#x27;, &#x27;ready&#x27;);
+      worker.postMessage({type: &#x27;init&#x27;, saved: null, experience: &#x27;aurora&#x27;});
+      const initial = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;aurora&#x27;, &#x27;Aurora init&#x27;);
+
+      const tea = await action(&#x27;drink_tea&#x27;, &#x27;worker-aurora-tea-001&#x27;);
+      const plant = await action(&#x27;care_plant&#x27;, &#x27;worker-aurora-plant-001&#x27;);
+      const light = await action(&#x27;set_light&#x27;, &#x27;worker-aurora-light-001&#x27;, &#x27;dim&#x27;);
+      const rest = await action(&#x27;rest&#x27;, &#x27;worker-aurora-rest-001&#x27;);
+      const life = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.life.teaCount === 1 &amp;&amp;
+        message.state.aurora.life.plantCareCount === 1 &amp;&amp; message.state.aurora.life.restCount === 1 &amp;&amp;
+        message.state.aurora.life.light === &#x27;dim&#x27;, &#x27;independent life state&#x27;);
+
+      worker.postMessage({type: &#x27;aurora_research&#x27;, operation_id: &#x27;worker-research-locked-001&#x27;, experiment_id: &#x27;archive-study-locked-001&#x27;, hypothesis: &#x27;must not run&#x27;});
+      const lockedResearch = await waitFor(message =&gt; message.type === &#x27;aurora_research_result&#x27; &amp;&amp; message.operation_id === &#x27;worker-research-locked-001&#x27;, &#x27;research opt-in gate&#x27;);
+      worker.postMessage({type: &#x27;aurora_install&#x27;, operation_id: &#x27;worker-install-early-001&#x27;});
+      const earlyInstall = await waitFor(message =&gt; message.type === &#x27;aurora_install_result&#x27; &amp;&amp; message.operation_id === &#x27;worker-install-early-001&#x27;, &#x27;creation research gate&#x27;);
+
+      const offered = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.invitation.status === &#x27;offered&#x27;, &#x27;autonomous invitation&#x27;);
+      const decline = await action(&#x27;decline_invitation&#x27;, &#x27;worker-aurora-decline-001&#x27;);
+      const declined = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.invitation.status === &#x27;declined&#x27;, &#x27;declined invitation state&#x27;);
+      const boundary = await action(&#x27;talk&#x27;, &#x27;worker-aurora-boundary-001&#x27;);
+
+      const listen = await action(&#x27;listen_research&#x27;, &#x27;worker-aurora-listen-001&#x27;);
+      await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.research.heard, &#x27;research opt in&#x27;);
+      worker.postMessage({
+        type: &#x27;aurora_research&#x27;, operation_id: &#x27;worker-research-valid-001&#x27;, experiment_id: &#x27;archive-study-worker-001&#x27;,
+        hypothesis: &#x27;A new request identity can append the same semantic note twice.&#x27;
+      });
+      const researchResult = await waitFor(message =&gt; message.type === &#x27;aurora_research_result&#x27; &amp;&amp; message.operation_id === &#x27;worker-research-valid-001&#x27;, &#x27;valid research execution&#x27;);
+      const researched = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp;
+        message.state.aurora.research.selectedExperimentId === &#x27;archive-study-worker-001&#x27;, &#x27;research record&#x27;);
+      const record = researched.state.aurora.research.records.find(item =&gt; item.experiment.experimentId === &#x27;archive-study-worker-001&#x27;);
+
+      // Install only when the naturally running transport has both stock and an
+      // in-flight shipment. No test-only state mutation or Worker backdoor used.
+      const readyToInstall = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp;
+        message.state.remote.stock &gt;= 4 &amp;&amp; message.state.remote.in_transit &gt; 0, &#x27;stock plus in-flight shipment&#x27;);
+      worker.postMessage({type: &#x27;aurora_install&#x27;, operation_id: &#x27;worker-install-valid-001&#x27;});
+      const installResult = await waitFor(message =&gt; message.type === &#x27;aurora_install_result&#x27; &amp;&amp; message.operation_id === &#x27;worker-install-valid-001&#x27;, &#x27;install archiver&#x27;);
+      const installed = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.creation.installed &amp;&amp;
+        message.state.aurora.journalPages.length === 1 &amp;&amp; message.state.remote.production_holding, &#x27;installed and held&#x27;);
+      worker.postMessage({type: &#x27;aurora_install&#x27;, operation_id: &#x27;worker-install-repeat-001&#x27;});
+      const repeatedInstall = await waitFor(message =&gt; message.type === &#x27;aurora_install_result&#x27; &amp;&amp; message.operation_id === &#x27;worker-install-repeat-001&#x27;, &#x27;repeat install&#x27;);
+
+      worker.postMessage({type: &#x27;save&#x27;, manual: true});
+      const savedMessage = await waitFor(message =&gt; message.type === &#x27;save&#x27; &amp;&amp; message.manual === true &amp;&amp; message.state.aurora.creation.installed, &#x27;manual save&#x27;);
+      worker.postMessage({type: &#x27;init&#x27;, saved: savedMessage.state, experience: &#x27;aurora&#x27;});
+      const restored = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;aurora&#x27; &amp;&amp;
+        message.state.aurora.creation.installed &amp;&amp; message.state.aurora.research.selectedExperimentId === &#x27;archive-study-worker-001&#x27; &amp;&amp;
+        message.state.aurora.journalPages.length === 1, &#x27;restored creation&#x27;);
+      const heldBefore = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.remote.production_holding &amp;&amp;
+        message.state.remote.in_transit &gt; 0 &amp;&amp; message.state.tick &gt; restored.state.tick, &#x27;held with active transport&#x27;);
+      const heldLater = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.remote.production_holding &amp;&amp;
+        message.state.remote.in_transit === heldBefore.state.remote.in_transit &amp;&amp;
+        message.state.remote.transport_progress_s &gt; heldBefore.state.remote.transport_progress_s &amp;&amp;
+        message.state.tick &gt;= heldBefore.state.tick + 3, &#x27;transport advances while held&#x27;);
+
+      worker.postMessage({type: &#x27;player_moved&#x27;, position: [0, 1.7, 6]});
+      const farNoticeIndex = messages.length;
+      worker.postMessage({type: &#x27;collect_remote&#x27;});
+      const farNotice = await waitFor((message, index) =&gt; messages.indexOf(message) &gt;= farNoticeIndex &amp;&amp; message.type === &#x27;notice&#x27; &amp;&amp;
+        message.text.includes(&#x27;需要靠近居所运输台&#x27;), &#x27;distance-gated collection&#x27;);
+      const farState = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.tick &gt;= farNotice.tick, &#x27;state after far collection&#x27;);
+
+      const materialsBefore = farState.state.resources.materials;
+      const stockBefore = farState.state.remote.stock;
+      worker.postMessage({type: &#x27;player_moved&#x27;, position: [4, 1.7, 0]});
+      worker.postMessage({type: &#x27;collect_remote&#x27;});
+      const collectedFeedback = await waitFor(message =&gt; message.type === &#x27;resource_feedback&#x27; &amp;&amp; message.origin === &#x27;aurora_remote&#x27; &amp;&amp;
+        message.delivered === stockBefore, &#x27;Aurora collection feedback&#x27;);
+      const collected = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.remote.stock === 0 &amp;&amp;
+        message.state.resources.materials === materialsBefore + collectedFeedback.amount &amp;&amp; !message.state.remote.production_holding, &#x27;collected stock&#x27;);
+      const resumed = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; !message.state.remote.production_holding &amp;&amp;
+        message.state.remote.producer_progress_s &gt; collected.state.remote.producer_progress_s &amp;&amp;
+        message.state.tick &gt;= collected.state.tick + 3, &#x27;production resumed&#x27;);
+
+      worker.postMessage({type: &#x27;set_mode&#x27;, value: &#x27;technical_lab&#x27;});
+      const technical = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.mode === &#x27;technical_lab&#x27;, &#x27;technical view&#x27;);
+      const technicalLater = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.mode === &#x27;technical_lab&#x27; &amp;&amp;
+        message.state.tick &gt;= technical.state.tick + 5 &amp;&amp;
+        message.state.aurora.npc.activityElapsedTicks !== technical.state.aurora.npc.activityElapsedTicks, &#x27;Aurora ticks in technical view&#x27;);
+
+      // Rehydrate the saved non-empty stock, then prove legacy Rover business
+      // collection remains blocked rather than reusing Aurora&#x27;s permission.
+      worker.postMessage({type: &#x27;init&#x27;, saved: savedMessage.state, experience: &#x27;aurora&#x27;});
+      await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;aurora&#x27; &amp;&amp; message.state.remote.stock === savedMessage.state.remote.stock, &#x27;fixture restored through public init&#x27;);
+      worker.postMessage({type: &#x27;set_experience&#x27;, value: &#x27;rover&#x27;});
+      await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;rover&#x27; &amp;&amp; message.state.mode === &#x27;business&#x27;, &#x27;Rover business mode&#x27;);
+      worker.postMessage({type: &#x27;player_moved&#x27;, position: [4, 1.7, 0]});
+      worker.postMessage({type: &#x27;collect_remote&#x27;});
+      const roverBlocked = await waitFor(message =&gt; message.type === &#x27;notice&#x27; &amp;&amp; message.text.includes(&#x27;该操作属于独立技术实验&#x27;), &#x27;Rover collection gate&#x27;);
+      const roverState = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.tick &gt;= roverBlocked.tick, &#x27;Rover unchanged stock&#x27;);
+
+      return {
+        initial: initial.state,
+        lifeResults: [tea, plant, light, rest],
+        life: life.state,
+        lockedResearch,
+        earlyInstall,
+        offered: offered.state,
+        decline,
+        declined: declined.state,
+        boundary,
+        listen,
+        researchResult,
+        record,
+        readyToInstall: readyToInstall.state,
+        installResult,
+        installed: installed.state,
+        repeatedInstall,
+        saved: savedMessage.state,
+        restored: restored.state,
+        heldBefore: heldBefore.state,
+        heldLater: heldLater.state,
+        farNotice,
+        farState: farState.state,
+        collectedFeedback,
+        collected: collected.state,
+        resumed: resumed.state,
+        technical: technical.state,
+        technicalLater: technicalLater.state,
+        roverBlocked,
+        roverState: roverState.state,
+        workerErrors: messages.filter(message =&gt; message.type === &#x27;test_worker_error&#x27; || message.type === &#x27;test_worker_message_error&#x27;)
+      };
+    } finally {
+      worker.terminate();
+    }
+  });
+
+  const o = report.observations;
+  check(&#x27;AURORA-WORLD-001&#x27;, &#x27;real Worker enters Aurora and life actions do not require research&#x27;, o.initial.mode === &#x27;business&#x27; &amp;&amp; o.lifeResults.every(result =&gt; result.accepted) &amp;&amp;
+    o.life.aurora.research.heard === false &amp;&amp; o.life.aurora.life.teaCount === 1 &amp;&amp; o.life.aurora.life.plantCareCount === 1 &amp;&amp;
+    o.life.aurora.life.restCount === 1 &amp;&amp; o.life.aurora.life.light === &#x27;dim&#x27;);
+  check(&#x27;AURORA-WORLD-002&#x27;, &#x27;research and creation remain voluntary and evidence-gated&#x27;, o.lockedResearch.accepted === false &amp;&amp; o.earlyInstall.accepted === false &amp;&amp;
+    o.earlyInstall.reason === &#x27;valid_research_execution_required&#x27;, {lockedResearch: o.lockedResearch, earlyInstall: o.earlyInstall});
+  check(&#x27;AURORA-WORLD-003&#x27;, &#x27;autonomous invitation can be declined and Lin Lan keeps a quiet boundary&#x27;, o.offered.aurora.invitation.offeredTick &gt;= 30 &amp;&amp; o.decline.accepted &amp;&amp;
+    o.declined.aurora.invitation.status === &#x27;declined&#x27; &amp;&amp; o.boundary.accepted === false &amp;&amp; o.boundary.reason === &#x27;respect_solitude&#x27; &amp;&amp;
+    o.declined.aurora.ownGoal.playerMayCompleteForHer === false);
+  check(&#x27;AURORA-WORLD-004&#x27;, &#x27;Worker executes and persists the deterministic two-strategy model&#x27;, o.listen.accepted &amp;&amp; o.researchResult.accepted &amp;&amp;
+    o.record.experiment.worlds.A.metrics.appendSideEffects === 2 &amp;&amp; o.record.experiment.worlds.B.metrics.appendSideEffects === 1 &amp;&amp;
+    o.record.experiment.worlds.B.metrics.unknownOutcomes === 1 &amp;&amp; o.record.experiment.comparison.naiveReplaySafetyClaimFalsified === true &amp;&amp;
+    o.record.experiment.guestToolExecutorExecuted === false &amp;&amp; o.record.experiment.v4DocumentReview.engineeringAcceptanceExecuted === false);
+  check(&#x27;AURORA-WORLD-005&#x27;, &#x27;creation changes game state exactly once and adds one journal page&#x27;, o.installResult.accepted &amp;&amp; o.installed.aurora.journalPages.length === 1 &amp;&amp;
+    o.installed.aurora.creation.sourceExperimentId === &#x27;archive-study-worker-001&#x27; &amp;&amp; o.repeatedInstall.accepted === false &amp;&amp;
+    o.repeatedInstall.reason === &#x27;already_installed&#x27;);
+  check(&#x27;AURORA-WORLD-006&#x27;, &#x27;save/init restores bound research, creation and journal page&#x27;, o.restored.aurora.research.records.length === o.saved.aurora.research.records.length &amp;&amp;
+    o.restored.aurora.creation.sourceExperimentId === o.saved.aurora.creation.sourceExperimentId &amp;&amp;
+    o.restored.aurora.journalPages[0]?.pageId === &#x27;linlan-field-guide-001&#x27; &amp;&amp; o.restored.aurora.recoveryWarnings.length === 0);
+  check(&#x27;AURORA-WORLD-007&#x27;, &#x27;stock threshold freezes producer progress while in-flight transport advances&#x27;, o.heldBefore.remote.stock &gt;= 4 &amp;&amp;
+    o.heldLater.remote.stock === o.heldBefore.remote.stock &amp;&amp; o.heldLater.remote.in_transit === o.heldBefore.remote.in_transit &amp;&amp;
+    o.heldLater.remote.producer_progress_s === o.heldBefore.remote.producer_progress_s &amp;&amp;
+    o.heldLater.remote.transport_progress_s &gt; o.heldBefore.remote.transport_progress_s,
+    {before: o.heldBefore.remote, later: o.heldLater.remote});
+  check(&#x27;AURORA-WORLD-008&#x27;, &#x27;Aurora collection enforces distance without changing stock&#x27;, o.farNotice.text.includes(&#x27;需要靠近居所运输台&#x27;) &amp;&amp;
+    o.farState.remote.stock === o.heldLater.remote.stock &amp;&amp; o.farState.resources.materials === o.heldLater.resources.materials);
+  check(&#x27;AURORA-WORLD-009&#x27;, &#x27;nearby collection uses Aurora origin, preserves producer progress and then resumes production&#x27;, o.collectedFeedback.origin === &#x27;aurora_remote&#x27; &amp;&amp;
+    o.collectedFeedback.delivered === o.farState.remote.stock &amp;&amp; o.collected.remote.stock === 0 &amp;&amp;
+    o.collected.resources.materials === o.farState.resources.materials + o.collectedFeedback.amount &amp;&amp;
+    o.collected.remote.producer_progress_s === o.heldLater.remote.producer_progress_s &amp;&amp;
+    o.resumed.remote.producer_progress_s &gt; o.collected.remote.producer_progress_s,
+    {collected: o.collected.remote, resumed: o.resumed.remote, feedback: o.collectedFeedback});
+  check(&#x27;AURORA-WORLD-010&#x27;, &#x27;technical view does not pause the shared world or Aurora schedule&#x27;, o.technicalLater.tick &gt;= o.technical.tick + 5 &amp;&amp;
+    o.technicalLater.aurora.npc.activityElapsedTicks !== o.technical.aurora.npc.activityElapsedTicks);
+  check(&#x27;AURORA-WORLD-011&#x27;, &#x27;default Rover business collection remains gated and cannot consume Aurora stock&#x27;, o.roverBlocked.text.includes(&#x27;该操作属于独立技术实验&#x27;) &amp;&amp;
+    o.roverState.experience === &#x27;rover&#x27; &amp;&amp; o.roverState.mode === &#x27;business&#x27; &amp;&amp; o.roverState.remote.stock === o.saved.remote.stock);
+  check(&#x27;AURORA-WORLD-012&#x27;, &#x27;real module Worker loaded without errors&#x27;, o.workerErrors.length === 0 &amp;&amp; report.console_errors.length === 0, report.console_errors);
+} catch (error) {
+  report.scenario_errors.push(String(error.stack || error));
+  console.error(error);
+} finally {
+  report.passed = report.checks.filter(item =&gt; item.passed).length;
+  report.total = report.checks.length;
+  report.result = report.scenario_errors.length === 0 &amp;&amp; report.console_errors.length === 0 &amp;&amp; report.total &gt; 0 &amp;&amp; report.passed === report.total ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+  report.generated_at = new Date().toISOString();
+  writeFileSync(resolve(output, &#x27;world.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+  await context.close();
+  await browser.close();
+  await new Promise(resolveClose =&gt; server.close(resolveClose));
+}
+
+console.log(`Aurora Worker: ${report.passed}/${report.total}; result=${report.result}; report=reports/aurora/world.json`);
+assert.equal(report.result, &#x27;passed&#x27;, JSON.stringify({scenario_errors: report.scenario_errors, failed: report.checks.filter(item =&gt; !item.passed).map(item =&gt; item.id), console_errors: report.console_errors}));
+</pre></main></body></html>

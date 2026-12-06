@@ -1,10 +1,10 @@
 {
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-03T11:07:05.852Z",
+  "generated_at": "2026-12-06T02:34:06.375Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
+  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
   "git_worktree_dirty": true,
   "tests_run": 61,
   "discovered_tests": 61,
@@ -50,10 +50,10 @@
     "test_public_review.PublicReviewEncodingTests.test_html_reader_declares_utf8_and_escapes_source_text",
     "test_public_review.PublicReviewEncodingTests.test_legacy_plain_text_alias_has_utf8_bom_without_changing_content",
     "test_public_review.PublicReviewEncodingTests.test_non_utf8_input_fails_instead_of_publishing_mojibake",
-    "test_public_review.PublicReviewEncodingTests.test_public_change_index_compares_sanitized_charter_to_sanitized_baseline",
+    "test_public_review.PublicReviewEncodingTests.test_public_change_index_compares_sanitized_core_files_to_sanitized_baseline",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_is_release_bound_and_withholds_source_locations",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_refuses_stale_model_bindings",
-    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g05ca",
+    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g06a",
     "test_public_review.PublicReviewEncodingTests.test_reader_navigation_targets_the_project_at_any_directory_depth",
     "test_public_review.PublicReviewEncodingTests.test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings",
     "test_public_review.PublicReviewEncodingTests.test_review_zip_contains_only_review_play_and_verified_manifest",
@@ -109,7 +109,7 @@
     },
     {
       "path": "tests/test_public_review.py",
-      "sha256": "044c31fafb68f165a8e4b3a89b23f24643d3ba6f9679409caf32a8003606857e"
+      "sha256": "8bb2ef8f43c675738d3e607ebc0a9742e3afa56f5a9d8b9b577ebf00d975d22b"
     },
     {
       "path": "tests/test_source_service.py",
@@ -121,7 +121,7 @@
     },
     {
       "path": "tools/build_public_review.py",
-      "sha256": "e4aa162f739ca9615296da4cb9d6c308ee28a90cc2a59e442d7cabbe1dd3ac39"
+      "sha256": "0bdb29d01eeb4ab9a83a057ab78e6b9c907c3d456ba2bff3fad7e990649ad5e2"
     },
     {
       "path": "tools/public_evidence_sanitizer.py",
@@ -160,10 +160,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "ea38c61132bc200a17951b882566451cf0fa6dd094acc0de3bc9cbf7b1259973",
+    "internal_report_sha256": "6431143a4097edecc0801965d993c274860df35a52e9d57e4c52d937992f6b90",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 54,
+    "registered_source_ranges_scanned": 56,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

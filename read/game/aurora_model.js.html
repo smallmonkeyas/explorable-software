@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/aurora_model.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/aurora_model.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {
+  GUEST_TOOL_KNOWLEDGE_ID,
+  GUEST_TOOL_MODEL_VERSION,
+  GUEST_TOOL_QUESTION_ID,
+  createGuestToolInitialState,
+  normalizeGuestToolParameters,
+  runGuestToolResearchExperiment,
+  validateGuestToolExperiment
+} from &#x27;./guest_tool_model.js&#x27;;
+
+export const AURORA_SCHEMA_VERSION = &#x27;ctp_world.aurora.v1&#x27;;
+export const AURORA_CREATION_ID = &#x27;watchful_archiver&#x27;;
+export const AURORA_STOCK_HOLD_THRESHOLD = 4;
+export const AURORA_MAX_RESEARCH_RECORDS = 8;
+export const AURORA_MAX_EVENTS = 64;
+
+const ACTIVITIES = Object.freeze([
+  {id: &#x27;reading&#x27;, label: &#x27;读《河谷植物志》&#x27;, x: -1.9, z: -1.6, durationTicks: 120},
+  {id: &#x27;tending&#x27;, label: &#x27;照料她培育的蕨类&#x27;, x: 2.1, z: -1.6, durationTicks: 100},
+  {id: &#x27;walking&#x27;, label: &#x27;沿窗散步并整理野外笔记&#x27;, x: 2.8, z: 2.2, durationTicks: 80},
+  {id: &#x27;tea&#x27;, label: &#x27;给自己泡一壶茶&#x27;, x: -1.8, z: 1.8, durationTicks: 100}
+]);
+
+function copy(value) {
+  return structuredClone(value);
+}
+
+function boundedText(value, maximum = 4000) {
+  return typeof value === &#x27;string&#x27; ? value.slice(0, maximum) : &#x27;&#x27;;
+}
+
+function safeInteger(value, fallback = 0, maximum = 1000000) {
+  return Number.isSafeInteger(value) &amp;&amp; value &gt;= 0 &amp;&amp; value &lt;= maximum ? value : fallback;
+}
+
+function validIdentity(value) {
+  return typeof value === &#x27;string&#x27; &amp;&amp; /^[A-Za-z0-9._:-]{3,128}$/.test(value);
+}
+
+export function createAuroraState() {
+  return {
+    schemaVersion: AURORA_SCHEMA_VERSION,
+    resident: {
+      id: &#x27;linlan&#x27;,
+      name: &#x27;林澜&#x27;,
+      age: 32,
+      profession: &#x27;系统研究员&#x27;,
+      temperament: &#x27;温和、专注，也需要不被打断的独处时间&#x27;
+    },
+    npc: {
+      activityIndex: 0,
+      activityElapsedTicks: 0,
+      x: ACTIVITIES[0].x,
+      z: ACTIVITIES[0].z,
+      activityId: ACTIVITIES[0].id,
+      activityLabel: ACTIVITIES[0].label,
+      dialogue: &#x27;窗边的蕨类刚展开新叶。你可以随便坐坐，不必帮我解决什么。&#x27;,
+      quietUntilTick: 0
+    },
+    ownGoal: {
+      id: &#x27;linlan-botanical-field-guide&#x27;,
+      title: &#x27;完成一册属于自己的溪谷植物志&#x27;,
+      progress: 0.35,
+      draftCount: 1,
+      careSessions: 0,
+      playerMayCompleteForHer: false
+    },
+    life: {
+      teaCount: 0,
+      plantCareCount: 0,
+      restCount: 0,
+      light: &#x27;warm&#x27;
+    },
+    invitation: {
+      status: &#x27;not_offered&#x27;,
+      offeredTick: null,
+      responseTick: null,
+      offeredEventId: null,
+      nextOfferTick: 30
+    },
+    sharedMemories: [],
+    journalPages: [],
+    research: {
+      heard: false,
+      questionId: GUEST_TOOL_QUESTION_ID,
+      records: [],
+      selectedExperimentId: null
+    },
+    creation: {
+      id: AURORA_CREATION_ID,
+      installed: false,
+      installedTick: null,
+      stockHoldThreshold: AURORA_STOCK_HOLD_THRESHOLD,
+      sourceExperimentId: null
+    },
+    events: [],
+    nextEventSequence: 1,
+    recoveryWarnings: [],
+    personalCoverage: {state: &#x27;not_assessed_by_player&#x27;, assessedBy: null, aiMayNotSet: true},
+    productionExecution: false,
+    guestToolExecutorExecuted: false,
+    realCtpInputChainExecuted: false,
+    v4Reviewed: true
+  };
+}
+
+function appendEvent(state, tick, type, operationId, details = {}, causalEventIds = []) {
+  const event = {
+    event_id: `aurora-event-${String(state.nextEventSequence).padStart(5, &#x27;0&#x27;)}`,
+    tick,
+    type,
+    operation_id: operationId || null,
+    evidence_class: &#x27;simulation_model&#x27;,
+    causal_event_ids: causalEventIds.filter(validIdentity),
+    ...copy(details)
+  };
+  state.nextEventSequence += 1;
+  state.events.push(event);
+  state.events = state.events.slice(-AURORA_MAX_EVENTS);
+  return event;
+}
+
+function addMemory(state, tick, id, text) {
+  state.sharedMemories.push({id, tick, text: boundedText(text, 500)});
+  state.sharedMemories = state.sharedMemories.slice(-8);
+}
+
+function moveToward(npc, target) {
+  const dx = target.x - npc.x;
+  const dz = target.z - npc.z;
+  const distance = Math.hypot(dx, dz);
+  const step = 0.035;
+  if (distance &lt;= step) {
+    npc.x = target.x;
+    npc.z = target.z;
+    return;
+  }
+  npc.x += dx / distance * step;
+  npc.z += dz / distance * step;
+}
+
+export function advanceAuroraState(state, tick) {
+  if (!Number.isSafeInteger(tick) || tick &lt; 0) throw new RangeError(&#x27;Aurora tick must be a non-negative integer&#x27;);
+  const npc = state.npc;
+  const activity = ACTIVITIES[npc.activityIndex] || ACTIVITIES[0];
+  npc.activityId = activity.id;
+  npc.activityLabel = activity.label;
+  moveToward(npc, activity);
+  npc.activityElapsedTicks += 1;
+  if (npc.activityElapsedTicks &gt;= activity.durationTicks) {
+    const completed = activity;
+    npc.activityIndex = (npc.activityIndex + 1) % ACTIVITIES.length;
+    npc.activityElapsedTicks = 0;
+    const next = ACTIVITIES[npc.activityIndex];
+    if (completed.id === &#x27;tending&#x27;) {
+      state.ownGoal.careSessions += 1;
+      state.ownGoal.progress = Math.min(1, state.ownGoal.progress + 0.02);
+    }
+    if (completed.id === &#x27;walking&#x27;) {
+      state.ownGoal.draftCount += 1;
+      appendEvent(state, tick, &#x27;linlan_field_note_drafted&#x27;, null, {
+        owner: &#x27;linlan&#x27;,
+        draftCount: state.ownGoal.draftCount,
+        playerAssigned: false
+      });
+    }
+    appendEvent(state, tick, &#x27;linlan_activity_changed&#x27;, null, {
+      from: completed.id,
+      to: next.id,
+      autonomous: true
+    });
+  }
+  if (state.invitation.status === &#x27;not_offered&#x27; &amp;&amp; tick &gt;= state.invitation.nextOfferTick) {
+    state.invitation.status = &#x27;offered&#x27;;
+    state.invitation.offeredTick = tick;
+    state.npc.dialogue = &#x27;我刚温了一壶茶。愿意陪我坐一会儿吗？如果你想自己走走，也很好。&#x27;;
+    const event = appendEvent(state, tick, &#x27;linlan_tea_invited&#x27;, null, {
+      autonomous: true,
+      acceptsDecline: true
+    });
+    state.invitation.offeredEventId = event.event_id;
+  }
+}
+
+export function submitAuroraAction(state, tick, action = {}) {
+  const type = action.type;
+  const operationId = validIdentity(action.operationId) ? action.operationId : null;
+  const supported = [&#x27;talk&#x27;, &#x27;accept_invitation&#x27;, &#x27;decline_invitation&#x27;, &#x27;drink_tea&#x27;, &#x27;care_plant&#x27;, &#x27;set_light&#x27;, &#x27;rest&#x27;, &#x27;listen_research&#x27;];
+  if (!supported.includes(type)) return {accepted: false, reason: &#x27;unknown_action&#x27;};
+  if (type === &#x27;talk&#x27; &amp;&amp; tick &lt; state.npc.quietUntilTick) {
+    state.npc.dialogue = &#x27;我想先把这一页读完。茶给你留着，晚些时候再来，好吗？&#x27;;
+    appendEvent(state, tick, &#x27;linlan_boundary_asserted&#x27;, operationId, {
+      boundary: &#x27;quiet_reading&#x27;,
+      playerPunished: false
+    });
+    return {accepted: false, reason: &#x27;respect_solitude&#x27;};
+  }
+
+  let details = {action: type};
+  let causalEventIds = [];
+  if (type === &#x27;accept_invitation&#x27;) {
+    if (state.invitation.status !== &#x27;offered&#x27;) return {accepted: false, reason: &#x27;no_open_invitation&#x27;};
+    state.invitation.status = &#x27;accepted&#x27;;
+    state.invitation.responseTick = tick;
+    state.life.teaCount += 1;
+    state.npc.quietUntilTick = tick + 40;
+    state.npc.dialogue = &#x27;真好。先不谈工作——你闻到茶里的松木香了吗？&#x27;;
+    addMemory(state, tick, `tea-${tick}`, &#x27;林澜和你分享了带松木香的热茶。&#x27;);
+    causalEventIds = [state.invitation.offeredEventId];
+    details = {...details, sharedTea: true};
+  } else if (type === &#x27;decline_invitation&#x27;) {
+    if (state.invitation.status !== &#x27;offered&#x27;) return {accepted: false, reason: &#x27;no_open_invitation&#x27;};
+    state.invitation.status = &#x27;declined&#x27;;
+    state.invitation.responseTick = tick;
+    state.npc.quietUntilTick = tick + 80;
+    state.npc.dialogue = &#x27;好，我正好再读几页。你去看看院子吧，不用迁就我。&#x27;;
+    causalEventIds = [state.invitation.offeredEventId];
+    details = {...details, invitationDeclinedWithoutPenalty: true};
+  } else if (type === &#x27;talk&#x27;) {
+    state.npc.quietUntilTick = tick + 40;
+    state.npc.dialogue = state.research.heard
+      ? &#x27;我还在等那篇笔记的最终应答。你去不去研究桌都可以，别把它当成欠我的任务。&#x27;
+      : &#x27;我小时候总想给每种植物找一个固定的位置。现在更喜欢看它们自己怎么长。&#x27;;
+  } else if (type === &#x27;drink_tea&#x27;) {
+    state.life.teaCount += 1;
+    state.npc.dialogue = &#x27;慢一点就好。这里的茶不需要用完成什么来交换。&#x27;;
+    addMemory(state, tick, `quiet-tea-${tick}`, &#x27;你们在窗边安静喝了一次茶。&#x27;);
+  } else if (type === &#x27;care_plant&#x27;) {
+    state.life.plantCareCount += 1;
+    state.ownGoal.progress = Math.min(1, state.ownGoal.progress + 0.005);
+    state.npc.dialogue = &#x27;谢谢。别浇太多，蕨根也需要空气。它的节奏不由我们的任务表决定。&#x27;;
+    addMemory(state, tick, `plant-${tick}`, &#x27;你帮林澜照料了一株正在展开的蕨类。&#x27;);
+  } else if (type === &#x27;set_light&#x27;) {
+    if (![&#x27;warm&#x27;, &#x27;bright&#x27;, &#x27;dim&#x27;].includes(action.value)) return {accepted: false, reason: &#x27;unknown_light&#x27;};
+    state.life.light = action.value;
+    details = {...details, value: action.value};
+  } else if (type === &#x27;rest&#x27;) {
+    state.life.restCount += 1;
+    state.npc.dialogue = &#x27;嗯，我在这儿。你不必一直有所产出。&#x27;;
+    addMemory(state, tick, `rest-${tick}`, &#x27;你在居所里休息了一会儿，没有接受任何任务。&#x27;);
+  } else if (type === &#x27;listen_research&#x27;) {
+    state.research.heard = true;
+    state.npc.dialogue = &#x27;如果你愿意，我想请你看看：野外笔记迟迟不回终态时，换新请求重放会不会把同一页归档两次？不愿意也没关系。&#x27;;
+    details = {...details, researchQuestionId: GUEST_TOOL_QUESTION_ID, voluntary: true};
+  }
+  const eventType = type === &#x27;listen_research&#x27; ? &#x27;linlan_archive_problem_shared&#x27; : `aurora_${type}`;
+  const event = appendEvent(state, tick, eventType, operationId, details, causalEventIds);
+  return {accepted: true, reason: null, eventId: event.event_id};
+}
+
+export function runAuroraResearch(state, tick, options = {}) {
+  if (!state.research.heard) throw new RangeError(&#x27;the player has not chosen to hear Lin Lan\&#x27;s research problem&#x27;);
+  const experimentId = validIdentity(options.experimentId) ? options.experimentId : `archive-study-${tick}-${state.research.records.length + 1}`;
+  const parameters = normalizeGuestToolParameters(options.parameters);
+  const initialState = createGuestToolInitialState(options.initialState);
+  const experiment = runGuestToolResearchExperiment({experimentId, parameters, initialState});
+  const record = {
+    recordId: `record-${experimentId}`,
+    createdTick: tick,
+    researchQuestionId: GUEST_TOOL_QUESTION_ID,
+    knowledgeId: GUEST_TOOL_KNOWLEDGE_ID,
+    modelVersion: GUEST_TOOL_MODEL_VERSION,
+    hypothesis: boundedText(options.hypothesis, 1000),
+    parameters: copy(parameters),
+    initialState: copy(initialState),
+    experiment,
+    researchEventId: null
+  };
+  state.research.records = [...state.research.records, record].slice(-AURORA_MAX_RESEARCH_RECORDS);
+  state.research.selectedExperimentId = experimentId;
+  const event = appendEvent(state, tick, &#x27;aurora_research_execution_recorded&#x27;, options.operationId || null, {
+    experimentId,
+    researchQuestionId: GUEST_TOOL_QUESTION_ID,
+    modelVersion: GUEST_TOOL_MODEL_VERSION,
+    naiveReplaySafetyClaimFalsified: experiment.comparison.naiveReplaySafetyClaimFalsified,
+    appendSideEffectsA: experiment.worlds.A.metrics.appendSideEffects,
+    appendSideEffectsB: experiment.worlds.B.metrics.appendSideEffects,
+    productionExecution: false,
+    guestToolExecutorExecuted: false,
+    v4Reviewed: true
+  });
+  record.researchEventId = event.event_id;
+  return record;
+}
+
+export function installWatchfulArchiver(state, tick, operationId = null) {
+  if (state.creation.installed) return {accepted: false, reason: &#x27;already_installed&#x27;};
+  const selected = state.research.records.find(record =&gt; record.experiment.experimentId === state.research.selectedExperimentId);
+  if (!selected || !validateGuestToolExperiment(selected.experiment)) return {accepted: false, reason: &#x27;valid_research_execution_required&#x27;};
+  if (!selected.experiment.comparison.naiveReplaySafetyClaimFalsified) return {accepted: false, reason: &#x27;counterexample_not_observed&#x27;};
+  state.creation.installed = true;
+  state.creation.installedTick = tick;
+  state.creation.sourceExperimentId = selected.experiment.experimentId;
+  const page = {
+    pageId: &#x27;linlan-field-guide-001&#x27;,
+    title: selected.experiment.parameters.entryTitle,
+    semanticKey: selected.experiment.parameters.semanticKey,
+    content: &#x27;清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。&#x27;,
+    sourceExperimentId: selected.experiment.experimentId,
+    archivedTick: tick
+  };
+  if (!state.journalPages.some(item =&gt; item.pageId === page.pageId)) state.journalPages.push(page);
+  state.journalPages = state.journalPages.slice(-8);
+  state.npc.dialogue = &#x27;它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。&#x27;;
+  addMemory(state, tick, `archive-${selected.experiment.experimentId}`, &#x27;你们创造的守候归档器让第一篇植物志安全入架。&#x27;);
+  const event = appendEvent(state, tick, &#x27;watchful_archiver_installed&#x27;, operationId, {
+    creationId: AURORA_CREATION_ID,
+    sourceExperimentId: selected.experiment.experimentId,
+    journalPageId: page.pageId,
+    stockHoldThreshold: state.creation.stockHoldThreshold,
+    realWorldSourceModified: false
+  }, [selected.researchEventId]);
+  return {accepted: true, reason: null, eventId: event.event_id, page: copy(page)};
+}
+
+export function isAuroraProductionHeld(state, remote) {
+  return state.creation.installed === true &amp;&amp; Number.isFinite(remote?.stock) &amp;&amp; remote.stock &gt;= state.creation.stockHoldThreshold;
+}
+
+function restoreResearch(saved, warnings) {
+  const records = [];
+  for (const record of (Array.isArray(saved?.records) ? saved.records : []).slice(-AURORA_MAX_RESEARCH_RECORDS)) {
+    try {
+      if (!record || record.researchQuestionId !== GUEST_TOOL_QUESTION_ID || record.knowledgeId !== GUEST_TOOL_KNOWLEDGE_ID ||
+        record.modelVersion !== GUEST_TOOL_MODEL_VERSION || !validIdentity(record.experiment?.experimentId) ||
+        !Number.isSafeInteger(record.createdTick) || record.createdTick &lt; 0) throw new TypeError(&#x27;invalid record binding&#x27;);
+      const parameters = normalizeGuestToolParameters(record.parameters);
+      const initialState = createGuestToolInitialState(record.initialState);
+      if (JSON.stringify(parameters) !== JSON.stringify(record.experiment.parameters) ||
+        JSON.stringify(initialState) !== JSON.stringify(record.experiment.initialState) ||
+        !validateGuestToolExperiment(record.experiment)) throw new TypeError(&#x27;experiment replay mismatch&#x27;);
+      records.push({
+        recordId: `record-${record.experiment.experimentId}`,
+        createdTick: record.createdTick,
+        researchQuestionId: GUEST_TOOL_QUESTION_ID,
+        knowledgeId: GUEST_TOOL_KNOWLEDGE_ID,
+        modelVersion: GUEST_TOOL_MODEL_VERSION,
+        hypothesis: boundedText(record.hypothesis, 1000),
+        parameters,
+        initialState,
+        experiment: copy(record.experiment),
+        researchEventId: validIdentity(record.researchEventId) ? record.researchEventId : null
+      });
+    } catch {
+      warnings.push(`discarded_invalid_research:${boundedText(record?.experiment?.experimentId || &#x27;unknown&#x27;, 128)}`);
+    }
+  }
+  const selected = records.some(record =&gt; record.experiment.experimentId === saved?.selectedExperimentId)
+    ? saved.selectedExperimentId : records.at(-1)?.experiment.experimentId || null;
+  return {records, selected};
+}
+
+export function restoreAuroraState(saved) {
+  const fresh = createAuroraState();
+  if (!saved || saved.schemaVersion !== AURORA_SCHEMA_VERSION) {
+    fresh.recoveryWarnings = saved ? [&#x27;unsupported_aurora_save&#x27;] : [];
+    return fresh;
+  }
+  const warnings = [];
+  const activityIndex = safeInteger(saved.npc?.activityIndex, 0, ACTIVITIES.length - 1);
+  fresh.npc = {
+    ...fresh.npc,
+    activityIndex,
+    activityElapsedTicks: safeInteger(saved.npc?.activityElapsedTicks, 0, ACTIVITIES[activityIndex].durationTicks - 1),
+    x: Number.isFinite(saved.npc?.x) ? Math.max(-5, Math.min(5, saved.npc.x)) : ACTIVITIES[activityIndex].x,
+    z: Number.isFinite(saved.npc?.z) ? Math.max(-5, Math.min(5, saved.npc.z)) : ACTIVITIES[activityIndex].z,
+    activityId: ACTIVITIES[activityIndex].id,
+    activityLabel: ACTIVITIES[activityIndex].label,
+    dialogue: boundedText(saved.npc?.dialogue, 500) || fresh.npc.dialogue,
+    quietUntilTick: safeInteger(saved.npc?.quietUntilTick)
+  };
+  fresh.ownGoal = {
+    ...fresh.ownGoal,
+    progress: Number.isFinite(saved.ownGoal?.progress) ? Math.max(0, Math.min(1, saved.ownGoal.progress)) : fresh.ownGoal.progress,
+    draftCount: safeInteger(saved.ownGoal?.draftCount, fresh.ownGoal.draftCount),
+    careSessions: safeInteger(saved.ownGoal?.careSessions)
+  };
+  for (const key of [&#x27;teaCount&#x27;, &#x27;plantCareCount&#x27;, &#x27;restCount&#x27;]) fresh.life[key] = safeInteger(saved.life?.[key]);
+  fresh.life.light = [&#x27;warm&#x27;, &#x27;bright&#x27;, &#x27;dim&#x27;].includes(saved.life?.light) ? saved.life.light : &#x27;warm&#x27;;
+  const invitationStatus = [&#x27;not_offered&#x27;, &#x27;offered&#x27;, &#x27;accepted&#x27;, &#x27;declined&#x27;].includes(saved.invitation?.status) ? saved.invitation.status : &#x27;not_offered&#x27;;
+  fresh.invitation = {
+    status: invitationStatus,
+    offeredTick: saved.invitation?.offeredTick === null || Number.isSafeInteger(saved.invitation?.offeredTick) ? saved.invitation.offeredTick : null,
+    responseTick: saved.invitation?.responseTick === null || Number.isSafeInteger(saved.invitation?.responseTick) ? saved.invitation.responseTick : null,
+    offeredEventId: validIdentity(saved.invitation?.offeredEventId) ? saved.invitation.offeredEventId : null,
+    nextOfferTick: safeInteger(saved.invitation?.nextOfferTick, 30)
+  };
+  fresh.sharedMemories = (Array.isArray(saved.sharedMemories) ? saved.sharedMemories : []).filter(memory =&gt;
+    validIdentity(memory?.id) &amp;&amp; Number.isSafeInteger(memory.tick) &amp;&amp; typeof memory.text === &#x27;string&#x27;
+  ).slice(-8).map(memory =&gt; ({id: memory.id, tick: memory.tick, text: boundedText(memory.text, 500)}));
+  const restoredResearch = restoreResearch(saved.research, warnings);
+  fresh.research = {
+    heard: saved.research?.heard === true || restoredResearch.records.length &gt; 0,
+    questionId: GUEST_TOOL_QUESTION_ID,
+    records: restoredResearch.records,
+    selectedExperimentId: restoredResearch.selected
+  };
+  const source = restoredResearch.records.find(record =&gt; record.experiment.experimentId === saved.creation?.sourceExperimentId);
+  const creationValid = saved.creation?.installed === true &amp;&amp; source &amp;&amp;
+    source.experiment.comparison.naiveReplaySafetyClaimFalsified &amp;&amp; restoredResearch.selected === source.experiment.experimentId;
+  if (saved.creation?.installed === true &amp;&amp; !creationValid) warnings.push(&#x27;discarded_unbound_watchful_archiver&#x27;);
+  fresh.creation = {
+    ...fresh.creation,
+    installed: Boolean(creationValid),
+    installedTick: creationValid &amp;&amp; Number.isSafeInteger(saved.creation.installedTick) ? saved.creation.installedTick : null,
+    sourceExperimentId: creationValid ? source.experiment.experimentId : null
+  };
+  fresh.journalPages = creationValid ? (Array.isArray(saved.journalPages) ? saved.journalPages : []).filter(page =&gt;
+    validIdentity(page?.pageId) &amp;&amp; validIdentity(page.semanticKey) &amp;&amp; page.sourceExperimentId === source.experiment.experimentId &amp;&amp;
+    typeof page.title === &#x27;string&#x27; &amp;&amp; typeof page.content === &#x27;string&#x27;
+  ).slice(-8).map(page =&gt; ({
+    pageId: page.pageId,
+    title: boundedText(page.title, 160),
+    semanticKey: page.semanticKey,
+    content: boundedText(page.content),
+    sourceExperimentId: page.sourceExperimentId,
+    archivedTick: safeInteger(page.archivedTick)
+  })) : [];
+  fresh.events = (Array.isArray(saved.events) ? saved.events : []).filter(event =&gt;
+    validIdentity(event?.event_id) &amp;&amp; Number.isSafeInteger(event.tick) &amp;&amp; typeof event.type === &#x27;string&#x27; &amp;&amp; event.evidence_class === &#x27;simulation_model&#x27;
+  ).slice(-AURORA_MAX_EVENTS).map(copy);
+  fresh.nextEventSequence = Math.max(safeInteger(saved.nextEventSequence, 1), fresh.events.length + 1, 1);
+  fresh.recoveryWarnings = warnings.slice(0, 16);
+  return fresh;
+}
+
+export function getAuroraActivities() {
+  return ACTIVITIES.map(activity =&gt; ({...activity}));
+}
+</pre></main></body></html>

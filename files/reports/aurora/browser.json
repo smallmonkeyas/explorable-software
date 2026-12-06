@@ -1,0 +1,340 @@
+{
+  "schema_version": "ctp_world.aurora-browser.v1",
+  "generated_at": "2026-12-06T02:05:54.424Z",
+  "result": "passed",
+  "execution_class": "browser_simulation_model",
+  "public_static": false,
+  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
+  "git_worktree_dirty": true,
+  "source_files": [
+    {
+      "path": "game/main.js",
+      "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197"
+    },
+    {
+      "path": "game/aurora_ui.js",
+      "sha256": "091c04dd03c224a96aa6bba06902a4e15122cd5aff8ce204e0e9e3d76bc07dc3"
+    },
+    {
+      "path": "game/aurora_scene.js",
+      "sha256": "7019a4b4ab4a7a72002641c4185959d593410bef720e3533e022c00190e2e667"
+    },
+    {
+      "path": "game/aurora_model.js",
+      "sha256": "42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd"
+    },
+    {
+      "path": "game/guest_tool_model.js",
+      "sha256": "7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174"
+    },
+    {
+      "path": "game/world_worker.js",
+      "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f"
+    },
+    {
+      "path": "game/source_ui.js",
+      "sha256": "8569496a6b0edeacedb0d60dffeb990949ef5cbdaa93f3179d7d41d68d4472db"
+    },
+    {
+      "path": "tools/test_aurora_browser.mjs",
+      "sha256": "c0d3c0844b4462927a1cb3549cb897485fef921bdc907359e35adc0391c09b3b"
+    }
+  ],
+  "url": "http://127.0.0.1:5173/?experience=aurora",
+  "checks": [
+    {
+      "id": "AURORA-BROWSER-001",
+      "name": "Aurora URL enters the visible living place and automatically opens its panel",
+      "passed": true,
+      "details": {
+        "visible": true,
+        "npcPosition": [
+          -1.9,
+          0,
+          -1.6
+        ],
+        "archiverVisible": false,
+        "archivedPageVisible": false,
+        "transportStockVisible": 0,
+        "transportVehicleVisible": false,
+        "productionHolding": false,
+        "ui": {
+          "open": true,
+          "activeTab": "moment",
+          "selectedExperimentId": null,
+          "renderedEvents": 0,
+          "renderedPages": 0
+        },
+        "transport_position": {
+          "x": 4,
+          "z": 0
+        },
+        "experience": "aurora",
+        "mode": "business"
+      }
+    },
+    {
+      "id": "AURORA-BROWSER-002",
+      "name": "other business presentations do not intrude into the initial Aurora home",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-003",
+      "name": "real panel buttons perform life activities without starting research",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-004",
+      "name": "autonomous invitation is acceptable and a quiet boundary is not punished",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-005",
+      "name": "research UI renders metrics and event streams from the actual Worker record",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-006",
+      "name": "research UI keeps V4.0 document review separate from unexecuted engineering acceptance",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-007",
+      "name": "Source Navigator preserves Aurora evidence classes in local and public modes",
+      "passed": true,
+      "details": {
+        "publicStatic": false,
+        "sourceStatus": "已登记 2 个源码位置；静态源码与业务模型证据已分开。",
+        "sourceError": "false",
+        "sourceCount": 2
+      }
+    },
+    {
+      "id": "AURORA-BROWSER-008",
+      "name": "registered source content passes current hash validation and is readable",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-009",
+      "name": "Escape closes only Source Navigator and restores focus inside the Aurora panel",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-010",
+      "name": "creation adds one page to both the panel and the Three.js shelf",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-011",
+      "name": "holding freezes production while the same in-flight transport and world ticks continue",
+      "passed": true,
+      "details": {
+        "before": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 0,
+          "in_transit": 1,
+          "processed": 4,
+          "stock": 4,
+          "producer_progress_s": 0.49999999999999845,
+          "transport_progress_s": 1.3000000000000005,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "none",
+          "production_holding": true,
+          "real_shipments": 0
+        },
+        "later": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 0,
+          "in_transit": 1,
+          "processed": 4,
+          "stock": 4,
+          "producer_progress_s": 0.49999999999999845,
+          "transport_progress_s": 1.5000000000000007,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "none",
+          "production_holding": true,
+          "real_shipments": 0
+        }
+      }
+    },
+    {
+      "id": "AURORA-BROWSER-012",
+      "name": "keyboard approach and panel collection reduce stock and grant model materials",
+      "passed": true,
+      "details": {
+        "player": [
+          2.7241388942099043,
+          1.7,
+          3.2758611057901
+        ],
+        "before": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 0,
+          "in_transit": 0,
+          "processed": 5,
+          "stock": 5,
+          "producer_progress_s": 0.49999999999999845,
+          "transport_progress_s": 0,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "none",
+          "production_holding": true,
+          "real_shipments": 0
+        },
+        "after": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 0,
+          "in_transit": 0,
+          "processed": 5,
+          "stock": 0,
+          "producer_progress_s": 0.6499999999999986,
+          "transport_progress_s": 0,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "none",
+          "production_holding": false,
+          "real_shipments": 0
+        },
+        "heldProgress": 0.49999999999999845
+      }
+    },
+    {
+      "id": "AURORA-BROWSER-013",
+      "name": "production resumes from the preserved progress after collection",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-014",
+      "name": "reload restores research, creation, archived page and visible Aurora presentation",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-015",
+      "name": "technical observation hides the home without pausing Aurora or the shared Worker",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-016",
+      "name": "K and the shared business button close and reopen the Aurora panel",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-017",
+      "name": "default entry remains Rover rather than inheriting the Aurora presentation",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-018",
+      "name": "browser ran without JavaScript or HTTP errors",
+      "passed": true,
+      "details": []
+    },
+    {
+      "id": "AURORA-BROWSER-019",
+      "name": "recorded browser video decodes and plays to ended",
+      "passed": true,
+      "details": {
+        "browser_reached_ended": true,
+        "duration_s": 24.4,
+        "presented_frames": 610,
+        "dropped_frames": 18,
+        "media_error": null
+      }
+    }
+  ],
+  "scenario_errors": [],
+  "console_errors": [],
+  "internal_api_requests": [
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/sources",
+    "GET /api/health",
+    "GET /api/sources/content",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health"
+  ],
+  "source_content_requests": [
+    "GET"
+  ],
+  "real_component_requests": [],
+  "screenshots": {
+    "aurora-entry": {
+      "path": "reports/aurora/aurora-entry.png",
+      "sha256": "e340d22d0b1d6b22d647006119d83ac829baf081d073ca176520dcdf368d7bc5",
+      "bytes": 274584
+    },
+    "aurora-life": {
+      "path": "reports/aurora/aurora-life.png",
+      "sha256": "e22cfe179e0f25a4ad1ce37e503a38ae274e448bbfc56f8dd5cc25f24b675801",
+      "bytes": 308252
+    },
+    "aurora-research": {
+      "path": "reports/aurora/aurora-research.png",
+      "sha256": "82e126cd51bfeac366470b13397df06d3d877f8bd2792d5c9d5a9249e19cad97",
+      "bytes": 303115
+    },
+    "aurora-created": {
+      "path": "reports/aurora/aurora-created.png",
+      "sha256": "739a6bfebc20cce95222dcdd5f789291b1339cf22e25d466a385f21d0bc51969",
+      "bytes": 287777
+    },
+    "aurora-holding": {
+      "path": "reports/aurora/aurora-holding.png",
+      "sha256": "e921dca95c20aec0dab8374daaad9966465a24f863f0918b365bda91b6deeef7",
+      "bytes": 286192
+    },
+    "aurora-restored": {
+      "path": "reports/aurora/aurora-restored.png",
+      "sha256": "368d7b76df2257be6a7d475652a58829b707bd9e8385b4561cb4a0e40aee9938",
+      "bytes": 300379
+    },
+    "aurora-rover-regression": {
+      "path": "reports/aurora/aurora-rover-regression.png",
+      "sha256": "846ce629489b397273632d7d4c54d169678acf2d6a47504b6c752ef07d096068",
+      "bytes": 336325
+    }
+  },
+  "video": {
+    "path": "reports/aurora/browser.webm",
+    "sha256": "622cca914c27237ed1416d4a305eb914832172417568b4bc679dd4dc2fea0c9b",
+    "bytes": 7302658,
+    "browser_reached_ended": true,
+    "duration_s": 24.4,
+    "presented_frames": 610,
+    "dropped_frames": 18,
+    "media_error": null
+  },
+  "video_decode_verified": true,
+  "productionExecution": false,
+  "guestToolExecutorExecuted": false,
+  "realCtpInputChainExecuted": false,
+  "visibility_scope": "DOM visibility, WebGL scene flags, viewport screenshots and decoded browser recording; not human sight or production CTP scanout",
+  "human_playtest": "not_performed_automation_cannot_judge_belonging_character_appeal_or_long_term_attraction",
+  "passed": 19,
+  "total": 19,
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "562f0f7599a0632d3c800b4b3d19ca94cd95ca885eb646d03f1f91db7a57ee1f",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 56,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
+}

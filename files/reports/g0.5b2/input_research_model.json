@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g05b2-input-research-model-regression.v1",
-  "generated_at": "2026-12-03T10:51:13.121Z",
+  "generated_at": "2026-12-06T02:29:01.601Z",
   "result": "passed",
   "execution_class": "executable_hypothesis_model_regression",
   "production_ctp_execution_verified": false,
@@ -105,7 +105,7 @@
       "sha256": "5399c3e4f80efab4b8a42c774ec2f7b2b6b77fb0814a424f225a42f5d3876bed"
     }
   ],
-  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
+  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
   "git_worktree_dirty": true,
   "summary": {
     "total": 12,
@@ -115,10 +115,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "19dd5c78fbc49b4b26dfb74d527c81bfc60e86cf7a3626981b6d0181bb6ffac8",
+    "internal_report_sha256": "73998ee88ef1b69cbdcf8a3b14d8cd214d679fcf845de6531e65765797d34bf6",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 54,
+    "registered_source_ranges_scanned": 56,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

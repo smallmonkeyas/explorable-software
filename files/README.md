@@ -1,12 +1,12 @@
 # Explorable Software / CTP World
 
-这是一个从真实业务问题出发探索软件实现的游戏工作区。当前工作区版本为 **G0.5c-A Project Atlas**；默认体验仍是《雾溪谷远程勘察》：在个人工作室启动云电脑，驾驶 Guest 中独立运行的虚拟探索车，自由调查光苔洼和风蚀碑，探索自己刚刚操作的 W 所对应的三维软件空间，也可打开只读 CTP 疆域地图观察已登记工程区域、关系和知识边界。线上公开版本与不可变 `release_id` 始终以 `VERSION.txt` 为准，本地工作区状态不冒充已发布状态。
+这是一个从真实业务问题出发探索软件实现的游戏工作区。当前工作区版本为 **G0.6-A Project Aurora**：默认体验仍是《雾溪谷远程勘察》，也可通过 `?experience=aurora` 进入林间居所，与有自主目标和边界的成年研究员林澜共同生活，并从玩家自愿倾听的问题出发研究、创造“守候归档器”。Rover、Atlas、软件空间与历史入口继续保留。线上公开版本与不可变 `release_id` 始终以 `VERSION.txt` 为准，本地工作区状态不冒充已发布状态。
 
-- **当前交付：**[G0.5c-A Atlas 复用与 Session 设计](docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md)、[G0.5b 软件探索设计](docs/G05B_SOFTWARE_EXPLORATION_DESIGN.md)与 [G0.5 纵切片设计](docs/G05_VERTICAL_SLICE_DESIGN.md)。
+- **当前交付：**[G0.6-A Project Aurora 产品纠偏与最小纵切片](docs/AURORA_VERTICAL_SLICE.md)、[G0.5c-A Atlas 复用与 Session 设计](docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md)、[G0.5b 软件探索设计](docs/G05B_SOFTWARE_EXPLORATION_DESIGN.md)与 [G0.5 纵切片设计](docs/G05_VERTICAL_SLICE_DESIGN.md)。
 - **历史入口：**`http://127.0.0.1:8765/?experience=g04` 打开 [G0.4 远程观测闭环](reports/g0.4/DELIVERY_REPORT.md)；G0.3 独立技术实验从历史界面进入。
 - **公开评审：**[GitHub Pages 文件目录](https://smallmonkeyas.github.io/explorable-software/review/INDEX.html)；[在线游戏](https://smallmonkeyas.github.io/explorable-software/play/)；[发布手册](docs/PUBLIC_DEPLOYMENT.md)。当前公开版本与不可变 `release_id` 以 [VERSION.txt](https://smallmonkeyas.github.io/explorable-software/VERSION.txt) 为准。
 - **历史基线：**[G0.2 交付报告](reports/g0.2/DELIVERY_REPORT.md)与 [G0.3 交付报告](reports/g0.3/DELIVERY_REPORT.md)。G0.2 自动化技术证据继续有效，但 G0.2、G0.3 产品体验均由用户明确判定不通过。
-- **真人门禁：**G0.5a 技术纵切片曾获得有条件通过；G0.5c-A 的自动化、公开构建与局部真实组件实验不代表真人产品体验通过。G0.4 真人门禁也尚未判定。
+- **真人门禁：**G0.5a 技术纵切片曾获得有条件通过；G0.6-A 的自动化、公开构建与模型实验不代表居所归属感、人物魅力或长期回访意愿已通过真人验证。真实 Guest Tool Executor、生产 CTP、V01–V14 与专项工程验收均未执行。G0.4 真人门禁也尚未判定。
 
 ## 公开评审镜像
 
@@ -39,10 +39,19 @@ npm start
 
 打开 **http://127.0.0.1:8765**。`npm start` 启动仅绑定 loopback 的 Python 服务，同时提供 `dist/` 静态世界、Source Navigator API 和独立技术实验的真实组件 API；不得把 `npm run dev` 当作已自动启动后端的完整服务。
 
-- **默认试玩：**http://127.0.0.1:8765
+- **默认 Rover 试玩：**http://127.0.0.1:8765
+- **Aurora 林间居所：**http://127.0.0.1:8765/?experience=aurora
 - **G0.4 历史闭环：**http://127.0.0.1:8765/?experience=g04
 
-### 第一次体验：先去一个自己选择的地点
+### Aurora 第一次体验：先生活，再决定是否研究
+
+1. 打开 Aurora 入口后可直接喝茶、照料植物、调亮灯光或休息；这些生活互动不要求先完成研究。
+2. 林澜会按照自己的日程阅读、养护植物、散步和泡茶，也可能主动邀请玩家。可以接受，也可以拒绝；她有自己的植物志目标和独处边界，玩家不能替她完成个人目标。
+3. 自愿倾听她关于迟到应答与重复归档的烦恼后，可写下自己的假设并运行同一条合成虚拟时间线上的双策略实验。
+4. 只有实际观察到朴素重放反例，才能安装“守候归档器”；居所书架会出现一篇绑定研究来源的植物志，既有运输与生产也会受到真实游戏规则影响。
+5. 该实验是可执行假设模型，不是真实 Guest Tool Executor 或生产 CTP 验收；公开静态版不读取内部源码、文档身份或真实组件接口。
+
+### 默认 Rover 体验：去一个自己选择的地点
 
 1. 点击“启动云电脑并上车”，等待第一张由 Guest 生成、经 Display 交付并实际呈现到 Client 的图像。
 2. 点击远程画面取得驾驶焦点；按住 **W/S** 前进或后退，按 **A/D** 转向，松开后经输入释放与显示交付停下。也可按住画面下方对应按钮。
@@ -60,6 +69,10 @@ npm start
 
 | 项目 | 当前结果 | 边界 |
 |---|---:|---|
+| Aurora 纯模型 / 原生模块 Worker | **8/8；12/12** | 生活、NPC 自主目标与边界、研究、创造、恢复和共享 tick |
+| Aurora 本地 / 公开静态完整纵切片 | **19/19；20/20** | 公开路径内部 API、源码正文与真实组件请求均为 0 |
+| Aurora 公开录像 | **23.72 秒，播放至 ended** | 1440×900，593 个 presented frames；不等于真人观看或试玩 |
+| Aurora 真实工程与真人产品验证 | **未执行** | 不宣称 Guest Tool Executor、生产 CTP、V01–V14、人物魅力或长期吸引力通过 |
 | G0.5 远程 Frame Spike | **11/11** | `simulation_model`；验证 Worker 图像、队列与 Client 上屏 |
 | Rover 纯模型保留回归 | **15/15** | 输入、因果、背压、成果、断开、恢复与有界历史 |
 | G0.5a 浏览器与录像保留验收 | **33/33** | 含两个自主地点、持续世界、源码观察和恢复后新 Frame |
@@ -82,7 +95,7 @@ npm start
 | 完整 Python 测试 | **61/61** | 含 Atlas 登记/投影、Source Navigator、模型漂移、公开白名单与证据安全门禁 |
 | G0.3 完整技术回归 / 综合世界当前复验 | **67/67；41/41** | 历史技术结果；不推翻用户作出的产品体验不通过裁决 |
 
-当前 G0.5c-A 设计入口为 `docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md`；G0.5b 设计入口为 `docs/G05B_SOFTWARE_EXPLORATION_DESIGN.md` 和 `docs/G05B_CTP_W_INPUT_CHAIN.md`；G0.5a 保留验收入口为 `reports/g0.5/DELIVERY_REPORT.md` 和 `reports/g0.5/world_acceptance.json`。当前内部完整验收录像为 `reports/g0.5/g05a-first-expedition.webm`，13,686,489 字节，SHA-256 为 `5645e9a6e7d74ced24e0fcdfdd5dac81030161cedcb7f983c91fd2b3527a5409`。4 倍速解码核验记录 1,186 个 presented frames、19 个 dropped frames；这只证明文件可读取并播放至结尾，不等于人工逐帧观看或无损校验。
+当前 G0.6-A 设计入口为 `docs/AURORA_VERTICAL_SLICE.md`；G0.5c-A 设计入口为 `docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md`；G0.5b 设计入口为 `docs/G05B_SOFTWARE_EXPLORATION_DESIGN.md` 和 `docs/G05B_CTP_W_INPUT_CHAIN.md`；G0.5a 保留验收入口为 `reports/g0.5/DELIVERY_REPORT.md` 和 `reports/g0.5/world_acceptance.json`。当前内部完整验收录像及其 SHA-256、时长、解码帧数和 `ended` 结果以 `reports/g0.5/world_acceptance.json` 为准；文件可读取并播放至结尾不等于人工逐帧观看、无损校验或真人验收。
 
 公开专用媒体为 `public-expedition-entry.png`、`public-expedition-finding.png`、`public-static-source.png` 和 `public-expedition.webm`。本轮三张截图及浏览器实际解码的六个录像代表帧已检查；首帧存在录制初始化空白，随后为正常游戏与脱敏说明，没有内部路径、源码原文或 IDE 画面。公开录像 17.56 秒、4,017,816 字节，SHA-256 为 `c9c8e00129716ffde08f7776888d4cb8124cac1445f2ceae7b3ddc0bc91b81bb`。
 
@@ -95,11 +108,15 @@ Source Navigator 只读取 `knowledge/source_catalog.json` 登记且 SHA-256 匹
 先执行 `npm run build` 并保持 `npm start` 服务运行，再按顺序执行：
 
 ```bash
+npm run test:aurora:model
+npm run test:aurora:world
+npm run test:aurora:browser
 npm run test:g05spike
 npm run test:rover
 npm run test:g05
 npm run test:g05c:atlas
 npm run test:g05c:atlas-public
+PUBLIC_STATIC=1 GAME_URL=http://127.0.0.1:8765 npm run test:aurora:browser -- --public
 npm run test:business
 python tools/test_python_regression.py
 npm run test:g04

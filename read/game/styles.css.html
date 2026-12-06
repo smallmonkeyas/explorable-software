@@ -927,4 +927,79 @@ body[data-mode=&quot;business&quot;] .technical-only { display: none !important;
   .project-atlas-accounts { grid-template-columns: 1fr; }
   .project-atlas-footer { padding: 8px 12px; }
 }
+
+/* Project Aurora: a home and a person first; engineering remains voluntary. */
+body[data-experience=&quot;aurora&quot;] .brand { border-left-color: #e2bc79; }
+body[data-experience=&quot;aurora&quot;] .brand h1 b { color: #e8c98c; }
+body[data-experience=&quot;aurora&quot;] #map { display: none !important; }
+body[data-experience=&quot;aurora&quot;] .interaction-prompt.targeted { border-color: #d3b67b; background: rgba(42, 38, 27, .9); }
+.aurora-panel { width: 430px; border-top-color: #d0ac6e; background: linear-gradient(150deg, rgba(27, 39, 35, .97), rgba(11, 25, 29, .97)); }
+.aurora-heading { align-items: center; margin-bottom: 10px; }
+.aurora-heading h2 { color: #f0dfbb; }
+.aurora-heading p { margin: 4px 0 0; color: #a99f88; font-size: 11px; }
+.aurora-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 13px; padding-bottom: 10px; border-bottom: 1px solid #53605266; }
+.aurora-tabs button { color: #aaa992; border-color: transparent; background: transparent; }
+.aurora-tabs button[data-active=&quot;true&quot;] { color: #f2dfb5; border-color: #8e805d; background: #3c3c2c; }
+.aurora-view { min-width: 0; }
+.aurora-presence { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid #65735c66; border-radius: 7px; background: #1e3029; }
+.aurora-avatar { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid #c7a66c; border-radius: 50%; color: #f0d5a0; background: #3c3b2c; font-size: 18px; }
+.aurora-presence b { color: #e6d8b9; font-size: 12px; }
+.aurora-presence p { margin: 6px 0 0; color: #c5c9b8; font-size: 12px; line-height: 1.65; }
+.aurora-own-goal { margin: 10px 2px; color: #8fa99a; font-size: 10px; line-height: 1.55; }
+.aurora-invitation { margin: 12px 0; padding: 12px; border-left: 3px solid #d8b674; background: #3a3728; }
+.aurora-invitation b { color: #eed8aa; }
+.aurora-invitation p { margin: 5px 0; color: #c4bda8; font-size: 11px; line-height: 1.55; }
+.aurora-life-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.aurora-life-grid button { min-height: 70px; padding: 10px; text-align: left; border-color: #4f6659; background: #182d28; }
+.aurora-life-grid b, .aurora-life-grid small { display: block; }
+.aurora-life-grid b { color: #d9e2ce; font-size: 12px; }
+.aurora-life-grid small { margin-top: 6px; color: #8da396; font-size: 9px; line-height: 1.45; }
+.aurora-social-actions { flex-wrap: wrap; }
+.aurora-empty { padding: 15px; border: 1px dashed #607164; border-radius: 6px; color: #9fb1a5; background: #13241f; line-height: 1.6; }
+.aurora-empty h3 { margin: 0 0 6px; color: #d6dfcd; font-size: 14px; }
+.aurora-empty p { margin: 5px 0 10px; font-size: 11px; }
+.aurora-question { padding: 12px; border-left: 3px solid #8da998; background: #172a26; }
+.aurora-question h3 { margin: 6px 0; color: #e1e6d5; font-size: 15px; line-height: 1.45; }
+.aurora-question p, .aurora-boundary { color: #a7b7aa; font-size: 11px; line-height: 1.6; }
+.aurora-hypothesis { display: grid; gap: 7px; }
+.aurora-hypothesis textarea { height: auto; min-height: 76px; font-family: inherit; line-height: 1.5; }
+.aurora-boundary { padding: 9px; border: 1px solid #766c52; background: #302e23; color: #c9bfa3; }
+.aurora-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.aurora-comparison article { padding: 11px; border: 1px solid #8b684e; background: #30271f; }
+.aurora-comparison article:last-child { border-color: #5e8972; background: #173027; }
+.aurora-comparison span, .aurora-comparison b, .aurora-comparison small { display: block; }
+.aurora-comparison span { color: #b8b9a9; font-size: 10px; }
+.aurora-comparison b { margin: 5px 0; color: #f0d1ad; font-size: 20px; }
+.aurora-comparison article:last-child b { color: #bce1c9; }
+.aurora-comparison small { color: #a39c8e; font-size: 9px; line-height: 1.45; }
+.aurora-finding { padding: 10px; border-left: 3px solid #b28b62; color: #d2c3aa; background: #2e2921; font-size: 11px; line-height: 1.6; }
+.aurora-finding[data-observed=&quot;true&quot;] { border-left-color: #7eb392; }
+.aurora-events { margin: 10px 0; color: #a8baae; font-size: 10px; }
+.aurora-events &gt; div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.aurora-events section { min-width: 0; }
+.aurora-events h4 { color: #d1dacb; font-size: 10px; line-height: 1.45; }
+.aurora-events ol { max-height: 210px; overflow: auto; padding-left: 23px; color: #92a89b; font: 9px/1.6 Consolas, &quot;Microsoft YaHei&quot;, monospace; }
+.aurora-events li { overflow-wrap: anywhere; }
+.aurora-create { margin-top: 12px; padding: 12px; border: 1px solid #897950; background: linear-gradient(120deg, #353324, #1a2d25); }
+.aurora-create h3 { margin: 5px 0; color: #ead8a9; }
+.aurora-create p { color: #bfc2aa; font-size: 11px; line-height: 1.6; }
+.aurora-create small, .aurora-transport small { display: block; margin-top: 8px; color: #939f8e; font-size: 9px; line-height: 1.5; }
+.aurora-shelf-goal { padding: 12px; border: 1px solid #526b5a; background: #172b25; }
+.aurora-shelf-goal h3, .aurora-transport h3 { margin: 0 0 6px; color: #d9dfcb; font-size: 14px; }
+.aurora-shelf-goal p { color: #aebcad; }
+.aurora-shelf-goal small { color: #849a8b; }
+.aurora-page { margin: 12px 0; padding: 15px; border: 1px solid #9a875d; border-top: 4px solid #b49c66; background: #2d3025; box-shadow: 0 8px 20px #0003; }
+.aurora-page h3 { color: #eddbb3; }
+.aurora-page p { color: #d0cfb8; font-size: 12px; line-height: 1.8; }
+.aurora-page small { color: #9f9d85; overflow-wrap: anywhere; }
+.aurora-transport { margin-top: 12px; padding: 12px; border: 1px solid #4a6660; background: #142824; }
+.aurora-transport p { color: #a9bcae; font-size: 11px; line-height: 1.55; }
+.aurora-transport p[data-holding=&quot;true&quot;] { color: #e0c58e; }
+.aurora-memory { margin-top: 14px; padding-top: 10px; border-top: 1px solid #52625766; }
+.aurora-memory span { color: #879c8f; font-size: 9px; letter-spacing: 1px; }
+.aurora-memory p { margin: 6px 0 0; color: #a9b7aa; font-size: 10px; line-height: 1.6; white-space: pre-line; }
+@media (max-width: 720px) {
+  .aurora-panel { left: 12px; right: 12px; top: 92px; width: auto; max-height: calc(100vh - 160px); }
+  .aurora-events &gt; div { grid-template-columns: 1fr; }
+}
 </pre></main></body></html>

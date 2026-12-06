@@ -1,28 +1,28 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-public-change-index.v1",
-  "release_id": "g05ca-20261203T150428938Z-605fd887ca",
-  "baseline_release_id": "g05b-20261201T065931560Z-2d511ae912",
-  "baseline_source_commit": "2d511ae9125e714e701cad5939a7de5559593282",
-  "baseline_source_snapshot_sha256": "5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505",
-  "current_source_snapshot_sha256": "d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676",
+  "release_id": "g06a-20261206T025305974Z-f6fb43dbf3",
+  "baseline_release_id": "g05ca-20261203T150428938Z-605fd887ca",
+  "baseline_source_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
+  "baseline_source_snapshot_sha256": "d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676",
+  "current_source_snapshot_sha256": "1c92af68425fd0026fa1745ef695e0190f4e468e635cfb0e040570310b549474",
   "scope": "public_core_files_only_no_internal_source_or_patch_content",
   "summary": {
-    "added": 23,
-    "modified": 11,
-    "unchanged": 22
+    "added": 8,
+    "modified": 9,
+    "unchanged": 47
   },
   "files": [
     {
       "path": "README.md",
       "status": "modified",
-      "baseline_sha256": "6f3b8ff44bdbdee8c78d338df2b9d66c6012d689ae8adc0e25aac13852340133",
-      "current_public_sha256": "7bd1d3de2d25d9867669aeecaaee83eecf6756c40d4274c218c66b6ddb7263df"
+      "baseline_sha256": "7bd1d3de2d25d9867669aeecaaee83eecf6756c40d4274c218c66b6ddb7263df",
+      "current_public_sha256": "497a34811a376f8f149bac797f17a00a37bb9def730414a2f34cb5311263193c"
     },
     {
       "path": "package.json",
       "status": "modified",
-      "baseline_sha256": "be43e0802d5177fae6ffd565c1c70cc5e820b6db45384c7e43ccbdc027142658",
-      "current_public_sha256": "80b1107407f37353e9431b0d9f6cae2d172254e2d915eac58c306473ed62dd0e"
+      "baseline_sha256": "80b1107407f37353e9431b0d9f6cae2d172254e2d915eac58c306473ed62dd0e",
+      "current_public_sha256": "b2cc436569be9151d325a186faa7d005b9df43e31891e9711f85b11277ffba7f"
     },
     {
       "path": "vite.config.js",
@@ -33,8 +33,8 @@
     {
       "path": "index.html",
       "status": "modified",
-      "baseline_sha256": "05b35db96f79edd73bae2804fb5c121904e73c1f9e8167ffecfd437e998301e4",
-      "current_public_sha256": "eed8dd3c93cdac1c248fe9d24978b7c0ac882a793791ca0e7a35233153f43e9f"
+      "baseline_sha256": "eed8dd3c93cdac1c248fe9d24978b7c0ac882a793791ca0e7a35233153f43e9f",
+      "current_public_sha256": "6f98041d1a856d91e82cbdd963d3cabd4eb66423c49b9f3977c2d67b122e102e"
     },
     {
       "path": "docs/PRODUCT_CHARTER.md",
@@ -62,15 +62,45 @@
     },
     {
       "path": "docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md",
+      "status": "unchanged",
+      "baseline_sha256": "2505202a8d9216490545e907b5dca0d8fe536fcea85d7eb1d82ab7798b24d3ff",
+      "current_public_sha256": "2505202a8d9216490545e907b5dca0d8fe536fcea85d7eb1d82ab7798b24d3ff"
+    },
+    {
+      "path": "docs/AURORA_VERTICAL_SLICE.md",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "2505202a8d9216490545e907b5dca0d8fe536fcea85d7eb1d82ab7798b24d3ff"
+      "current_public_sha256": "33047bd8518c7835af50a8a85af453352c6108d0550dc27b287a6b3ea7c42174"
     },
     {
       "path": "game/main.js",
       "status": "modified",
-      "baseline_sha256": "722f8a965c6870efd24fa354ab47063eb84fca1d03201e7a305da15f15c8ad8c",
-      "current_public_sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d"
+      "baseline_sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
+      "current_public_sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197"
+    },
+    {
+      "path": "game/aurora_model.js",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd"
+    },
+    {
+      "path": "game/aurora_scene.js",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "7019a4b4ab4a7a72002641c4185959d593410bef720e3533e022c00190e2e667"
+    },
+    {
+      "path": "game/aurora_ui.js",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "091c04dd03c224a96aa6bba06902a4e15122cd5aff8ce204e0e9e3d76bc07dc3"
+    },
+    {
+      "path": "game/guest_tool_model.js",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174"
     },
     {
       "path": "game/business_ui.js",
@@ -98,93 +128,93 @@
     },
     {
       "path": "game/rover_ui.js",
-      "status": "modified",
-      "baseline_sha256": "7bf659fe8a77bd56265db6830f3703f14a9254b3da43c71ca5a1c35aecd66451",
+      "status": "unchanged",
+      "baseline_sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a",
       "current_public_sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a"
     },
     {
       "path": "game/world_worker.js",
-      "status": "unchanged",
+      "status": "modified",
       "baseline_sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
-      "current_public_sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f"
+      "current_public_sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f"
     },
     {
       "path": "game/source_ui.js",
-      "status": "modified",
-      "baseline_sha256": "fd0726123104a9a48007819f3b113505821a692c4e83489822b3ab61f1a804d5",
+      "status": "unchanged",
+      "baseline_sha256": "8569496a6b0edeacedb0d60dffeb990949ef5cbdaa93f3179d7d41d68d4472db",
       "current_public_sha256": "8569496a6b0edeacedb0d60dffeb990949ef5cbdaa93f3179d7d41d68d4472db"
     },
     {
       "path": "game/software_world_model.js",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be",
       "current_public_sha256": "752863aed98c0c5ddaf9625b23ece45330330bdabb080689ebf303ffb0b867be"
     },
     {
       "path": "game/software_world_ui.js",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006",
       "current_public_sha256": "bbb291053794474eeb236d271b52a2bd2e71376cc850576ff3016bde6fbb1006"
     },
     {
       "path": "game/input_research_model.js",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a",
       "current_public_sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a"
     },
     {
       "path": "game/input_research_store.js",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8",
       "current_public_sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8"
     },
     {
       "path": "game/input_research_ui.js",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45",
       "current_public_sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45"
     },
     {
       "path": "game/project_atlas_ui.js",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "ac1ebd2d938deb027808b0773de90592cbc857981285fcf9fbd5187cc53f5c30",
       "current_public_sha256": "ac1ebd2d938deb027808b0773de90592cbc857981285fcf9fbd5187cc53f5c30"
     },
     {
       "path": "game/project_atlas.json",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "56183954cf8273495c7ca2de3ebf1d23115c21099ea07d7286d8f49ce080a9d4",
       "current_public_sha256": "56183954cf8273495c7ca2de3ebf1d23115c21099ea07d7286d8f49ce080a9d4"
     },
     {
       "path": "game/g05b_input_archive.json",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "9bc92653c76fa2fa5682e28cc3184d008835bb55563496f4a1c29f5f392312e9",
       "current_public_sha256": "9bc92653c76fa2fa5682e28cc3184d008835bb55563496f4a1c29f5f392312e9"
     },
     {
       "path": "game/g05b1_coverage.json",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "2d9e8583b871bff401d4124aa11e7db0133ad44f18e84ac00304cad5d26ef5c9",
       "current_public_sha256": "2d9e8583b871bff401d4124aa11e7db0133ad44f18e84ac00304cad5d26ef5c9"
     },
     {
       "path": "game/runtime_coverage.json",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "fbf7585a85762880e3547d32a3eca980d72a58cf7b671fc42707ee0448c362e3",
       "current_public_sha256": "fbf7585a85762880e3547d32a3eca980d72a58cf7b671fc42707ee0448c362e3"
     },
     {
       "path": "game/ui.js",
       "status": "modified",
-      "baseline_sha256": "3b75a80cf254c483e9d10d0bc194cfbbc04d3b2302152b0367911a81c0a1c97f",
-      "current_public_sha256": "62273f7cd8a0ac77804209d0ed84adcb3ae66ce2a214f0d83c0c6a9f4a350c1e"
+      "baseline_sha256": "62273f7cd8a0ac77804209d0ed84adcb3ae66ce2a214f0d83c0c6a9f4a350c1e",
+      "current_public_sha256": "6242112974acb6931708618a9280f383772cb9dbf25adf3d1124e85a5197ef84"
     },
     {
       "path": "game/styles.css",
       "status": "modified",
-      "baseline_sha256": "10a27aadd0a89de8c4a0e724681811067c802a14149fca57aa3bdfd4f84a7402",
-      "current_public_sha256": "3e25d479ab275a2a732a5fe91ab289b08179d116aadf9d7b21a1ef8551b18d52"
+      "baseline_sha256": "3e25d479ab275a2a732a5fe91ab289b08179d116aadf9d7b21a1ef8551b18d52",
+      "current_public_sha256": "04f5e10af840dec2401aeb76e562cab98d0b791fdf0773f7744a3f76583c9004"
     },
     {
       "path": "spikes/g05-remote-frame/index.html",
@@ -206,8 +236,8 @@
     },
     {
       "path": "backend/server.py",
-      "status": "modified",
-      "baseline_sha256": "2154ba8142ff225fbc0c03239d90b32d5014ee1fdd3f96acab77bb126b341167",
+      "status": "unchanged",
+      "baseline_sha256": "7b6bc3b7af7b3050e621a099eef4f5e451de8b6317ee7202d4ca99e6f76d9a92",
       "current_public_sha256": "7b6bc3b7af7b3050e621a099eef4f5e451de8b6317ee7202d4ca99e6f76d9a92"
     },
     {
@@ -261,73 +291,91 @@
     {
       "path": "tools/test_g05b_browser_risks.mjs",
       "status": "modified",
-      "baseline_sha256": "e75a66bd46c653901a8d225841b1a1cfdf70b7dadfd6bbdf2caf09786d397223",
-      "current_public_sha256": "8ee6392dc470714134e806cb04e9b8e8fae49c2128fb936355b8228410bf03c5"
+      "baseline_sha256": "8ee6392dc470714134e806cb04e9b8e8fae49c2128fb936355b8228410bf03c5",
+      "current_public_sha256": "db7f9c905a6e32b044f9f30d200f792e449ed01b649b432444f9905e23f254fd"
     },
     {
       "path": "tools/test_g05b1_software_model.mjs",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "d56f4cde3bfe7229761ef652583d548968c207208af22b30379fd91b3ef20dec",
       "current_public_sha256": "d56f4cde3bfe7229761ef652583d548968c207208af22b30379fd91b3ef20dec"
     },
     {
       "path": "tools/test_g05b1_browser.mjs",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "cfc35cf339100b8d3b0dab3172c232bd07b38ee31f092cad92f0ed250be4d348",
       "current_public_sha256": "cfc35cf339100b8d3b0dab3172c232bd07b38ee31f092cad92f0ed250be4d348"
     },
     {
       "path": "tools/test_g05b2_space_model.mjs",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "8b025db27c05f9190e6ccf92441e73d07abeed98f64b2048873a30804ad34db3",
       "current_public_sha256": "8b025db27c05f9190e6ccf92441e73d07abeed98f64b2048873a30804ad34db3"
     },
     {
       "path": "tools/test_g05b2_space_browser.mjs",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "87c758a4d9a59ada6a11b9b9181c54be86825c49817be45983ce3ad105706bba",
       "current_public_sha256": "87c758a4d9a59ada6a11b9b9181c54be86825c49817be45983ce3ad105706bba"
     },
     {
       "path": "tools/test_g05b2_input_research_model.mjs",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "5399c3e4f80efab4b8a42c774ec2f7b2b6b77fb0814a424f225a42f5d3876bed",
       "current_public_sha256": "5399c3e4f80efab4b8a42c774ec2f7b2b6b77fb0814a424f225a42f5d3876bed"
     },
     {
       "path": "tools/test_g05b2_input_research_store.mjs",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "ba70332347d44ed1f0c9ce40e2cc7d8eacf59215daaa46c43afc665c615eb4a9",
       "current_public_sha256": "ba70332347d44ed1f0c9ce40e2cc7d8eacf59215daaa46c43afc665c615eb4a9"
     },
     {
       "path": "tools/test_g05b2_input_research_browser.mjs",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "c14ff0ba6edb8d7fb21529ec727d0dd7de714b1e3525c501d045cf0ccd1da652",
       "current_public_sha256": "c14ff0ba6edb8d7fb21529ec727d0dd7de714b1e3525c501d045cf0ccd1da652"
     },
     {
       "path": "tools/test_g05c_atlas_browser.mjs",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "63de74895cbaac0d747a55dd91a6a6263aff2778dd7458ca24cf942cc76bdb57",
       "current_public_sha256": "63de74895cbaac0d747a55dd91a6a6263aff2778dd7458ca24cf942cc76bdb57"
     },
     {
-      "path": "tools/project_runtime_coverage.py",
+      "path": "tools/test_aurora_model.mjs",
       "status": "added",
       "baseline_sha256": null,
+      "current_public_sha256": "c6810621c5a1ef33fc17ad58cd7783d0da5c1ae1c1b04919f2f480ab5ed08aff"
+    },
+    {
+      "path": "tools/test_aurora_world.mjs",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "aff3ddf5ca667680f0a199559cb53a203b703e1c87f2dfece6d0197e515475fc"
+    },
+    {
+      "path": "tools/test_aurora_browser.mjs",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "c0d3c0844b4462927a1cb3549cb897485fef921bdc907359e35adc0391c09b3b"
+    },
+    {
+      "path": "tools/project_runtime_coverage.py",
+      "status": "unchanged",
+      "baseline_sha256": "b11a9a604c7304c15387e2bf9fbc7dcc1c4aad8eb9baab4ef9dd3e64ae7ec043",
       "current_public_sha256": "b11a9a604c7304c15387e2bf9fbc7dcc1c4aad8eb9baab4ef9dd3e64ae7ec043"
     },
     {
       "path": "tools/project_g05b1_coverage.py",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "3d30ef1fc057cef599e76fbcf49184dcef215024d70303cd6746fd04c3051a31",
       "current_public_sha256": "3d30ef1fc057cef599e76fbcf49184dcef215024d70303cd6746fd04c3051a31"
     },
     {
       "path": "tools/project_atlas.py",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "4098f196292bb5c992c6719971111b3fecf5003732a1789b28cbaf2ce88b9bfd",
       "current_public_sha256": "4098f196292bb5c992c6719971111b3fecf5003732a1789b28cbaf2ce88b9bfd"
     },
     {
@@ -339,13 +387,13 @@
     {
       "path": "tests/test_public_review.py",
       "status": "modified",
-      "baseline_sha256": "08f571c8f5c18566b5041743b525ef8a2e3a3d46d1507454ab4a98401efc1de2",
-      "current_public_sha256": "044c31fafb68f165a8e4b3a89b23f24643d3ba6f9679409caf32a8003606857e"
+      "baseline_sha256": "044c31fafb68f165a8e4b3a89b23f24643d3ba6f9679409caf32a8003606857e",
+      "current_public_sha256": "8bb2ef8f43c675738d3e607ebc0a9742e3afa56f5a9d8b9b577ebf00d975d22b"
     },
     {
       "path": "tests/test_project_atlas.py",
-      "status": "added",
-      "baseline_sha256": null,
+      "status": "unchanged",
+      "baseline_sha256": "0c5cce34e8d6da125d0c3e925ee9d31c5451f863a4db74c6a499a10875741d1f",
       "current_public_sha256": "0c5cce34e8d6da125d0c3e925ee9d31c5451f863a4db74c6a499a10875741d1f"
     }
   ],

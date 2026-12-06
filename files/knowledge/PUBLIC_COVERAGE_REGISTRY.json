@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g05ca-20261203T150428938Z-605fd887ca",
+  "release_id": "g06a-20261206T025305974Z-f6fb43dbf3",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
@@ -184,7 +184,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
             "symbols": [
               "rover_connect",
               "connectRover"
@@ -239,7 +239,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
+            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
             "symbols": [
               "onInput",
               "operationId"
@@ -247,7 +247,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
             "symbols": [
               "rover_input",
               "submitRoverInput",
@@ -295,7 +295,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
             "symbols": [
               "queueFull",
               "operationFull",
@@ -352,7 +352,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
             "symbols": [
               "advanceRover",
               "createRoverFrameRenderer"
@@ -417,7 +417,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
+            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
             "symbols": [
               "onFramePresented",
               "rover_presented"
@@ -425,7 +425,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
             "symbols": [
               "rover_presented",
               "presentRoverFrame"
@@ -489,7 +489,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
+            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
             "symbols": [
               "updateRoverWorld",
               "presented_findings"
@@ -497,7 +497,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f",
+            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
             "symbols": [
               "rover_companion",
               "presented_findings"
@@ -739,7 +739,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
+            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
             "symbols": [
               "getInputResearchState"
             ]
@@ -855,6 +855,85 @@
         "VDI/GTK 与原生 CTP 输入链相互独立，不得把 GTK/SPICE 发送拼到原生 CTP InputModule、ServiceBus 或 X11 链之后。"
       ],
       "source_records_withheld": 3,
+      "personal_coverage": {
+        "state": "not_assessed_by_player",
+        "ai_may_not_set": true
+      }
+    },
+    {
+      "knowledge_id": "AURORA-K-GUEST-ARCHIVE-001",
+      "title": "守候归档器：迟到应答、原请求身份与一次性入架",
+      "business_summary": "玩家自愿听取林澜的归档问题后，在同一合成初始状态和虚拟时间线上比较新请求 ID 重放与原身份查询。只有实际观察到朴素重放反例，才能安装守候归档器并生成唯一植物志页面；该创造不修改现实工程。",
+      "experience": "aurora",
+      "status": "current",
+      "model_evidence": {
+        "evidence_class": "simulation_model",
+        "summary": "双策略事件、UNKNOWN、原身份查询、副作用计数和反例结论均来自当前 JavaScript 合成模型；V4.0 五份指定文档已完整静态审阅，但 Guest Tool Executor、生产 CTP、V01–V14 和专项工程验收均未执行。",
+        "implementation": "[内部源码路径已隐藏]#runGuestToolResearchExperiment; [内部源码路径已隐藏]#runAuroraResearch/installWatchfulArchiver; game/world_worker.js#aurora_research/aurora_install"
+      },
+      "model_binding": {
+        "binding_id": "aurora-guest-archive-v2",
+        "files": [
+          {
+            "path": "[内部源码路径已隐藏]",
+            "sha256": "[内部文件哈希已隐藏]",
+            "symbols": [
+              "GUEST_TOOL_KNOWLEDGE_ID",
+              "runGuestToolResearchExperiment",
+              "validateGuestToolExperiment",
+              "v4DocumentReview"
+            ]
+          },
+          {
+            "path": "[内部源码路径已隐藏]",
+            "sha256": "[内部文件哈希已隐藏]",
+            "symbols": [
+              "createAuroraState",
+              "runAuroraResearch",
+              "installWatchfulArchiver",
+              "restoreAuroraState"
+            ]
+          },
+          {
+            "path": "game/aurora_ui.js",
+            "sha256": "091c04dd03c224a96aa6bba06902a4e15122cd5aff8ce204e0e9e3d76bc07dc3",
+            "symbols": [
+              "createAuroraUi",
+              "GUEST_TOOL_KNOWLEDGE_ID",
+              "aurora-source"
+            ]
+          },
+          {
+            "path": "game/main.js",
+            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
+            "symbols": [
+              "createAuroraUi",
+              "onResearch",
+              "onOpenSource"
+            ]
+          },
+          {
+            "path": "game/world_worker.js",
+            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
+            "symbols": [
+              "aurora_research",
+              "aurora_install",
+              "advanceAuroraState",
+              "collect_remote"
+            ]
+          }
+        ]
+      },
+      "source_evidence": {
+        "evidence_class": "static_source_inspection",
+        "summary": "内部源码证据已登记但不公开；公开快照不据此声称真实组件或生产系统已运行。"
+      },
+      "unknowns": [
+        "真实 SDK、AG、Guest Tool Module、user_session、支持平台和受控迟到副作用仍未联调；模型只能否定本场景下的朴素重放安全主张。",
+        "建议的 V05-A 精确副作用验收链只是工程反馈，尚未合入正式 V4.0，也未获得真实组件验证授权。",
+        "居所归属感、林澜的人物魅力和玩家长期进入意愿不能由本知识条目或自动化测试代评。"
+      ],
+      "source_records_withheld": 2,
       "personal_coverage": {
         "state": "not_assessed_by_player",
         "ai_may_not_set": true

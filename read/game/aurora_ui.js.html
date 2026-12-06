@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/aurora_ui.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/aurora_ui.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import {GUEST_TOOL_KNOWLEDGE_ID} from &#x27;./guest_tool_model.js&#x27;;
+
+function element(tag, className = &#x27;&#x27;, text = &#x27;&#x27;) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+export function createAuroraUi({
+  onAction = () =&gt; {},
+  onResearch = () =&gt; {},
+  onInstall = () =&gt; {},
+  onOpenSource = () =&gt; {},
+  onCollect = () =&gt; {},
+  onClose = () =&gt; {}
+} = {}) {
+  const root = element(&#x27;aside&#x27;, &#x27;drawer aurora-panel&#x27;);
+  root.id = &#x27;aurora-panel&#x27;;
+  root.hidden = true;
+  root.setAttribute(&#x27;aria-label&#x27;, &#x27;林间居所&#x27;);
+  root.innerHTML = `
+    &lt;div class=&quot;panel-heading aurora-heading&quot;&gt;
+      &lt;div&gt;&lt;span class=&quot;eyebrow&quot;&gt;PROJECT AURORA · A LIVING PLACE&lt;/span&gt;&lt;h2&gt;林间居所&lt;/h2&gt;&lt;p&gt;林澜，32 岁 · 系统研究员&lt;/p&gt;&lt;/div&gt;
+      &lt;button class=&quot;close&quot; id=&quot;aurora-close&quot; aria-label=&quot;关闭居所面板&quot;&gt;×&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;aurora-tabs&quot; role=&quot;tablist&quot; aria-label=&quot;居所视图&quot;&gt;
+      &lt;button id=&quot;aurora-tab-moment&quot; data-tab=&quot;moment&quot; role=&quot;tab&quot;&gt;此刻&lt;/button&gt;
+      &lt;button id=&quot;aurora-tab-research&quot; data-tab=&quot;research&quot; role=&quot;tab&quot;&gt;一起研究&lt;/button&gt;
+      &lt;button id=&quot;aurora-tab-shelf&quot; data-tab=&quot;shelf&quot; role=&quot;tab&quot;&gt;书架&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;section id=&quot;aurora-view-moment&quot; class=&quot;aurora-view&quot; data-view=&quot;moment&quot;&gt;
+      &lt;div class=&quot;aurora-presence&quot;&gt;&lt;span class=&quot;aurora-avatar&quot;&gt;林&lt;/span&gt;&lt;div&gt;&lt;b id=&quot;aurora-activity&quot;&gt;正在读《河谷植物志》&lt;/b&gt;&lt;p id=&quot;aurora-dialogue&quot;&gt;&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;p class=&quot;aurora-own-goal&quot; id=&quot;aurora-own-goal&quot;&gt;&lt;/p&gt;
+      &lt;div id=&quot;aurora-invitation&quot; class=&quot;aurora-invitation&quot; hidden&gt;
+        &lt;b&gt;林澜邀请你喝杯茶&lt;/b&gt;&lt;p&gt;可以接受，也可以拒绝。她的日程和你的自由都不受影响。&lt;/p&gt;
+        &lt;div class=&quot;actions&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;aurora-accept&quot;&gt;一起坐坐&lt;/button&gt;&lt;button id=&quot;aurora-decline&quot;&gt;这次先不了&lt;/button&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;aurora-life-grid&quot;&gt;
+        &lt;button id=&quot;aurora-tea&quot;&gt;&lt;b&gt;喝一杯茶&lt;/b&gt;&lt;small&gt;不需要先完成任务&lt;/small&gt;&lt;/button&gt;
+        &lt;button id=&quot;aurora-plant&quot;&gt;&lt;b&gt;照料窗边植物&lt;/b&gt;&lt;small&gt;帮一点忙，而不是接管她的目标&lt;/small&gt;&lt;/button&gt;
+        &lt;button id=&quot;aurora-light&quot;&gt;&lt;b&gt;调暗灯光&lt;/b&gt;&lt;small&gt;暖光 / 明亮 / 柔和暗光&lt;/small&gt;&lt;/button&gt;
+        &lt;button id=&quot;aurora-rest&quot;&gt;&lt;b&gt;在窗边休息&lt;/b&gt;&lt;small&gt;允许自己暂时没有产出&lt;/small&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;actions aurora-social-actions&quot;&gt;&lt;button id=&quot;aurora-talk&quot;&gt;和林澜聊聊&lt;/button&gt;&lt;button id=&quot;aurora-listen&quot;&gt;听她讲讲最近的烦恼&lt;/button&gt;&lt;/div&gt;
+      &lt;p class=&quot;hint&quot;&gt;三维场景中也可接近茶桌、植物、落地灯、躺椅与研究桌，按 E 互动。&lt;/p&gt;
+    &lt;/section&gt;
+    &lt;section id=&quot;aurora-view-research&quot; class=&quot;aurora-view&quot; data-view=&quot;research&quot; hidden&gt;
+      &lt;div id=&quot;aurora-research-locked&quot; class=&quot;aurora-empty&quot;&gt;&lt;h3&gt;这里没有待办清单&lt;/h3&gt;&lt;p&gt;只有你想了解林澜的烦恼时，研究才会开始。&lt;/p&gt;&lt;button id=&quot;aurora-research-opt-in&quot;&gt;我愿意听听&lt;/button&gt;&lt;/div&gt;
+      &lt;div id=&quot;aurora-research-content&quot; hidden&gt;
+        &lt;div class=&quot;aurora-question&quot;&gt;&lt;span class=&quot;eyebrow&quot;&gt;VOLUNTARY ENGINEERING QUESTION&lt;/span&gt;&lt;h3&gt;迟到的应答，会让同一篇野外笔记归档两次吗？&lt;/h3&gt;&lt;p&gt;这是合成归档业务的非幂等追加，不是 V4.0 file.write 的接口语义；等待超时没有取消原请求。比较“换新请求 ID 重放”与“保留原请求身份，先查询并允许 UNKNOWN”。&lt;/p&gt;&lt;/div&gt;
+        &lt;label class=&quot;aurora-hypothesis&quot; for=&quot;aurora-hypothesis&quot;&gt;&lt;span&gt;你的假设（会绑定到本次执行）&lt;/span&gt;&lt;textarea id=&quot;aurora-hypothesis&quot; rows=&quot;3&quot; maxlength=&quot;1000&quot;&gt;如果原请求之后仍会追加，那么超时后换新请求 ID 可能造成重复归档。&lt;/textarea&gt;&lt;/label&gt;
+        &lt;div class=&quot;actions&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;aurora-run&quot;&gt;运行同一虚拟时间线&lt;/button&gt;&lt;button id=&quot;aurora-source&quot;&gt;查看模型与 V4.0 只读证据&lt;/button&gt;&lt;/div&gt;
+        &lt;p class=&quot;aurora-boundary&quot;&gt;可执行假设模型 · V4.0 五份文档已完整审阅，但工程验收未执行。不调用 Guest Tool Executor、生产 CTP、外部进程或真实系统。&lt;/p&gt;
+        &lt;div id=&quot;aurora-research-empty&quot; class=&quot;aurora-empty&quot;&gt;&lt;p&gt;尚未运行。结论将由实际合成事件流计算，而不是预先写成一个 PASS。&lt;/p&gt;&lt;/div&gt;
+        &lt;div id=&quot;aurora-results&quot; hidden&gt;
+          &lt;div class=&quot;aurora-comparison&quot;&gt;
+            &lt;article&gt;&lt;span&gt;策略 A · 新 ID 重放&lt;/span&gt;&lt;b id=&quot;aurora-a-effects&quot;&gt;—&lt;/b&gt;&lt;small id=&quot;aurora-a-requests&quot;&gt;—&lt;/small&gt;&lt;/article&gt;
+            &lt;article&gt;&lt;span&gt;策略 B · 原 ID 查询&lt;/span&gt;&lt;b id=&quot;aurora-b-effects&quot;&gt;—&lt;/b&gt;&lt;small id=&quot;aurora-b-unknown&quot;&gt;—&lt;/small&gt;&lt;/article&gt;
+          &lt;/div&gt;
+          &lt;p class=&quot;aurora-finding&quot; id=&quot;aurora-finding&quot;&gt;&lt;/p&gt;
+          &lt;details class=&quot;aurora-events&quot;&gt;&lt;summary&gt;查看两条实际合成事件流&lt;/summary&gt;&lt;div id=&quot;aurora-event-streams&quot;&gt;&lt;/div&gt;&lt;/details&gt;
+          &lt;section class=&quot;aurora-create&quot;&gt;&lt;span class=&quot;eyebrow&quot;&gt;CREATE IN THE SAME WORLD&lt;/span&gt;&lt;h3&gt;守候归档器&lt;/h3&gt;&lt;p&gt;保留原请求身份，先查询，再决定是否继续等待。创造后：首篇植物志入架；既有运输库存达到 4 时保持生产进度，在途运输与回收仍继续。&lt;/p&gt;&lt;button class=&quot;primary&quot; id=&quot;aurora-install&quot;&gt;创造并接入世界&lt;/button&gt;&lt;small&gt;只改变游戏业务状态，不修改现实工程。&lt;/small&gt;&lt;/section&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;hint&quot; id=&quot;aurora-record-count&quot;&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section id=&quot;aurora-view-shelf&quot; class=&quot;aurora-view&quot; data-view=&quot;shelf&quot; hidden&gt;
+      &lt;div class=&quot;aurora-shelf-goal&quot;&gt;&lt;h3&gt;林澜自己的植物志&lt;/h3&gt;&lt;p id=&quot;aurora-shelf-progress&quot;&gt;&lt;/p&gt;&lt;small&gt;玩家可以帮助，但不能替她宣称完成。&lt;/small&gt;&lt;/div&gt;
+      &lt;div id=&quot;aurora-pages&quot; class=&quot;aurora-pages&quot;&gt;&lt;/div&gt;
+      &lt;section class=&quot;aurora-transport&quot;&gt;&lt;h3&gt;同一世界的运输业务&lt;/h3&gt;&lt;p id=&quot;aurora-transport-state&quot;&gt;&lt;/p&gt;&lt;button id=&quot;aurora-collect&quot;&gt;回收一次运输库存&lt;/button&gt;&lt;small&gt;回收会让库存下降；守候归档器随后允许生产恢复。&lt;/small&gt;&lt;/section&gt;
+    &lt;/section&gt;
+    &lt;div class=&quot;aurora-memory&quot;&gt;&lt;span&gt;共同经历&lt;/span&gt;&lt;p id=&quot;aurora-memories&quot;&gt;你们还没有共同经历。安静待着也算一种开始。&lt;/p&gt;&lt;/div&gt;
+  `;
+  document.querySelector(&#x27;.hud&#x27;).append(root);
+  const byId = id =&gt; root.querySelector(`#${id}`);
+  let activeTab = &#x27;moment&#x27;;
+  let active = false;
+  let latestState = null;
+  let resultSignature = &#x27;&#x27;;
+  let pageSignature = &#x27;&#x27;;
+  const tabs = [...root.querySelectorAll(&#x27;[data-tab]&#x27;)];
+
+  function showTab(tab) {
+    activeTab = [&#x27;moment&#x27;, &#x27;research&#x27;, &#x27;shelf&#x27;].includes(tab) ? tab : &#x27;moment&#x27;;
+    for (const button of tabs) {
+      const selected = button.dataset.tab === activeTab;
+      button.setAttribute(&#x27;aria-selected&#x27;, String(selected));
+      button.dataset.active = String(selected);
+    }
+    for (const view of root.querySelectorAll(&#x27;.aurora-view&#x27;)) view.hidden = view.dataset.view !== activeTab;
+  }
+  function open(tab = activeTab) {
+    if (!active) return;
+    root.hidden = false;
+    showTab(tab);
+  }
+  function close() {
+    if (root.hidden) return;
+    root.hidden = true;
+    onClose();
+  }
+  function renderEvents(experiment) {
+    const streams = byId(&#x27;aurora-event-streams&#x27;);
+    streams.replaceChildren();
+    for (const [id, world] of Object.entries(experiment.worlds)) {
+      const section = element(&#x27;section&#x27;);
+      section.append(element(&#x27;h4&#x27;, &#x27;&#x27;, `${id} · ${world.label}`));
+      const list = element(&#x27;ol&#x27;);
+      for (const event of world.events) {
+        const item = element(&#x27;li&#x27;, &#x27;&#x27;, `t${event.tick} ${event.type} · ${event.requestId || event.semanticKey || event.callerOutcome || &#x27;&#x27;}`);
+        item.title = `event=${event.eventId}; parents=${event.causalEventIds.join(&#x27;, &#x27;) || &#x27;none&#x27;}`;
+        list.append(item);
+      }
+      section.append(list);
+      streams.append(section);
+    }
+  }
+  function update(state, isActive) {
+    active = isActive;
+    latestState = state;
+    root.hidden = !active || root.hidden;
+    if (!state?.aurora) return;
+    const aurora = state.aurora;
+    byId(&#x27;aurora-activity&#x27;).textContent = `林澜正在${aurora.npc.activityLabel}`;
+    byId(&#x27;aurora-dialogue&#x27;).textContent = aurora.npc.dialogue;
+    byId(&#x27;aurora-own-goal&#x27;).textContent = `她自己的目标：${aurora.ownGoal.title} · 草稿 ${aurora.ownGoal.draftCount} 篇 · 自主养护 ${aurora.ownGoal.careSessions} 次`;
+    byId(&#x27;aurora-invitation&#x27;).hidden = aurora.invitation.status !== &#x27;offered&#x27;;
+    byId(&#x27;aurora-light&#x27;).querySelector(&#x27;b&#x27;).textContent = {warm: &#x27;调成明亮灯光&#x27;, bright: &#x27;调成柔和暗光&#x27;, dim: &#x27;调成温暖灯光&#x27;}[aurora.life.light];
+    byId(&#x27;aurora-research-locked&#x27;).hidden = aurora.research.heard;
+    byId(&#x27;aurora-research-content&#x27;).hidden = !aurora.research.heard;
+    byId(&#x27;aurora-record-count&#x27;).textContent = `已保留 ${aurora.research.records.length}/8 次有界执行 · 当前选择 ${aurora.research.selectedExperimentId || &#x27;无&#x27;}`;
+    const selected = aurora.research.records.find(record =&gt; record.experiment.experimentId === aurora.research.selectedExperimentId);
+    byId(&#x27;aurora-results&#x27;).hidden = !selected;
+    byId(&#x27;aurora-research-empty&#x27;).hidden = Boolean(selected);
+    if (selected) {
+      const experiment = selected.experiment;
+      const signature = `${experiment.experimentId}/${aurora.research.records.length}`;
+      if (signature !== resultSignature) {
+        resultSignature = signature;
+        byId(&#x27;aurora-a-effects&#x27;).textContent = `${experiment.worlds.A.metrics.appendSideEffects} 次追加`;
+        byId(&#x27;aurora-a-requests&#x27;).textContent = `${experiment.worlds.A.metrics.requestSubmissions} 个请求 · ${experiment.worlds.A.metrics.duplicateSemanticKeyAppends} 次重复语义键`;
+        byId(&#x27;aurora-b-effects&#x27;).textContent = `${experiment.worlds.B.metrics.appendSideEffects} 次追加`;
+        byId(&#x27;aurora-b-unknown&#x27;).textContent = `${experiment.worlds.B.metrics.requestSubmissions} 个请求 · ${experiment.worlds.B.metrics.unknownOutcomes} 次 UNKNOWN`;
+        byId(&#x27;aurora-finding&#x27;).textContent = experiment.comparison.naiveReplaySafetyClaimFalsified
+          ? &#x27;这条时间线否定了“超时后换新 ID 重放是安全的”。它没有证明 V4.0 或真实 CTP 已正确实现。&#x27;
+          : &#x27;这组参数没有形成完整反例；请检查实际事件流，不要改写成预期结论。&#x27;;
+        byId(&#x27;aurora-finding&#x27;).dataset.observed = String(experiment.comparison.naiveReplaySafetyClaimFalsified);
+        renderEvents(experiment);
+      }
+      byId(&#x27;aurora-install&#x27;).disabled = aurora.creation.installed || !experiment.comparison.naiveReplaySafetyClaimFalsified;
+      byId(&#x27;aurora-install&#x27;).textContent = aurora.creation.installed ? &#x27;守候归档器已接入世界&#x27; : &#x27;创造并接入世界&#x27;;
+    }
+    byId(&#x27;aurora-shelf-progress&#x27;).textContent = `进度 ${(aurora.ownGoal.progress * 100).toFixed(1)}% · ${aurora.ownGoal.draftCount} 篇草稿；这些活动由林澜自己的日程推进。`;
+    const nextPageSignature = JSON.stringify(aurora.journalPages.map(page =&gt; page.pageId));
+    if (nextPageSignature !== pageSignature) {
+      pageSignature = nextPageSignature;
+      const pages = byId(&#x27;aurora-pages&#x27;);
+      pages.replaceChildren();
+      if (!aurora.journalPages.length) {
+        const empty = element(&#x27;div&#x27;, &#x27;aurora-empty&#x27;, &#x27;书架暂时还空着。你可以继续生活，也可以自愿帮助她解决归档问题。&#x27;);
+        pages.append(empty);
+      } else {
+        for (const page of aurora.journalPages) {
+          const article = element(&#x27;article&#x27;, &#x27;aurora-page&#x27;);
+          article.dataset.pageId = page.pageId;
+          article.append(element(&#x27;span&#x27;, &#x27;eyebrow&#x27;, &#x27;ARCHIVED · ONE OBSERVED APPEND&#x27;), element(&#x27;h3&#x27;, &#x27;&#x27;, page.title), element(&#x27;p&#x27;, &#x27;&#x27;, page.content), element(&#x27;small&#x27;, &#x27;&#x27;, `来源执行 ${page.sourceExperimentId} · tick ${page.archivedTick}`));
+          pages.append(article);
+        }
+      }
+    }
+    const holding = state.remote.production_holding === true;
+    byId(&#x27;aurora-transport-state&#x27;).textContent = `库存 ${state.remote.stock}/${state.remote.stock_capacity} · 队列 ${state.remote.queue} · 在途 ${state.remote.in_transit} · ${holding ? &#x27;守候归档器正在保持生产进度&#x27; : &#x27;生产按既有规则运行&#x27;}`;
+    byId(&#x27;aurora-transport-state&#x27;).dataset.holding = String(holding);
+    byId(&#x27;aurora-collect&#x27;).disabled = state.remote.stock &lt;= 0;
+    const memories = aurora.sharedMemories.slice(-3).reverse().map(memory =&gt; memory.text);
+    byId(&#x27;aurora-memories&#x27;).textContent = memories.length ? memories.join(&#x27;\n&#x27;) : &#x27;你们还没有共同经历。安静待着也算一种开始。&#x27;;
+  }
+
+  byId(&#x27;aurora-close&#x27;).onclick = close;
+  for (const button of tabs) button.onclick = () =&gt; showTab(button.dataset.tab);
+  byId(&#x27;aurora-accept&#x27;).onclick = () =&gt; onAction(&#x27;accept_invitation&#x27;);
+  byId(&#x27;aurora-decline&#x27;).onclick = () =&gt; onAction(&#x27;decline_invitation&#x27;);
+  byId(&#x27;aurora-tea&#x27;).onclick = () =&gt; onAction(&#x27;drink_tea&#x27;);
+  byId(&#x27;aurora-plant&#x27;).onclick = () =&gt; onAction(&#x27;care_plant&#x27;);
+  byId(&#x27;aurora-light&#x27;).onclick = () =&gt; {
+    const current = latestState?.aurora.life.light || &#x27;warm&#x27;;
+    onAction(&#x27;set_light&#x27;, {warm: &#x27;bright&#x27;, bright: &#x27;dim&#x27;, dim: &#x27;warm&#x27;}[current]);
+  };
+  byId(&#x27;aurora-rest&#x27;).onclick = () =&gt; onAction(&#x27;rest&#x27;);
+  byId(&#x27;aurora-talk&#x27;).onclick = () =&gt; onAction(&#x27;talk&#x27;);
+  const listen = () =&gt; {onAction(&#x27;listen_research&#x27;); showTab(&#x27;research&#x27;);};
+  byId(&#x27;aurora-listen&#x27;).onclick = listen;
+  byId(&#x27;aurora-research-opt-in&#x27;).onclick = listen;
+  byId(&#x27;aurora-run&#x27;).onclick = () =&gt; onResearch(byId(&#x27;aurora-hypothesis&#x27;).value);
+  byId(&#x27;aurora-source&#x27;).onclick = () =&gt; onOpenSource(GUEST_TOOL_KNOWLEDGE_ID);
+  byId(&#x27;aurora-install&#x27;).onclick = () =&gt; onInstall();
+  byId(&#x27;aurora-collect&#x27;).onclick = () =&gt; onCollect();
+
+  return {
+    element: root,
+    open,
+    close,
+    showTab,
+    update,
+    isOpen: () =&gt; !root.hidden,
+    focus: () =&gt; byId(&#x27;aurora-close&#x27;).focus({preventScroll: true}),
+    getDebugState: () =&gt; ({
+      open: !root.hidden,
+      activeTab,
+      selectedExperimentId: latestState?.aurora.research.selectedExperimentId || null,
+      renderedEvents: byId(&#x27;aurora-event-streams&#x27;).querySelectorAll(&#x27;li&#x27;).length,
+      renderedPages: byId(&#x27;aurora-pages&#x27;).querySelectorAll(&#x27;[data-page-id]&#x27;).length
+    })
+  };
+}
+</pre></main></body></html>

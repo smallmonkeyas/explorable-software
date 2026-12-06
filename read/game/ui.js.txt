@@ -164,8 +164,13 @@ export function createGameUi(registry) {
     latestState = state;
     const businessMode = state.mode !== 'technical_lab';
     document.body.dataset.mode = businessMode ? 'business' : 'technical_lab';
+    const businessDescriptions = {
+      rover: 'G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域',
+      g04: 'G0.4 · 从一次云电脑操作理解真实软件',
+      aurora: 'Project Aurora · 先在这里生活，再决定想创造什么'
+    };
     elements['mode-description'].textContent = businessMode
-      ? experience === 'rover' ? 'G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域' : 'G0.4 · 从一次云电脑操作理解真实软件'
+      ? businessDescriptions[experience]
       : '独立技术实验 · 与正常业务状态隔离';
     elements.energy.textContent = `${Math.floor(state.resources.energy)}/${state.resources.max_energy}`;
     elements.materials.textContent = Math.floor(state.resources.materials);
@@ -305,9 +310,16 @@ export function createGameUi(registry) {
     showCargo,
     showResponse,
     setBusinessExperience(value) {
-      experience = value === 'g04' ? 'g04' : 'rover';
-      elements['brand-title'].innerHTML = experience === 'rover' ? '雾溪谷研究站 <b>07</b>' : '远程观测研究室 <b>07</b>';
-      elements['return-business'].textContent = experience === 'rover' ? '← 返回雾溪谷研究站' : '← 返回远程观测';
+      experience = ['g04', 'rover', 'aurora'].includes(value) ? value : 'rover';
+      document.body.dataset.experience = experience;
+      const titles = {
+        rover: '雾溪谷研究站 <b>07</b>',
+        g04: '远程观测研究室 <b>07</b>',
+        aurora: '林间居所 <b>AURORA</b>'
+      };
+      elements['brand-title'].innerHTML = titles[experience];
+      elements['return-business'].textContent = experience === 'rover' ? '← 返回雾溪谷研究站' : experience === 'aurora' ? '← 返回林间居所' : '← 返回远程观测';
+      elements['open-business'].textContent = experience === 'aurora' ? '居所' : experience === 'rover' ? '云电脑终端' : '云电脑终端';
     },
     setBusy(busy, cancellable = false) {
       elements.execute.disabled = busy || !deviceAvailable;

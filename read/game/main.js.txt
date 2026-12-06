@@ -6,8 +6,11 @@ import {createBusinessUi} from './business_ui.js';
 import {createRoverUi} from './rover_ui.js';
 import {createSoftwareWorldUi} from './software_world_ui.js';
 import {createSourceNavigator} from './source_ui.js';
+import {createAuroraUi} from './aurora_ui.js';
+import {createAuroraScene, AURORA_TRANSPORT_POSITION} from './aurora_scene.js';
 
-let businessExperience = new URLSearchParams(location.search).get('experience') === 'g04' ? 'g04' : 'rover';
+const requestedExperience = new URLSearchParams(location.search).get('experience');
+let businessExperience = ['g04', 'rover', 'aurora'].includes(requestedExperience) ? requestedExperience : 'rover';
 
 const ui = createGameUi(registry);
 ui.setBusinessExperience(businessExperience);
@@ -385,6 +388,7 @@ function updateRoverWorld(rover) {
   routeMapLight.material.emissiveIntensity = complete ? 1.2 : 0.2;
 }
 let deliveredFrameTexture = null;
+const auroraWorld = createAuroraScene({scene, material, part, label, ring});
 
 function updateBusinessWorld(business) {
   if (!business) return;
@@ -412,13 +416,14 @@ let presentedWorldMode = null;
 function applyWorldMode(mode) {
   const business = mode !== 'technical_lab';
   const legacy = business && businessExperience === 'g04';
-  const rover = business && !legacy;
-  businessWorld.visible = business;
+  const aurora = business && businessExperience === 'aurora';
+  const rover = business && !legacy && !aurora;
+  businessWorld.visible = business && !aurora;
   roverStudio.visible = rover;
+  auroraWorld.root.visible = aurora;
   for (const object of technicalSceneObjects) object.visible = !business;
   for (const object of legacyBusinessObjects) object.visible = legacy;
-  // The same adult research companion can walk through the studio. This is a
-  // presentation choice only; Worker scheduling is independent of this mode.
+  // Each experience owns only presentation. The Worker continues every model.
   npc.visible = !business || rover;
   if (terminalScreen) {
     terminalScreen.material.map = rover ? deliveredFrameTexture : null;
@@ -428,6 +433,7 @@ function applyWorldMode(mode) {
   }
   const presentationKey = `${mode}:${businessExperience}`;
   if (presentedWorldMode !== presentationKey) {
+    if (!aurora) auroraUi.close();
     if (rover) {
       ui.closePanels();
       businessUi.hide();
@@ -437,6 +443,14 @@ function applyWorldMode(mode) {
       roverUi.hide();
       ui.closePanels();
       businessUi.show();
+    } else if (aurora) {
+      roverUi.leave('aurora_view');
+      roverUi.hide();
+      businessUi.hide();
+      closeProjectAtlas();
+      if (softwareWorldUi.isOpen()) softwareWorldUi.close();
+      ui.closePanels();
+      auroraUi.open();
     } else {
       roverUi.leave('technical_view');
       roverUi.hide();
@@ -455,19 +469,22 @@ function applyWorldMode(mode) {
   }
 }
 function setBusinessExperience(value) {
-  const next = value === 'g04' ? 'g04' : 'rover';
+  const next = ['g04', 'rover', 'aurora'].includes(value) ? value : 'rover';
   if (next === businessExperience) return;
   roverUi.leave('experience_change');
   businessExperience = next;
   ui.setBusinessExperience(next);
+  worker.postMessage({type: 'set_experience', value: next});
   const url = new URL(location.href);
-  if (next === 'g04') url.searchParams.set('experience', 'g04');
-  else url.searchParams.delete('experience');
+  if (next === 'rover') url.searchParams.delete('experience');
+  else url.searchParams.set('experience', next);
   history.replaceState(null, '', url);
   if (latestState) {
+    auroraUi.update(latestState, businessExperience === 'aurora' && latestState.mode === 'business');
     applyWorldMode(latestState.mode);
     roverUi.update(latestState, businessExperience === 'rover');
     businessUi.update(latestState, businessExperience === 'g04');
+    auroraWorld.update(latestState, performance.now());
   }
 }
 
@@ -645,14 +662,16 @@ worker.onmessage = event => {
   if (message.type === 'ready') {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem('ctp-world-g0.2-save-v1')); } catch { saved = null; }
-    worker.postMessage({type: 'init', saved});
+    worker.postMessage({type: 'init', saved, experience: businessExperience});
   }
   if (message.type === 'snapshot') {
     latestState = message.state;
     metrics.world_ticks = latestState.tick;
+    auroraUi.update(latestState, businessExperience === 'aurora' && latestState.mode === 'business');
     applyWorldMode(latestState.mode);
     updateBusinessWorld(latestState.business);
     updateRoverWorld(latestState.rover);
+    auroraWorld.update(latestState, performance.now());
     businessUi.update(latestState, businessExperience === 'g04');
     roverUi.update(latestState, businessExperience === 'rover');
     softwareWorldUi.update(latestState);
@@ -708,6 +727,38 @@ worker.onmessage = event => {
     roverUi.onAction(message);
     if (!message.accepted) ui.notify(`探索车操作未接受：${message.reason || '状态未就绪'}`, 'error');
   }
+  if (message.type === 'aurora_action_result') {
+    metrics.last_aurora_operation_id = message.operation_id;
+    if (message.accepted) {
+      const labels = {
+        drink_tea: '你在居所喝了一杯茶，没有附加任务。',
+        care_plant: '你照料了窗边蕨类；林澜仍拥有自己的植物志目标。',
+        set_light: '居所灯光已按世界状态切换。',
+        rest: '你休息了一会儿，世界继续运转。',
+        talk: '林澜回应了你；她也保留自己的节奏。',
+        listen_research: '林澜分享了归档问题。是否研究仍由你决定。',
+        accept_invitation: '你接受了林澜的邀请，一起喝了茶。',
+        decline_invitation: '你拒绝了这次邀请，没有惩罚；林澜继续自己的生活。'
+      };
+      ui.notify(labels[message.action] || '居所操作已写入世界状态。', 'interaction');
+    } else if (message.reason === 'respect_solitude') {
+      ui.notify('林澜想先安静读完这一页。她没有迎合玩家，你也没有受到惩罚。', 'research');
+    } else {
+      ui.notify(`居所操作未接受：${message.reason || '状态未就绪'}`, 'error');
+    }
+  }
+  if (message.type === 'aurora_research_result') {
+    metrics.last_aurora_operation_id = message.operation_id;
+    if (message.accepted) {
+      metrics.last_aurora_experiment_id = message.experiment_id;
+      ui.notify('双策略合成时间线已实际执行；结论来自事件与副作用计数，不是真实 Guest 工程验收。', 'research');
+    } else ui.notify(`研究未执行：${message.reason || '模型状态未就绪'}`, 'error');
+  }
+  if (message.type === 'aurora_install_result') {
+    metrics.last_aurora_operation_id = message.operation_id;
+    if (message.accepted) auroraUi.showTab('shelf');
+    else ui.notify(`守候归档器未安装：${message.reason || '需要有效的研究执行'}`, 'error');
+  }
   if (message.type === 'companion_dialogue') ui.notify(message.text, 'research');
   if (message.type === 'protocol_committed') {
     protocolResponses.set(message.object.request_id, message.response);
@@ -735,10 +786,12 @@ const sourceNavigator = createSourceNavigator({
   onClose({focusRestored}) {
     if (!focusRestored && projectAtlasUi?.isOpen()) projectAtlasUi.focus();
     else if (!focusRestored && softwareWorldUi.isOpen()) softwareWorldUi.focus();
+    else if (!focusRestored && auroraUi.isOpen()) auroraUi.focus();
   }
 });
 
 async function openProjectAtlas() {
+  if (businessExperience === 'aurora' && latestState?.mode === 'business') return false;
   if (atlasOpening || projectAtlasUi?.isOpen() || softwareWorldUi.isOpen() || sourceNavigator.isOpen()) return false;
   const token = ++atlasOpenToken;
   atlasOpening = true;
@@ -839,6 +892,37 @@ const softwareWorldUi = createSoftwareWorldUi({
   onOpenSource(knowledgeId, sourceId = null) {sourceNavigator.open(knowledgeId, sourceId);},
   onNotice(text, kind) {ui.notify(text, kind);}
 });
+function sendAuroraAction(action, value = null) {
+  worker.postMessage({
+    type: 'aurora_action',
+    action,
+    value,
+    operation_id: `aurora-action-${crypto.randomUUID()}`
+  });
+}
+const auroraUi = createAuroraUi({
+  onAction: sendAuroraAction,
+  onResearch(hypothesis) {
+    worker.postMessage({
+      type: 'aurora_research',
+      operation_id: `aurora-research-${crypto.randomUUID()}`,
+      experiment_id: `archive-study-${crypto.randomUUID()}`,
+      hypothesis
+    });
+  },
+  onInstall() {
+    worker.postMessage({type: 'aurora_install', operation_id: `aurora-install-${crypto.randomUUID()}`});
+  },
+  onOpenSource(knowledgeId) {
+    keys.clear();
+    sourceNavigator.open(knowledgeId);
+  },
+  onCollect() {
+    worker.postMessage({type: 'player_moved', position: player.toArray()});
+    worker.postMessage({type: 'collect_remote'});
+  },
+  onClose() {keys.clear();}
+});
 deliveredFrameTexture = new THREE.CanvasTexture(roverUi.canvas);
 deliveredFrameTexture.colorSpace = THREE.SRGBColorSpace;
 deliveredFrameTexture.minFilter = THREE.LinearFilter;
@@ -846,13 +930,22 @@ deliveredFrameTexture.magFilter = THREE.LinearFilter;
 if (ui.elements['return-business']) {
   ui.elements['return-business'].onclick = () => worker.postMessage({type: 'set_mode', value: 'business'});
 }
-ui.elements['open-business'].onclick = () => businessExperience === 'rover' ? roverUi.show() : businessUi.show();
+ui.elements['open-business'].onclick = () => {
+  if (businessExperience === 'rover') roverUi.show();
+  else if (businessExperience === 'aurora') auroraUi.open();
+  else businessUi.show();
+};
 
 function showResourceFeedback(message) {
   if (!['energy', 'materials', 'research'].includes(message.resource) || !Number.isFinite(message.amount)) return;
   ui.pulseResource(message.resource, message.amount);
   if (message.amount <= 0) return;
-  const origins = {device: [0, 2.2, 1], remote: [4, 2.5, -2], workshop: [-5, 1.7, 2.4]};
+  const origins = {
+    device: [0, 2.2, 1],
+    remote: [4, 2.5, -2],
+    aurora_remote: [AURORA_TRANSPORT_POSITION.x, 1.7, AURORA_TRANSPORT_POSITION.z],
+    workshop: [-5, 1.7, 2.4]
+  };
   const projected = new THREE.Vector3(...(origins[message.origin] || origins.remote)).project(camera);
   const target = ui.elements[message.resource].closest('.chip')?.getBoundingClientRect();
   if (!target) return;
@@ -910,7 +1003,8 @@ const INTERACTIONS = {
   remote: {object: remote, position: new THREE.Vector3(4, 1.2, -2), range: 4.0, name: '远端模型堆场', action: '回收模型产物'},
   workshop: {object: workshop, position: new THREE.Vector3(-5, 1.1, 2.4), range: 4.4, name: '创造工作间', action: '使用工作间'},
   business_terminal: {object: businessTerminal, position: new THREE.Vector3(-3, 1.1, 1.2), range: 10, name: '云电脑终端', action: '打开远程观测终端'},
-  business_remote: {object: businessRemote, position: new THREE.Vector3(0.5, 1.1, -2.2), range: 10, name: '远端虚拟观测站', action: '核对 Guest 与显示交付'}
+  business_remote: {object: businessRemote, position: new THREE.Vector3(0.5, 1.1, -2.2), range: 10, name: '远端虚拟观测站', action: '核对 Guest 与显示交付'},
+  ...auroraWorld.interactions
 };
 let interactionTarget = null;
 let pointerInteractionTarget = null;
@@ -944,7 +1038,7 @@ function resolveInteraction(key) {
 function nearestInteraction() {
   if (view !== 'first' || dataFollowId || followingCompanion || !playerInitialized) return null;
   raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-  const hits = raycaster.intersectObjects([device, remote, workshop, businessWorld, ...protocolMeshes.values()], true);
+  const hits = raycaster.intersectObjects([device, remote, workshop, businessWorld, auroraWorld.root, ...protocolMeshes.values()], true);
   for (const hit of hits) {
     if (!worldVisible(hit.object)) continue;
     const anchor = interactionFromObject(hit.object);
@@ -1082,16 +1176,26 @@ function activateInteraction(target) {
     ui.notify(`已选中${interaction.name}；还需靠近到 ${interaction.range.toFixed(1)} 米内，当前约 ${distance.toFixed(1)} 米。`, 'interaction');
     return false;
   }
-  if (target === 'remote') worker.postMessage({type: 'player_moved', position: player.toArray()});
+  if (target === 'remote' || target === 'aurora_remote') worker.postMessage({type: 'player_moved', position: player.toArray()});
   if (target?.startsWith('cargo:')) captureCargo(target.slice(6));
   else if (target === 'device') ui.openPanel('device-panel');
-  else if (target === 'remote') worker.postMessage({type: 'collect_remote'});
+  else if (target === 'remote' || target === 'aurora_remote') worker.postMessage({type: 'collect_remote'});
   else if (target === 'workshop') ui.openPanel('workshop-panel');
   else if (target === 'business_terminal') businessUi.show();
   else if (target === 'business_remote') {
     businessUi.show();
     ui.notify('左侧是客户端已交付画面，右侧是 Guest 现场直读；二者由显示交付关联。', 'research');
   }
+  else if (target === 'aurora_tea') sendAuroraAction('drink_tea');
+  else if (target === 'aurora_plant') sendAuroraAction('care_plant');
+  else if (target === 'aurora_rest') sendAuroraAction('rest');
+  else if (target === 'aurora_talk') sendAuroraAction('talk');
+  else if (target === 'aurora_light') {
+    const current = latestState?.aurora.life.light || 'warm';
+    sendAuroraAction('set_light', {warm: 'bright', bright: 'dim', dim: 'warm'}[current]);
+  }
+  else if (target === 'aurora_research') auroraUi.open('research');
+  else if (target === 'aurora_shelf') auroraUi.open('shelf');
   return true;
 }
 function interact() {
@@ -1370,18 +1474,25 @@ addEventListener('keydown', event => {
   }
   if (roverUi.isDriving() || softwareWorldUi.isOpen() || projectAtlasUi?.isOpen()) return;
   if (event.code === 'Escape') {
+    const sourceWasOpen = sourceNavigator.isOpen();
     closeProjectAtlas();
     sourceNavigator.close();
     ui.closePanels();
+    if (!sourceWasOpen) auroraUi.close();
     document.activeElement?.blur();
     keys.clear();
     return;
   }
   if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target?.isContentEditable) return;
+  const auroraHome = businessExperience === 'aurora' && latestState?.mode === 'business';
   keys.add(event.code);
   if (event.repeat) return;
   if (['KeyV', 'KeyF', 'KeyG', 'KeyE', 'KeyK', 'KeyM', 'KeyP', 'Space'].includes(event.code)) event.preventDefault();
-  if (event.code === 'KeyM') {void openProjectAtlas(); return;}
+  if (event.code === 'KeyM') {
+    if (auroraHome) ui.notify('居所里可以直接生活、研究或创造；Atlas 仍可从其他业务体验进入。', 'hint');
+    else void openProjectAtlas();
+    return;
+  }
   if (event.code === 'KeyV') toggleView();
   if (event.code === 'KeyF' && latestState?.mode === 'technical_lab') toggleCompanion();
   if (event.code === 'KeyG' && latestState?.mode === 'technical_lab') toggleDataFollow();
@@ -1389,7 +1500,10 @@ addEventListener('keydown', event => {
   if (event.code === 'KeyK') {
     if (latestState?.mode === 'technical_lab') ui.togglePanel('knowledge-panel');
     else if (businessExperience === 'rover') roverUi.toggleTrace();
-    else businessUi.show();
+    else if (auroraHome) {
+      if (auroraUi.isOpen()) auroraUi.close();
+      else auroraUi.open();
+    } else businessUi.show();
   }
   if (event.code === 'KeyP') togglePause();
 });
@@ -1431,7 +1545,7 @@ function pickSceneInteraction(event) {
   const rect = canvas.getBoundingClientRect();
   const mouse = new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
   raycaster.setFromCamera(mouse, camera);
-  const hits = raycaster.intersectObjects([device, remote, workshop, businessWorld, ...protocolMeshes.values(), ...knowledgeNodes.values()], true);
+  const hits = raycaster.intersectObjects([device, remote, workshop, businessWorld, auroraWorld.root, ...protocolMeshes.values(), ...knowledgeNodes.values()], true);
   for (const hit of hits) {
     if (!worldVisible(hit.object)) continue;
     const knowledgeId = knowledgeFromObject(hit.object);
@@ -1771,6 +1885,13 @@ window.__gameTest = {
     route_complete: routeMapLight.material.emissiveIntensity > 1,
     terminal_frame_id: roverUi.getPresentedFrame()?.frame_id || null,
     terminal_texture_revision: deliveredFrameTexture?.version || 0
+  }),
+  getAuroraProjection: () => ({
+    ...auroraWorld.getDebugState(),
+    ui: auroraUi.getDebugState(),
+    transport_position: {...AURORA_TRANSPORT_POSITION},
+    experience: businessExperience,
+    mode: latestState?.mode || null
   }),
   openSource: knowledgeId => sourceNavigator.open(knowledgeId),
   isSourceOpen: () => sourceNavigator.isOpen(),

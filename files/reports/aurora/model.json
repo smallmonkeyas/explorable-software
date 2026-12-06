@@ -1,0 +1,331 @@
+{
+  "schema_version": "ctp_world.aurora-model.v1",
+  "generated_at": "2026-12-06T02:28:37.429Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
+  "source_files": [
+    {
+      "path": "game/guest_tool_model.js",
+      "sha256": "7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174"
+    },
+    {
+      "path": "game/aurora_model.js",
+      "sha256": "42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd"
+    },
+    {
+      "path": "tools/test_aurora_model.mjs",
+      "sha256": "c6810621c5a1ef33fc17ad58cd7783d0da5c1ae1c1b04919f2f480ab5ed08aff"
+    }
+  ],
+  "checks": [
+    {
+      "id": "AURORA-MODEL-001",
+      "name": "same synthetic timeline falsifies naive new-ID replay without executing Guest Tools",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-002",
+      "name": "experiment is deterministic and every causal parent precedes its child",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-003",
+      "name": "Lin Lan follows her own schedule and produces her own field notes",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-004",
+      "name": "an autonomous invitation can be declined and quiet boundaries are respected without penalty",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-005",
+      "name": "life activities have independent value and do not require research",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-006",
+      "name": "voluntary research creates one archived page and a real game policy exactly once",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-007",
+      "name": "research history is bounded and restore rejects tampering or forged creation",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-008",
+      "name": "accepted invitation creates a shared memory but does not make the NPC player-owned",
+      "passed": true
+    }
+  ],
+  "productionExecution": false,
+  "guestToolExecutorExecuted": false,
+  "realCtpInputChainExecuted": false,
+  "v4Reviewed": true,
+  "human_playtest": "not_performed_automation_cannot_judge_belonging_or_character_appeal",
+  "counterexample": {
+    "experimentId": "model-counterexample-001",
+    "comparison": {
+      "comparisonClass": "computed_from_executed_synthetic_event_streams",
+      "duplicateAppendObservedWithNewRequestId": true,
+      "originalIdentityQueryAvoidedSecondExecution": true,
+      "unknownOutcomeExplicitlyRepresented": true,
+      "naiveReplaySafetyClaimFalsified": true,
+      "appendSideEffectDifference": 1,
+      "sharedSemanticKey": true
+    },
+    "events": {
+      "A": [
+        {
+          "eventId": "A-0001",
+          "tick": 0,
+          "timeMs": 0,
+          "type": "request_submitted",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [],
+          "requestId": "field-notes-original",
+          "strategy": "shared_original_request",
+          "operation": "append_non_idempotent_botanical_note"
+        },
+        {
+          "eventId": "A-0002",
+          "tick": 1,
+          "timeMs": 50,
+          "type": "request_accepted",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "A-0001"
+          ],
+          "requestId": "field-notes-original",
+          "executorStatus": "accepted_not_terminal"
+        },
+        {
+          "eventId": "A-0003",
+          "tick": 2,
+          "timeMs": 100,
+          "type": "caller_wait_deadline_reached",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "A-0002"
+          ],
+          "requestId": "field-notes-original",
+          "terminalResponseObserved": false
+        },
+        {
+          "eventId": "A-0004",
+          "tick": 2,
+          "timeMs": 100,
+          "type": "request_submitted",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "A-0003"
+          ],
+          "requestId": "field-notes-replay",
+          "strategy": "new_request_id_replay",
+          "operation": "append_non_idempotent_botanical_note"
+        },
+        {
+          "eventId": "A-0005",
+          "tick": 3,
+          "timeMs": 150,
+          "type": "request_accepted",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "A-0004"
+          ],
+          "requestId": "field-notes-replay",
+          "executorStatus": "accepted_not_terminal"
+        },
+        {
+          "eventId": "A-0006",
+          "tick": 3,
+          "timeMs": 150,
+          "type": "archive_appended",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "A-0002"
+          ],
+          "requestId": "field-notes-original",
+          "semanticKey": "linlan.field-notes.001",
+          "entryId": "field-notes-original:entry",
+          "sideEffect": "non_idempotent_append",
+          "archiveEntryCount": 1
+        },
+        {
+          "eventId": "A-0007",
+          "tick": 4,
+          "timeMs": 200,
+          "type": "archive_appended",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "A-0005"
+          ],
+          "requestId": "field-notes-replay",
+          "semanticKey": "linlan.field-notes.001",
+          "entryId": "field-notes-replay:entry",
+          "sideEffect": "non_idempotent_append",
+          "archiveEntryCount": 2
+        },
+        {
+          "eventId": "A-0008",
+          "tick": 5,
+          "timeMs": 250,
+          "type": "late_terminal_response_delivered",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "A-0006"
+          ],
+          "requestId": "field-notes-original",
+          "status": "succeeded",
+          "result": {
+            "entryId": "field-notes-original:entry"
+          },
+          "sideEffectAlreadyOccurred": true
+        },
+        {
+          "eventId": "A-0009",
+          "tick": 5,
+          "timeMs": 250,
+          "type": "late_terminal_response_delivered",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "A-0007"
+          ],
+          "requestId": "field-notes-replay",
+          "status": "succeeded",
+          "result": {
+            "entryId": "field-notes-replay:entry"
+          },
+          "sideEffectAlreadyOccurred": true
+        }
+      ],
+      "B": [
+        {
+          "eventId": "B-0001",
+          "tick": 0,
+          "timeMs": 0,
+          "type": "request_submitted",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [],
+          "requestId": "field-notes-original",
+          "strategy": "shared_original_request",
+          "operation": "append_non_idempotent_botanical_note"
+        },
+        {
+          "eventId": "B-0002",
+          "tick": 1,
+          "timeMs": 50,
+          "type": "request_accepted",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "B-0001"
+          ],
+          "requestId": "field-notes-original",
+          "executorStatus": "accepted_not_terminal"
+        },
+        {
+          "eventId": "B-0003",
+          "tick": 2,
+          "timeMs": 100,
+          "type": "caller_wait_deadline_reached",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "B-0002"
+          ],
+          "requestId": "field-notes-original",
+          "terminalResponseObserved": false
+        },
+        {
+          "eventId": "B-0004",
+          "tick": 2,
+          "timeMs": 100,
+          "type": "original_request_queried",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "B-0003"
+          ],
+          "requestId": "field-notes-original",
+          "executorStatus": "accepted",
+          "callerOutcome": "UNKNOWN",
+          "result": null,
+          "newRequestSubmitted": false
+        },
+        {
+          "eventId": "B-0005",
+          "tick": 3,
+          "timeMs": 150,
+          "type": "archive_appended",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "B-0002"
+          ],
+          "requestId": "field-notes-original",
+          "semanticKey": "linlan.field-notes.001",
+          "entryId": "field-notes-original:entry",
+          "sideEffect": "non_idempotent_append",
+          "archiveEntryCount": 1
+        },
+        {
+          "eventId": "B-0006",
+          "tick": 4,
+          "timeMs": 200,
+          "type": "original_request_queried",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "B-0003"
+          ],
+          "requestId": "field-notes-original",
+          "executorStatus": "succeeded",
+          "callerOutcome": "SUCCEEDED",
+          "result": {
+            "entryId": "field-notes-original:entry"
+          },
+          "newRequestSubmitted": false
+        },
+        {
+          "eventId": "B-0007",
+          "tick": 5,
+          "timeMs": 250,
+          "type": "late_terminal_response_delivered",
+          "evidenceClass": "simulation_model",
+          "causalEventIds": [
+            "B-0005"
+          ],
+          "requestId": "field-notes-original",
+          "status": "succeeded",
+          "result": {
+            "entryId": "field-notes-original:entry"
+          },
+          "sideEffectAlreadyOccurred": true
+        }
+      ]
+    }
+  },
+  "created_page": {
+    "pageId": "linlan-field-guide-001",
+    "title": "溪边蕨类观察 · 第一篇",
+    "semanticKey": "linlan.field-notes.001",
+    "content": "[公开副本已隐藏内部敏感内容]",
+    "sourceExperimentId": "archive-study-001",
+    "archivedTick": 3
+  },
+  "passed": 8,
+  "total": 8,
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "83823eba190dc3cfc82b070ebe997cc0be0509f57c30f8151992689605862828",
+    "redacted_field_count": 1,
+    "redacted_fields": [
+      {
+        "path": "created_page.content",
+        "rule": "unreviewed_raw_content"
+      }
+    ],
+    "registered_source_ranges_scanned": 56,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
+}

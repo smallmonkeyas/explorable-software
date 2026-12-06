@@ -8,6 +8,7 @@
 <pre>import {advanceBusiness, connectBusiness, createBusinessState, disconnectBusiness, restoreBusinessState, submitBusinessInput} from &#x27;./business_model.js&#x27;;
 import {ROVER_LIMITS, advanceRover, connectRover, createRoverState, disconnectRover, presentRoverFrame, restoreRoverState, submitRoverInput} from &#x27;./rover_model.js&#x27;;
 import {createRoverFrameRenderer} from &#x27;./rover_frame_renderer.js&#x27;;
+import {advanceAuroraState, createAuroraState, installWatchfulArchiver, isAuroraProductionHeld, restoreAuroraState, runAuroraResearch, submitAuroraAction} from &#x27;./aurora_model.js&#x27;;
 
 const BUILDING_SPECS = {
   relay: {label: &quot;中继塔&quot;, cost: 20, pads: [[-6, 3]], effect: &quot;运输队列容量 +4，车辆容量 +1，运输时间 -0.4s&quot;},
@@ -33,8 +34,10 @@ function initialState() {
     paused: false,
     player: {x: 0, y: 1.7, z: 6},
     resources: {energy: 100, max_energy: 100, materials: 40, research: 0},
-    remote: {health: &quot;MODEL_ONLY&quot;, mode: &quot;steady&quot;, queue: 0, in_transit: 0, processed: 0, stock: 0, producer_progress_s: 0, transport_progress_s: 0, travel_time_s: 2, queue_capacity: 6, stock_capacity: 8, vehicle_capacity: 2, blocked: &quot;none&quot;, real_shipments: 0},
+    remote: {health: &quot;MODEL_ONLY&quot;, mode: &quot;steady&quot;, queue: 0, in_transit: 0, processed: 0, stock: 0, producer_progress_s: 0, transport_progress_s: 0, travel_time_s: 2, queue_capacity: 6, stock_capacity: 8, vehicle_capacity: 2, blocked: &quot;none&quot;, production_holding: false, real_shipments: 0},
     npc: {x: -2, z: 2, state: &quot;observing_remote_business&quot;, target: 0, wait_ticks: 0, follow: false, dialogue: &quot;先连接远端观测站。客户端画面要等显示交付后才会改变；我可以陪你核对这条因果链。&quot;},
+    experience: &quot;rover&quot;,
+    aurora: createAuroraState(),
     selected_variant: &quot;reference&quot;,
     mode: &quot;business&quot;,
     business: createBusinessState(),
@@ -121,6 +124,11 @@ function advance() {
     // player inspects source, enters the technical view or follows an object.
     advanceBusiness(state.business, state.tick, emitBusinessEvent);
     advanceRover(state.rover, state.tick, emitRoverEvent, renderRoverFrame);
+    const previousInvitation = state.aurora.invitation.status;
+    advanceAuroraState(state.aurora, state.tick);
+    if (state.experience === &quot;aurora&quot; &amp;&amp; previousInvitation !== &quot;offered&quot; &amp;&amp; state.aurora.invitation.status === &quot;offered&quot;) {
+      notice(&quot;林澜邀请你喝茶。接受或拒绝都可以，世界不会因此停住。&quot;, &quot;interaction&quot;);
+    }
     const resources = state.resources;
     const remote = state.remote;
     const spec = transportSpec();
@@ -132,14 +140,17 @@ function advance() {
     remote.travel_time_s = spec.travel_time_s;
     remote.blocked = &quot;none&quot;;
 
-    remote.producer_progress_s += 0.05;
-    if (remote.producer_progress_s &gt;= spec.production_interval_s) {
-      if (remote.queue &lt; spec.queue_capacity) {
-        remote.queue += 1;
-        remote.producer_progress_s -= spec.production_interval_s;
-      } else {
-        remote.producer_progress_s = spec.production_interval_s;
-        remote.blocked = &quot;queue_full&quot;;
+    remote.production_holding = isAuroraProductionHeld(state.aurora, remote);
+    if (!remote.production_holding) {
+      remote.producer_progress_s += 0.05;
+      if (remote.producer_progress_s &gt;= spec.production_interval_s) {
+        if (remote.queue &lt; spec.queue_capacity) {
+          remote.queue += 1;
+          remote.producer_progress_s -= spec.production_interval_s;
+        } else {
+          remote.producer_progress_s = spec.production_interval_s;
+          remote.blocked = &quot;queue_full&quot;;
+        }
       }
     }
 
@@ -170,7 +181,13 @@ function advance() {
         ? &quot;交付区已满，运输出现背压：靠近 MODEL 运输站按 E 回收，或在俯视下双击。&quot;
         : &quot;待运队列已满，生产出现背压：检查车辆容量、运输方案和交付区库存。&quot;, &quot;resource&quot;);
     }
-    if (npc.follow) {
+    if (state.experience === &quot;aurora&quot; &amp;&amp; state.mode === &quot;business&quot;) {
+      npc.follow = false;
+      npc.x = state.aurora.npc.x;
+      npc.z = state.aurora.npc.z;
+      npc.state = `aurora_${state.aurora.npc.activityId}`;
+      npc.dialogue = state.aurora.npc.dialogue;
+    } else if (npc.follow) {
       const arrived = distance2D(npc, state.player) &lt; 1.5;
       npc.state = arrived ? &quot;observing_with_player&quot; : &quot;following_player&quot;;
       if (!arrived) moveToward(npc, state.player, 0.06);
@@ -200,11 +217,13 @@ function restore(saved) {
     ...fresh,
     ...saved,
     mode: saved.mode === &quot;technical_lab&quot; ? &quot;technical_lab&quot; : &quot;business&quot;,
+    experience: &quot;rover&quot;,
     player: {...fresh.player, ...saved.player},
     resources: {...fresh.resources, ...saved.resources},
     remote: {...fresh.remote, ...saved.remote, health: &quot;MODEL_ONLY&quot;},
     business: restoreBusinessState(saved.business),
     rover: restoreRoverState(saved.rover),
+    aurora: restoreAuroraState(saved.aurora),
     npc: {...fresh.npc, ...saved.npc, follow: false},
     buildings: Array.isArray(saved.buildings) ? saved.buildings.slice(0, 3) : [],
     protocol_objects: Array.isArray(saved.protocol_objects) ? saved.protocol_objects.slice(-12).map(object =&gt; ({...object, presence: &quot;historical_restored&quot;, live_real_component: false})) : [],
@@ -219,6 +238,8 @@ function restore(saved) {
   state.remote.queue = Math.min(spec.queue_capacity, Math.floor(state.remote.queue));
   state.remote.stock = Math.min(spec.stock_capacity, Math.floor(state.remote.stock));
   state.remote.in_transit = Math.min(spec.vehicle_capacity, Math.floor(state.remote.in_transit));
+  state.remote.production_holding = isAuroraProductionHeld(state.aurora, state.remote);
+  for (const warning of state.aurora.recoveryWarnings) notice(`Aurora 存档恢复：${warning}`, &quot;hint&quot;);
   notice(state.mode === &quot;business&quot;
     ? &quot;已恢复工作室、探索车位置与已交付成果；旧位图不保留，恢复后的图像必须由 Guest 重新生成。&quot;
     : &quot;已恢复独立技术实验存档；Rover 业务仍在自己的状态中持续推进，历史协议实体与实时执行分开显示。&quot;, &quot;save&quot;);
@@ -228,6 +249,11 @@ onmessage = event =&gt; {
   const message = event.data;
   if (message.type === &quot;init&quot;) {
     restore(message.saved);
+    state.experience = [&quot;g04&quot;, &quot;rover&quot;, &quot;aurora&quot;].includes(message.experience) ? message.experience : &quot;rover&quot;;
+    emit();
+  }
+  if (message.type === &quot;set_experience&quot;) {
+    state.experience = [&quot;g04&quot;, &quot;rover&quot;, &quot;aurora&quot;].includes(message.value) ? message.value : &quot;rover&quot;;
     emit();
   }
   if (message.type === &quot;pause&quot;) {
@@ -248,10 +274,40 @@ onmessage = event =&gt; {
       emit();
     }
   }
-  if ([&quot;select_variant&quot;, &quot;select_transport_mode&quot;, &quot;protocol_prepare&quot;, &quot;protocol_abort&quot;, &quot;protocol_result&quot;, &quot;collect_remote&quot;, &quot;build&quot;].includes(message.type) &amp;&amp; state.mode !== &quot;technical_lab&quot;) {
+  const auroraBusinessCollection = message.type === &quot;collect_remote&quot; &amp;&amp; state.experience === &quot;aurora&quot; &amp;&amp; state.mode === &quot;business&quot;;
+  const technicalOperation = [&quot;select_variant&quot;, &quot;select_transport_mode&quot;, &quot;protocol_prepare&quot;, &quot;protocol_abort&quot;, &quot;protocol_result&quot;, &quot;build&quot;].includes(message.type) ||
+    (message.type === &quot;collect_remote&quot; &amp;&amp; !auroraBusinessCollection);
+  if (technicalOperation &amp;&amp; state.mode !== &quot;technical_lab&quot;) {
     if (message.type === &quot;protocol_prepare&quot;) postMessage({type: &quot;protocol_prepared&quot;, request_id: message.request_id, source_variant: message.source_variant, accepted: false, error: &quot;请先进入独立技术实验；当前远程观测业务不会触发协议加工或经营收益。&quot;});
     else notice(&quot;该操作属于独立技术实验，当前业务世界不会执行。&quot;, &quot;hint&quot;);
     return;
+  }
+  if (message.type === &quot;aurora_action&quot;) {
+    const operationId = modelOperationId(&quot;aurora-action&quot;, message.operation_id);
+    const result = submitAuroraAction(state.aurora, state.tick, {type: message.action, value: message.value, operationId});
+    postMessage({type: &quot;aurora_action_result&quot;, action: message.action, operation_id: operationId, ...result});
+    if (result.accepted || result.reason === &quot;respect_solitude&quot;) emit();
+  }
+  if (message.type === &quot;aurora_research&quot;) {
+    const operationId = modelOperationId(&quot;aurora-research&quot;, message.operation_id);
+    const experimentId = modelOperationId(&quot;archive-study&quot;, message.experiment_id);
+    try {
+      const record = runAuroraResearch(state.aurora, state.tick, {experimentId, hypothesis: message.hypothesis, operationId});
+      postMessage({type: &quot;aurora_research_result&quot;, operation_id: operationId, accepted: true, experiment_id: experimentId, comparison: record.experiment.comparison});
+      emit();
+    } catch (error) {
+      postMessage({type: &quot;aurora_research_result&quot;, operation_id: operationId, accepted: false, reason: String(error.message || error)});
+    }
+  }
+  if (message.type === &quot;aurora_install&quot;) {
+    const operationId = modelOperationId(&quot;aurora-install&quot;, message.operation_id);
+    const result = installWatchfulArchiver(state.aurora, state.tick, operationId);
+    state.remote.production_holding = isAuroraProductionHeld(state.aurora, state.remote);
+    postMessage({type: &quot;aurora_install_result&quot;, operation_id: operationId, ...result});
+    if (result.accepted) {
+      notice(&quot;守候归档器已接入居所与既有运输：首篇植物志入架；库存达到阈值时保持生产进度，在途运输与回收继续。&quot;, &quot;build&quot;);
+      emit();
+    }
   }
   if (message.type === &quot;business_connect&quot;) {
     const operationId = modelOperationId(&quot;connect&quot;, message.operation_id);
@@ -432,19 +488,26 @@ onmessage = event =&gt; {
     emit();
   }
   if (message.type === &quot;collect_remote&quot;) {
-    if (distance2D(state.player, {x: 4, z: -2}) &gt; 4) {
-      notice(&quot;需要靠近远端 MODEL 设施才能回收材料。&quot;, &quot;hint&quot;);
+    const auroraBusiness = state.experience === &quot;aurora&quot; &amp;&amp; state.mode === &quot;business&quot;;
+    const facilityPosition = auroraBusiness ? {x: 4, z: 0} : {x: 4, z: -2};
+    if (distance2D(state.player, facilityPosition) &gt; 4) {
+      notice(auroraBusiness ? &quot;需要靠近居所运输台才能回收库存。&quot; : &quot;需要靠近远端 MODEL 设施才能回收材料。&quot;, &quot;hint&quot;);
     } else if (state.remote.stock &lt;= 0) {
-      notice(&quot;远端设施暂时没有可回收产物；它会随世界 tick 持续运行。&quot;, &quot;hint&quot;);
+      notice(auroraBusiness ? &quot;运输台暂时没有可回收库存；世界仍会继续运转。&quot; : &quot;远端设施暂时没有可回收产物；它会随世界 tick 持续运行。&quot;, &quot;hint&quot;);
     } else {
       const spec = transportSpec();
       const amount = state.remote.stock * spec.yield_per_unit;
       const delivered = state.remote.stock;
       state.resources.materials += amount;
       state.remote.stock = 0;
-      state.npc.dialogue = &quot;这些是 Main/Input/Display 简化模型产物，不代表真实业务联调。&quot;;
-      postMessage({type: &quot;resource_feedback&quot;, resource: &quot;materials&quot;, amount, delivered, origin: &quot;remote&quot;});
-      notice(`完成 ${delivered} 单元 MODEL 交付，材料 +${amount}；当前方案 ${spec.label}。`, &quot;resource&quot;);
+      state.remote.production_holding = isAuroraProductionHeld(state.aurora, state.remote);
+      state.npc.dialogue = auroraBusiness
+        ? &quot;库存已经回收。守候归档器不再保持生产进度，既有生产规则会从原进度继续。&quot;
+        : &quot;这些是 Main/Input/Display 简化模型产物，不代表真实业务联调。&quot;;
+      postMessage({type: &quot;resource_feedback&quot;, resource: &quot;materials&quot;, amount, delivered, origin: auroraBusiness ? &quot;aurora_remote&quot; : &quot;remote&quot;});
+      notice(auroraBusiness
+        ? `居所运输台回收 ${delivered} 单元库存，材料 +${amount}；生产保持已解除。`
+        : `完成 ${delivered} 单元 MODEL 交付，材料 +${amount}；当前方案 ${spec.label}。`, &quot;resource&quot;);
       emit();
     }
   }

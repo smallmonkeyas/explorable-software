@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/aurora/model.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/aurora/model.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.aurora-model.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-06T02:28:37.429Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;simulation_model&quot;,
+  &quot;git_commit&quot;: &quot;605fd887caa68ec5b390855c5bf17df6eaf38090&quot;,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/guest_tool_model.js&quot;,
+      &quot;sha256&quot;: &quot;7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_model.js&quot;,
+      &quot;sha256&quot;: &quot;42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_aurora_model.mjs&quot;,
+      &quot;sha256&quot;: &quot;c6810621c5a1ef33fc17ad58cd7783d0da5c1ae1c1b04919f2f480ab5ed08aff&quot;
+    }
+  ],
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-001&quot;,
+      &quot;name&quot;: &quot;same synthetic timeline falsifies naive new-ID replay without executing Guest Tools&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-002&quot;,
+      &quot;name&quot;: &quot;experiment is deterministic and every causal parent precedes its child&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-003&quot;,
+      &quot;name&quot;: &quot;Lin Lan follows her own schedule and produces her own field notes&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-004&quot;,
+      &quot;name&quot;: &quot;an autonomous invitation can be declined and quiet boundaries are respected without penalty&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-005&quot;,
+      &quot;name&quot;: &quot;life activities have independent value and do not require research&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-006&quot;,
+      &quot;name&quot;: &quot;voluntary research creates one archived page and a real game policy exactly once&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-007&quot;,
+      &quot;name&quot;: &quot;research history is bounded and restore rejects tampering or forged creation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-008&quot;,
+      &quot;name&quot;: &quot;accepted invitation creates a shared memory but does not make the NPC player-owned&quot;,
+      &quot;passed&quot;: true
+    }
+  ],
+  &quot;productionExecution&quot;: false,
+  &quot;guestToolExecutorExecuted&quot;: false,
+  &quot;realCtpInputChainExecuted&quot;: false,
+  &quot;v4Reviewed&quot;: true,
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_belonging_or_character_appeal&quot;,
+  &quot;counterexample&quot;: {
+    &quot;experimentId&quot;: &quot;model-counterexample-001&quot;,
+    &quot;comparison&quot;: {
+      &quot;comparisonClass&quot;: &quot;computed_from_executed_synthetic_event_streams&quot;,
+      &quot;duplicateAppendObservedWithNewRequestId&quot;: true,
+      &quot;originalIdentityQueryAvoidedSecondExecution&quot;: true,
+      &quot;unknownOutcomeExplicitlyRepresented&quot;: true,
+      &quot;naiveReplaySafetyClaimFalsified&quot;: true,
+      &quot;appendSideEffectDifference&quot;: 1,
+      &quot;sharedSemanticKey&quot;: true
+    },
+    &quot;events&quot;: {
+      &quot;A&quot;: [
+        {
+          &quot;eventId&quot;: &quot;A-0001&quot;,
+          &quot;tick&quot;: 0,
+          &quot;timeMs&quot;: 0,
+          &quot;type&quot;: &quot;request_submitted&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;strategy&quot;: &quot;shared_original_request&quot;,
+          &quot;operation&quot;: &quot;append_non_idempotent_botanical_note&quot;
+        },
+        {
+          &quot;eventId&quot;: &quot;A-0002&quot;,
+          &quot;tick&quot;: 1,
+          &quot;timeMs&quot;: 50,
+          &quot;type&quot;: &quot;request_accepted&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;A-0001&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;executorStatus&quot;: &quot;accepted_not_terminal&quot;
+        },
+        {
+          &quot;eventId&quot;: &quot;A-0003&quot;,
+          &quot;tick&quot;: 2,
+          &quot;timeMs&quot;: 100,
+          &quot;type&quot;: &quot;caller_wait_deadline_reached&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;A-0002&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;terminalResponseObserved&quot;: false
+        },
+        {
+          &quot;eventId&quot;: &quot;A-0004&quot;,
+          &quot;tick&quot;: 2,
+          &quot;timeMs&quot;: 100,
+          &quot;type&quot;: &quot;request_submitted&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;A-0003&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-replay&quot;,
+          &quot;strategy&quot;: &quot;new_request_id_replay&quot;,
+          &quot;operation&quot;: &quot;append_non_idempotent_botanical_note&quot;
+        },
+        {
+          &quot;eventId&quot;: &quot;A-0005&quot;,
+          &quot;tick&quot;: 3,
+          &quot;timeMs&quot;: 150,
+          &quot;type&quot;: &quot;request_accepted&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;A-0004&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-replay&quot;,
+          &quot;executorStatus&quot;: &quot;accepted_not_terminal&quot;
+        },
+        {
+          &quot;eventId&quot;: &quot;A-0006&quot;,
+          &quot;tick&quot;: 3,
+          &quot;timeMs&quot;: 150,
+          &quot;type&quot;: &quot;archive_appended&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;A-0002&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;semanticKey&quot;: &quot;linlan.field-notes.001&quot;,
+          &quot;entryId&quot;: &quot;field-notes-original:entry&quot;,
+          &quot;sideEffect&quot;: &quot;non_idempotent_append&quot;,
+          &quot;archiveEntryCount&quot;: 1
+        },
+        {
+          &quot;eventId&quot;: &quot;A-0007&quot;,
+          &quot;tick&quot;: 4,
+          &quot;timeMs&quot;: 200,
+          &quot;type&quot;: &quot;archive_appended&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;A-0005&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-replay&quot;,
+          &quot;semanticKey&quot;: &quot;linlan.field-notes.001&quot;,
+          &quot;entryId&quot;: &quot;field-notes-replay:entry&quot;,
+          &quot;sideEffect&quot;: &quot;non_idempotent_append&quot;,
+          &quot;archiveEntryCount&quot;: 2
+        },
+        {
+          &quot;eventId&quot;: &quot;A-0008&quot;,
+          &quot;tick&quot;: 5,
+          &quot;timeMs&quot;: 250,
+          &quot;type&quot;: &quot;late_terminal_response_delivered&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;A-0006&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;status&quot;: &quot;succeeded&quot;,
+          &quot;result&quot;: {
+            &quot;entryId&quot;: &quot;field-notes-original:entry&quot;
+          },
+          &quot;sideEffectAlreadyOccurred&quot;: true
+        },
+        {
+          &quot;eventId&quot;: &quot;A-0009&quot;,
+          &quot;tick&quot;: 5,
+          &quot;timeMs&quot;: 250,
+          &quot;type&quot;: &quot;late_terminal_response_delivered&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;A-0007&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-replay&quot;,
+          &quot;status&quot;: &quot;succeeded&quot;,
+          &quot;result&quot;: {
+            &quot;entryId&quot;: &quot;field-notes-replay:entry&quot;
+          },
+          &quot;sideEffectAlreadyOccurred&quot;: true
+        }
+      ],
+      &quot;B&quot;: [
+        {
+          &quot;eventId&quot;: &quot;B-0001&quot;,
+          &quot;tick&quot;: 0,
+          &quot;timeMs&quot;: 0,
+          &quot;type&quot;: &quot;request_submitted&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;strategy&quot;: &quot;shared_original_request&quot;,
+          &quot;operation&quot;: &quot;append_non_idempotent_botanical_note&quot;
+        },
+        {
+          &quot;eventId&quot;: &quot;B-0002&quot;,
+          &quot;tick&quot;: 1,
+          &quot;timeMs&quot;: 50,
+          &quot;type&quot;: &quot;request_accepted&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;B-0001&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;executorStatus&quot;: &quot;accepted_not_terminal&quot;
+        },
+        {
+          &quot;eventId&quot;: &quot;B-0003&quot;,
+          &quot;tick&quot;: 2,
+          &quot;timeMs&quot;: 100,
+          &quot;type&quot;: &quot;caller_wait_deadline_reached&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;B-0002&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;terminalResponseObserved&quot;: false
+        },
+        {
+          &quot;eventId&quot;: &quot;B-0004&quot;,
+          &quot;tick&quot;: 2,
+          &quot;timeMs&quot;: 100,
+          &quot;type&quot;: &quot;original_request_queried&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;B-0003&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;executorStatus&quot;: &quot;accepted&quot;,
+          &quot;callerOutcome&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: null,
+          &quot;newRequestSubmitted&quot;: false
+        },
+        {
+          &quot;eventId&quot;: &quot;B-0005&quot;,
+          &quot;tick&quot;: 3,
+          &quot;timeMs&quot;: 150,
+          &quot;type&quot;: &quot;archive_appended&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;B-0002&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;semanticKey&quot;: &quot;linlan.field-notes.001&quot;,
+          &quot;entryId&quot;: &quot;field-notes-original:entry&quot;,
+          &quot;sideEffect&quot;: &quot;non_idempotent_append&quot;,
+          &quot;archiveEntryCount&quot;: 1
+        },
+        {
+          &quot;eventId&quot;: &quot;B-0006&quot;,
+          &quot;tick&quot;: 4,
+          &quot;timeMs&quot;: 200,
+          &quot;type&quot;: &quot;original_request_queried&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;B-0003&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;executorStatus&quot;: &quot;succeeded&quot;,
+          &quot;callerOutcome&quot;: &quot;SUCCEEDED&quot;,
+          &quot;result&quot;: {
+            &quot;entryId&quot;: &quot;field-notes-original:entry&quot;
+          },
+          &quot;newRequestSubmitted&quot;: false
+        },
+        {
+          &quot;eventId&quot;: &quot;B-0007&quot;,
+          &quot;tick&quot;: 5,
+          &quot;timeMs&quot;: 250,
+          &quot;type&quot;: &quot;late_terminal_response_delivered&quot;,
+          &quot;evidenceClass&quot;: &quot;simulation_model&quot;,
+          &quot;causalEventIds&quot;: [
+            &quot;B-0005&quot;
+          ],
+          &quot;requestId&quot;: &quot;field-notes-original&quot;,
+          &quot;status&quot;: &quot;succeeded&quot;,
+          &quot;result&quot;: {
+            &quot;entryId&quot;: &quot;field-notes-original:entry&quot;
+          },
+          &quot;sideEffectAlreadyOccurred&quot;: true
+        }
+      ]
+    }
+  },
+  &quot;created_page&quot;: {
+    &quot;pageId&quot;: &quot;linlan-field-guide-001&quot;,
+    &quot;title&quot;: &quot;溪边蕨类观察 · 第一篇&quot;,
+    &quot;semanticKey&quot;: &quot;linlan.field-notes.001&quot;,
+    &quot;content&quot;: &quot;[公开副本已隐藏内部敏感内容]&quot;,
+    &quot;sourceExperimentId&quot;: &quot;archive-study-001&quot;,
+    &quot;archivedTick&quot;: 3
+  },
+  &quot;passed&quot;: 8,
+  &quot;total&quot;: 8,
+  &quot;public_redaction&quot;: {
+    &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
+    &quot;public_copy&quot;: true,
+    &quot;internal_report_sha256&quot;: &quot;83823eba190dc3cfc82b070ebe997cc0be0509f57c30f8151992689605862828&quot;,
+    &quot;redacted_field_count&quot;: 1,
+    &quot;redacted_fields&quot;: [
+      {
+        &quot;path&quot;: &quot;created_page.content&quot;,
+        &quot;rule&quot;: &quot;unreviewed_raw_content&quot;
+      }
+    ],
+    &quot;registered_source_ranges_scanned&quot;: 56,
+    &quot;sensitive_text_findings&quot;: 0,
+    &quot;conclusions_and_source_bindings_preserved&quot;: true
+  }
+}
+</pre></main></body></html>

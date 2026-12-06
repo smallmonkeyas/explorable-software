@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(root, 'reports/g0.5b');
 mkdirSync(output, {recursive: true});
 const baseline = JSON.parse(readFileSync(resolve(root, 'baseline/baseline.json'), 'utf8'));
-const sourcePaths = ['game/main.js', 'game/rover_ui.js', 'game/world_worker.js', 'game/rover_model.js', 'tools/test_g05_world.mjs', 'tools/test_g05b_browser_risks.mjs'];
+const sourcePaths = ['game/main.js', 'game/rover_ui.js', 'game/world_worker.js', 'game/rover_model.js', 'game/aurora_model.js', 'game/guest_tool_model.js', 'tools/test_g05_world.mjs', 'tools/test_g05b_browser_risks.mjs'];
 const sourceFiles = sourcePaths.map(path => ({path, sha256: createHash('sha256').update(readFileSync(resolve(root, path))).digest('hex')}));
 const baselineModel = execFileSync('git', ['show', 'HEAD:game/rover_model.js'], {cwd: root});
 const report = {
@@ -396,7 +396,7 @@ onmessage = event => {
   // This contract deliberately exercises the current unbundled Worker source.
   // Production pages use Vite's hashed Worker asset, so route.fetch() would
   // turn this explicit source contract into an unrelated static-server 404.
-  for (const modulePath of ['world_worker.js', 'business_model.js', 'rover_model.js', 'rover_frame_renderer.js']) {
+  for (const modulePath of ['world_worker.js', 'business_model.js', 'rover_model.js', 'rover_frame_renderer.js', 'aurora_model.js', 'guest_tool_model.js']) {
     await workerPage.route(`**/game/${modulePath}`, route => route.fulfill({
       contentType: 'text/javascript',
       body: `${readFileSync(resolve(root, 'game', modulePath), 'utf8')}${modulePath === 'world_worker.js' ? `\n${fixtureHandler}` : ''}`

@@ -16,7 +16,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
 const output = resolve(root, &#x27;reports/g0.5b&#x27;);
 mkdirSync(output, {recursive: true});
 const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
-const sourcePaths = [&#x27;game/main.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/world_worker.js&#x27;, &#x27;game/rover_model.js&#x27;, &#x27;tools/test_g05_world.mjs&#x27;, &#x27;tools/test_g05b_browser_risks.mjs&#x27;];
+const sourcePaths = [&#x27;game/main.js&#x27;, &#x27;game/rover_ui.js&#x27;, &#x27;game/world_worker.js&#x27;, &#x27;game/rover_model.js&#x27;, &#x27;game/aurora_model.js&#x27;, &#x27;game/guest_tool_model.js&#x27;, &#x27;tools/test_g05_world.mjs&#x27;, &#x27;tools/test_g05b_browser_risks.mjs&#x27;];
 const sourceFiles = sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)}));
 const baselineModel = execFileSync(&#x27;git&#x27;, [&#x27;show&#x27;, &#x27;HEAD:game/rover_model.js&#x27;], {cwd: root});
 const report = {
@@ -403,7 +403,7 @@ onmessage = event =&gt; {
   // This contract deliberately exercises the current unbundled Worker source.
   // Production pages use Vite&#x27;s hashed Worker asset, so route.fetch() would
   // turn this explicit source contract into an unrelated static-server 404.
-  for (const modulePath of [&#x27;world_worker.js&#x27;, &#x27;business_model.js&#x27;, &#x27;rover_model.js&#x27;, &#x27;rover_frame_renderer.js&#x27;]) {
+  for (const modulePath of [&#x27;world_worker.js&#x27;, &#x27;business_model.js&#x27;, &#x27;rover_model.js&#x27;, &#x27;rover_frame_renderer.js&#x27;, &#x27;aurora_model.js&#x27;, &#x27;guest_tool_model.js&#x27;]) {
     await workerPage.route(`**/game/${modulePath}`, route =&gt; route.fulfill({
       contentType: &#x27;text/javascript&#x27;,
       body: `${readFileSync(resolve(root, &#x27;game&#x27;, modulePath), &#x27;utf8&#x27;)}${modulePath === &#x27;world_worker.js&#x27; ? `\n${fixtureHandler}` : &#x27;&#x27;}`

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/aurora/browser_public.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/aurora/browser_public.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.aurora-browser.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-06T02:09:27.889Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;browser_simulation_model&quot;,
+  &quot;public_static&quot;: true,
+  &quot;git_commit&quot;: &quot;605fd887caa68ec5b390855c5bf17df6eaf38090&quot;,
+  &quot;git_worktree_dirty&quot;: true,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/main.js&quot;,
+      &quot;sha256&quot;: &quot;ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_ui.js&quot;,
+      &quot;sha256&quot;: &quot;091c04dd03c224a96aa6bba06902a4e15122cd5aff8ce204e0e9e3d76bc07dc3&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_scene.js&quot;,
+      &quot;sha256&quot;: &quot;7019a4b4ab4a7a72002641c4185959d593410bef720e3533e022c00190e2e667&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_model.js&quot;,
+      &quot;sha256&quot;: &quot;42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/guest_tool_model.js&quot;,
+      &quot;sha256&quot;: &quot;7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/world_worker.js&quot;,
+      &quot;sha256&quot;: &quot;6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/source_ui.js&quot;,
+      &quot;sha256&quot;: &quot;8569496a6b0edeacedb0d60dffeb990949ef5cbdaa93f3179d7d41d68d4472db&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_aurora_browser.mjs&quot;,
+      &quot;sha256&quot;: &quot;c0d3c0844b4462927a1cb3549cb897485fef921bdc907359e35adc0391c09b3b&quot;
+    }
+  ],
+  &quot;url&quot;: &quot;http://127.0.0.1:8765/?experience=aurora&amp;public=1&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-001&quot;,
+      &quot;name&quot;: &quot;Aurora URL enters the visible living place and automatically opens its panel&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;visible&quot;: true,
+        &quot;npcPosition&quot;: [
+          -1.9,
+          0,
+          -1.6
+        ],
+        &quot;archiverVisible&quot;: false,
+        &quot;archivedPageVisible&quot;: false,
+        &quot;transportStockVisible&quot;: 0,
+        &quot;transportVehicleVisible&quot;: false,
+        &quot;productionHolding&quot;: false,
+        &quot;ui&quot;: {
+          &quot;open&quot;: true,
+          &quot;activeTab&quot;: &quot;moment&quot;,
+          &quot;selectedExperimentId&quot;: null,
+          &quot;renderedEvents&quot;: 0,
+          &quot;renderedPages&quot;: 0
+        },
+        &quot;transport_position&quot;: {
+          &quot;x&quot;: 4,
+          &quot;z&quot;: 0
+        },
+        &quot;experience&quot;: &quot;aurora&quot;,
+        &quot;mode&quot;: &quot;business&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-002&quot;,
+      &quot;name&quot;: &quot;other business presentations do not intrude into the initial Aurora home&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-003&quot;,
+      &quot;name&quot;: &quot;real panel buttons perform life activities without starting research&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-004&quot;,
+      &quot;name&quot;: &quot;autonomous invitation is acceptable and a quiet boundary is not punished&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-005&quot;,
+      &quot;name&quot;: &quot;research UI renders metrics and event streams from the actual Worker record&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-006&quot;,
+      &quot;name&quot;: &quot;research UI keeps V4.0 document review separate from unexecuted engineering acceptance&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-007&quot;,
+      &quot;name&quot;: &quot;Source Navigator preserves Aurora evidence classes in local and public modes&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;publicStatic&quot;: true,
+        &quot;sourceStatus&quot;: &quot;公开静态说明已加载；未读取内部源码或本地 API。&quot;,
+        &quot;sourceError&quot;: &quot;false&quot;,
+        &quot;sourceCount&quot;: 0
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-008&quot;,
+      &quot;name&quot;: &quot;public Source Navigator withholds internal source locations and content&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;sourceContentRequests&quot;: [],
+        &quot;sourceCount&quot;: 0
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-009&quot;,
+      &quot;name&quot;: &quot;Escape closes only Source Navigator and restores focus inside the Aurora panel&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-010&quot;,
+      &quot;name&quot;: &quot;creation adds one page to both the panel and the Three.js shelf&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-011&quot;,
+      &quot;name&quot;: &quot;holding freezes production while the same in-flight transport and world ticks continue&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;before&quot;: {
+          &quot;health&quot;: &quot;MODEL_ONLY&quot;,
+          &quot;mode&quot;: &quot;steady&quot;,
+          &quot;queue&quot;: 0,
+          &quot;in_transit&quot;: 1,
+          &quot;processed&quot;: 4,
+          &quot;stock&quot;: 4,
+          &quot;producer_progress_s&quot;: 0.49999999999999845,
+          &quot;transport_progress_s&quot;: 1.4000000000000006,
+          &quot;travel_time_s&quot;: 2,
+          &quot;queue_capacity&quot;: 6,
+          &quot;stock_capacity&quot;: 8,
+          &quot;vehicle_capacity&quot;: 2,
+          &quot;blocked&quot;: &quot;none&quot;,
+          &quot;production_holding&quot;: true,
+          &quot;real_shipments&quot;: 0
+        },
+        &quot;later&quot;: {
+          &quot;health&quot;: &quot;MODEL_ONLY&quot;,
+          &quot;mode&quot;: &quot;steady&quot;,
+          &quot;queue&quot;: 0,
+          &quot;in_transit&quot;: 1,
+          &quot;processed&quot;: 4,
+          &quot;stock&quot;: 4,
+          &quot;producer_progress_s&quot;: 0.49999999999999845,
+          &quot;transport_progress_s&quot;: 1.6000000000000008,
+          &quot;travel_time_s&quot;: 2,
+          &quot;queue_capacity&quot;: 6,
+          &quot;stock_capacity&quot;: 8,
+          &quot;vehicle_capacity&quot;: 2,
+          &quot;blocked&quot;: &quot;none&quot;,
+          &quot;production_holding&quot;: true,
+          &quot;real_shipments&quot;: 0
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-012&quot;,
+      &quot;name&quot;: &quot;keyboard approach and panel collection reduce stock and grant model materials&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;player&quot;: [
+          2.724365168379889,
+          1.7,
+          3.275634831620114
+        ],
+        &quot;before&quot;: {
+          &quot;health&quot;: &quot;MODEL_ONLY&quot;,
+          &quot;mode&quot;: &quot;steady&quot;,
+          &quot;queue&quot;: 0,
+          &quot;in_transit&quot;: 0,
+          &quot;processed&quot;: 5,
+          &quot;stock&quot;: 5,
+          &quot;producer_progress_s&quot;: 0.49999999999999845,
+          &quot;transport_progress_s&quot;: 0,
+          &quot;travel_time_s&quot;: 2,
+          &quot;queue_capacity&quot;: 6,
+          &quot;stock_capacity&quot;: 8,
+          &quot;vehicle_capacity&quot;: 2,
+          &quot;blocked&quot;: &quot;none&quot;,
+          &quot;production_holding&quot;: true,
+          &quot;real_shipments&quot;: 0
+        },
+        &quot;after&quot;: {
+          &quot;health&quot;: &quot;MODEL_ONLY&quot;,
+          &quot;mode&quot;: &quot;steady&quot;,
+          &quot;queue&quot;: 0,
+          &quot;in_transit&quot;: 0,
+          &quot;processed&quot;: 5,
+          &quot;stock&quot;: 0,
+          &quot;producer_progress_s&quot;: 0.6999999999999986,
+          &quot;transport_progress_s&quot;: 0,
+          &quot;travel_time_s&quot;: 2,
+          &quot;queue_capacity&quot;: 6,
+          &quot;stock_capacity&quot;: 8,
+          &quot;vehicle_capacity&quot;: 2,
+          &quot;blocked&quot;: &quot;none&quot;,
+          &quot;production_holding&quot;: false,
+          &quot;real_shipments&quot;: 0
+        },
+        &quot;heldProgress&quot;: 0.49999999999999845
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-013&quot;,
+      &quot;name&quot;: &quot;production resumes from the preserved progress after collection&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-014&quot;,
+      &quot;name&quot;: &quot;reload restores research, creation, archived page and visible Aurora presentation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-015&quot;,
+      &quot;name&quot;: &quot;technical observation hides the home without pausing Aurora or the shared Worker&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-016&quot;,
+      &quot;name&quot;: &quot;K and the shared business button close and reopen the Aurora panel&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-017&quot;,
+      &quot;name&quot;: &quot;default entry remains Rover rather than inheriting the Aurora presentation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-018&quot;,
+      &quot;name&quot;: &quot;browser ran without JavaScript or HTTP errors&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: []
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-PUBLIC-NO-API&quot;,
+      &quot;name&quot;: &quot;the complete public Aurora path never requests internal APIs, source content or real components&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;internalApi&quot;: [],
+        &quot;sourceContent&quot;: &quot;[公开副本已隐藏内部敏感内容]&quot;,
+        &quot;realComponents&quot;: []
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-BROWSER-019&quot;,
+      &quot;name&quot;: &quot;recorded browser video decodes and plays to ended&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;browser_reached_ended&quot;: true,
+        &quot;duration_s&quot;: 23.72,
+        &quot;presented_frames&quot;: 593,
+        &quot;dropped_frames&quot;: 18,
+        &quot;media_error&quot;: null
+      }
+    }
+  ],
+  &quot;scenario_errors&quot;: [],
+  &quot;console_errors&quot;: [],
+  &quot;internal_api_requests&quot;: [],
+  &quot;source_content_requests&quot;: [],
+  &quot;real_component_requests&quot;: [],
+  &quot;screenshots&quot;: {
+    &quot;aurora-entry-public&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-entry-public.png&quot;,
+      &quot;sha256&quot;: &quot;41a1c41eb7ab95b6f95d2dcc6fa1d6074dbd1a221c56f3e2eb5e7ecce07dba13&quot;,
+      &quot;bytes&quot;: 274581
+    },
+    &quot;aurora-life-public&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-life-public.png&quot;,
+      &quot;sha256&quot;: &quot;03e2566d423ba7a78cc556c8bf038a03977db386e38395ef37b8986fa9f7a0be&quot;,
+      &quot;bytes&quot;: 308494
+    },
+    &quot;aurora-research-public&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-research-public.png&quot;,
+      &quot;sha256&quot;: &quot;3a65779439bd4b59996cc0dd48e171992b8d48037c5d079c8c9f5184953b1533&quot;,
+      &quot;bytes&quot;: 302715
+    },
+    &quot;aurora-created-public&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-created-public.png&quot;,
+      &quot;sha256&quot;: &quot;31ccdec1fbec2c9c9f35038b73e5eadf695315d63adfe22a0a1d097ca95297b7&quot;,
+      &quot;bytes&quot;: 294635
+    },
+    &quot;aurora-holding-public&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-holding-public.png&quot;,
+      &quot;sha256&quot;: &quot;bdbbd500395bb9838d2bbb2d0b09e058e6ce5c703737686039150a4b67892f04&quot;,
+      &quot;bytes&quot;: 292683
+    },
+    &quot;aurora-restored-public&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-restored-public.png&quot;,
+      &quot;sha256&quot;: &quot;02e780353531bc3fc37755fdc61231475eada7b28d407bbc6a559e7aae6fa59e&quot;,
+      &quot;bytes&quot;: 307044
+    },
+    &quot;aurora-rover-regression-public&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-rover-regression-public.png&quot;,
+      &quot;sha256&quot;: &quot;87e7d7ebb46ffe47d5d1bd76731ee6932c7b518e1a9c94003bc76a189c4b7d9f&quot;,
+      &quot;bytes&quot;: 336799
+    }
+  },
+  &quot;video&quot;: {
+    &quot;path&quot;: &quot;reports/aurora/browser-public.webm&quot;,
+    &quot;sha256&quot;: &quot;bbf78a6398646623449f11d0aeb73eff84e0458dd8c6ab1172e914f65fa7ac0b&quot;,
+    &quot;bytes&quot;: 6782455,
+    &quot;browser_reached_ended&quot;: true,
+    &quot;duration_s&quot;: 23.72,
+    &quot;presented_frames&quot;: 593,
+    &quot;dropped_frames&quot;: 18,
+    &quot;media_error&quot;: null
+  },
+  &quot;video_decode_verified&quot;: true,
+  &quot;productionExecution&quot;: false,
+  &quot;guestToolExecutorExecuted&quot;: false,
+  &quot;realCtpInputChainExecuted&quot;: false,
+  &quot;visibility_scope&quot;: &quot;DOM visibility, WebGL scene flags, viewport screenshots and decoded browser recording; not human sight or production CTP scanout&quot;,
+  &quot;human_playtest&quot;: &quot;not_performed_automation_cannot_judge_belonging_character_appeal_or_long_term_attraction&quot;,
+  &quot;passed&quot;: 20,
+  &quot;total&quot;: 20,
+  &quot;public_redaction&quot;: {
+    &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
+    &quot;public_copy&quot;: true,
+    &quot;internal_report_sha256&quot;: &quot;186f9299e8c92dc27fa345bb7cc88b623762b54b25057fd9ed8e90fed8c4ad1a&quot;,
+    &quot;redacted_field_count&quot;: 1,
+    &quot;redacted_fields&quot;: [
+      {
+        &quot;path&quot;: &quot;checks[18].details.sourceContent&quot;,
+        &quot;rule&quot;: &quot;internal_source_text&quot;
+      }
+    ],
+    &quot;registered_source_ranges_scanned&quot;: 56,
+    &quot;sensitive_text_findings&quot;: 0,
+    &quot;conclusions_and_source_bindings_preserved&quot;: true
+  }
+}
+</pre></main></body></html>

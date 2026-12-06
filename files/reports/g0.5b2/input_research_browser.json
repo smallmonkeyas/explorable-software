@@ -1,15 +1,15 @@
 {
   "schema_version": "ctp_world.g05b2-input-research-browser.v1",
-  "generated_at": "2026-12-03T10:45:36.969Z",
+  "generated_at": "2026-12-06T02:16:10.773Z",
   "result": "passed",
   "execution_class": "browser_operated_executable_hypothesis_model",
   "public_static": false,
-  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
+  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
   "git_worktree_dirty": true,
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d"
+      "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197"
     },
     {
       "path": "game/rover_model.js",
@@ -21,7 +21,7 @@
     },
     {
       "path": "game/world_worker.js",
-      "sha256": "4b642c76e873528539ce12e1e4dfc9c12bb9ddfa19e9311bb45ab61fb508a28f"
+      "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f"
     },
     {
       "path": "game/software_world_model.js",
@@ -49,7 +49,7 @@
     },
     {
       "path": "game/styles.css",
-      "sha256": "3e25d479ab275a2a732a5fe91ab289b08179d116aadf9d7b21a1ef8551b18d52"
+      "sha256": "04f5e10af840dec2401aeb76e562cab98d0b791fdf0773f7744a3f76583c9004"
     },
     {
       "path": "backend/server.py",
@@ -57,7 +57,7 @@
     },
     {
       "path": "knowledge/source_catalog.json",
-      "sha256": "120517535786b239ad04b563ba27c9e29d0da79ff91e04e104084c5270493877"
+      "sha256": "17243c30c09805b284ea6460ebb6c32d00d966db27bde005416ae05cd85dae44"
     },
     {
       "path": "tools/test_g05b2_input_research_browser.mjs",
@@ -71,9 +71,9 @@
       "name": "a real keyboard W down/up creates one retained gesture with Rover-tick timing",
       "passed": true,
       "details": {
-        "downId": "rover-input-b8caa1d7-1db0-497e-8d50-746ea47d1b24",
-        "upId": "rover-input-118d4ca9-8adc-4709-a549-cb6f732bb997",
-        "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
+        "downId": "rover-input-de021646-22d3-4515-aeb9-7a26e41c9f71",
+        "upId": "rover-input-6d2ea318-eacd-4b0d-91a2-f6ce947e95b8",
+        "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
         "holdDurationMs": 300,
         "timingBasis": "rover_model_created_tick"
       }
@@ -84,9 +84,9 @@
       "passed": true,
       "details": {
         "debug": {
-          "contextId": "input-study-e5c25be3-5581-4c8e-9396-e110ebf85bc3",
-          "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
-          "sourceWorldTick": 85,
+          "contextId": "input-study-64d52e1e-c5a5-42c5-8f3c-60ce2a1a754c",
+          "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
+          "sourceWorldTick": 71,
           "selectedExperimentId": null,
           "executionCount": 0,
           "discussionCount": 0,
@@ -94,14 +94,14 @@
           "x11Executed": false,
           "storageError": null
         },
-        "sourceWorldTick": 85,
+        "sourceWorldTick": 71,
         "initialPose": {
           "x": 7.220817684993799,
           "y": 22.128447259194033,
           "heading": -0.62,
           "speed": 0
         },
-        "tickAtRead": 90
+        "tickAtRead": 76
       }
     },
     {
@@ -117,9 +117,9 @@
       "name": "the first actual model run computes divergent A/B trajectories while preserving production and X11 non-execution boundaries",
       "passed": true,
       "details": {
-        "experimentId": "experiment-0d604f91-a195-4126-8add-464e027bd277",
-        "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
-        "sourceWorldTick": 85,
+        "experimentId": "experiment-7f0c39b0-5557-45c3-86cd-71c99510b3fd",
+        "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
+        "sourceWorldTick": 71,
         "A": {
           "consumedInputs": 2,
           "droppedInputs": 0,
@@ -177,8 +177,8 @@
       "details": {
         "executionCount": 1,
         "discussionCount": 2,
-        "tickBeforeDiscussion": 115,
-        "tickAfter": 132,
+        "tickBeforeDiscussion": 105,
+        "tickAfter": 119,
         "operationHistoryUnchanged": true
       }
     },
@@ -187,7 +187,7 @@
       "name": "a player conclusion is saved for the selected experiment without AI assessing personal cognition",
       "passed": true,
       "details": {
-        "experimentId": "experiment-0d604f91-a195-4126-8add-464e027bd277",
+        "experimentId": "experiment-7f0c39b0-5557-45c3-86cd-71c99510b3fd",
         "personalCoverage": {
           "state": "not_assessed_by_player",
           "assessedBy": null,
@@ -204,7 +204,7 @@
           {
             "inputId": "research-input-1",
             "sequence": 1,
-            "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
+            "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
             "code": "KeyW",
             "phase": "down",
             "repeat": false,
@@ -213,16 +213,16 @@
           {
             "inputId": "research-input-2",
             "sequence": 2,
-            "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
+            "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
             "code": "KeyW",
             "phase": "up",
             "repeat": false,
             "scheduledTimeMs": 0
           }
         ],
-        "experimentId": "experiment-0eeeb984-8e04-4982-a741-a3730566229e",
-        "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
-        "sourceWorldTick": 85,
+        "experimentId": "experiment-d14333cc-f127-45aa-8bec-132df2bc121f",
+        "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
+        "sourceWorldTick": 71,
         "A": {
           "consumedInputs": 2,
           "droppedInputs": 0,
@@ -276,10 +276,10 @@
       "passed": true,
       "details": {
         "debug": {
-          "contextId": "input-study-e5c25be3-5581-4c8e-9396-e110ebf85bc3",
-          "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
-          "sourceWorldTick": 85,
-          "selectedExperimentId": "experiment-0d604f91-a195-4126-8add-464e027bd277",
+          "contextId": "input-study-64d52e1e-c5a5-42c5-8f3c-60ce2a1a754c",
+          "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
+          "sourceWorldTick": 71,
+          "selectedExperimentId": "experiment-7f0c39b0-5557-45c3-86cd-71c99510b3fd",
           "executionCount": 2,
           "discussionCount": 2,
           "personalCoverage": "not_assessed_by_player",
@@ -299,9 +299,9 @@
       "name": "an explicit rerun with identical conditions reproduces every modeled field except its new experiment identity",
       "passed": true,
       "details": {
-        "firstExperimentId": "experiment-0d604f91-a195-4126-8add-464e027bd277",
-        "replayExperimentId": "experiment-cda057b6-1c1c-47a2-b7b7-3033981f9171",
-        "sourceWorldTick": 85,
+        "firstExperimentId": "experiment-7f0c39b0-5557-45c3-86cd-71c99510b3fd",
+        "replayExperimentId": "experiment-2b70f4bd-3150-417d-aee8-fd857c0e467d",
+        "sourceWorldTick": 71,
         "comparison": {
           "comparisonClass": "computed_from_actually_executed_model_samples",
           "finalPoseEqual": false,
@@ -319,9 +319,9 @@
       "name": "an explicit 200ms press impulse creates a real model counterexample where B moves and both worlds share the same terminal pose",
       "passed": true,
       "details": {
-        "experimentId": "experiment-bb4d18be-8b57-4034-a56c-dc996eb85488",
-        "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
-        "sourceWorldTick": 85,
+        "experimentId": "experiment-fb1164dc-bdcd-4a08-8df0-b72df095163f",
+        "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
+        "sourceWorldTick": 71,
         "A": {
           "consumedInputs": 2,
           "droppedInputs": 0,
@@ -376,10 +376,10 @@
       "details": {
         "faultInjection": "Storage.setItem QuotaExceededError for research key only",
         "debug": {
-          "contextId": "input-study-e5c25be3-5581-4c8e-9396-e110ebf85bc3",
-          "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
-          "sourceWorldTick": 85,
-          "selectedExperimentId": "experiment-2089c18c-a2b6-4f69-92d6-8ff75ba8b603",
+          "contextId": "input-study-64d52e1e-c5a5-42c5-8f3c-60ce2a1a754c",
+          "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
+          "sourceWorldTick": 71,
+          "selectedExperimentId": "experiment-140735a8-499f-478a-a2a6-004501a7bf24",
           "executionCount": 5,
           "discussionCount": 2,
           "personalCoverage": "not_assessed_by_player",
@@ -396,7 +396,7 @@
       "passed": true,
       "details": {
         "executionCount": 5,
-        "selectedExperimentId": "experiment-2089c18c-a2b6-4f69-92d6-8ff75ba8b603"
+        "selectedExperimentId": "experiment-140735a8-499f-478a-a2a6-004501a7bf24"
       }
     },
     {
@@ -404,13 +404,13 @@
       "name": "closing and reopening the same live operation restores the record without rerunning it, while the Rover world keeps advancing",
       "passed": true,
       "details": {
-        "beforeCloseTick": 353,
-        "afterReopenTick": 386,
+        "beforeCloseTick": 301,
+        "afterReopenTick": 327,
         "debug": {
-          "contextId": "input-study-e5c25be3-5581-4c8e-9396-e110ebf85bc3",
-          "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
-          "sourceWorldTick": 85,
-          "selectedExperimentId": "experiment-2089c18c-a2b6-4f69-92d6-8ff75ba8b603",
+          "contextId": "input-study-64d52e1e-c5a5-42c5-8f3c-60ce2a1a754c",
+          "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
+          "sourceWorldTick": 71,
+          "selectedExperimentId": "experiment-140735a8-499f-478a-a2a6-004501a7bf24",
           "executionCount": 5,
           "discussionCount": 2,
           "personalCoverage": "not_assessed_by_player",
@@ -448,13 +448,13 @@
       "name": "a full page reload restores the saved record, hypothesis, five executions and selected conclusion after a separate new real gesture",
       "passed": true,
       "details": {
-        "originalContextId": "input-study-e5c25be3-5581-4c8e-9396-e110ebf85bc3",
-        "newContextId": "input-study-cc38e8c5-3c77-47e8-9566-937334bbeda0",
+        "originalContextId": "input-study-64d52e1e-c5a5-42c5-8f3c-60ce2a1a754c",
+        "newContextId": "input-study-3f05f0df-085e-46eb-ad9b-b64ee578998e",
         "restored": {
-          "contextId": "input-study-e5c25be3-5581-4c8e-9396-e110ebf85bc3",
-          "gestureId": "gesture-49e38ef8-460b-4ded-a0bd-b56286292752",
-          "sourceWorldTick": 85,
-          "selectedExperimentId": "experiment-2089c18c-a2b6-4f69-92d6-8ff75ba8b603",
+          "contextId": "input-study-64d52e1e-c5a5-42c5-8f3c-60ce2a1a754c",
+          "gestureId": "gesture-f1919e69-8b79-4b67-9246-edd56cd9f339",
+          "sourceWorldTick": 71,
+          "selectedExperimentId": "experiment-140735a8-499f-478a-a2a6-004501a7bf24",
           "executionCount": 5,
           "discussionCount": 0,
           "personalCoverage": "not_assessed_by_player",
@@ -481,10 +481,8 @@
     "GET /api/health",
     "GET /api/health",
     "GET /api/health",
-    "GET /api/health",
     "GET /api/sources",
     "GET /api/sources/content",
-    "GET /api/health",
     "GET /api/health"
   ],
   "source_content_requests": [
@@ -509,10 +507,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "00c55f9fe2680c036fb1b54e864f2d4df08822f5e7356723030623f9d02a974e",
+    "internal_report_sha256": "0eac2aed350071ba7954ca81c4653c7c3793705d6da2cf0e7e23a1b67a981d11",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 54,
+    "registered_source_ranges_scanned": 56,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

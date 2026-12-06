@@ -81,6 +81,10 @@ class PublicReviewEncodingTests(unittest.TestCase):
         self.assertFalse(any(repository in serialized for repository in repositories))
         self.assertFalse(any(commit in serialized for commit in commits))
         self.assertFalse(any(branch_commit in serialized for branch_commit in branch_commits))
+        document_identities = MODULE.registered_document_identities(catalog)
+        self.assertGreaterEqual(len(document_identities), 6)
+        self.assertFalse(any(identity in serialized for identity in document_identities))
+        self.assertNotIn(&#x27;&quot;document_review&quot;&#x27;, serialized)
         for record in payload[&quot;records&quot;]:
             self.assertEqual(record[&quot;source_evidence&quot;][&quot;evidence_class&quot;], &quot;static_source_inspection&quot;)
             self.assertEqual(record[&quot;personal_coverage&quot;], {&quot;state&quot;: &quot;not_assessed_by_player&quot;, &quot;ai_may_not_set&quot;: True})
@@ -94,11 +98,30 @@ class PublicReviewEncodingTests(unittest.TestCase):
                 MODULE.public_coverage(&quot;must-not-build&quot;)
         self.assertEqual(&quot;stale_model&quot;, raised.exception.code)
 
-    def test_public_release_metadata_and_whitelist_are_g05ca(self) -&gt; None:
-        self.assertEqual(MODULE.PUBLIC_VERSION, &quot;G0.5c-A&quot;)
-        self.assertEqual(MODULE.PACKAGE_VERSION, &quot;0.5.3&quot;)
-        self.assertEqual(MODULE.RELEASE_PREFIX, &quot;g05ca&quot;)
+    def test_public_release_metadata_and_whitelist_are_g06a(self) -&gt; None:
+        self.assertEqual(MODULE.PUBLIC_VERSION, &quot;G0.6-A&quot;)
+        self.assertEqual(MODULE.PACKAGE_VERSION, &quot;0.6.0&quot;)
+        self.assertEqual(MODULE.RELEASE_PREFIX, &quot;g06a&quot;)
+        self.assertEqual(MODULE.BASELINE_SOURCE_COMMIT, &quot;605fd887caa68ec5b390855c5bf17df6eaf38090&quot;)
+        self.assertEqual(MODULE.BASELINE_SOURCE_SNAPSHOT_SHA256, &quot;d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676&quot;)
         expected = {
+            &quot;docs/AURORA_VERTICAL_SLICE.md&quot;,
+            &quot;game/aurora_model.js&quot;,
+            &quot;game/aurora_scene.js&quot;,
+            &quot;game/aurora_ui.js&quot;,
+            &quot;game/guest_tool_model.js&quot;,
+            &quot;tools/test_aurora_model.mjs&quot;,
+            &quot;tools/test_aurora_world.mjs&quot;,
+            &quot;tools/test_aurora_browser.mjs&quot;,
+            &quot;reports/aurora/model.json&quot;,
+            &quot;reports/aurora/world.json&quot;,
+            &quot;reports/aurora/browser.json&quot;,
+            &quot;reports/aurora/browser_public.json&quot;,
+            &quot;reports/aurora/browser-public.webm&quot;,
+            &quot;reports/aurora/aurora-entry-public.png&quot;,
+            &quot;reports/aurora/aurora-research-public.png&quot;,
+            &quot;reports/aurora/aurora-created-public.png&quot;,
+            &quot;reports/aurora/aurora-holding-public.png&quot;,
             &quot;docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md&quot;,
             &quot;game/project_atlas_ui.js&quot;,
             &quot;game/project_atlas.json&quot;,
@@ -157,8 +180,20 @@ class PublicReviewEncodingTests(unittest.TestCase):
         }
         self.assertTrue(expected.issubset(set(MODULE.PUBLIC_WHITELIST)))
         self.assertNotIn(&quot;reports/g0.4/public-business-loop.webm&quot;, MODULE.PUBLIC_WHITELIST)
+        self.assertNotIn(&quot;reports/aurora/browser.webm&quot;, MODULE.PUBLIC_WHITELIST)
+        self.assertNotIn(&quot;reports/aurora/existing_regression_video_playback.json&quot;, MODULE.PUBLIC_WHITELIST)
         self.assertNotIn(&quot;tests/test_source_service.py&quot;, MODULE.PUBLIC_WHITELIST)
         self.assertEqual(len(MODULE.PUBLIC_WHITELIST), len(set(MODULE.PUBLIC_WHITELIST)))
+        aurora = MODULE.sanitize_aurora_design((ROOT / &quot;docs/AURORA_VERTICAL_SLICE.md&quot;).read_bytes()).decode(&quot;utf-8&quot;)
+        self.assertIn(&quot;engineeringAcceptanceExecuted=false&quot;, aurora)
+        self.assertIn(&quot;原始材料、运行时路径、ZIP/文档 SHA-256&quot;, aurora)
+        catalog = json.loads((ROOT / &quot;knowledge/source_catalog.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+        document_identities = MODULE.registered_document_identities(catalog)
+        self.assertGreaterEqual(len(document_identities), 6)
+        for identity in document_identities:
+            self.assertNotIn(identity, aurora)
+        self.assertNotIn(&quot;runtime/aurora/v4/&quot;, aurora)
+        self.assertNotIn(&quot;### 6.1 材料身份与范围&quot;, aurora)
 
     def test_browser_experiment_archive_matches_the_internal_allowlisted_projection(self) -&gt; None:
         internal = json.loads((ROOT / &quot;knowledge/g05b_input_experiment.json&quot;).read_text(encoding=&quot;utf-8&quot;))
@@ -177,32 +212,30 @@ class PublicReviewEncodingTests(unittest.TestCase):
         self.assertEqual(expected, set(MODULE.SOURCE_BOUND_EVIDENCE_FILES))
         self.assertIn(&quot;reports/g0.5/spike/spike_acceptance.json&quot;, MODULE.SOURCE_BOUND_EVIDENCE_FILES)
 
-    def test_public_change_index_compares_sanitized_charter_to_sanitized_baseline(self) -&gt; None:
-        charter = (ROOT / &quot;docs/PRODUCT_CHARTER.md&quot;).read_bytes()
+    def test_public_change_index_compares_sanitized_core_files_to_sanitized_baseline(self) -&gt; None:
+        raw_by_path = {
+            &quot;docs/PRODUCT_CHARTER.md&quot;: (ROOT / &quot;docs/PRODUCT_CHARTER.md&quot;).read_bytes(),
+            &quot;docs/AURORA_VERTICAL_SLICE.md&quot;: (ROOT / &quot;docs/AURORA_VERTICAL_SLICE.md&quot;).read_bytes(),
+        }
         entries = [
             {
                 &quot;path&quot;: path,
-                &quot;sha256&quot;: MODULE.sha256(
-                    MODULE.sanitize_charter(charter)
-                    if path == &quot;docs/PRODUCT_CHARTER.md&quot; else b&quot;same baseline bytes&quot;
-                ),
+                &quot;sha256&quot;: MODULE.sha256(MODULE.sanitize_public_core(path, raw_by_path.get(path, b&quot;same baseline bytes&quot;))),
             }
             for path in MODULE.CORE_FILES
         ]
 
         def baseline_entry(command, **_kwargs):
             path = command[2].split(&quot;:&quot;, 1)[1]
-            return mock.Mock(
-                returncode=0,
-                stdout=charter if path == &quot;docs/PRODUCT_CHARTER.md&quot; else b&quot;same baseline bytes&quot;,
-            )
+            return mock.Mock(returncode=0, stdout=raw_by_path.get(path, b&quot;same baseline bytes&quot;))
 
         with mock.patch.object(MODULE.subprocess, &quot;run&quot;, side_effect=baseline_entry):
             result = json.loads(MODULE.public_change_index(entries, &quot;unit-test&quot;, &quot;a&quot; * 64))
         self.assertEqual({&quot;added&quot;: 0, &quot;modified&quot;: 0, &quot;unchanged&quot;: len(MODULE.CORE_FILES)}, result[&quot;summary&quot;])
-        charter_change = next(item for item in result[&quot;files&quot;] if item[&quot;path&quot;] == &quot;docs/PRODUCT_CHARTER.md&quot;)
-        self.assertEqual(&quot;unchanged&quot;, charter_change[&quot;status&quot;])
-        self.assertEqual(charter_change[&quot;baseline_sha256&quot;], charter_change[&quot;current_public_sha256&quot;])
+        for path in raw_by_path:
+            change = next(item for item in result[&quot;files&quot;] if item[&quot;path&quot;] == path)
+            self.assertEqual(&quot;unchanged&quot;, change[&quot;status&quot;])
+            self.assertEqual(change[&quot;baseline_sha256&quot;], change[&quot;current_public_sha256&quot;])
 
     def test_runtime_projection_is_current_and_contains_no_engineering_source_identity(self) -&gt; None:
         MODULE.validate_browser_projections()
@@ -342,6 +375,10 @@ class PublicReviewEncodingTests(unittest.TestCase):
             atlas_path = atlas[&quot;regions&quot;][0][&quot;source_refs&quot;][0][&quot;path&quot;]
             (dist / &quot;game.js&quot;).write_text(f&quot;const leaked = {json.dumps(atlas_path)};\n&quot;, encoding=&quot;utf-8&quot;)
             with self.assertRaisesRegex(ValueError, &quot;internal source identity&quot;):
+                MODULE.scan_public_game_dist(dist)
+            document_identities = sorted(MODULE.registered_document_identities(catalog), key=len, reverse=True)
+            (dist / &quot;game.js&quot;).write_text(f&quot;const leaked = {json.dumps(document_identities[0])};\n&quot;, encoding=&quot;utf-8&quot;)
+            with self.assertRaisesRegex(ValueError, &quot;withheld V4.0 document identity&quot;):
                 MODULE.scan_public_game_dist(dist)
 
 
