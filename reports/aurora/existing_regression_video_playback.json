@@ -1,0 +1,63 @@
+{
+  "schema_version": "ctp_world.video-playback-verification.v1",
+  "generated_at": "2026-12-06T00:48:18.921Z",
+  "result": "passed",
+  "execution_class": "browser_video_decode_and_playback_verification",
+  "source_files": [
+    {
+      "path": "tools/verify_video_playback.mjs",
+      "sha256": "b107526037875c6e87a7faa00e49072ec773c1d4624c91c9ba637bfb54de929c"
+    }
+  ],
+  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
+  "videos": [
+    {
+      "path": "runtime/g05b2-input-research/input-research-browser.webm",
+      "bytes": 7815472,
+      "sha256": "8fdc4c2c2191bfe4941262c4f3b0d8047ec3c34f377d1275284da1319994c7df",
+      "passed": true,
+      "ended": true,
+      "currentTime": 24.64,
+      "metadata": {
+        "duration": 24.64,
+        "videoWidth": 1440,
+        "videoHeight": 900
+      },
+      "totalVideoFrames": 616,
+      "droppedVideoFrames": 9,
+      "readyState": 4
+    },
+    {
+      "path": "runtime/g05b2-space/space-browser.webm",
+      "bytes": 14635981,
+      "sha256": "a02772785d155951e69caa4495598a5024f13ca98be16fd12ca7ab261dadb270",
+      "passed": true,
+      "ended": true,
+      "currentTime": 37.16,
+      "metadata": {
+        "duration": 37.16,
+        "videoWidth": 1440,
+        "videoHeight": 900
+      },
+      "totalVideoFrames": 929,
+      "droppedVideoFrames": 5,
+      "readyState": 4
+    },
+    {
+      "path": "runtime/g05c-atlas/atlas-browser.webm",
+      "bytes": 4074459,
+      "sha256": "798f25679c66a44bb51be63b74be2f825957f213849489d4093278ff68a8aa27",
+      "passed": true,
+      "ended": true,
+      "currentTime": 10.56,
+      "metadata": {
+        "duration": 10.56,
+        "videoWidth": 1440,
+        "videoHeight": 900
+      },
+      "totalVideoFrames": 264,
+      "droppedVideoFrames": 8,
+      "readyState": 4
+    }
+  ]
+}

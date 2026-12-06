@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g03-world-acceptance.v1",
-  "generated_at": "2026-11-30T17:55:14.858Z",
+  "generated_at": "2026-12-06T00:27:52.514Z",
   "result": "passed",
   "url": "http://127.0.0.1:8765/?experience=g04",
   "entry_mode": "explicit_historical_g04_then_technical_lab",
@@ -17,11 +17,11 @@
       "name": "local_e_feedback_is_under_100ms",
       "passed": true,
       "details": {
-        "rendered_frames": 55,
-        "world_ticks": 89,
-        "average_frame_ms": 72.186509094377,
+        "rendered_frames": 59,
+        "world_ticks": 59,
+        "average_frame_ms": 49.90383050847457,
         "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-        "last_interaction_feedback_ms": 1.5999999046325684,
+        "last_interaction_feedback_ms": 1,
         "request_attempts": 0,
         "recovered_responses": 0,
         "quality": "balanced",
@@ -30,7 +30,7 @@
           "width": 1440,
           "height": 900
         },
-        "last_interaction_complete_ms": 3.8000001907348633
+        "last_interaction_complete_ms": 3.1999998092651367
       }
     },
     {
@@ -141,7 +141,7 @@
       "name": "distant_overhead_cargo_click_requires_approach_with_visible_feedback",
       "passed": true,
       "details": {
-        "distantCargoRange": 6.539028979902139
+        "distantCargoRange": 6.315378617132365
       }
     },
     {
@@ -181,12 +181,12 @@
       "passed": true,
       "details": {
         "position": [
-          2.94054363838875,
+          -3.939882431587466,
           0,
-          2.9571661820537254
+          -1.9996611394889394
         ],
-        "yaw": 2.507789977235627,
-        "behavior": "studying_knowledge_fog"
+        "yaw": -1.092827424191203e-7,
+        "behavior": "reviewing_base_notes"
       }
     },
     {
@@ -197,8 +197,8 @@
       "name": "queue_is_physical_state_not_tick_modulo",
       "passed": true,
       "details": {
-        "queue": 6,
-        "tick_modulo": 1,
+        "queue": 2,
+        "tick_modulo": 6,
         "in_transit": 0,
         "stock": 8
       }
@@ -234,23 +234,24 @@
         "beforeModeSwitch": {
           "health": "MODEL_ONLY",
           "mode": "steady",
-          "queue": 6,
+          "queue": 4,
           "in_transit": 0,
           "processed": 8,
           "stock": 8,
-          "producer_progress_s": 2.4,
+          "producer_progress_s": 2.3499999999999988,
           "transport_progress_s": 0,
           "travel_time_s": 2,
           "queue_capacity": 6,
           "stock_capacity": 8,
           "vehicle_capacity": 2,
           "blocked": "output_full",
+          "production_holding": false,
           "real_shipments": 2
         },
         "afterModeSwitch": {
           "health": "MODEL_ONLY",
           "mode": "burst",
-          "queue": 6,
+          "queue": 4,
           "in_transit": 0,
           "processed": 8,
           "stock": 8,
@@ -261,6 +262,7 @@
           "stock_capacity": 12,
           "vehicle_capacity": 4,
           "blocked": "output_full",
+          "production_holding": false,
           "real_shipments": 2
         }
       }
@@ -271,7 +273,7 @@
       "details": {
         "health": "MODEL_ONLY",
         "mode": "burst",
-        "queue": 6,
+        "queue": 4,
         "in_transit": 0,
         "processed": 8,
         "stock": 8,
@@ -282,6 +284,7 @@
         "stock_capacity": 12,
         "vehicle_capacity": 4,
         "blocked": "output_full",
+        "production_holding": false,
         "real_shipments": 2
       }
     },
@@ -298,14 +301,14 @@
       "passed": true,
       "details": {
         "beforeRemoteMovement": [
-          -4.380213090946496,
+          -3.5810398064063436,
           1.7,
-          2.318789973466062
+          2.2161779310225813
         ],
         "afterRemoteMovement": [
-          0.6473072462562776,
+          0.5213343874677825,
           1.7,
-          -0.2654288831736997
+          -0.061296863357305116
         ]
       }
     },
@@ -317,17 +320,18 @@
           "remote": {
             "health": "MODEL_ONLY",
             "mode": "burst",
-            "queue": 10,
+            "queue": 7,
             "in_transit": 0,
             "processed": 12,
             "stock": 12,
-            "producer_progress_s": 0.7500000000000049,
+            "producer_progress_s": 1.0000000000000044,
             "transport_progress_s": 0,
             "travel_time_s": 3.2,
             "queue_capacity": 12,
             "stock_capacity": 12,
             "vehicle_capacity": 4,
             "blocked": "output_full",
+            "production_holding": false,
             "real_shipments": 2
           },
           "materials": 40
@@ -336,17 +340,18 @@
           "remote": {
             "health": "MODEL_ONLY",
             "mode": "burst",
-            "queue": 10,
+            "queue": 7,
             "in_transit": 0,
             "processed": 12,
             "stock": 0,
-            "producer_progress_s": 0.7500000000000049,
+            "producer_progress_s": 1.0000000000000044,
             "transport_progress_s": 0,
             "travel_time_s": 3.2,
             "queue_capacity": 12,
             "stock_capacity": 12,
             "vehicle_capacity": 4,
             "blocked": "output_full",
+            "production_holding": false,
             "real_shipments": 2
           },
           "materials": 88
@@ -359,17 +364,18 @@
       "details": {
         "health": "MODEL_ONLY",
         "mode": "burst",
-        "queue": 6,
+        "queue": 4,
         "in_transit": 0,
         "processed": 24,
         "stock": 12,
-        "producer_progress_s": 1.0000000000000104,
+        "producer_progress_s": 9.992007221626409e-15,
         "transport_progress_s": 0,
         "travel_time_s": 3.2,
         "queue_capacity": 12,
         "stock_capacity": 12,
         "vehicle_capacity": 4,
         "blocked": "output_full",
+        "production_holding": false,
         "real_shipments": 2
       }
     },
@@ -386,17 +392,18 @@
           "remote": {
             "health": "MODEL_ONLY",
             "mode": "burst",
-            "queue": 4,
+            "queue": 1,
             "in_transit": 4,
             "processed": 24,
             "stock": 0,
-            "producer_progress_s": 1.0000000000000118,
-            "transport_progress_s": 0.2,
+            "producer_progress_s": 0.25000000000001066,
+            "transport_progress_s": 0.05,
             "travel_time_s": 3.2,
             "queue_capacity": 12,
             "stock_capacity": 12,
             "vehicle_capacity": 4,
             "blocked": "none",
+            "production_holding": false,
             "real_shipments": 2
           },
           "paused": false
@@ -410,8 +417,8 @@
         "已选择当前参考世界：65,535。",
         "真实货物已生成（1 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +1，能量 -5；材料需通过实际运输回收。",
         "真实货物已生成（2 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +1，能量 -5；材料需通过实际运输回收。",
-        "已选中真实协议货物 · 2 片；还需靠近到 4.5 米内，当前约 6.5 米。",
-        "已捕获真实货物 07807363；运输位置已固定，可拆解或跟随。",
+        "已选中真实协议货物 · 2 片；还需靠近到 4.5 米内，当前约 6.6 米。",
+        "已捕获真实货物 b7523b6c；运输位置已固定，可拆解或跟随。",
         "已切换为批量运输。现有队列、在途货物与库存保持不变。",
         "交付区已满，运输出现背压：靠近 MODEL 运输站按 E 回收，或在俯视下双击。",
         "完成 12 单元 MODEL 交付，材料 +48；当前方案 批量运输。",
@@ -426,8 +433,8 @@
         "已选择当前参考世界：65,535。",
         "真实货物已生成（1 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +1，能量 -5；材料需通过实际运输回收。",
         "真实货物已生成（2 个分片）：正从加工台右侧输出带离港。靠近绿色光柱按 E，或按 V 后双击捕获。研究 +1，能量 -5；材料需通过实际运输回收。",
-        "已选中真实协议货物 · 2 片；还需靠近到 4.5 米内，当前约 6.5 米。",
-        "已捕获真实货物 07807363；运输位置已固定，可拆解或跟随。",
+        "已选中真实协议货物 · 2 片；还需靠近到 4.5 米内，当前约 6.6 米。",
+        "已捕获真实货物 b7523b6c；运输位置已固定，可拆解或跟随。",
         "已切换为批量运输。现有队列、在途货物与库存保持不变。",
         "交付区已满，运输出现背压：靠近 MODEL 运输站按 E 回收，或在俯视下双击。",
         "完成 12 单元 MODEL 交付，材料 +48；当前方案 批量运输。",
@@ -445,15 +452,15 @@
       "passed": true,
       "details": {
         "path": "reports/g0.3/g03-complete-operation.webm",
-        "size_bytes": 28858064,
-        "sha256": "cfbdcb0446bed150c08163486ebf66d4286b79f9d929c6305fad30d70d494ce7",
+        "size_bytes": 21805923,
+        "sha256": "40fbf02c16b73a6934e3587ce49c646ad20d57c194a0240b337c6e1dff9d82f1",
         "browser_decode": {
           "browser_reached_ended": true,
-          "duration_s": 84.6,
-          "current_time_s": 84.6,
-          "presented_frames": 639,
-          "total_video_frames": 2115,
-          "dropped_video_frames": 1522,
+          "duration_s": 58.44,
+          "current_time_s": 58.44,
+          "presented_frames": 415,
+          "total_video_frames": 1461,
+          "dropped_video_frames": 1027,
           "media_error": null
         }
       }
@@ -461,23 +468,23 @@
   ],
   "executions": [
     {
-      "request_id": "d13ceed5-6582-4646-ab0f-2741be0a4542",
+      "request_id": "c04ec7dd-85cf-48fe-a2f2-c51ad0417c34",
       "status": "succeeded",
       "execution_class": "real_component",
       "input_size": 65516,
       "segment_count": 1,
       "serial": "1",
-      "evidence_directory": "runtime/executions/reference/d13ceed5-6582-4646-ab0f-2741be0a4542",
+      "evidence_directory": "runtime/executions/reference/c04ec7dd-85cf-48fe-a2f2-c51ad0417c34",
       "executable_sha256": "97901ac899eabdedcd10f790da4856312c5b35da9ba59b1a5b42fe82b9c9959a"
     },
     {
-      "request_id": "07807363-ddaf-4df3-b83f-8a511795bf46",
+      "request_id": "b7523b6c-deed-4975-9ed9-3c69b03b13ac",
       "status": "succeeded",
       "execution_class": "real_component",
       "input_size": 65517,
       "segment_count": 2,
       "serial": "1",
-      "evidence_directory": "runtime/executions/reference/07807363-ddaf-4df3-b83f-8a511795bf46",
+      "evidence_directory": "runtime/executions/reference/b7523b6c-deed-4975-9ed9-3c69b03b13ac",
       "executable_sha256": "97901ac899eabdedcd10f790da4856312c5b35da9ba59b1a5b42fe82b9c9959a"
     }
   ],
@@ -489,25 +496,25 @@
   },
   "video": {
     "path": "reports/g0.3/g03-complete-operation.webm",
-    "size_bytes": 28858064,
-    "sha256": "cfbdcb0446bed150c08163486ebf66d4286b79f9d929c6305fad30d70d494ce7",
+    "size_bytes": 21805923,
+    "sha256": "40fbf02c16b73a6934e3587ce49c646ad20d57c194a0240b337c6e1dff9d82f1",
     "browser_decode": {
       "browser_reached_ended": true,
-      "duration_s": 84.6,
-      "current_time_s": 84.6,
-      "presented_frames": 639,
-      "total_video_frames": 2115,
-      "dropped_video_frames": 1522,
+      "duration_s": 58.44,
+      "current_time_s": 58.44,
+      "presented_frames": 415,
+      "total_video_frames": 1461,
+      "dropped_video_frames": 1027,
       "media_error": null
     }
   },
   "human_playtest": "not_judged_by_automation",
   "metrics": {
-    "rendered_frames": 956,
-    "world_ticks": 1282,
-    "average_frame_ms": 75.13500000000003,
+    "rendered_frames": 1113,
+    "world_ticks": 1014,
+    "average_frame_ms": 47.35916666666665,
     "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-    "last_interaction_feedback_ms": 0.10000038146972656,
+    "last_interaction_feedback_ms": 0.20000028610229492,
     "request_attempts": 2,
     "recovered_responses": 0,
     "quality": "balanced",
@@ -516,7 +523,7 @@
       "width": 1440,
       "height": 900
     },
-    "last_interaction_complete_ms": 0.20000028610229492
+    "last_interaction_complete_ms": 0.3000001907348633
   },
   "summary": {
     "total": 41,

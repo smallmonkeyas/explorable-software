@@ -293,7 +293,7 @@ try {
   await page.waitForFunction(() => window.__gameTest.getState().npc.follow);
   check('research_partner_follow_toggle_reaches_worker_state', await page.evaluate(() => window.__gameTest.getState().npc.follow));
   await page.locator('#follow').click();
-  await page.locator('#map').click();
+  await page.keyboard.press('k');
   check('all_registered_knowledge_nodes_are_available', await page.locator('.knowledge-item').count() === knowledgeRegistry.entries.length, {expected: knowledgeRegistry.entries.length, actual: await page.locator('.knowledge-item').count()});
   const personalStates = await page.locator('.knowledge-item small').allTextContents();
   check('personal_cognition_is_not_ai_assessed', personalStates.every(text => text.includes('not_assessed_by_player')));

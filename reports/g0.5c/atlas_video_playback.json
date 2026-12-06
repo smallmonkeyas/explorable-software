@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.video-playback-verification.v1",
-  "generated_at": "2026-12-03T10:15:51.816Z",
+  "generated_at": "2026-12-06T02:24:25.432Z",
   "result": "passed",
   "execution_class": "browser_video_decode_and_playback_verification",
   "source_files": [
@@ -13,19 +13,37 @@
   "videos": [
     {
       "path": "reports/g0.5c/atlas-browser-public.webm",
-      "bytes": 4271254,
-      "sha256": "2e9e6a85e0e5dc5ffdf7b6836bb1d35678dda5b4f1bbc18a48083b867b67a3ce",
+      "bytes": 3485659,
+      "sha256": "916d66e64e4b0ddc900489ad8f6a93534c4b36f572390a779952b521e241fb9d",
       "passed": true,
       "ended": true,
-      "currentTime": 11.44,
+      "currentTime": 9.56,
       "metadata": {
-        "duration": 11.44,
+        "duration": 9.56,
         "videoWidth": 1440,
         "videoHeight": 900
       },
-      "totalVideoFrames": 286,
-      "droppedVideoFrames": 8,
-      "readyState": 4
+      "totalVideoFrames": 239,
+      "droppedVideoFrames": 4,
+      "readyState": 4,
+      "contact_sheet": {
+        "path": "runtime/g05c-atlas-playback/916d66e64e4b0ddc900489ad8f6a93534c4b36f572390a779952b521e241fb9d.png",
+        "sample_times": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          9.51
+        ],
+        "sample_step_seconds": 1,
+        "limitation": "Sampled visual review is not a proof that every transient frame is free of sensitive content."
+      }
     }
   ]
 }

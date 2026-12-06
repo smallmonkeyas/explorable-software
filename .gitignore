@@ -32,6 +32,8 @@ reports/g0.4/failed-*.png
 reports/g0.5/videos/
 reports/g0.5/failed-*.png
 reports/g0.5/spike/failed-*.png
+reports/aurora/aurora-failure.png
+reports/aurora/videos/
 
 # OS / editor
 .DS_Store

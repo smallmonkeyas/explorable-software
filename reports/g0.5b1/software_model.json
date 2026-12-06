@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g05b1-software-model.v1",
-  "generated_at": "2026-12-03T10:51:09.964Z",
+  "generated_at": "2026-12-06T02:28:59.210Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "production_ctp_execution_verified": false,
@@ -65,7 +65,7 @@
       "sha256": "d56f4cde3bfe7229761ef652583d548968c207208af22b30379fd91b3ef20dec"
     }
   ],
-  "git_commit": "3231d7779175b18e94e92b6098cee7c62f3ee9ce",
+  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
   "git_worktree_dirty": true,
   "summary": {
     "total": 8,

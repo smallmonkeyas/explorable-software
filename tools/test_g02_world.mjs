@@ -8,10 +8,17 @@ import {spawn} from 'node:child_process';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(root, 'reports/g0.2');
 const baseline = JSON.parse(readFileSync(resolve(root, 'baseline/baseline.json'), 'utf8'));
+const knowledgeRegistry = JSON.parse(readFileSync(resolve(root, 'knowledge/coverage_registry.json'), 'utf8'));
+function historicalTechnicalUrl(value) {
+  const url = new URL(value);
+  url.searchParams.set('experience', 'g04');
+  return url.href;
+}
 const report = {
   schema_version: 'ctp_world.g02-world-acceptance.v1',
   generated_at: new Date().toISOString(),
-  url: process.env.GAME_URL || 'http://127.0.0.1:8765',
+  url: historicalTechnicalUrl(process.env.GAME_URL || 'http://127.0.0.1:8765'),
+  entry_mode: 'explicit_historical_g04_then_technical_lab',
   result: 'failed',
   checks: [],
   executions: [],
@@ -37,24 +44,49 @@ async function screenshot(name, targetPage = page) {
   await targetPage.screenshot({path, fullPage: true});
   report.screenshots[name] = `reports/g0.2/${name}.png`;
 }
+async function enterTechnicalLab(targetPage = page) {
+  if (await targetPage.evaluate(() => window.__gameTest.getState().mode === 'technical_lab')) return;
+  await targetPage.locator('#enter-technical-lab').click();
+  await targetPage.waitForFunction(() => window.__gameTest.getState().mode === 'technical_lab');
+}
+async function aimAt(targetPage, x, y, z) {
+  const {width, height} = targetPage.viewportSize();
+  for (let iteration = 0; iteration < 5; iteration++) {
+    const current = await targetPage.evaluate(() => ({position: window.__gameTest.getPlayer(), look: window.__gameTest.getLook()}));
+    const [px, py, pz] = current.position;
+    const dx = x - px, dy = y - py, dz = z - pz;
+    const desiredYaw = Math.atan2(dx, -dz);
+    const desiredPitch = Math.atan2(dy, Math.hypot(dx, dz));
+    let yawDelta = desiredYaw - current.look.yaw;
+    yawDelta = Math.atan2(Math.sin(yawDelta), Math.cos(yawDelta));
+    const pitchDelta = desiredPitch - current.look.pitch;
+    if (Math.abs(yawDelta) < 0.01 && Math.abs(pitchDelta) < 0.01) return;
+    const movementX = Math.max(-560, Math.min(560, -yawDelta / 0.004));
+    const movementY = Math.max(-300, Math.min(300, -pitchDelta / 0.003));
+    await targetPage.mouse.move(width / 2, height / 2);
+    await targetPage.mouse.down();
+    await targetPage.mouse.move(width / 2 + movementX, height / 2 + movementY, {steps: 2});
+    await targetPage.mouse.up();
+    await targetPage.waitForTimeout(100);
+  }
+}
 async function moveTo(x, z, desiredNearest, targetPage = page) {
+  if (await targetPage.evaluate(() => window.__gameTest.getView() !== 'first')) await targetPage.locator('#view').click();
   await targetPage.locator('#world').click({position: {x: 500, y: 450}});
-  for (let i = 0; i < 45; i++) {
+  await aimAt(targetPage, x, 1.1, z);
+  for (let i = 0; i < 50; i++) {
     const current = await targetPage.evaluate(() => ({position: window.__gameTest.getPlayer(), nearest: window.__gameTest.getNearest()}));
     if (desiredNearest && current.nearest === desiredNearest) return;
     if (!desiredNearest && Math.hypot(current.position[0] - x, current.position[2] - z) < 1.5) return;
-    const keys = [];
-    if (current.position[0] < x - 0.5) keys.push('d');
-    if (current.position[0] > x + 0.5) keys.push('a');
-    if (current.position[2] < z - 0.5) keys.push('s');
-    if (current.position[2] > z + 0.5) keys.push('w');
-    for (const key of keys) await targetPage.keyboard.down(key);
-    await targetPage.waitForTimeout(180);
-    for (const key of keys) await targetPage.keyboard.up(key);
+    if (Math.hypot(current.position[0] - x, current.position[2] - z) < 2.2) await aimAt(targetPage, x, 1.1, z);
+    await targetPage.keyboard.down('w');
+    await targetPage.waitForTimeout(120);
+    await targetPage.keyboard.up('w');
   }
   throw new Error(`Movement did not reach ${desiredNearest || `${x},${z}`}`);
 }
 async function executePreset(preset, variant = 'reference') {
+  await page.locator('#advanced-config').evaluate(element => {element.open = true;});
   await page.locator('#preset').selectOption(preset);
   await page.locator('#variant').selectOption(variant);
   await page.waitForFunction(() => !document.getElementById('execute').disabled, null, {timeout: 10000});
@@ -131,6 +163,7 @@ async function stopProcessFixture() {
   report.exception_fixture = {...info, stderr: getStderr(), stopped: child.exitCode !== null || child.signalCode !== null};
 }
 async function executeControlled(targetPage, payload, timeoutMs, cancel = false) {
+  await targetPage.locator('#advanced-config').evaluate(element => {element.open = true;});
   await targetPage.locator('#preset').selectOption('custom');
   await targetPage.locator('#payload').fill(payload);
   await targetPage.locator('#timeout').fill(String(timeoutMs));
@@ -167,6 +200,7 @@ try {
   check('loopback_backend_and_static_world_ready', health.status === 'ok' && health.static_world_available);
   check('reference_and_isolated_real_bridges_available', health.variants.reference.real_bridge_available && health.variants.isolated_65534.real_bridge_available);
   check('world_starts_without_premade_protocol_entities', await page.evaluate(() => window.__gameTest.getState().protocol_objects.length === 0));
+  await enterTechnicalLab();
   const initialNpc = await page.evaluate(() => window.__gameTest.getState().npc);
 
   await moveTo(0, 1, 'device');
@@ -178,13 +212,22 @@ try {
   check('first_real_result_creates_one_world_entity', await page.evaluate(() => window.__gameTest.getState().protocol_objects.length === 1 && window.__gameTest.getProtocolObjectCount() === 1));
   check('serial_is_lossless_decimal_string', typeof first.result.message.serial === 'string' && /^\d+$/.test(first.result.message.serial));
   const afterFirst = await page.evaluate(() => window.__gameTest.getState().resources);
-  check('real_experiment_has_resource_cost_and_yield', afterFirst.energy < initialResources.energy - 1e-6 && afterFirst.materials === initialResources.materials + 2 && afterFirst.research === initialResources.research + 1, {initialResources, afterFirst});
+  check('real_experiment_charges_energy_and_research_not_segment_materials', afterFirst.energy < initialResources.energy - 1e-6 && afterFirst.materials === initialResources.materials && afterFirst.research === initialResources.research + 1, {initialResources, afterFirst});
   await screenshot('first-real-execution');
   if (await page.locator('[data-close="device-panel"]').isVisible()) await page.locator('[data-close="device-panel"]').click();
+  const firstCargoPosition = await page.evaluate(id => window.__gameTest.getCargoPresentation(id).position, first.request_id);
+  await moveTo(firstCargoPosition[0], firstCargoPosition[2], null);
+  await page.locator('#view').click();
+  await page.waitForTimeout(300);
   const firstScreenPosition = await page.evaluate(id => window.__gameTest.getProtocolObjectScreenPosition(id), first.request_id);
   await page.mouse.dblclick(firstScreenPosition.x, firstScreenPosition.y);
-  check('double_click_protocol_entity_opens_microscopic_evidence', await page.evaluate(id => window.__gameTest.isPanelVisible('device-panel') && window.__gameTest.getLatestResponse()?.request_id === id, first.request_id));
-  if (await page.evaluate(() => window.__gameTest.getDataFollow())) await page.locator('#data-follow').click();
+  check('double_click_protocol_entity_opens_microscopic_evidence', await page.evaluate(id => window.__gameTest.isPanelVisible('cargo-panel') && window.__gameTest.getLatestResponse()?.request_id === id, first.request_id));
+  await page.locator('#cargo-follow').click();
+  check('real_protocol_data_can_be_followed_in_world', await page.evaluate(id => window.__gameTest.getDataFollow() === id, first.request_id));
+  await page.keyboard.press('g');
+  await moveTo(0, 1, 'device');
+  await page.locator('#interact').click();
+  await page.locator('#advanced-config').evaluate(element => {element.open = true;});
 
   await page.locator('#retry').click();
   await page.waitForFunction(() => window.__gameTest.getLatestResponse()?.idempotent_replay && !window.__gameTest.isBusy());
@@ -204,17 +247,14 @@ try {
   const liveTransforms = await page.evaluate(() => window.__gameTest.getProtocolObjectTransforms());
   check('four_protocol_results_have_distinct_visible_world_positions', liveTransforms.length === 4 && liveTransforms.every(item => item.visible) && spatiallyDistinct(liveTransforms), liveTransforms);
 
-  await page.locator('#data-follow').click();
-  check('real_protocol_data_can_be_followed_in_world', await page.evaluate(id => window.__gameTest.getDataFollow() === id, isolatedBoundary.request_id));
-  await page.locator('#data-follow').click();
   const currentNpc = await page.evaluate(() => window.__gameTest.getState().npc);
   check('research_partner_moves_autonomously_in_shared_world', Math.hypot(currentNpc.x - initialNpc.x, currentNpc.z - initialNpc.z) > 0.05, {initialNpc, currentNpc});
   await page.locator('#follow').click();
   await page.waitForFunction(() => window.__gameTest.getState().npc.follow);
   check('research_partner_follow_toggle_reaches_worker_state', await page.evaluate(() => window.__gameTest.getState().npc.follow));
   await page.locator('#follow').click();
-  await page.locator('#map').click();
-  check('nine_knowledge_nodes_are_available', await page.locator('.knowledge-item').count() === 9);
+  await page.keyboard.press('k');
+  check('all_registered_knowledge_nodes_are_available', await page.locator('.knowledge-item').count() === knowledgeRegistry.entries.length, {expected: knowledgeRegistry.entries.length, actual: await page.locator('.knowledge-item').count()});
   const personalStates = await page.locator('.knowledge-item small').allTextContents();
   check('personal_cognition_is_not_ai_assessed', personalStates.every(text => text.includes('not_assessed_by_player')));
   await page.locator('[data-close="knowledge-panel"]').click();
@@ -228,27 +268,30 @@ try {
   check('resume_restarts_shared_world', await page.evaluate(expected => !window.__gameTest.getState().paused && window.__gameTest.getState().tick > expected, pausedTick));
 
   if (await page.locator('[data-close="device-panel"]').isVisible()) await page.locator('[data-close="device-panel"]').click();
+  await moveTo(4, -2, 'remote');
+  await page.waitForFunction(() => window.__gameTest.getState().remote.stock >= 2, null, {timeout: 15000});
+  const materialsBeforeCollection = await page.evaluate(() => window.__gameTest.getState().resources.materials);
+  await page.locator('#interact').click();
+  await page.waitForFunction(expected => window.__gameTest.getState().resources.materials > expected, materialsBeforeCollection, {timeout: 5000});
+  const materialsAfterCollection = await page.evaluate(() => window.__gameTest.getState().resources.materials);
+  check('continuous_remote_model_produces_collectible_resources', materialsAfterCollection > materialsBeforeCollection, {materialsBeforeCollection, materialsAfterCollection});
+
   await moveTo(-5, 2.4, 'workshop');
   await page.locator('#interact').click();
   check('workshop_is_entered_by_world_proximity', await page.evaluate(() => window.__gameTest.isPanelVisible('workshop-panel')));
+  const beforeBuild = await page.evaluate(() => window.__gameTest.getState());
+  await moveTo(-6, 3, null);
   await page.locator('#build-relay').click();
-  await page.waitForFunction(() => window.__gameTest.getState().buildings.length === 1);
+  await page.waitForFunction(() => window.__gameTest.getState().buildings.length === 1, null, {timeout: 5000});
+  await moveTo(-3, 5, null);
   await page.locator('#build-capacitor').click();
-  await page.waitForFunction(() => window.__gameTest.getState().buildings.length === 2);
+  await page.waitForFunction(() => window.__gameTest.getState().buildings.length === 2, null, {timeout: 5000});
   const afterBuild = await page.evaluate(() => window.__gameTest.getState());
-  const expectedMaterialsAfterBuild = initialResources.materials + report.executions.reduce((total, item) => total + item.segment_count * 2, 0) - 20 - 25;
-  check('construction_consumes_resources_and_changes_world', afterBuild.resources.materials === expectedMaterialsAfterBuild && afterBuild.resources.max_energy === 150 && await page.evaluate(() => window.__gameTest.getConstructedCount() === 2), afterBuild.resources);
+  check('construction_consumes_resources_and_changes_world', afterBuild.resources.materials === beforeBuild.resources.materials - 45 && afterBuild.resources.max_energy === 150 && await page.evaluate(() => window.__gameTest.getConstructedCount() === 2), {beforeBuild: beforeBuild.resources, afterBuild: afterBuild.resources});
+  await moveTo(-6, 0, null);
   await page.locator('#build-archive').click();
   await page.waitForTimeout(300);
   check('insufficient_resources_prevent_third_construction', await page.evaluate(() => window.__gameTest.getState().buildings.length === 2));
-
-  if (await page.locator('[data-close="workshop-panel"]').isVisible()) await page.locator('[data-close="workshop-panel"]').click();
-  await moveTo(4, -2, 'remote');
-  const materialsBeforeCollection = await page.evaluate(() => window.__gameTest.getState().resources.materials);
-  await page.locator('#interact').click();
-  await page.waitForTimeout(250);
-  const materialsAfterCollection = await page.evaluate(() => window.__gameTest.getState().resources.materials);
-  check('continuous_remote_model_produces_collectible_resources', materialsAfterCollection > materialsBeforeCollection, {materialsBeforeCollection, materialsAfterCollection});
 
   await page.locator('#save').click();
   await page.waitForFunction(() => Boolean(localStorage.getItem('ctp-world-g0.2-save-v1')));
@@ -276,7 +319,7 @@ try {
   const postRestore = await executePreset('14', 'reference');
   const afterPostRestore = await page.evaluate(() => window.__gameTest.getState());
   check('new_real_execution_after_restore_coexists_with_history', postRestore.status === 'succeeded' && afterPostRestore.protocol_objects.length === 5 && afterPostRestore.protocol_objects.filter(object => object.presence === 'historical_restored').length === 4 && afterPostRestore.protocol_objects.filter(object => object.presence === 'live_real_component').length === 1);
-  check('post_restore_execution_has_normal_cost_yield_and_executable_identity', afterPostRestore.resources.research === beforePostRestore.resources.research + 1 && afterPostRestore.resources.materials === beforePostRestore.resources.materials + 2 && postRestore.provenance.executable_sha256 === health.variants.reference.executable_sha256);
+  check('post_restore_execution_has_normal_cost_yield_and_executable_identity', afterPostRestore.resources.research === beforePostRestore.resources.research + 1 && afterPostRestore.resources.materials === beforePostRestore.resources.materials && postRestore.provenance.executable_sha256 === health.variants.reference.executable_sha256);
   await page.waitForFunction(() => window.__gameTest.getProtocolObjectTransforms().length === 5 && window.__gameTest.getProtocolObjectTransforms().every(item => item.visible));
   const mixedTransforms = await page.evaluate(() => window.__gameTest.getProtocolObjectTransforms());
   check('historical_and_new_live_entities_remain_spatially_separate', spatiallyDistinct(mixedTransforms), mixedTransforms);
@@ -298,9 +341,10 @@ try {
   exceptionPage.on('request', request => {
     if (new URL(request.url()).pathname === '/api/protocol/execute') executeRequests.push(request.url());
   });
-  await exceptionPage.goto(processFixture.info.url, {waitUntil: 'networkidle'});
+  await exceptionPage.goto(historicalTechnicalUrl(processFixture.info.url), {waitUntil: 'networkidle'});
   await exceptionPage.waitForFunction(() => window.__gameReady && window.__gameTest.getState()?.tick > 3, null, {timeout: 15000});
   check('controlled_exception_fixture_is_not_claimed_as_real_ctp', processFixture.info.real_ctp_component_executed === false && processFixture.info.fixture.includes('controlled_process_outcomes'));
+  await enterTechnicalLab(exceptionPage);
   await moveTo(0, 1, 'device', exceptionPage);
   await exceptionPage.locator('#interact').click();
   await exceptionPage.locator('#pause').click();

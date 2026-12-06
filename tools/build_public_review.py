@@ -24,11 +24,12 @@ from public_evidence_sanitizer import PublicEvidenceError, inspect_public_json, 
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".js", ".mjs", ".css", ".html", ".py", ".yaml", ".yml", ".csv", ".xml"}
-PUBLIC_VERSION = "G0.5c-A"
-PACKAGE_VERSION = "0.5.3"
-RELEASE_PREFIX = "g05ca"
-BASELINE_RELEASE_ID = "g05b-20261201T065931560Z-2d511ae912"
-BASELINE_SOURCE_COMMIT = "2d511ae9125e714e701cad5939a7de5559593282"
+PUBLIC_VERSION = "G0.6-A"
+PACKAGE_VERSION = "0.6.0"
+RELEASE_PREFIX = "g06a"
+BASELINE_RELEASE_ID = "g05ca-20261203T150428938Z-605fd887ca"
+BASELINE_SOURCE_COMMIT = "605fd887caa68ec5b390855c5bf17df6eaf38090"
+BASELINE_SOURCE_SNAPSHOT_SHA256 = "d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676"
 CORE_FILES = [
     "README.md",
     "package.json",
@@ -39,7 +40,12 @@ CORE_FILES = [
     "docs/G04_PRODUCT_CORRECTION.md",
     "docs/G05_VERTICAL_SLICE_DESIGN.md",
     "docs/G05C_ATLAS_REUSE_AND_SESSION_DESIGN.md",
+    "docs/AURORA_VERTICAL_SLICE.md",
     "game/main.js",
+    "game/aurora_model.js",
+    "game/aurora_scene.js",
+    "game/aurora_ui.js",
+    "game/guest_tool_model.js",
     "game/business_ui.js",
     "game/business_model.js",
     "game/rover_model.js",
@@ -80,6 +86,9 @@ CORE_FILES = [
     "tools/test_g05b2_input_research_store.mjs",
     "tools/test_g05b2_input_research_browser.mjs",
     "tools/test_g05c_atlas_browser.mjs",
+    "tools/test_aurora_model.mjs",
+    "tools/test_aurora_world.mjs",
+    "tools/test_aurora_browser.mjs",
     "tools/project_runtime_coverage.py",
     "tools/project_g05b1_coverage.py",
     "tools/project_atlas.py",
@@ -125,6 +134,15 @@ EVIDENCE_FILES = [
     "reports/g0.5c/atlas-source-public.png",
     "reports/g0.5c/atlas-small-public.png",
     "reports/g0.5c/atlas-browser-public.webm",
+    "reports/aurora/model.json",
+    "reports/aurora/world.json",
+    "reports/aurora/browser.json",
+    "reports/aurora/browser_public.json",
+    "reports/aurora/browser-public.webm",
+    "reports/aurora/aurora-entry-public.png",
+    "reports/aurora/aurora-research-public.png",
+    "reports/aurora/aurora-created-public.png",
+    "reports/aurora/aurora-holding-public.png",
     "reports/g0.4/world_acceptance.json",
     "reports/g0.4/business_acceptance.json",
 ]
@@ -150,6 +168,10 @@ SOURCE_BOUND_EVIDENCE_FILES = [
     "reports/g0.5c/atlas_browser.json",
     "reports/g0.5c/atlas_browser_public.json",
     "reports/g0.5c/atlas_video_playback.json",
+    "reports/aurora/model.json",
+    "reports/aurora/world.json",
+    "reports/aurora/browser.json",
+    "reports/aurora/browser_public.json",
 ]
 EVIDENCE_METHODS = {
     "reports/g0.5/spike/spike_acceptance.json": "browser_automation_remote_image_bitmap_spike",
@@ -189,6 +211,15 @@ EVIDENCE_METHODS = {
     "reports/g0.5c/atlas-source-public.png": "visually_inspected_public_atlas_redacted_source_navigator_screenshot",
     "reports/g0.5c/atlas-small-public.png": "visually_inspected_public_atlas_700x640_layout_screenshot",
     "reports/g0.5c/atlas-browser-public.webm": "public_static_atlas_browser_recording_decoded_and_played_to_ended",
+    "reports/aurora/model.json": "deterministic_aurora_life_npc_research_creation_restore_and_public_identity_boundary_regression",
+    "reports/aurora/world.json": "real_module_worker_aurora_shared_tick_research_creation_transport_and_rover_boundary_contract",
+    "reports/aurora/browser.json": "local_aurora_complete_life_research_creation_source_navigation_restore_and_video_playback_path",
+    "reports/aurora/browser_public.json": "public_static_aurora_complete_path_with_zero_internal_api_source_or_real_component_requests",
+    "reports/aurora/browser-public.webm": "public_static_aurora_browser_recording_decoded_and_played_to_ended",
+    "reports/aurora/aurora-entry-public.png": "visually_inspected_public_static_aurora_living_place_screenshot",
+    "reports/aurora/aurora-research-public.png": "visually_inspected_public_static_aurora_computed_research_screenshot",
+    "reports/aurora/aurora-created-public.png": "visually_inspected_public_static_aurora_creation_and_archived_page_screenshot",
+    "reports/aurora/aurora-holding-public.png": "visually_inspected_public_static_aurora_production_holding_screenshot",
     "reports/g0.4/world_acceptance.json": "historical_experience_browser_regression",
     "reports/g0.4/business_acceptance.json": "historical_business_model_regression",
 }
@@ -231,10 +262,10 @@ def exclusion_reason(path: str) -> str:
         return "历史回放数据，仅本地启动验证与回放使用"
     if path.startswith("baseline/"):
         return "本机构建基线（含本机工具链路径），不公开"
-    if path.startswith("reports/") and not path.startswith(("reports/g0.5/", "reports/g0.5c/")):
-        return "历史阶段证据，超出当前 G0.5c-A 公开评审范围"
-    if path.startswith(("reports/g0.5/", "reports/g0.5c/")):
-        return "内部证据（含内部路径、完整录像或未脱敏内容），不公开"
+    if path.startswith("reports/") and not path.startswith(("reports/g0.5/", "reports/g0.5c/", "reports/aurora/")):
+        return "历史阶段证据，超出当前 G0.6-A 公开评审范围"
+    if path.startswith(("reports/g0.5/", "reports/g0.5c/", "reports/aurora/")):
+        return "内部证据、诊断媒体或未脱敏内容，不公开"
     if path in {"package-lock.json", "requirements.txt", "AGENTS.md", ".gitignore"}:
         return "工程配置或治理规则，评审不需要"
     if path in {"tools/build_public_review.py", "tools/publish_public_pages.py", "tools/verify_public_pages.py"}:
@@ -265,6 +296,9 @@ def check_public_text(path: str, data: bytes) -> None:
     for pattern in FORBIDDEN_PATTERNS:
         if pattern.search(text):
             raise ValueError(f"Public content policy blocked {path}: {pattern.pattern}")
+    document_identities = registered_document_identities(read_json(ROOT / "knowledge/source_catalog.json"))
+    if any(identity in text for identity in document_identities):
+        raise ValueError(f"Public content policy blocked withheld V4.0 document identity in {path}")
 
 
 def sanitize_charter(data: bytes) -> bytes:
@@ -278,6 +312,29 @@ def sanitize_charter(data: bytes) -> bytes:
     if count != 1:
         raise ValueError("PRODUCT_CHARTER public boundary section was not found exactly once")
     return rendered.encode("utf-8")
+
+
+def sanitize_aurora_design(data: bytes) -> bytes:
+    text = data.decode("utf-8").replace("\r\n", "\n")
+    replacement = (
+        "## 6. V4.0 跨文档审阅的公开摘要\n\n"
+        "五份指定材料已在授权开发环境完成完整静态审阅。原始材料、运行时路径、ZIP/文档 SHA-256 和内部工程身份不进入公开副本。"
+        "公开运行数据只保留 `complete_static_review`、`registeredDocumentCount=5` 与 `engineeringAcceptanceExecuted=false`。\n\n"
+        "Aurora 仅以同一合成初始状态和虚拟时间线否定本场景下的朴素新 ID 重放安全主张，并提供精确副作用次数的工程反馈。"
+        "这不证明 V4.0 设计正确，也不代表真实 Guest Tool Executor、生产 CTP、V01–V14 或专项工程验收已经执行。\n\n"
+    )
+    rendered, count = re.subn(r"^## 6\. V4\.0 跨文档审阅结论\n.*?(?=^## 7\. )", replacement, text, flags=re.DOTALL | re.MULTILINE)
+    if count != 1:
+        raise ValueError("Aurora V4.0 internal review section was not found exactly once")
+    return rendered.encode("utf-8")
+
+
+def sanitize_public_core(path: str, data: bytes) -> bytes:
+    if path == "docs/PRODUCT_CHARTER.md":
+        return sanitize_charter(data)
+    if path == "docs/AURORA_VERTICAL_SLICE.md":
+        return sanitize_aurora_design(data)
+    return data
 
 
 PUBLIC_ARCHIVE_FIELDS = (
@@ -313,12 +370,23 @@ def validate_browser_projections() -> None:
     check_public_text("game/project_atlas.json", (ROOT / "game/project_atlas.json").read_bytes())
 
 
+def registered_document_identities(catalog: dict) -> set[str]:
+    identities = set()
+    for knowledge in catalog["knowledge"]:
+        review = knowledge.get("document_review", {})
+        for document in [review.get("zip", {}), *review.get("documents", [])]:
+            for key in ("path", "sha256"):
+                if document.get(key):
+                    identities.add(document[key])
+    return identities
+
+
 def scan_public_game_dist(directory: Path) -> None:
     """Scan the actual browser payload, not only its source-level whitelist."""
     if not directory.is_dir():
         raise ValueError(f"Game distribution does not exist: {directory}")
     catalog = read_json(ROOT / "knowledge/source_catalog.json")
-    sensitive = set()
+    sensitive = registered_document_identities(catalog)
     for knowledge in catalog["knowledge"]:
         for source in knowledge.get("sources", []):
             sensitive.add(source["repo_root"])
@@ -399,6 +467,7 @@ def public_coverage(release_id: str = "local-static") -> bytes:
                 (source_record["repository"], "[内部工程名已隐藏]"),
                 (source_record["sha256"], "[内部文件哈希已隐藏]"),
             ])
+    replacements.extend((identity, "[内部文档身份已隐藏]") for identity in registered_document_identities(source))
     replacements.sort(key=lambda item: len(item[0]), reverse=True)
     records = redact_public_identities(records, replacements)
     payload = {
@@ -467,8 +536,7 @@ def public_change_index(entries: list[dict], release_id: str, source_snapshot_sh
         )
         if baseline.returncode == 0:
             baseline_bytes = baseline.stdout
-            if path == "docs/PRODUCT_CHARTER.md":
-                baseline_bytes = sanitize_charter(baseline_bytes)
+            baseline_bytes = sanitize_public_core(path, baseline_bytes)
             previous_sha256 = sha256(baseline_bytes)
         elif baseline.returncode == 128:
             previous_sha256 = None
@@ -486,7 +554,7 @@ def public_change_index(entries: list[dict], release_id: str, source_snapshot_sh
         "release_id": release_id,
         "baseline_release_id": BASELINE_RELEASE_ID,
         "baseline_source_commit": BASELINE_SOURCE_COMMIT,
-        "baseline_source_snapshot_sha256": "5edf7dc9da18c7c428e5ed81a8565ef5299d06a3245fd22c50d5d6b6cc7bc505",
+        "baseline_source_snapshot_sha256": BASELINE_SOURCE_SNAPSHOT_SHA256,
         "current_source_snapshot_sha256": source_snapshot_sha256,
         "scope": "public_core_files_only_no_internal_source_or_patch_content",
         "summary": {
@@ -631,6 +699,10 @@ def main() -> None:
         "local Atlas browser path": ROOT / "reports/g0.5c/atlas_browser.json",
         "public static Atlas browser path": ROOT / "reports/g0.5c/atlas_browser_public.json",
         "Atlas video playback": ROOT / "reports/g0.5c/atlas_video_playback.json",
+        "Aurora model": ROOT / "reports/aurora/model.json",
+        "Aurora shared Worker": ROOT / "reports/aurora/world.json",
+        "local Aurora browser path": ROOT / "reports/aurora/browser.json",
+        "public static Aurora browser path": ROOT / "reports/aurora/browser_public.json",
         "public static capture": ROOT / "reports/g0.5/public-expedition.json",
         "historical G0.4 world acceptance": ROOT / "reports/g0.4/world_acceptance.json",
         "historical G0.4 business acceptance": ROOT / "reports/g0.4/business_acceptance.json",
@@ -656,6 +728,10 @@ def main() -> None:
         "reports/g0.5b2/input_research_browser_public.json": 22,
         "reports/g0.5c/atlas_browser.json": 16,
         "reports/g0.5c/atlas_browser_public.json": 16,
+        "reports/aurora/model.json": 8,
+        "reports/aurora/world.json": 12,
+        "reports/aurora/browser.json": 19,
+        "reports/aurora/browser_public.json": 20,
     }
     for path, expected in expected_check_counts.items():
         passed, total = report_summary(read_json(ROOT / path))
@@ -751,6 +827,41 @@ def main() -> None:
         or atlas_videos[0].get("totalVideoFrames", 0) <= 0
     ):
         raise ValueError("Atlas public video must exactly match and actually decode to ended")
+    aurora_model = read_json(ROOT / "reports/aurora/model.json")
+    aurora_worker = read_json(ROOT / "reports/aurora/world.json")
+    aurora_local = read_json(ROOT / "reports/aurora/browser.json")
+    aurora_public = read_json(ROOT / "reports/aurora/browser_public.json")
+    for document in (aurora_model, aurora_worker, aurora_local, aurora_public):
+        if (
+            document.get("productionExecution") is not False
+            or document.get("guestToolExecutorExecuted") is not False
+            or document.get("realCtpInputChainExecuted") is not False
+        ):
+            raise ValueError("Aurora evidence must preserve production, Guest Tool Executor and real CTP non-execution boundaries")
+    if aurora_local.get("public_static") or aurora_local.get("console_errors"):
+        raise ValueError("Local Aurora evidence has incorrect mode or browser errors")
+    if (
+        not aurora_public.get("public_static")
+        or aurora_public.get("internal_api_requests")
+        or aurora_public.get("source_content_requests")
+        or aurora_public.get("real_component_requests")
+        or aurora_public.get("console_errors")
+    ):
+        raise ValueError("Public Aurora must be static with zero internal API/source/real-component requests and browser errors")
+    for document, expected_path in (
+        (aurora_local, "reports/aurora/browser.webm"),
+        (aurora_public, "reports/aurora/browser-public.webm"),
+    ):
+        video = document.get("video") or {}
+        if (
+            not document.get("video_decode_verified")
+            or video.get("path") != expected_path
+            or video.get("sha256") != sha256((ROOT / expected_path).read_bytes())
+            or not video.get("browser_reached_ended")
+            or video.get("duration_s", 0) <= 0
+            or video.get("presented_frames", 0) <= 0
+        ):
+            raise ValueError(f"Aurora video must exactly match and actually decode to ended: {expected_path}")
     python_regression = read_json(ROOT / "reports/g0.5b1/python_regression.json")
     if python_regression.get("tests_run") != 61 or python_regression.get("discovered_tests") != 61:
         raise ValueError("Complete Python regression must contain exactly the reviewed 61 tests")
@@ -834,7 +945,8 @@ def main() -> None:
         source_path = ROOT / path
         if not source_path.is_file():
             raise FileNotFoundError(source_path)
-        add_file(path, data=sanitize_charter(source_path.read_bytes()) if path == "docs/PRODUCT_CHARTER.md" else None, sanitized=path == "docs/PRODUCT_CHARTER.md")
+        public_core = sanitize_public_core(path, source_path.read_bytes())
+        add_file(path, data=public_core, sanitized=public_core != source_path.read_bytes())
     coverage_data = public_coverage(release_id)
     add_file("knowledge/PUBLIC_COVERAGE_REGISTRY.json", data=coverage_data, role="knowledge", sanitized=True)
     for path in EVIDENCE_FILES:
@@ -868,6 +980,10 @@ def main() -> None:
         ("公开静态真实键盘研究完整路径", "reports/g0.5b2/input_research_browser_public.json"),
         ("本地 Project Atlas 完整路径", "reports/g0.5c/atlas_browser.json"),
         ("公开静态 Project Atlas 完整路径", "reports/g0.5c/atlas_browser_public.json"),
+        ("Aurora 纯模型", "reports/aurora/model.json"),
+        ("Aurora 原生模块 Worker 契约", "reports/aurora/world.json"),
+        ("本地 Aurora 完整纵切片", "reports/aurora/browser.json"),
+        ("公开静态 Aurora 完整纵切片", "reports/aurora/browser_public.json"),
     ):
         document = read_json(ROOT / path)
         passed, total = report_summary(document)
@@ -876,6 +992,8 @@ def main() -> None:
     current_rows.append(f"| 研究录像解码并播放至 ended | {research_playback['result']}，{playback_passed}/{len(playback_videos)} | {research_playback.get('generated_at')} |")
     atlas_playback_passed = sum(1 for item in atlas_videos if item.get("passed") and item.get("ended"))
     current_rows.append(f"| Atlas 公开录像解码并播放至 ended | {atlas_playback['result']}，{atlas_playback_passed}/{len(atlas_videos)} | {atlas_playback.get('generated_at')} |")
+    aurora_video = aurora_public["video"]
+    current_rows.append(f"| Aurora 公开录像解码并播放至 ended | {aurora_public['result']}，1/1，{aurora_video['presented_frames']} frames | {aurora_public.get('generated_at')} |")
     current_rows.append(f"| 完整 Python 回归 | {python_regression['result']}，{python_regression['tests_run']}/{python_regression['discovered_tests']} | {python_regression.get('generated_at')} |")
     experiment_archive = read_json(ROOT / "game/g05b_input_archive.json")
     current_rows.append(f"| 独立真实 W 组件归档 | {experiment_archive['status']}，{experiment_archive['checks']['passed']}/{experiment_archive['checks']['total']} | {experiment_archive.get('captured_at')} |")
@@ -1076,6 +1194,11 @@ def main() -> None:
         "g05c_atlas_browser_checks": f"{report_summary(atlas_local)[0]}/{report_summary(atlas_local)[1]}",
         "g05c_public_atlas_browser_checks": f"{report_summary(atlas_public)[0]}/{report_summary(atlas_public)[1]}",
         "g05c_atlas_videos_played_to_ended": f"{atlas_playback_passed}/{len(atlas_videos)}",
+        "aurora_model_checks": f"{report_summary(aurora_model)[0]}/{report_summary(aurora_model)[1]}",
+        "aurora_worker_checks": f"{report_summary(aurora_worker)[0]}/{report_summary(aurora_worker)[1]}",
+        "aurora_browser_checks": f"{report_summary(aurora_local)[0]}/{report_summary(aurora_local)[1]}",
+        "aurora_public_browser_checks": f"{report_summary(aurora_public)[0]}/{report_summary(aurora_public)[1]}",
+        "aurora_public_video_played_to_ended": aurora_public["video"]["browser_reached_ended"],
         "python_tests": f"{python_regression['tests_run']}/{python_regression['discovered_tests']}",
         "real_component_capture_id": experiment_archive["capture_id"],
         "review_zip": zip_result,

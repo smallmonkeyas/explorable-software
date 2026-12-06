@@ -1,7 +1,8 @@
 {
   "schema_version": "ctp_world.g02-world-acceptance.v1",
-  "generated_at": "2026-11-29T03:23:30.026Z",
-  "url": "http://127.0.0.1:8765",
+  "generated_at": "2026-12-06T00:25:54.754Z",
+  "url": "http://127.0.0.1:8765/?experience=g04",
+  "entry_mode": "explicit_historical_g04_then_technical_lab",
   "result": "passed",
   "checks": [
     {
@@ -34,7 +35,7 @@
       "passed": true
     },
     {
-      "name": "real_experiment_has_resource_cost_and_yield",
+      "name": "real_experiment_charges_energy_and_research_not_segment_materials",
       "passed": true,
       "details": {
         "initialResources": {
@@ -44,15 +45,19 @@
           "research": 0
         },
         "afterFirst": {
-          "energy": 95.025,
+          "energy": 95.07500000000002,
           "max_energy": 100,
-          "materials": 42,
+          "materials": 40,
           "research": 1
         }
       }
     },
     {
       "name": "double_click_protocol_entity_opens_microscopic_evidence",
+      "passed": true
+    },
+    {
+      "name": "real_protocol_data_can_be_followed_in_world",
       "passed": true
     },
     {
@@ -92,66 +97,62 @@
       "passed": true,
       "details": [
         {
-          "request_id": "bf2ceace-3df2-4b2d-98cc-70e601416145",
+          "request_id": "bbfded80-54dd-41b5-b11d-9d5fdd64b2a8",
           "position": [
-            -2.1,
-            2.4152148352790226,
-            2.3
+            3,
+            0.88,
+            0.55
           ],
           "visible": true
         },
         {
-          "request_id": "77622a78-dbac-428c-b8c8-161d62e6fdcb",
+          "request_id": "eedb9946-a88d-4df4-922c-ce80b66d2f21",
           "position": [
-            -0.7000000000000002,
-            2.3526436823395236,
-            1.730939999961853
+            4.7778295389162055,
+            0.88,
+            0.5707949720993694
           ],
           "visible": true
         },
         {
-          "request_id": "ac11961b-aab7-430f-9320-593ce2da70dc",
+          "request_id": "267f0e63-19cc-4daf-b556-cde032e1cd4f",
           "position": [
-            0.6999999999999997,
-            2.2026805572789705,
-            1.484239999961853
+            3.107709379751205,
+            0.88,
+            0.8975097054351806
           ],
           "visible": true
         },
         {
-          "request_id": "af9c7fae-5ff0-4a40-87d3-6c69ed1b464c",
+          "request_id": "92a08bed-a519-42e7-9fd1-dc7e3c4aa98e",
           "position": [
-            2.099999999999999,
-            2.2142741024046018,
-            1.1964599999427794
+            0,
+            1.2,
+            1.22
           ],
           "visible": true
         }
       ]
     },
     {
-      "name": "real_protocol_data_can_be_followed_in_world",
-      "passed": true
-    },
-    {
       "name": "research_partner_moves_autonomously_in_shared_world",
       "passed": true,
       "details": {
         "initialNpc": {
-          "x": -1.3560124224800623,
-          "z": 1.6780062112400311,
+          "x": -0.7120248449601235,
+          "z": 1.3560124224800623,
           "state": "walking_to_next_station",
           "target": 0,
           "wait_ticks": 0,
           "follow": false,
-          "dialogue": "先靠近发光设备。我们调用真实 C++，不把动画当作执行结果。"
+          "dialogue": "先连接远端观测站。客户端画面要等显示交付后才会改变；我可以陪你核对这条因果链。"
         },
         "currentNpc": {
-          "x": 3.93999239128436,
-          "z": -1.9552451978585732,
-          "state": "checking_remote_model_facility",
-          "target": 1,
-          "wait_ticks": 9,
+          "x": -3.2907856325331055,
+          "z": -1.5320359204754805,
+          "state": "walking_to_next_station",
+          "target": 3,
+          "wait_ticks": 0,
           "follow": false,
           "dialogue": "本次真实输出有 2 片。后续片只有 Proxy 头；生产重组责任仍是研究问题。"
         }
@@ -162,8 +163,12 @@
       "passed": true
     },
     {
-      "name": "nine_knowledge_nodes_are_available",
-      "passed": true
+      "name": "all_registered_knowledge_nodes_are_available",
+      "passed": true,
+      "details": {
+        "expected": 27,
+        "actual": 27
+      }
     },
     {
       "name": "personal_cognition_is_not_ai_assessed",
@@ -178,6 +183,14 @@
       "passed": true
     },
     {
+      "name": "continuous_remote_model_produces_collectible_resources",
+      "passed": true,
+      "details": {
+        "materialsBeforeCollection": 40,
+        "materialsAfterCollection": 64
+      }
+    },
+    {
       "name": "workshop_is_entered_by_world_proximity",
       "passed": true
     },
@@ -185,23 +198,23 @@
       "name": "construction_consumes_resources_and_changes_world",
       "passed": true,
       "details": {
-        "energy": 137.10000000000161,
-        "max_energy": 150,
-        "materials": 7,
-        "research": 4
+        "beforeBuild": {
+          "energy": 93.92500000000203,
+          "max_energy": 100,
+          "materials": 64,
+          "research": 4
+        },
+        "afterBuild": {
+          "energy": 148.175000000003,
+          "max_energy": 150,
+          "materials": 19,
+          "research": 4
+        }
       }
     },
     {
       "name": "insufficient_resources_prevent_third_construction",
       "passed": true
-    },
-    {
-      "name": "continuous_remote_model_produces_collectible_resources",
-      "passed": true,
-      "details": {
-        "materialsBeforeCollection": 7,
-        "materialsAfterCollection": 55
-      }
     },
     {
       "name": "save_contains_world_research_and_constructions",
@@ -224,38 +237,38 @@
       "passed": true,
       "details": [
         {
-          "request_id": "bf2ceace-3df2-4b2d-98cc-70e601416145",
+          "request_id": "bbfded80-54dd-41b5-b11d-9d5fdd64b2a8",
           "position": [
-            -2.1,
-            1.1,
-            4.4
+            3,
+            0.88,
+            0.55
           ],
           "visible": true
         },
         {
-          "request_id": "77622a78-dbac-428c-b8c8-161d62e6fdcb",
+          "request_id": "eedb9946-a88d-4df4-922c-ce80b66d2f21",
           "position": [
-            -0.7000000000000002,
-            1.1,
-            4.4
+            4.9,
+            0.88,
+            0.55
           ],
           "visible": true
         },
         {
-          "request_id": "ac11961b-aab7-430f-9320-593ce2da70dc",
+          "request_id": "267f0e63-19cc-4daf-b556-cde032e1cd4f",
           "position": [
-            0.6999999999999997,
-            1.1,
-            4.4
+            6.8,
+            0.88,
+            0.55
           ],
           "visible": true
         },
         {
-          "request_id": "af9c7fae-5ff0-4a40-87d3-6c69ed1b464c",
+          "request_id": "92a08bed-a519-42e7-9fd1-dc7e3c4aa98e",
           "position": [
-            2.099999999999999,
-            1.1,
-            4.4
+            8.7,
+            0.88,
+            0.55
           ],
           "visible": true
         }
@@ -274,47 +287,47 @@
       "passed": true,
       "details": [
         {
-          "request_id": "bf2ceace-3df2-4b2d-98cc-70e601416145",
+          "request_id": "bbfded80-54dd-41b5-b11d-9d5fdd64b2a8",
           "position": [
-            -2.1,
-            1.1,
-            4.4
+            3,
+            0.88,
+            0.55
           ],
           "visible": true
         },
         {
-          "request_id": "77622a78-dbac-428c-b8c8-161d62e6fdcb",
+          "request_id": "eedb9946-a88d-4df4-922c-ce80b66d2f21",
           "position": [
-            -0.7000000000000002,
-            1.1,
-            4.4
+            4.9,
+            0.88,
+            0.55
           ],
           "visible": true
         },
         {
-          "request_id": "ac11961b-aab7-430f-9320-593ce2da70dc",
+          "request_id": "267f0e63-19cc-4daf-b556-cde032e1cd4f",
           "position": [
-            0.6999999999999997,
-            1.1,
-            4.4
+            6.8,
+            0.88,
+            0.55
           ],
           "visible": true
         },
         {
-          "request_id": "af9c7fae-5ff0-4a40-87d3-6c69ed1b464c",
+          "request_id": "92a08bed-a519-42e7-9fd1-dc7e3c4aa98e",
           "position": [
-            2.099999999999999,
-            1.1,
-            4.4
+            8.7,
+            0.88,
+            0.55
           ],
           "visible": true
         },
         {
-          "request_id": "7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0",
+          "request_id": "4e0b2cae-c219-4094-ae6a-851687688eb9",
           "position": [
-            -2.1,
-            2.408104837447084,
-            2.371419999980926
+            0.35232051781530693,
+            1.102133189495748,
+            1.0878798058192598
           ],
           "visible": true
         }
@@ -324,10 +337,20 @@
       "name": "actual_frames_rendered_in_final_world",
       "passed": true,
       "details": {
-        "rendered_frames": 147,
-        "world_ticks": 596,
-        "average_frame_ms": 39.333333333333336,
-        "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+        "rendered_frames": 169,
+        "world_ticks": 1280,
+        "average_frame_ms": 57.52840236517099,
+        "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "last_interaction_feedback_ms": 1.5999999046325684,
+        "request_attempts": 1,
+        "recovered_responses": 0,
+        "quality": "balanced",
+        "pixel_ratio": 1,
+        "drawing_buffer": {
+          "width": 1600,
+          "height": 1000
+        },
+        "last_interaction_complete_ms": 2.5
       }
     },
     {
@@ -378,7 +401,7 @@
   ],
   "executions": [
     {
-      "request_id": "bf2ceace-3df2-4b2d-98cc-70e601416145",
+      "request_id": "bbfded80-54dd-41b5-b11d-9d5fdd64b2a8",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -388,14 +411,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/bf2ceace-3df2-4b2d-98cc-70e601416145",
+      "evidence_directory": "runtime/executions/reference/bbfded80-54dd-41b5-b11d-9d5fdd64b2a8",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "07a1798d0098b7bfde1ae8cc4f1c72d78bc2e2fafe35432d7db41168c95f75ed",
+          "sha256": "ee98d33896b51d26ff89496911bd3b503dc84be87c1b512fcb9558eb260c8020",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -413,7 +436,7 @@
       }
     },
     {
-      "request_id": "77622a78-dbac-428c-b8c8-161d62e6fdcb",
+      "request_id": "eedb9946-a88d-4df4-922c-ce80b66d2f21",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -423,14 +446,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/77622a78-dbac-428c-b8c8-161d62e6fdcb",
+      "evidence_directory": "runtime/executions/reference/eedb9946-a88d-4df4-922c-ce80b66d2f21",
       "artifacts": {
         "input.bin": {
           "sha256": "06eed345e8220d371361b5e518981e0d2b08f88ca2aab9d288deea752b40cdeb",
           "size_bytes": 65516
         },
         "result.json": {
-          "sha256": "1723d1a43832464be69aff096f767ebb9b1c661bf841244e37dd3f7e989a1072",
+          "sha256": "bc34243566dafe63045f6d2199f6c6f812deeb456c7e0ccee957f8832e3d4569",
           "size_bytes": 132070
         },
         "segment_0.bin": {
@@ -448,7 +471,7 @@
       }
     },
     {
-      "request_id": "ac11961b-aab7-430f-9320-593ce2da70dc",
+      "request_id": "267f0e63-19cc-4daf-b556-cde032e1cd4f",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -458,14 +481,14 @@
       "segment_count": 2,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/ac11961b-aab7-430f-9320-593ce2da70dc",
+      "evidence_directory": "runtime/executions/reference/267f0e63-19cc-4daf-b556-cde032e1cd4f",
       "artifacts": {
         "input.bin": {
           "sha256": "9a3b07231a85767af7670059bc2b02f5dac4bf19b19f48117ca932ee11aa3c21",
           "size_bytes": 65517
         },
         "result.json": {
-          "sha256": "b5d1b3939f78fe5d724d0a54c8b60ad7f85d388775a138031d9ac30afbd15ac5",
+          "sha256": "367647ce065a4967f6f16fa35e039c6500af59989fb9c1af0aa3caa521d24e29",
           "size_bytes": 132262
         },
         "segment_0.bin": {
@@ -487,7 +510,7 @@
       }
     },
     {
-      "request_id": "af9c7fae-5ff0-4a40-87d3-6c69ed1b464c",
+      "request_id": "92a08bed-a519-42e7-9fd1-dc7e3c4aa98e",
       "status": "succeeded",
       "source_variant": "isolated_65534",
       "execution_class": "real_component",
@@ -497,14 +520,14 @@
       "segment_count": 2,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/isolated_65534/af9c7fae-5ff0-4a40-87d3-6c69ed1b464c",
+      "evidence_directory": "runtime/executions/isolated_65534/92a08bed-a519-42e7-9fd1-dc7e3c4aa98e",
       "artifacts": {
         "input.bin": {
           "sha256": "06eed345e8220d371361b5e518981e0d2b08f88ca2aab9d288deea752b40cdeb",
           "size_bytes": 65516
         },
         "result.json": {
-          "sha256": "03cdfbd97979c4cac59fc844b6d30c0bdded4106dee81ca99e85cd114d076174",
+          "sha256": "e4e46034a073f9921a94ef0e63208e9d249a01dfdf0d1fed9c1b688147a3bef6",
           "size_bytes": 132266
         },
         "segment_0.bin": {
@@ -526,7 +549,7 @@
       }
     },
     {
-      "request_id": "7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0",
+      "request_id": "4e0b2cae-c219-4094-ae6a-851687688eb9",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -536,14 +559,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/7cd72c9e-dbcc-4f9b-9eb7-368ce73801a0",
+      "evidence_directory": "runtime/executions/reference/4e0b2cae-c219-4094-ae6a-851687688eb9",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "3427e8daced55a0377455052f089d665a573a6da136ef2bc00ce842947f710f9",
+          "sha256": "e38c941f2e2de54254233188791ec2cc9c7e34bd886940020f86a7f3419fb436",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -563,7 +586,7 @@
   ],
   "exception_executions": [
     {
-      "request_id": "08e79d1f-8ace-441b-bb99-81226a6b4c97",
+      "request_id": "b0149c0b-b67e-47a3-a96c-144602772a0a",
       "requested_outcome": "controlled-component-failure",
       "status": "failed",
       "error": "Bridge exited with 1: ",
@@ -574,7 +597,7 @@
       "real_ctp_component_executed": false
     },
     {
-      "request_id": "73040619-6e87-4f96-ae26-58d5b52d022d",
+      "request_id": "22b4b010-a762-4d37-9169-243291727bf1",
       "requested_outcome": "controlled-timeout",
       "status": "timeout",
       "error": "Real component exceeded 100 ms",
@@ -585,7 +608,7 @@
       "real_ctp_component_executed": false
     },
     {
-      "request_id": "3a4e85e4-3bed-4c34-a9e5-707537ea197c",
+      "request_id": "ce9f795d-5252-4580-a63b-47cc966a66b1",
       "requested_outcome": "controlled-cancel",
       "status": "cancelled",
       "error": null,
@@ -597,7 +620,7 @@
     }
   ],
   "exception_fixture": {
-    "url": "http://127.0.0.1:65218",
+    "url": "http://127.0.0.1:61894",
     "fixture": "real_http_service_and_world_with_controlled_process_outcomes",
     "real_ctp_component_executed": false,
     "stderr": "",
@@ -621,10 +644,20 @@
     "execution_request_count_after": 3
   },
   "metrics": {
-    "rendered_frames": 147,
-    "world_ticks": 596,
-    "average_frame_ms": 39.333333333333336,
-    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    "rendered_frames": 169,
+    "world_ticks": 1280,
+    "average_frame_ms": 57.52840236517099,
+    "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "last_interaction_feedback_ms": 1.5999999046325684,
+    "request_attempts": 1,
+    "recovered_responses": 0,
+    "quality": "balanced",
+    "pixel_ratio": 1,
+    "drawing_buffer": {
+      "width": 1600,
+      "height": 1000
+    },
+    "last_interaction_complete_ms": 2.5
   },
   "summary": {
     "total": 49,

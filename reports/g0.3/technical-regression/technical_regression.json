@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.g03-technical-regression.v1",
-  "generated_at": "2026-11-30T18:00:17.648Z",
+  "generated_at": "2026-12-06T00:29:11.290Z",
   "url": "http://127.0.0.1:8765/?experience=g04",
   "entry_mode": "explicit_historical_g04_then_technical_lab",
   "result": "passed",
@@ -61,10 +61,10 @@
       "name": "injected_response_loss_is_separate_from_runtime_errors",
       "passed": true,
       "details": {
-        "expected_count": 22,
+        "expected_count": 43,
         "fault_injection": {
-          "backend_responses": 22,
-          "aborted_responses": 22,
+          "backend_responses": 43,
+          "aborted_responses": 43,
           "already_handled_after_backend_response": 0,
           "errors": []
         },
@@ -90,7 +90,7 @@
           "research": 0
         },
         "afterFirst": {
-          "energy": 95.15000000000003,
+          "energy": 95.10000000000002,
           "max_energy": 100,
           "materials": 40,
           "research": 1
@@ -146,7 +146,7 @@
       "passed": true,
       "details": [
         {
-          "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
+          "request_id": "4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
           "position": [
             3,
             0.88,
@@ -155,29 +155,29 @@
           "visible": true
         },
         {
-          "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
+          "request_id": "14069b20-8a56-40f9-848a-9faf819ee4a9",
           "position": [
-            4.9,
+            4.891669123477658,
             0.88,
-            0.55
+            0.5514180215357178
           ],
           "visible": true
         },
         {
-          "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
+          "request_id": "782b2ab1-d250-46cb-a155-6bddec6649ae",
           "position": [
-            6.8,
+            3.3220872035275155,
             0.88,
-            0.55
+            0.8773329690797632
           ],
           "visible": true
         },
         {
-          "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
+          "request_id": "acf67f48-fd23-46c1-92d6-d578ee98c2eb",
           "position": [
-            0.2969307611609358,
-            1.1175192330108512,
-            1.108650964564649
+            0,
+            1.2,
+            1.22
           ],
           "visible": true
         }
@@ -188,8 +188,8 @@
       "passed": true,
       "details": {
         "initialNpc": {
-          "x": -0.4258081438401505,
-          "z": 1.212904071920076,
+          "x": -0.7120248449601235,
+          "z": 1.3560124224800623,
           "state": "walking_to_next_station",
           "target": 0,
           "wait_ticks": 0,
@@ -201,7 +201,7 @@
           "z": 1.0289900539461398,
           "state": "observing_real_protocol_device",
           "target": 0,
-          "wait_ticks": 11,
+          "wait_ticks": 13,
           "follow": false,
           "dialogue": "本次真实输出有 2 片。后续片只有 Proxy 头；生产重组责任仍是研究问题。"
         }
@@ -215,8 +215,8 @@
       "name": "all_registered_knowledge_nodes_are_available",
       "passed": true,
       "details": {
-        "expected": 15,
-        "actual": 15
+        "expected": 27,
+        "actual": 27
       }
     },
     {
@@ -240,22 +240,22 @@
         "attempt": {
           "before": {
             "player": [
-              2.200462231627039,
+              2.091377208112697,
               1.7,
-              1.4364150157924627
+              1.3826119329894127
             ],
             "state": {
               "schema_version": "ctp_world.save.v1",
-              "tick": 991,
-              "simulation_time_ms": 49550,
+              "tick": 984,
+              "simulation_time_ms": 49200,
               "paused": false,
               "player": {
-                "x": 2.07627670887927,
+                "x": 2.091377208112697,
                 "y": 1.7,
-                "z": 1.672641369825789
+                "z": 1.3826119329894127
               },
               "resources": {
-                "energy": 92.22500000000164,
+                "energy": 90.95000000000135,
                 "max_energy": 100,
                 "materials": 40,
                 "research": 4
@@ -274,16 +274,218 @@
                 "stock_capacity": 8,
                 "vehicle_capacity": 2,
                 "blocked": "output_full",
+                "production_holding": false,
                 "real_shipments": 4
               },
               "npc": {
-                "x": 2.6836036688432996,
-                "z": -0.9933382915533284,
+                "x": 2.524677761363206,
+                "z": -0.8717854773947176,
                 "state": "walking_to_next_station",
                 "target": 1,
                 "wait_ticks": 0,
                 "follow": false,
                 "dialogue": "我继续在基地、远端设施和知识迷雾之间巡查。"
+              },
+              "experience": "g04",
+              "aurora": {
+                "schemaVersion": "ctp_world.aurora.v1",
+                "resident": {
+                  "id": "linlan",
+                  "name": "林澜",
+                  "age": 32,
+                  "profession": "系统研究员",
+                  "temperament": "温和、专注，也需要不被打断的独处时间"
+                },
+                "npc": {
+                  "activityIndex": 1,
+                  "activityElapsedTicks": 64,
+                  "x": 0.33999999999999886,
+                  "z": -1.6,
+                  "activityId": "tending",
+                  "activityLabel": "照料她培育的蕨类",
+                  "dialogue": "我刚温了一壶茶。愿意陪我坐一会儿吗？如果你想自己走走，也很好。",
+                  "quietUntilTick": 0
+                },
+                "ownGoal": {
+                  "id": "linlan-botanical-field-guide",
+                  "title": "完成一册属于自己的溪谷植物志",
+                  "progress": 0.39,
+                  "draftCount": 3,
+                  "careSessions": 2,
+                  "playerMayCompleteForHer": false
+                },
+                "life": {
+                  "teaCount": 0,
+                  "plantCareCount": 0,
+                  "restCount": 0,
+                  "light": "warm"
+                },
+                "invitation": {
+                  "status": "offered",
+                  "offeredTick": 30,
+                  "responseTick": null,
+                  "offeredEventId": "aurora-event-00001",
+                  "nextOfferTick": 30
+                },
+                "sharedMemories": [],
+                "journalPages": [],
+                "research": {
+                  "heard": false,
+                  "questionId": "AURORA-RQ-GUEST-ARCHIVE-001",
+                  "records": [],
+                  "selectedExperimentId": null
+                },
+                "creation": {
+                  "id": "watchful_archiver",
+                  "installed": false,
+                  "installedTick": null,
+                  "stockHoldThreshold": 4,
+                  "sourceExperimentId": null
+                },
+                "events": [
+                  {
+                    "event_id": "aurora-event-00001",
+                    "tick": 30,
+                    "type": "linlan_tea_invited",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "autonomous": true,
+                    "acceptsDecline": true
+                  },
+                  {
+                    "event_id": "aurora-event-00002",
+                    "tick": 120,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "reading",
+                    "to": "tending",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00003",
+                    "tick": 220,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "tending",
+                    "to": "walking",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00004",
+                    "tick": 300,
+                    "type": "linlan_field_note_drafted",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "owner": "linlan",
+                    "draftCount": 2,
+                    "playerAssigned": false
+                  },
+                  {
+                    "event_id": "aurora-event-00005",
+                    "tick": 300,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "walking",
+                    "to": "tea",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00006",
+                    "tick": 400,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "tea",
+                    "to": "reading",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00007",
+                    "tick": 520,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "reading",
+                    "to": "tending",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00008",
+                    "tick": 620,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "tending",
+                    "to": "walking",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00009",
+                    "tick": 700,
+                    "type": "linlan_field_note_drafted",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "owner": "linlan",
+                    "draftCount": 3,
+                    "playerAssigned": false
+                  },
+                  {
+                    "event_id": "aurora-event-00010",
+                    "tick": 700,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "walking",
+                    "to": "tea",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00011",
+                    "tick": 800,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "tea",
+                    "to": "reading",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00012",
+                    "tick": 920,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "reading",
+                    "to": "tending",
+                    "autonomous": true
+                  }
+                ],
+                "nextEventSequence": 13,
+                "recoveryWarnings": [],
+                "personalCoverage": {
+                  "state": "not_assessed_by_player",
+                  "assessedBy": null,
+                  "aiMayNotSet": true
+                },
+                "productionExecution": false,
+                "guestToolExecutorExecuted": false,
+                "realCtpInputChainExecuted": false,
+                "v4Reviewed": true
               },
               "selected_variant": "isolated_65534",
               "mode": "technical_lab",
@@ -426,8 +628,8 @@
               "buildings": [],
               "protocol_objects": [
                 {
-                  "semantic_key": "protocol.execution.ac9b9b7f-955c-4af3-af23-906404dc25e8",
-                  "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
+                  "semantic_key": "protocol.execution.4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
+                  "request_id": "4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -435,7 +637,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 369,
+                  "created_tick": 441,
                   "input_size": 14,
                   "segment_count": 1,
                   "segments": [
@@ -449,12 +651,12 @@
                       "frame_file": "segment_0.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
+                  "evidence_directory": "runtime/executions/reference/4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.01d012ea-53c4-49eb-8692-d201c4e54cb4",
-                  "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
+                  "semantic_key": "protocol.execution.14069b20-8a56-40f9-848a-9faf819ee4a9",
+                  "request_id": "14069b20-8a56-40f9-848a-9faf819ee4a9",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -462,7 +664,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 702,
+                  "created_tick": 746,
                   "input_size": 65516,
                   "segment_count": 1,
                   "segments": [
@@ -476,12 +678,12 @@
                       "frame_file": "segment_0.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
+                  "evidence_directory": "runtime/executions/reference/14069b20-8a56-40f9-848a-9faf819ee4a9",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.8bfca446-1349-40ac-acea-910e0d84d743",
-                  "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
+                  "semantic_key": "protocol.execution.782b2ab1-d250-46cb-a155-6bddec6649ae",
+                  "request_id": "782b2ab1-d250-46cb-a155-6bddec6649ae",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -489,7 +691,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 761,
+                  "created_tick": 789,
                   "input_size": 65517,
                   "segment_count": 2,
                   "segments": [
@@ -512,12 +714,12 @@
                       "frame_file": "segment_1.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
+                  "evidence_directory": "runtime/executions/reference/782b2ab1-d250-46cb-a155-6bddec6649ae",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.cc8368dc-6509-407c-85b9-4468675364eb",
-                  "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
+                  "semantic_key": "protocol.execution.acf67f48-fd23-46c1-92d6-d578ee98c2eb",
+                  "request_id": "acf67f48-fd23-46c1-92d6-d578ee98c2eb",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "isolated_65534",
@@ -525,7 +727,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 835,
+                  "created_tick": 844,
                   "input_size": 65516,
                   "segment_count": 2,
                   "segments": [
@@ -548,7 +750,7 @@
                       "frame_file": "segment_1.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
+                  "evidence_directory": "runtime/executions/isolated_65534/acf67f48-fd23-46c1-92d6-d578ee98c2eb",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 }
               ],
@@ -558,22 +760,22 @@
           },
           "after": {
             "player": [
-              2.200462231627039,
+              2.091377208112697,
               1.7,
-              1.4364150157924627
+              1.3826119329894127
             ],
             "state": {
               "schema_version": "ctp_world.save.v1",
-              "tick": 1010,
-              "simulation_time_ms": 50500,
+              "tick": 1003,
+              "simulation_time_ms": 50150,
               "paused": false,
               "player": {
-                "x": 2.200462231627039,
+                "x": 2.091377208112697,
                 "y": 1.7,
-                "z": 1.4364150157924627
+                "z": 1.3826119329894127
               },
               "resources": {
-                "energy": 92.70000000000175,
+                "energy": 91.42500000000146,
                 "max_energy": 100,
                 "materials": 64,
                 "research": 4
@@ -585,23 +787,225 @@
                 "in_transit": 2,
                 "processed": 8,
                 "stock": 0,
-                "producer_progress_s": 0.2999999999999998,
-                "transport_progress_s": 0.3,
+                "producer_progress_s": 0.24999999999999983,
+                "transport_progress_s": 0.25,
                 "travel_time_s": 2,
                 "queue_capacity": 6,
                 "stock_capacity": 8,
                 "vehicle_capacity": 2,
                 "blocked": "none",
+                "production_holding": false,
                 "real_shipments": 4
               },
               "npc": {
-                "x": 3.2873143626313293,
-                "z": -1.455002020046234,
+                "x": 3.1283843972756737,
+                "z": -1.3334545122619583,
                 "state": "walking_to_next_station",
                 "target": 1,
                 "wait_ticks": 0,
                 "follow": false,
                 "dialogue": "这些是 Main/Input/Display 简化模型产物，不代表真实业务联调。"
+              },
+              "experience": "g04",
+              "aurora": {
+                "schemaVersion": "ctp_world.aurora.v1",
+                "resident": {
+                  "id": "linlan",
+                  "name": "林澜",
+                  "age": 32,
+                  "profession": "系统研究员",
+                  "temperament": "温和、专注，也需要不被打断的独处时间"
+                },
+                "npc": {
+                  "activityIndex": 1,
+                  "activityElapsedTicks": 83,
+                  "x": 1.0049999999999994,
+                  "z": -1.6,
+                  "activityId": "tending",
+                  "activityLabel": "照料她培育的蕨类",
+                  "dialogue": "我刚温了一壶茶。愿意陪我坐一会儿吗？如果你想自己走走，也很好。",
+                  "quietUntilTick": 0
+                },
+                "ownGoal": {
+                  "id": "linlan-botanical-field-guide",
+                  "title": "完成一册属于自己的溪谷植物志",
+                  "progress": 0.39,
+                  "draftCount": 3,
+                  "careSessions": 2,
+                  "playerMayCompleteForHer": false
+                },
+                "life": {
+                  "teaCount": 0,
+                  "plantCareCount": 0,
+                  "restCount": 0,
+                  "light": "warm"
+                },
+                "invitation": {
+                  "status": "offered",
+                  "offeredTick": 30,
+                  "responseTick": null,
+                  "offeredEventId": "aurora-event-00001",
+                  "nextOfferTick": 30
+                },
+                "sharedMemories": [],
+                "journalPages": [],
+                "research": {
+                  "heard": false,
+                  "questionId": "AURORA-RQ-GUEST-ARCHIVE-001",
+                  "records": [],
+                  "selectedExperimentId": null
+                },
+                "creation": {
+                  "id": "watchful_archiver",
+                  "installed": false,
+                  "installedTick": null,
+                  "stockHoldThreshold": 4,
+                  "sourceExperimentId": null
+                },
+                "events": [
+                  {
+                    "event_id": "aurora-event-00001",
+                    "tick": 30,
+                    "type": "linlan_tea_invited",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "autonomous": true,
+                    "acceptsDecline": true
+                  },
+                  {
+                    "event_id": "aurora-event-00002",
+                    "tick": 120,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "reading",
+                    "to": "tending",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00003",
+                    "tick": 220,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "tending",
+                    "to": "walking",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00004",
+                    "tick": 300,
+                    "type": "linlan_field_note_drafted",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "owner": "linlan",
+                    "draftCount": 2,
+                    "playerAssigned": false
+                  },
+                  {
+                    "event_id": "aurora-event-00005",
+                    "tick": 300,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "walking",
+                    "to": "tea",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00006",
+                    "tick": 400,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "tea",
+                    "to": "reading",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00007",
+                    "tick": 520,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "reading",
+                    "to": "tending",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00008",
+                    "tick": 620,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "tending",
+                    "to": "walking",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00009",
+                    "tick": 700,
+                    "type": "linlan_field_note_drafted",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "owner": "linlan",
+                    "draftCount": 3,
+                    "playerAssigned": false
+                  },
+                  {
+                    "event_id": "aurora-event-00010",
+                    "tick": 700,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "walking",
+                    "to": "tea",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00011",
+                    "tick": 800,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "tea",
+                    "to": "reading",
+                    "autonomous": true
+                  },
+                  {
+                    "event_id": "aurora-event-00012",
+                    "tick": 920,
+                    "type": "linlan_activity_changed",
+                    "operation_id": null,
+                    "evidence_class": "simulation_model",
+                    "causal_event_ids": [],
+                    "from": "reading",
+                    "to": "tending",
+                    "autonomous": true
+                  }
+                ],
+                "nextEventSequence": 13,
+                "recoveryWarnings": [],
+                "personalCoverage": {
+                  "state": "not_assessed_by_player",
+                  "assessedBy": null,
+                  "aiMayNotSet": true
+                },
+                "productionExecution": false,
+                "guestToolExecutorExecuted": false,
+                "realCtpInputChainExecuted": false,
+                "v4Reviewed": true
               },
               "selected_variant": "isolated_65534",
               "mode": "technical_lab",
@@ -744,8 +1148,8 @@
               "buildings": [],
               "protocol_objects": [
                 {
-                  "semantic_key": "protocol.execution.ac9b9b7f-955c-4af3-af23-906404dc25e8",
-                  "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
+                  "semantic_key": "protocol.execution.4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
+                  "request_id": "4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -753,7 +1157,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 369,
+                  "created_tick": 441,
                   "input_size": 14,
                   "segment_count": 1,
                   "segments": [
@@ -767,12 +1171,12 @@
                       "frame_file": "segment_0.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
+                  "evidence_directory": "runtime/executions/reference/4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.01d012ea-53c4-49eb-8692-d201c4e54cb4",
-                  "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
+                  "semantic_key": "protocol.execution.14069b20-8a56-40f9-848a-9faf819ee4a9",
+                  "request_id": "14069b20-8a56-40f9-848a-9faf819ee4a9",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -780,7 +1184,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 702,
+                  "created_tick": 746,
                   "input_size": 65516,
                   "segment_count": 1,
                   "segments": [
@@ -794,12 +1198,12 @@
                       "frame_file": "segment_0.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
+                  "evidence_directory": "runtime/executions/reference/14069b20-8a56-40f9-848a-9faf819ee4a9",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.8bfca446-1349-40ac-acea-910e0d84d743",
-                  "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
+                  "semantic_key": "protocol.execution.782b2ab1-d250-46cb-a155-6bddec6649ae",
+                  "request_id": "782b2ab1-d250-46cb-a155-6bddec6649ae",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "reference",
@@ -807,7 +1211,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 761,
+                  "created_tick": 789,
                   "input_size": 65517,
                   "segment_count": 2,
                   "segments": [
@@ -830,12 +1234,12 @@
                       "frame_file": "segment_1.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
+                  "evidence_directory": "runtime/executions/reference/782b2ab1-d250-46cb-a155-6bddec6649ae",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 },
                 {
-                  "semantic_key": "protocol.execution.cc8368dc-6509-407c-85b9-4468675364eb",
-                  "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
+                  "semantic_key": "protocol.execution.acf67f48-fd23-46c1-92d6-d578ee98c2eb",
+                  "request_id": "acf67f48-fd23-46c1-92d6-d578ee98c2eb",
                   "serial": "1",
                   "serial_encoding": "decimal_u64_string",
                   "variant": "isolated_65534",
@@ -843,7 +1247,7 @@
                   "execution_class": "real_component",
                   "presence": "live_real_component",
                   "live_real_component": true,
-                  "created_tick": 835,
+                  "created_tick": 844,
                   "input_size": 65516,
                   "segment_count": 2,
                   "segments": [
@@ -866,7 +1270,7 @@
                       "frame_file": "segment_1.bin"
                     }
                   ],
-                  "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
+                  "evidence_directory": "runtime/executions/isolated_65534/acf67f48-fd23-46c1-92d6-d578ee98c2eb",
                   "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
                 }
               ],
@@ -887,13 +1291,13 @@
       "passed": true,
       "details": {
         "beforeBuild": {
-          "energy": 96.12500000000253,
+          "energy": 94.47500000000215,
           "max_energy": 100,
           "materials": 64,
           "research": 4
         },
         "afterBuild": {
-          "energy": 150,
+          "energy": 147.82500000000292,
           "max_energy": 150,
           "materials": 19,
           "research": 4
@@ -929,7 +1333,7 @@
       "passed": true,
       "details": [
         {
-          "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
+          "request_id": "4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
           "position": [
             3,
             0.88,
@@ -938,7 +1342,7 @@
           "visible": true
         },
         {
-          "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
+          "request_id": "14069b20-8a56-40f9-848a-9faf819ee4a9",
           "position": [
             4.9,
             0.88,
@@ -947,7 +1351,7 @@
           "visible": true
         },
         {
-          "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
+          "request_id": "782b2ab1-d250-46cb-a155-6bddec6649ae",
           "position": [
             6.8,
             0.88,
@@ -956,7 +1360,7 @@
           "visible": true
         },
         {
-          "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
+          "request_id": "acf67f48-fd23-46c1-92d6-d578ee98c2eb",
           "position": [
             8.7,
             0.88,
@@ -979,7 +1383,7 @@
       "passed": true,
       "details": [
         {
-          "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
+          "request_id": "4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
           "position": [
             3,
             0.88,
@@ -988,7 +1392,7 @@
           "visible": true
         },
         {
-          "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
+          "request_id": "14069b20-8a56-40f9-848a-9faf819ee4a9",
           "position": [
             4.9,
             0.88,
@@ -997,7 +1401,7 @@
           "visible": true
         },
         {
-          "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
+          "request_id": "782b2ab1-d250-46cb-a155-6bddec6649ae",
           "position": [
             6.8,
             0.88,
@@ -1006,7 +1410,7 @@
           "visible": true
         },
         {
-          "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
+          "request_id": "acf67f48-fd23-46c1-92d6-d578ee98c2eb",
           "position": [
             8.7,
             0.88,
@@ -1015,11 +1419,11 @@
           "visible": true
         },
         {
-          "request_id": "5f0b78ac-5871-4645-89a2-c0261ca7bfd3",
+          "request_id": "22ec8461-3def-46f7-a0aa-5ea01d259f69",
           "position": [
-            0.43628218446710915,
-            1.0788105043146918,
-            1.056394180824834
+            0.33865114116495904,
+            1.1059302385652892,
+            1.0930058220631405
           ],
           "visible": true
         }
@@ -1074,8 +1478,8 @@
       "name": "retention_also_releases_cargo_label_references",
       "passed": true,
       "details": {
-        "labelCountBeforeRetention": 54,
-        "labelCountAfterRetention": 82
+        "labelCountBeforeRetention": 61,
+        "labelCountAfterRetention": 89
       }
     },
     {
@@ -1083,12 +1487,12 @@
       "passed": true,
       "details": {
         "before_reload": {
-          "rendered_frames": 240,
-          "world_ticks": 372,
-          "average_frame_ms": 95.80356666666671,
+          "rendered_frames": 344,
+          "world_ticks": 445,
+          "average_frame_ms": 65.90041666666667,
           "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-          "last_interaction_feedback_ms": 1.3000001907348633,
-          "request_attempts": 23,
+          "last_interaction_feedback_ms": 1,
+          "request_attempts": 44,
           "recovered_responses": 1,
           "quality": "balanced",
           "pixel_ratio": 1,
@@ -1096,15 +1500,15 @@
             "width": 1600,
             "height": 1000
           },
-          "last_interaction_complete_ms": 4.600000381469727
+          "last_interaction_complete_ms": 2.8000001907348633
         },
         "after_reload": {
-          "rendered_frames": 706,
-          "world_ticks": 3059,
-          "average_frame_ms": 100,
+          "rendered_frames": 468,
+          "world_ticks": 2113,
+          "average_frame_ms": 87.14458333333339,
           "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-          "last_interaction_feedback_ms": 1,
-          "request_attempts": 9,
+          "last_interaction_feedback_ms": 0.7999997138977051,
+          "request_attempts": 8,
           "recovered_responses": 0,
           "quality": "balanced",
           "pixel_ratio": 1,
@@ -1120,12 +1524,12 @@
       "name": "actual_frames_rendered_in_final_world",
       "passed": true,
       "details": {
-        "rendered_frames": 706,
-        "world_ticks": 3059,
-        "average_frame_ms": 100,
+        "rendered_frames": 468,
+        "world_ticks": 2113,
+        "average_frame_ms": 87.14458333333339,
         "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-        "last_interaction_feedback_ms": 1,
-        "request_attempts": 9,
+        "last_interaction_feedback_ms": 0.7999997138977051,
+        "request_attempts": 8,
         "recovered_responses": 0,
         "quality": "balanced",
         "pixel_ratio": 1,
@@ -1184,7 +1588,7 @@
   ],
   "executions": [
     {
-      "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
+      "request_id": "4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1194,14 +1598,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
+      "evidence_directory": "runtime/executions/reference/4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "1d4b5eb157249e5d04f7199219aaeec4878ef18a32e9e1e21129872d893d5bc6",
+          "sha256": "376b68a49232e82c2a713c0b1530386317afed38408e68640f8e69d86b66e5b6",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1219,7 +1623,7 @@
       }
     },
     {
-      "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
+      "request_id": "14069b20-8a56-40f9-848a-9faf819ee4a9",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1229,14 +1633,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
+      "evidence_directory": "runtime/executions/reference/14069b20-8a56-40f9-848a-9faf819ee4a9",
       "artifacts": {
         "input.bin": {
           "sha256": "06eed345e8220d371361b5e518981e0d2b08f88ca2aab9d288deea752b40cdeb",
           "size_bytes": 65516
         },
         "result.json": {
-          "sha256": "63a9ba48f0f5fe2d550c0fd79c9b227a4d31437859b31bbfe3b488406dfad3ca",
+          "sha256": "bc8bd4bcb4ab835aa211980227b0cf326ce1080638ca320e0d498ee57ec04ab0",
           "size_bytes": 132070
         },
         "segment_0.bin": {
@@ -1254,7 +1658,7 @@
       }
     },
     {
-      "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
+      "request_id": "782b2ab1-d250-46cb-a155-6bddec6649ae",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1264,14 +1668,14 @@
       "segment_count": 2,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
+      "evidence_directory": "runtime/executions/reference/782b2ab1-d250-46cb-a155-6bddec6649ae",
       "artifacts": {
         "input.bin": {
           "sha256": "9a3b07231a85767af7670059bc2b02f5dac4bf19b19f48117ca932ee11aa3c21",
           "size_bytes": 65517
         },
         "result.json": {
-          "sha256": "7e6caf3277e8fb642216b60bc8b11895393f8588b80c772a3efe084424f41b24",
+          "sha256": "f137ebe12389c884dea0ba4ca0015cecb01f5267c3be4221c99ae3a28521a77c",
           "size_bytes": 132262
         },
         "segment_0.bin": {
@@ -1293,7 +1697,7 @@
       }
     },
     {
-      "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
+      "request_id": "acf67f48-fd23-46c1-92d6-d578ee98c2eb",
       "status": "succeeded",
       "source_variant": "isolated_65534",
       "execution_class": "real_component",
@@ -1303,14 +1707,14 @@
       "segment_count": 2,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
+      "evidence_directory": "runtime/executions/isolated_65534/acf67f48-fd23-46c1-92d6-d578ee98c2eb",
       "artifacts": {
         "input.bin": {
           "sha256": "06eed345e8220d371361b5e518981e0d2b08f88ca2aab9d288deea752b40cdeb",
           "size_bytes": 65516
         },
         "result.json": {
-          "sha256": "7aeb567c1cfe9ce13d776683f755f40ff64298a3065fadc513225b4ee00e909a",
+          "sha256": "9022828556f6effec8a8983e61f6ca4165d1f59f0780a58adc837a3fab352a63",
           "size_bytes": 132266
         },
         "segment_0.bin": {
@@ -1332,7 +1736,7 @@
       }
     },
     {
-      "request_id": "5f0b78ac-5871-4645-89a2-c0261ca7bfd3",
+      "request_id": "22ec8461-3def-46f7-a0aa-5ea01d259f69",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1342,14 +1746,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/5f0b78ac-5871-4645-89a2-c0261ca7bfd3",
+      "evidence_directory": "runtime/executions/reference/22ec8461-3def-46f7-a0aa-5ea01d259f69",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "74c2c3e9aeeae1b8c5149668effce93ea06a93960f6364251ba725cd1901ef2f",
+          "sha256": "985aaaa876b86fbc67e42b6178c4859c7fe00b5dcee749174bb3ad1fe2fc0c2d",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1367,7 +1771,7 @@
       }
     },
     {
-      "request_id": "2c214852-3e04-4dc3-ae25-2ec0ff9bcf6c",
+      "request_id": "a5d9f6f9-9952-4104-8dc9-cd3719f90f19",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1377,14 +1781,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/2c214852-3e04-4dc3-ae25-2ec0ff9bcf6c",
+      "evidence_directory": "runtime/executions/reference/a5d9f6f9-9952-4104-8dc9-cd3719f90f19",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "cb7ebfba62b715c6e6485759642389a510bad392bb3edae677820d825187a02f",
+          "sha256": "7a316d61eae4ac62854f9fb0e310c159750112758f70712ebb79a168e79e075c",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1402,7 +1806,7 @@
       }
     },
     {
-      "request_id": "8d9f818c-a2ca-4e43-97d5-60251a53e933",
+      "request_id": "a5d9f6f9-9952-4104-8dc9-cd3719f90f19",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1412,14 +1816,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/8d9f818c-a2ca-4e43-97d5-60251a53e933",
+      "evidence_directory": "runtime/executions/reference/a5d9f6f9-9952-4104-8dc9-cd3719f90f19",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "24c6d1693e2e616e3d7f8012016776d779942de9477a457318c0df41c88c19e1",
+          "sha256": "7a316d61eae4ac62854f9fb0e310c159750112758f70712ebb79a168e79e075c",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1437,7 +1841,7 @@
       }
     },
     {
-      "request_id": "d3b19be3-8c67-47a0-8b36-bc3e5e16ada0",
+      "request_id": "65467229-acf0-426d-89f1-7dcec3dbece5",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1447,14 +1851,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/d3b19be3-8c67-47a0-8b36-bc3e5e16ada0",
+      "evidence_directory": "runtime/executions/reference/65467229-acf0-426d-89f1-7dcec3dbece5",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "07349885305f7dfdf7903d4965bd28351ec031da42f7fa39e8e2bbe0d93b88d6",
+          "sha256": "ba694ce9f40bf337ddea8486875418240cb34957a903c0843fa27658a7e19488",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1472,7 +1876,7 @@
       }
     },
     {
-      "request_id": "61d2be94-0d9f-43bf-ad18-337c57e43224",
+      "request_id": "f16592bc-ab08-44e7-b7b7-14e08ee5205b",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1482,14 +1886,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/61d2be94-0d9f-43bf-ad18-337c57e43224",
+      "evidence_directory": "runtime/executions/reference/f16592bc-ab08-44e7-b7b7-14e08ee5205b",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "82092d2df6baf313cca86ee2c10e9c507230d0e59fa56bd68c935e5cad3d5bfa",
+          "sha256": "92de083a4c240f8de6482e936a21d52a0a0a5d44f1b1df80ba8a7e83b4743b26",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1507,7 +1911,7 @@
       }
     },
     {
-      "request_id": "85c3e8e9-e1e6-42c1-a119-914e68872733",
+      "request_id": "0e25391c-8f68-444e-aff3-1b54655e6aec",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1517,14 +1921,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/85c3e8e9-e1e6-42c1-a119-914e68872733",
+      "evidence_directory": "runtime/executions/reference/0e25391c-8f68-444e-aff3-1b54655e6aec",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "7996366a83d0fd508ea55e164437a22c89687a75379088c70a7ed0e77b4f55e4",
+          "sha256": "d2d4afed6b897acb67dfdd1e1d609791488bd6a7c02d02708125130a5ff27903",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1542,7 +1946,7 @@
       }
     },
     {
-      "request_id": "8b556b57-1703-4482-94a2-69861724e10c",
+      "request_id": "3465da8f-4a06-485a-a652-66b72f2dee0f",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1552,14 +1956,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/8b556b57-1703-4482-94a2-69861724e10c",
+      "evidence_directory": "runtime/executions/reference/3465da8f-4a06-485a-a652-66b72f2dee0f",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "0c3dcfd80b4a6b8cd79d79be7647d9a5ec7329e9158ddb0a405cdbcf4a2ee914",
+          "sha256": "1ad85680f5544bdb53091f8e26d855d968e61c86931312d56a2ad8ead2dc5b1d",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1577,7 +1981,7 @@
       }
     },
     {
-      "request_id": "600cf326-ad80-4a9a-944b-6d22500c340c",
+      "request_id": "361a3da1-b449-4f24-b62d-78fc66d62c9c",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1587,14 +1991,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/600cf326-ad80-4a9a-944b-6d22500c340c",
+      "evidence_directory": "runtime/executions/reference/361a3da1-b449-4f24-b62d-78fc66d62c9c",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "1a6416eb93f3e2bdfbd2e7f80e48aa8e08b04dddf661b051d800a0b4fc929805",
+          "sha256": "3525cff206739c4f2252af4441f373a7cae4298b0df20d1d2915866e081fd341",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1612,7 +2016,7 @@
       }
     },
     {
-      "request_id": "65724b85-9633-45d6-b1c1-b3a69f44154e",
+      "request_id": "7a896db8-9bdd-465c-bd48-390f80b72cef",
       "status": "succeeded",
       "source_variant": "reference",
       "execution_class": "real_component",
@@ -1622,14 +2026,14 @@
       "segment_count": 1,
       "serial": "1",
       "serial_type": "string",
-      "evidence_directory": "runtime/executions/reference/65724b85-9633-45d6-b1c1-b3a69f44154e",
+      "evidence_directory": "runtime/executions/reference/7a896db8-9bdd-465c-bd48-390f80b72cef",
       "artifacts": {
         "input.bin": {
           "sha256": "ab107f1bd632d3c3f5c724a99d024f7faa033f33c07696384b604bfe78ac352d",
           "size_bytes": 14
         },
         "result.json": {
-          "sha256": "05cf034f063d16f9263327bdeb1d2b99295154e57376915373466085bad94410",
+          "sha256": "927a0471e052f8326776a44b431c5a700fa9ed394081e400c1f3f5d021f82e3b",
           "size_bytes": 1051
         },
         "segment_0.bin": {
@@ -1649,7 +2053,7 @@
   ],
   "exception_executions": [
     {
-      "request_id": "79a041f3-97db-4667-9c0e-756a1ae4124e",
+      "request_id": "97f9d8c0-471b-4986-9f43-5b0c82f62962",
       "requested_outcome": "controlled-component-failure",
       "status": "failed",
       "error": "Bridge exited with 1: ",
@@ -1660,7 +2064,7 @@
       "real_ctp_component_executed": false
     },
     {
-      "request_id": "61c94ac7-bf9d-4023-b02b-bd22884bc951",
+      "request_id": "0a70473f-e3ad-4cfc-9369-e3ebba0a4483",
       "requested_outcome": "controlled-timeout",
       "status": "timeout",
       "error": "Real component exceeded 100 ms",
@@ -1671,7 +2075,7 @@
       "real_ctp_component_executed": false
     },
     {
-      "request_id": "6a85482a-1cce-4d2d-89d5-d2d11e400bd3",
+      "request_id": "7ab4aaae-b020-4121-aacf-96131b916faf",
       "requested_outcome": "controlled-cancel",
       "status": "cancelled",
       "error": null,
@@ -1683,7 +2087,7 @@
     }
   ],
   "exception_fixture": {
-    "url": "http://127.0.0.1:58561",
+    "url": "http://127.0.0.1:60861",
     "fixture": "real_http_service_and_world_with_controlled_process_outcomes",
     "real_ctp_component_executed": false,
     "stderr": "",
@@ -1713,11 +2117,32 @@
     "Failed to load resource: net::ERR_FAILED",
     "Failed to load resource: net::ERR_FAILED",
     "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
     "Failed to load resource: the server responded with a status of 504 (Gateway Timeout)"
   ],
   "response_fault_injection": {
-    "backend_responses": 22,
-    "aborted_responses": 22,
+    "backend_responses": 43,
+    "aborted_responses": 43,
     "already_handled_after_backend_response": 0,
     "errors": []
   },
@@ -1731,22 +2156,22 @@
   "remote_collection_attempt": {
     "before": {
       "player": [
-        2.200462231627039,
+        2.091377208112697,
         1.7,
-        1.4364150157924627
+        1.3826119329894127
       ],
       "state": {
         "schema_version": "ctp_world.save.v1",
-        "tick": 991,
-        "simulation_time_ms": 49550,
+        "tick": 984,
+        "simulation_time_ms": 49200,
         "paused": false,
         "player": {
-          "x": 2.07627670887927,
+          "x": 2.091377208112697,
           "y": 1.7,
-          "z": 1.672641369825789
+          "z": 1.3826119329894127
         },
         "resources": {
-          "energy": 92.22500000000164,
+          "energy": 90.95000000000135,
           "max_energy": 100,
           "materials": 40,
           "research": 4
@@ -1765,16 +2190,218 @@
           "stock_capacity": 8,
           "vehicle_capacity": 2,
           "blocked": "output_full",
+          "production_holding": false,
           "real_shipments": 4
         },
         "npc": {
-          "x": 2.6836036688432996,
-          "z": -0.9933382915533284,
+          "x": 2.524677761363206,
+          "z": -0.8717854773947176,
           "state": "walking_to_next_station",
           "target": 1,
           "wait_ticks": 0,
           "follow": false,
           "dialogue": "我继续在基地、远端设施和知识迷雾之间巡查。"
+        },
+        "experience": "g04",
+        "aurora": {
+          "schemaVersion": "ctp_world.aurora.v1",
+          "resident": {
+            "id": "linlan",
+            "name": "林澜",
+            "age": 32,
+            "profession": "系统研究员",
+            "temperament": "温和、专注，也需要不被打断的独处时间"
+          },
+          "npc": {
+            "activityIndex": 1,
+            "activityElapsedTicks": 64,
+            "x": 0.33999999999999886,
+            "z": -1.6,
+            "activityId": "tending",
+            "activityLabel": "照料她培育的蕨类",
+            "dialogue": "我刚温了一壶茶。愿意陪我坐一会儿吗？如果你想自己走走，也很好。",
+            "quietUntilTick": 0
+          },
+          "ownGoal": {
+            "id": "linlan-botanical-field-guide",
+            "title": "完成一册属于自己的溪谷植物志",
+            "progress": 0.39,
+            "draftCount": 3,
+            "careSessions": 2,
+            "playerMayCompleteForHer": false
+          },
+          "life": {
+            "teaCount": 0,
+            "plantCareCount": 0,
+            "restCount": 0,
+            "light": "warm"
+          },
+          "invitation": {
+            "status": "offered",
+            "offeredTick": 30,
+            "responseTick": null,
+            "offeredEventId": "aurora-event-00001",
+            "nextOfferTick": 30
+          },
+          "sharedMemories": [],
+          "journalPages": [],
+          "research": {
+            "heard": false,
+            "questionId": "AURORA-RQ-GUEST-ARCHIVE-001",
+            "records": [],
+            "selectedExperimentId": null
+          },
+          "creation": {
+            "id": "watchful_archiver",
+            "installed": false,
+            "installedTick": null,
+            "stockHoldThreshold": 4,
+            "sourceExperimentId": null
+          },
+          "events": [
+            {
+              "event_id": "aurora-event-00001",
+              "tick": 30,
+              "type": "linlan_tea_invited",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "autonomous": true,
+              "acceptsDecline": true
+            },
+            {
+              "event_id": "aurora-event-00002",
+              "tick": 120,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "reading",
+              "to": "tending",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00003",
+              "tick": 220,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "tending",
+              "to": "walking",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00004",
+              "tick": 300,
+              "type": "linlan_field_note_drafted",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "owner": "linlan",
+              "draftCount": 2,
+              "playerAssigned": false
+            },
+            {
+              "event_id": "aurora-event-00005",
+              "tick": 300,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "walking",
+              "to": "tea",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00006",
+              "tick": 400,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "tea",
+              "to": "reading",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00007",
+              "tick": 520,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "reading",
+              "to": "tending",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00008",
+              "tick": 620,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "tending",
+              "to": "walking",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00009",
+              "tick": 700,
+              "type": "linlan_field_note_drafted",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "owner": "linlan",
+              "draftCount": 3,
+              "playerAssigned": false
+            },
+            {
+              "event_id": "aurora-event-00010",
+              "tick": 700,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "walking",
+              "to": "tea",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00011",
+              "tick": 800,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "tea",
+              "to": "reading",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00012",
+              "tick": 920,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "reading",
+              "to": "tending",
+              "autonomous": true
+            }
+          ],
+          "nextEventSequence": 13,
+          "recoveryWarnings": [],
+          "personalCoverage": {
+            "state": "not_assessed_by_player",
+            "assessedBy": null,
+            "aiMayNotSet": true
+          },
+          "productionExecution": false,
+          "guestToolExecutorExecuted": false,
+          "realCtpInputChainExecuted": false,
+          "v4Reviewed": true
         },
         "selected_variant": "isolated_65534",
         "mode": "technical_lab",
@@ -1917,8 +2544,8 @@
         "buildings": [],
         "protocol_objects": [
           {
-            "semantic_key": "protocol.execution.ac9b9b7f-955c-4af3-af23-906404dc25e8",
-            "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
+            "semantic_key": "protocol.execution.4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
+            "request_id": "4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1926,7 +2553,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 369,
+            "created_tick": 441,
             "input_size": 14,
             "segment_count": 1,
             "segments": [
@@ -1940,12 +2567,12 @@
                 "frame_file": "segment_0.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
+            "evidence_directory": "runtime/executions/reference/4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.01d012ea-53c4-49eb-8692-d201c4e54cb4",
-            "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
+            "semantic_key": "protocol.execution.14069b20-8a56-40f9-848a-9faf819ee4a9",
+            "request_id": "14069b20-8a56-40f9-848a-9faf819ee4a9",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1953,7 +2580,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 702,
+            "created_tick": 746,
             "input_size": 65516,
             "segment_count": 1,
             "segments": [
@@ -1967,12 +2594,12 @@
                 "frame_file": "segment_0.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
+            "evidence_directory": "runtime/executions/reference/14069b20-8a56-40f9-848a-9faf819ee4a9",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.8bfca446-1349-40ac-acea-910e0d84d743",
-            "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
+            "semantic_key": "protocol.execution.782b2ab1-d250-46cb-a155-6bddec6649ae",
+            "request_id": "782b2ab1-d250-46cb-a155-6bddec6649ae",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -1980,7 +2607,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 761,
+            "created_tick": 789,
             "input_size": 65517,
             "segment_count": 2,
             "segments": [
@@ -2003,12 +2630,12 @@
                 "frame_file": "segment_1.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
+            "evidence_directory": "runtime/executions/reference/782b2ab1-d250-46cb-a155-6bddec6649ae",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.cc8368dc-6509-407c-85b9-4468675364eb",
-            "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
+            "semantic_key": "protocol.execution.acf67f48-fd23-46c1-92d6-d578ee98c2eb",
+            "request_id": "acf67f48-fd23-46c1-92d6-d578ee98c2eb",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "isolated_65534",
@@ -2016,7 +2643,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 835,
+            "created_tick": 844,
             "input_size": 65516,
             "segment_count": 2,
             "segments": [
@@ -2039,7 +2666,7 @@
                 "frame_file": "segment_1.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
+            "evidence_directory": "runtime/executions/isolated_65534/acf67f48-fd23-46c1-92d6-d578ee98c2eb",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           }
         ],
@@ -2049,22 +2676,22 @@
     },
     "after": {
       "player": [
-        2.200462231627039,
+        2.091377208112697,
         1.7,
-        1.4364150157924627
+        1.3826119329894127
       ],
       "state": {
         "schema_version": "ctp_world.save.v1",
-        "tick": 1010,
-        "simulation_time_ms": 50500,
+        "tick": 1003,
+        "simulation_time_ms": 50150,
         "paused": false,
         "player": {
-          "x": 2.200462231627039,
+          "x": 2.091377208112697,
           "y": 1.7,
-          "z": 1.4364150157924627
+          "z": 1.3826119329894127
         },
         "resources": {
-          "energy": 92.70000000000175,
+          "energy": 91.42500000000146,
           "max_energy": 100,
           "materials": 64,
           "research": 4
@@ -2076,23 +2703,225 @@
           "in_transit": 2,
           "processed": 8,
           "stock": 0,
-          "producer_progress_s": 0.2999999999999998,
-          "transport_progress_s": 0.3,
+          "producer_progress_s": 0.24999999999999983,
+          "transport_progress_s": 0.25,
           "travel_time_s": 2,
           "queue_capacity": 6,
           "stock_capacity": 8,
           "vehicle_capacity": 2,
           "blocked": "none",
+          "production_holding": false,
           "real_shipments": 4
         },
         "npc": {
-          "x": 3.2873143626313293,
-          "z": -1.455002020046234,
+          "x": 3.1283843972756737,
+          "z": -1.3334545122619583,
           "state": "walking_to_next_station",
           "target": 1,
           "wait_ticks": 0,
           "follow": false,
           "dialogue": "这些是 Main/Input/Display 简化模型产物，不代表真实业务联调。"
+        },
+        "experience": "g04",
+        "aurora": {
+          "schemaVersion": "ctp_world.aurora.v1",
+          "resident": {
+            "id": "linlan",
+            "name": "林澜",
+            "age": 32,
+            "profession": "系统研究员",
+            "temperament": "温和、专注，也需要不被打断的独处时间"
+          },
+          "npc": {
+            "activityIndex": 1,
+            "activityElapsedTicks": 83,
+            "x": 1.0049999999999994,
+            "z": -1.6,
+            "activityId": "tending",
+            "activityLabel": "照料她培育的蕨类",
+            "dialogue": "我刚温了一壶茶。愿意陪我坐一会儿吗？如果你想自己走走，也很好。",
+            "quietUntilTick": 0
+          },
+          "ownGoal": {
+            "id": "linlan-botanical-field-guide",
+            "title": "完成一册属于自己的溪谷植物志",
+            "progress": 0.39,
+            "draftCount": 3,
+            "careSessions": 2,
+            "playerMayCompleteForHer": false
+          },
+          "life": {
+            "teaCount": 0,
+            "plantCareCount": 0,
+            "restCount": 0,
+            "light": "warm"
+          },
+          "invitation": {
+            "status": "offered",
+            "offeredTick": 30,
+            "responseTick": null,
+            "offeredEventId": "aurora-event-00001",
+            "nextOfferTick": 30
+          },
+          "sharedMemories": [],
+          "journalPages": [],
+          "research": {
+            "heard": false,
+            "questionId": "AURORA-RQ-GUEST-ARCHIVE-001",
+            "records": [],
+            "selectedExperimentId": null
+          },
+          "creation": {
+            "id": "watchful_archiver",
+            "installed": false,
+            "installedTick": null,
+            "stockHoldThreshold": 4,
+            "sourceExperimentId": null
+          },
+          "events": [
+            {
+              "event_id": "aurora-event-00001",
+              "tick": 30,
+              "type": "linlan_tea_invited",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "autonomous": true,
+              "acceptsDecline": true
+            },
+            {
+              "event_id": "aurora-event-00002",
+              "tick": 120,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "reading",
+              "to": "tending",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00003",
+              "tick": 220,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "tending",
+              "to": "walking",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00004",
+              "tick": 300,
+              "type": "linlan_field_note_drafted",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "owner": "linlan",
+              "draftCount": 2,
+              "playerAssigned": false
+            },
+            {
+              "event_id": "aurora-event-00005",
+              "tick": 300,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "walking",
+              "to": "tea",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00006",
+              "tick": 400,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "tea",
+              "to": "reading",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00007",
+              "tick": 520,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "reading",
+              "to": "tending",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00008",
+              "tick": 620,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "tending",
+              "to": "walking",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00009",
+              "tick": 700,
+              "type": "linlan_field_note_drafted",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "owner": "linlan",
+              "draftCount": 3,
+              "playerAssigned": false
+            },
+            {
+              "event_id": "aurora-event-00010",
+              "tick": 700,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "walking",
+              "to": "tea",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00011",
+              "tick": 800,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "tea",
+              "to": "reading",
+              "autonomous": true
+            },
+            {
+              "event_id": "aurora-event-00012",
+              "tick": 920,
+              "type": "linlan_activity_changed",
+              "operation_id": null,
+              "evidence_class": "simulation_model",
+              "causal_event_ids": [],
+              "from": "reading",
+              "to": "tending",
+              "autonomous": true
+            }
+          ],
+          "nextEventSequence": 13,
+          "recoveryWarnings": [],
+          "personalCoverage": {
+            "state": "not_assessed_by_player",
+            "assessedBy": null,
+            "aiMayNotSet": true
+          },
+          "productionExecution": false,
+          "guestToolExecutorExecuted": false,
+          "realCtpInputChainExecuted": false,
+          "v4Reviewed": true
         },
         "selected_variant": "isolated_65534",
         "mode": "technical_lab",
@@ -2235,8 +3064,8 @@
         "buildings": [],
         "protocol_objects": [
           {
-            "semantic_key": "protocol.execution.ac9b9b7f-955c-4af3-af23-906404dc25e8",
-            "request_id": "ac9b9b7f-955c-4af3-af23-906404dc25e8",
+            "semantic_key": "protocol.execution.4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
+            "request_id": "4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -2244,7 +3073,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 369,
+            "created_tick": 441,
             "input_size": 14,
             "segment_count": 1,
             "segments": [
@@ -2258,12 +3087,12 @@
                 "frame_file": "segment_0.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/ac9b9b7f-955c-4af3-af23-906404dc25e8",
+            "evidence_directory": "runtime/executions/reference/4983a55f-87c0-4928-bbf0-bf1ee5756b0c",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.01d012ea-53c4-49eb-8692-d201c4e54cb4",
-            "request_id": "01d012ea-53c4-49eb-8692-d201c4e54cb4",
+            "semantic_key": "protocol.execution.14069b20-8a56-40f9-848a-9faf819ee4a9",
+            "request_id": "14069b20-8a56-40f9-848a-9faf819ee4a9",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -2271,7 +3100,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 702,
+            "created_tick": 746,
             "input_size": 65516,
             "segment_count": 1,
             "segments": [
@@ -2285,12 +3114,12 @@
                 "frame_file": "segment_0.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/01d012ea-53c4-49eb-8692-d201c4e54cb4",
+            "evidence_directory": "runtime/executions/reference/14069b20-8a56-40f9-848a-9faf819ee4a9",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.8bfca446-1349-40ac-acea-910e0d84d743",
-            "request_id": "8bfca446-1349-40ac-acea-910e0d84d743",
+            "semantic_key": "protocol.execution.782b2ab1-d250-46cb-a155-6bddec6649ae",
+            "request_id": "782b2ab1-d250-46cb-a155-6bddec6649ae",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "reference",
@@ -2298,7 +3127,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 761,
+            "created_tick": 789,
             "input_size": 65517,
             "segment_count": 2,
             "segments": [
@@ -2321,12 +3150,12 @@
                 "frame_file": "segment_1.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/reference/8bfca446-1349-40ac-acea-910e0d84d743",
+            "evidence_directory": "runtime/executions/reference/782b2ab1-d250-46cb-a155-6bddec6649ae",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           },
           {
-            "semantic_key": "protocol.execution.cc8368dc-6509-407c-85b9-4468675364eb",
-            "request_id": "cc8368dc-6509-407c-85b9-4468675364eb",
+            "semantic_key": "protocol.execution.acf67f48-fd23-46c1-92d6-d578ee98c2eb",
+            "request_id": "acf67f48-fd23-46c1-92d6-d578ee98c2eb",
             "serial": "1",
             "serial_encoding": "decimal_u64_string",
             "variant": "isolated_65534",
@@ -2334,7 +3163,7 @@
             "execution_class": "real_component",
             "presence": "live_real_component",
             "live_real_component": true,
-            "created_tick": 835,
+            "created_tick": 844,
             "input_size": 65516,
             "segment_count": 2,
             "segments": [
@@ -2357,7 +3186,7 @@
                 "frame_file": "segment_1.bin"
               }
             ],
-            "evidence_directory": "runtime/executions/isolated_65534/cc8368dc-6509-407c-85b9-4468675364eb",
+            "evidence_directory": "runtime/executions/isolated_65534/acf67f48-fd23-46c1-92d6-d578ee98c2eb",
             "verification_scope": "test adapter only; not production CCtpTransport or business reassembly verification"
           }
         ],
@@ -2374,12 +3203,12 @@
     "execution_request_count_after": 3
   },
   "metrics": {
-    "rendered_frames": 706,
-    "world_ticks": 3059,
-    "average_frame_ms": 100,
+    "rendered_frames": 468,
+    "world_ticks": 2113,
+    "average_frame_ms": 87.14458333333339,
     "webgl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-    "last_interaction_feedback_ms": 1,
-    "request_attempts": 9,
+    "last_interaction_feedback_ms": 0.7999997138977051,
+    "request_attempts": 8,
     "recovered_responses": 0,
     "quality": "balanced",
     "pixel_ratio": 1,
