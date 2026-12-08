@@ -6,14 +6,16 @@ import {chromium} from 'playwright-core';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const [input, output] = process.argv.slice(2);
-assert.ok(input && output, 'usage: node tools/process_aurora_art.mjs <input.png> <output.png>');
+assert.ok(input && output, 'usage: node tools/process_aurora_art.mjs <input.png> <output.png|webp>');
+const mimeType = output.toLowerCase().endsWith('.webp') ? 'image/webp' : output.toLowerCase().endsWith('.png') ? 'image/png' : null;
+assert.ok(mimeType, 'output must use the .png or .webp extension');
 const baseline = JSON.parse(readFileSync(resolve(root, 'baseline/baseline.json'), 'utf8'));
 const source = readFileSync(resolve(root, input));
 assert.ok(source.length > 0 && source.length < 8 * 1024 * 1024, 'source image size outside local processing budget');
 const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
 try {
   const page = await browser.newPage();
-  const result = await page.evaluate(async encoded => {
+  const result = await page.evaluate(async ({encoded, mimeType}) => {
     const image = new Image();
     image.src = `data:image/png;base64,${encoded}`;
     await image.decode();
@@ -154,17 +156,17 @@ try {
     cropped.height = maxY - minY + 1;
     cropped.getContext('2d').drawImage(canvas, minX, minY, cropped.width, cropped.height, 0, 0, cropped.width, cropped.height);
     return {
-      png: cropped.toDataURL('image/png').split(',')[1],
+      data: cropped.toDataURL(mimeType, 0.92).split(',')[1],
       sourceWidth: width,
       sourceHeight: height,
       width: cropped.width,
       height: cropped.height,
       transparent
     };
-  }, source.toString('base64'));
-  const png = Buffer.from(result.png, 'base64');
-  writeFileSync(resolve(root, output), png);
-  console.log(JSON.stringify({input, output, sourceWidth: result.sourceWidth, sourceHeight: result.sourceHeight, width: result.width, height: result.height, transparentPixels: result.transparent, bytes: png.length}));
+  }, {encoded: source.toString('base64'), mimeType});
+  const encoded = Buffer.from(result.data, 'base64');
+  writeFileSync(resolve(root, output), encoded);
+  console.log(JSON.stringify({input, output, mimeType, quality: mimeType === 'image/webp' ? 0.92 : null, sourceWidth: result.sourceWidth, sourceHeight: result.sourceHeight, width: result.width, height: result.height, transparentPixels: result.transparent, bytes: encoded.length}));
 } finally {
   await browser.close();
 }

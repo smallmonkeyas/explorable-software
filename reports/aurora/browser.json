@@ -1,10 +1,10 @@
 {
   "schema_version": "ctp_world.aurora-browser.v1",
-  "generated_at": "2026-12-08T03:20:30.902Z",
+  "generated_at": "2026-12-08T12:03:23.546Z",
   "result": "passed",
   "execution_class": "browser_simulation_model",
   "public_static": false,
-  "git_commit": "f6fb43dbf39be12d7aeeae7e1378b6cb931abc93",
+  "git_commit": "29219ddbcc8a256606600196cb3eab82bce98a35",
   "git_worktree_dirty": true,
   "source_files": [
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "game/aurora_characters.js",
-      "sha256": "a1cd4fb79c36c479f8b413a20faf51ae94ca7302283c9067c6f6214ed815f3d7"
+      "sha256": "2f4b52d58893fa02f1f57b9d318342ca7860cc2049cc13157183d06a13848748"
     },
     {
       "path": "game/aurora_navigation.js",
@@ -45,24 +45,24 @@
     },
     {
       "path": "tools/test_aurora_browser.mjs",
-      "sha256": "aa3ffe8c7df46068ea2df575685e203288650b1ba3b8c8602860aa76645de1af"
+      "sha256": "40d5537f1806bf4938c6fa780e5390f944dc65171c765410b93f5cefc9e52e55"
     }
   ],
   "runtime_assets": [
     {
-      "path": "assets/aurora/linlan-life.png",
-      "sha256": "da5e185538b2b60934cb590f7aca2b4c9ed9777f2f10c86af558e0daaf0251cc",
-      "bytes": 1175445
+      "path": "assets/aurora/linlan-life.webp",
+      "sha256": "592bddd977aa82fc4fe21adae56fdeb5350aeb15f758d73f3cbd5febb5bef131",
+      "bytes": 143314
     },
     {
-      "path": "assets/aurora/linlan-research.png",
-      "sha256": "ef9cbf3fa17bc384b7afc3cb6d5a3d432e07f6f12b3895d07e3cd6edb1743565",
-      "bytes": 899840
+      "path": "assets/aurora/linlan-research.webp",
+      "sha256": "17e0dcb9007dcab11905cfb75a24d18fc2390f4a1d4c328cdc0ed61ffe711dbe",
+      "bytes": 102098
     },
     {
-      "path": "assets/aurora/player-traveler.png",
-      "sha256": "5f7480e5b0a894dd84c780af6dcc832261db87d7c4db68bc75312728cbcf9884",
-      "bytes": 1038102
+      "path": "assets/aurora/player-traveler.webp",
+      "sha256": "a2671db8c6822938c07592cffc46dfc67b0634fe14310ed1521a14e65fdd0fc8",
+      "bytes": 142880
     }
   ],
   "url": "http://127.0.0.1:5173/?experience=aurora",
@@ -99,7 +99,7 @@
           0.7164611260053619,
           2.04
         ],
-        "playerFootClearance": 0.01961770803285079,
+        "playerFootClearance": 0.019108895536553705,
         "waterRippleCount": 3,
         "lifeOutfitVisible": true,
         "researchOutfitVisible": false,
@@ -117,7 +117,7 @@
           "encounter": false,
           "portraitExpression": "warm",
           "portraitOutfit": "new_chinese_life",
-          "portraitAsset": "http://127.0.0.1:5173/assets/aurora/linlan-life.png",
+          "portraitAsset": "assets/aurora/linlan-life.webp",
           "navigationVisible": false,
           "navigation": {
             "status": "idle",
@@ -143,7 +143,7 @@
     },
     {
       "id": "AURORA-BROWSER-B1-009",
-      "name": "the formal visiting-researcher PNG loads once with the expected identity, world scale and grounded feet",
+      "name": "the formal visiting-researcher WebP loads once with the expected identity, world scale and grounded feet",
       "passed": true,
       "details": {
         "assetId": "player-traveler-v1-original-fictional-adult",
@@ -155,12 +155,12 @@
           0.7164611260053619,
           2.04
         ],
-        "footClearance": 0.01961770803285079,
+        "footClearance": 0.019108895536553705,
         "requests": [
           {
-            "name": "http://127.0.0.1:5173/assets/aurora/player-traveler.png",
-            "encodedBodySize": 1038102,
-            "decodedBodySize": 1038102
+            "name": "assets/aurora/player-traveler.webp",
+            "encodedBodySize": 142880,
+            "decodedBodySize": 142880
           }
         ]
       }
@@ -257,7 +257,7 @@
             "requestId": 2,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.9698860466579258
+            "routeLength": 3.969886050597124
           },
           {
             "type": "target_replaced",
@@ -269,7 +269,7 @@
             "requestId": 3,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.4400759033144994
+            "routeLength": 3.4404095760718136
           },
           {
             "type": "cancelled",
@@ -336,7 +336,7 @@
             "requestId": 2,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.9698860466579258
+            "routeLength": 3.969886050597124
           },
           {
             "type": "target_replaced",
@@ -348,7 +348,7 @@
             "requestId": 3,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.4400759033144994
+            "routeLength": 3.4404095760718136
           },
           {
             "type": "cancelled",
@@ -360,7 +360,7 @@
             "requestId": 5,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 2.625685266817569
+            "routeLength": 1.8208139737470301
           },
           {
             "type": "cancelled",
@@ -392,9 +392,9 @@
       "details": {
         "before": {
           "position": [
-            3.7692575438410625,
+            5.430537057251479,
             5.223793157887389,
-            10.711339392822705
+            10.88821749431299
           ],
           "view": "third",
           "orbitYaw": 0,
@@ -403,9 +403,9 @@
         },
         "afterDrag": {
           "position": [
-            0.34838469253353216,
+            2.009664203965965,
             6.304157551812761,
-            9.01167684035266
+            9.188554941624819
           ],
           "view": "third",
           "orbitYaw": -0.5499999999999999,
@@ -414,9 +414,9 @@
         },
         "afterWheel": {
           "position": [
-            1.0745013092567897,
+            2.7357808206892225,
             5.185124485211884,
-            7.8169251227454835
+            7.9938032240176415
           ],
           "view": "third",
           "orbitYaw": -0.5499999999999999,
@@ -451,22 +451,22 @@
             "requestId": 15,
             "targetKey": "aurora_talk",
             "pathPoints": 3,
-            "routeLength": 6.056857410117464
+            "routeLength": 6.1126356841759595
           },
           {
             "type": "replanned",
             "requestId": 16,
             "targetKey": "aurora_talk",
             "pathPoints": 3,
-            "routeLength": 3.187682218832242
+            "routeLength": 2.904649407556735
           },
           {
             "type": "arrived",
             "requestId": 16,
             "targetKey": "aurora_talk",
             "destination": {
-              "x": 1.3738716933965867,
-              "z": 2.0172059640338507
+              "x": 1.345875581475478,
+              "z": 1.9530482075479765
             }
           }
         ]
@@ -510,7 +510,7 @@
             0.7164611260053619,
             2.04
           ],
-          "playerFootClearance": 0.026362024752269786,
+          "playerFootClearance": 0.023353058170601404,
           "waterRippleCount": 3,
           "lifeOutfitVisible": false,
           "researchOutfitVisible": true,
@@ -528,7 +528,7 @@
             "encounter": false,
             "portraitExpression": "warm",
             "portraitOutfit": "research_work",
-            "portraitAsset": "http://127.0.0.1:5173/assets/aurora/linlan-research.png",
+            "portraitAsset": "assets/aurora/linlan-research.webp",
             "navigationVisible": true,
             "navigation": {
               "status": "arrived",
@@ -549,14 +549,14 @@
         "encounterView": {
           "visible": true,
           "npcPosition": [
-            2.2859047420671623,
+            2.4538814135938147,
             0,
-            1.0218650339039201
+            1.4068115728191652
           ],
           "playerPosition": [
-            2.1879183503432817,
+            2.4118872457121516,
             0,
-            -0.4526871137966395
+            0.06057493809035397
           ],
           "characterArt": "original_2d_billboards_and_dialogue_portrait",
           "characterOutfit": "research_work",
@@ -574,7 +574,7 @@
             0.7164611260053619,
             2.04
           ],
-          "playerFootClearance": 0.0256795632738267,
+          "playerFootClearance": 0.02233837662068372,
           "waterRippleCount": 3,
           "lifeOutfitVisible": false,
           "researchOutfitVisible": true,
@@ -592,7 +592,7 @@
             "encounter": true,
             "portraitExpression": "warm",
             "portraitOutfit": "research_work",
-            "portraitAsset": "http://127.0.0.1:5173/assets/aurora/linlan-research.png",
+            "portraitAsset": "assets/aurora/linlan-research.webp",
             "navigationVisible": true,
             "navigation": {
               "status": "arrived",
@@ -660,7 +660,7 @@
           "in_transit": 2,
           "processed": 14,
           "stock": 6,
-          "producer_progress_s": 0.649999999999999,
+          "producer_progress_s": 0.3499999999999989,
           "transport_progress_s": 0.05,
           "travel_time_s": 2,
           "queue_capacity": 6,
@@ -671,7 +671,7 @@
           "real_shipments": 0
         },
         "observed": {
-          "tick": 1865,
+          "tick": 1912,
           "remote": {
             "health": "MODEL_ONLY",
             "mode": "steady",
@@ -679,8 +679,8 @@
             "in_transit": 2,
             "processed": 14,
             "stock": 6,
-            "producer_progress_s": 0.649999999999999,
-            "transport_progress_s": 0.49999999999999994,
+            "producer_progress_s": 0.3499999999999989,
+            "transport_progress_s": 0.2,
             "travel_time_s": 2,
             "queue_capacity": 6,
             "stock_capacity": 8,
@@ -712,7 +712,7 @@
           "in_transit": 0,
           "processed": 16,
           "stock": 8,
-          "producer_progress_s": 0.649999999999999,
+          "producer_progress_s": 0.3499999999999989,
           "transport_progress_s": 0,
           "travel_time_s": 2,
           "queue_capacity": 6,
@@ -729,8 +729,8 @@
           "in_transit": 1,
           "processed": 16,
           "stock": 0,
-          "producer_progress_s": 0.7499999999999991,
-          "transport_progress_s": 0.05,
+          "producer_progress_s": 0.599999999999999,
+          "transport_progress_s": 0.2,
           "travel_time_s": 2,
           "queue_capacity": 6,
           "stock_capacity": 8,
@@ -739,7 +739,7 @@
           "production_holding": false,
           "real_shipments": 0
         },
-        "heldProgress": 0.649999999999999,
+        "heldProgress": 0.3499999999999989,
         "delivered": 8,
         "materialGain": 24,
         "notice": "居所运输台回收 8 单元库存，材料 +24；生产保持已解除。"
@@ -782,14 +782,46 @@
       "passed": true,
       "details": {
         "browser_reached_ended": true,
-        "duration_s": 115.88,
-        "presented_frames": 2897,
-        "dropped_frames": 4,
+        "duration_s": 115.68,
+        "presented_frames": 2892,
+        "dropped_frames": 18,
         "media_error": null
       }
     }
   ],
   "observations": {
+    "startup": {
+      "domContentLoadedMs": 428,
+      "gameReadyMs": 1379,
+      "playerAssetReadyMs": 2491,
+      "timeoutMs": 30000,
+      "resources": [
+        {
+          "name": "assets/aurora/linlan-life.webp",
+          "duration_ms": 7.700000002980232,
+          "encodedBodySize": 143314,
+          "decodedBodySize": 143314
+        },
+        {
+          "name": "assets/aurora/linlan-research.webp",
+          "duration_ms": 7.199999995529652,
+          "encodedBodySize": 102098,
+          "decodedBodySize": 102098
+        },
+        {
+          "name": "assets/aurora/player-traveler.webp",
+          "duration_ms": 7.5,
+          "encodedBodySize": 142880,
+          "decodedBodySize": 142880
+        },
+        {
+          "name": "game/world_worker.js?worker_file&type=module",
+          "duration_ms": -484.69999999552965,
+          "encodedBodySize": 145217,
+          "decodedBodySize": 145217
+        }
+      ]
+    },
     "playerArt": {
       "assetId": "player-traveler-v1-original-fictional-adult",
       "imageSize": [
@@ -800,12 +832,12 @@
         0.7164611260053619,
         2.04
       ],
-      "footClearance": 0.01961770803285079,
+      "footClearance": 0.019108895536553705,
       "requests": [
         {
-          "name": "http://127.0.0.1:5173/assets/aurora/player-traveler.png",
-          "encodedBodySize": 1038102,
-          "decodedBodySize": 1038102
+          "name": "assets/aurora/player-traveler.webp",
+          "encodedBodySize": 142880,
+          "decodedBodySize": 142880
         }
       ]
     },
@@ -828,12 +860,58 @@
         "z": -1.3
       },
       "screen": {
-        "x": 696.2719193398217,
-        "y": 403.2229301302241
+        "x": 697.9446617056033,
+        "y": 405.0339737056085
       },
       "initialInteraction": null,
-      "probes": 1,
-      "waitedMs": 271
+      "finalInteraction": null,
+      "probes": 3,
+      "stableClearProbes": 2,
+      "waitedMs": 1806,
+      "recentProbes": [
+        {
+          "screen": {
+            "x": 697.944661157505,
+            "y": 405.0339740264334
+          },
+          "cameraPosition": [
+            1.3458755611599944,
+            5.223793157887389,
+            9.242729335085698
+          ],
+          "tick": 1160,
+          "interaction": null,
+          "stableClearProbes": 0
+        },
+        {
+          "screen": {
+            "x": 697.9446616910254,
+            "y": 405.03397371414155
+          },
+          "cameraPosition": [
+            1.3458755809203833,
+            5.223793157887389,
+            9.242729317338771
+          ],
+          "tick": 1172,
+          "interaction": null,
+          "stableClearProbes": 1
+        },
+        {
+          "screen": {
+            "x": 697.9446617056033,
+            "y": 405.0339737056085
+          },
+          "cameraPosition": [
+            1.3458755814603107,
+            5.223793157887389,
+            9.242729316853858
+          ],
+          "tick": 1183,
+          "interaction": null,
+          "stableClearProbes": 2
+        }
+      ]
     },
     "fieldNoteClick": {
       "point": {
@@ -841,41 +919,41 @@
         "z": -1.3
       },
       "screen": {
-        "x": 696.2719193398217,
-        "y": 403.2229301302241
+        "x": 697.9446617056033,
+        "y": 405.0339737056085
       },
-      "tick": 1173,
+      "tick": 1196,
       "player": [
-        1.342512312743879,
+        1.3162718267818472,
         1.7,
-        1.7389675963613125
+        1.6746175739818416
       ],
       "npc": {
         "activityIndex": 3,
-        "activityElapsedTicks": 73,
-        "x": 0.31698813534477155,
-        "z": 2.884818406843662,
+        "activityElapsedTicks": 96,
+        "x": -0.440076191429068,
+        "z": 3.1584579601368095,
         "activityId": "tea",
         "activityLabel": "给自己泡一壶茶",
         "dialogue": "我想先把这一页读完。茶给你留着，晚些时候再来，好吗？",
-        "quietUntilTick": 1157
+        "quietUntilTick": 1153
       },
       "navigation": {
         "status": "moving",
         "targetKey": null,
         "intent": null,
         "destination": {
-          "x": 0.9999997529911704,
-          "z": -1.2999998050789774
+          "x": 0.9999996701762641,
+          "z": -1.3000002694083506
         },
         "path": [
           {
-            "x": 1.3738716933965867,
-            "z": 2.0172059640338507
+            "x": 1.345875581475478,
+            "z": 1.9530482075479765
           },
           {
-            "x": 0.9999997529911704,
-            "z": -1.2999998050789774
+            "x": 0.9999996701762641,
+            "z": -1.3000002694083506
           }
         ],
         "pathIndex": 1,
@@ -903,7 +981,7 @@
             "requestId": 2,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.9698860466579258
+            "routeLength": 3.969886050597124
           },
           {
             "type": "target_replaced",
@@ -915,7 +993,7 @@
             "requestId": 3,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.4400759033144994
+            "routeLength": 3.4404095760718136
           },
           {
             "type": "cancelled",
@@ -927,7 +1005,7 @@
             "requestId": 5,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 2.625685266817569
+            "routeLength": 1.8208139737470301
           },
           {
             "type": "cancelled",
@@ -945,7 +1023,7 @@
             "requestId": 9,
             "targetKey": "aurora_tea",
             "pathPoints": 2,
-            "routeLength": 4.334075081604574
+            "routeLength": 5.958459061925047
           },
           {
             "type": "arrived",
@@ -1041,22 +1119,22 @@
             "requestId": 15,
             "targetKey": "aurora_talk",
             "pathPoints": 3,
-            "routeLength": 6.056857410117464
+            "routeLength": 6.1126356841759595
           },
           {
             "type": "replanned",
             "requestId": 16,
             "targetKey": "aurora_talk",
             "pathPoints": 3,
-            "routeLength": 3.187682218832242
+            "routeLength": 2.904649407556735
           },
           {
             "type": "arrived",
             "requestId": 16,
             "targetKey": "aurora_talk",
             "destination": {
-              "x": 1.3738716933965867,
-              "z": 2.0172059640338507
+              "x": 1.345875581475478,
+              "z": 1.9530482075479765
             }
           },
           {
@@ -1064,8 +1142,8 @@
             "requestId": 17,
             "targetKey": "aurora_talk",
             "destination": {
-              "x": 1.3738716933965867,
-              "z": 2.0172059640338507
+              "x": 1.345875581475478,
+              "z": 1.9530482075479765
             }
           },
           {
@@ -1073,7 +1151,7 @@
             "requestId": 18,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.3382082533086423
+            "routeLength": 3.2713841931887093
           }
         ],
         "gestures": {
@@ -1094,7 +1172,7 @@
         "encounter": true,
         "portraitExpression": "warm",
         "portraitOutfit": "new_chinese_life",
-        "portraitAsset": "http://127.0.0.1:5173/assets/aurora/linlan-life.png",
+        "portraitAsset": "assets/aurora/linlan-life.webp",
         "navigationVisible": true,
         "navigation": {
           "status": "moving",
@@ -1112,38 +1190,38 @@
         "z": -1.3
       },
       "player": [
-        0.9999997529911704,
+        0.9999996701762641,
         1.7,
-        -1.2999998050789774
+        -1.3000002694083506
       ],
       "walkable": true
     },
     "researchReapproach": {
-      "tick": 1421,
+      "tick": 1422,
       "player": [
-        0.9999997529911704,
+        0.9999996701762641,
         1.7,
-        -1.2999998050789774
+        -1.3000002694083506
       ],
       "npc": {
         "activityIndex": 2,
-        "activityElapsedTicks": 1,
-        "x": 1.6139980559605525,
-        "z": -0.5179211217570628,
+        "activityElapsedTicks": 2,
+        "x": 1.6279961119211068,
+        "z": -0.4858422435141257,
         "activityId": "walking",
         "activityLabel": "沿窗散步并整理野外笔记",
         "dialogue": "我想先把这一页读完。茶给你留着，晚些时候再来，好吗？",
-        "quietUntilTick": 1157
+        "quietUntilTick": 1153
       },
-      "distance": 0.9943042708124212
+      "distance": 1.0282182754513582
     },
     "researchEncounterArrival": {
       "type": "arrived",
-      "requestId": 20,
+      "requestId": 21,
       "targetKey": "aurora_talk",
       "destination": {
-        "x": 2.1879183503432817,
-        "z": -0.4526871137966395
+        "x": 2.4118872457121516,
+        "z": 0.06057493809035397
       }
     }
   },
@@ -1169,8 +1247,8 @@
     "GET /api/health",
     "GET /api/health",
     "GET /api/sources",
-    "GET /api/sources/content",
     "GET /api/health",
+    "GET /api/sources/content",
     "GET /api/health",
     "GET /api/health",
     "GET /api/health",
@@ -1186,78 +1264,69 @@
   "screenshots": {
     "aurora-entry": {
       "path": "reports/aurora/aurora-entry.png",
-      "sha256": "b5801305b7d965c8a7d5cccd0fbea82b612ee129780d10d99a03e4e9c880c97a",
-      "bytes": 675702
+      "sha256": "4bf3ca94b122ba361ed6a6264677e5fcbb66e3024f9ea48e56f0304c53cc6982",
+      "bytes": 675197
     },
     "aurora-ground-arrived": {
       "path": "reports/aurora/aurora-ground-arrived.png",
-      "sha256": "e5f03deb300f1dc11b610eb66589d9c69c92a8a14dfe03c14415f06a097d7b3d",
-      "bytes": 659455
+      "sha256": "db460555e88af2903dd60fc1195b01a1c9380eeb64319059c742bee79c6b0eae",
+      "bytes": 658111
     },
     "aurora-unreachable": {
       "path": "reports/aurora/aurora-unreachable.png",
-      "sha256": "0fe5d0410d64c8c46cff05a43e95953b75c01d6d2520ab36cc939a3244f3c0d5",
-      "bytes": 664981
+      "sha256": "aede6ff960c6339893a092e43369c35cd2c39f52335cc68676ca37f4a18784e4",
+      "bytes": 659634
     },
     "aurora-life": {
       "path": "reports/aurora/aurora-life.png",
-      "sha256": "5e1287ce3d9f9fb034160af92c2f441688ca5d7746d5202f56eafd64d4100b22",
-      "bytes": 565175
+      "sha256": "b96c07f56a2abb12d0f900d98239007c25a761531ea913d0e11ab79190fd793a",
+      "bytes": 562600
     },
     "aurora-field-notes": {
       "path": "reports/aurora/aurora-field-notes.png",
-      "sha256": "0f4d6e65fa234563cb2c7aa3599b08511893e5b54d281e58b4268b41e2bed0c5",
-      "bytes": 554469
+      "sha256": "b4432ac64271b373b4c0110d0dfa72f2a79dd45922559635ac9305d8b5a7da3b",
+      "bytes": 554580
     },
     "aurora-encounter": {
       "path": "reports/aurora/aurora-encounter.png",
-      "sha256": "6bef83ac423b667e3917abffa0cb5c5abda758caa3e4fa9753cd49df0cc6fde0",
-      "bytes": 717323
+      "sha256": "ccec24c6ef366b320f0d0cb99529b72e3dd20d58b9c7dfa1f55c1b81409d2f27",
+      "bytes": 719488
     },
     "aurora-research": {
       "path": "reports/aurora/aurora-research.png",
-      "sha256": "c625c8232e14eed052f0341a427f45c4971cd2605031735883fd8db0959e35e1",
-      "bytes": 618269
+      "sha256": "08d3a8aaaea6f6b301f779c02e5820d41e7cf9d4d09a45b18e3d3301d6ecac9c",
+      "bytes": 588984
     },
     "aurora-created": {
       "path": "reports/aurora/aurora-created.png",
-      "sha256": "bfc54dbe660a7448dc11744fd232c5ff3d594d1cdd529e490ee88d00f3a629ff",
-      "bytes": 631042
+      "sha256": "daa87eded46c3940719f2234cc8b0e6cb7ec4d2ca93ba50307407a2e0ae9250d",
+      "bytes": 642983
     },
     "aurora-holding": {
       "path": "reports/aurora/aurora-holding.png",
-      "sha256": "87954bdca23d78ca139c911c086c30172088a80d1b01893b0f8a998022c023ec",
-      "bytes": 643243
+      "sha256": "5fe29e385a765b1c2053db25d50c814bbb859c98e81d7be8d35d309a6cfeb1cb",
+      "bytes": 644148
     },
     "aurora-restored": {
       "path": "reports/aurora/aurora-restored.png",
-      "sha256": "eba4b5faf3d14a5317f1f298bc9a8de76bd5b6dd6ed0ddb6ce85f25972f34f28",
-      "bytes": 619584
+      "sha256": "96ecdb70709ac66d45d05668a18b1d173a2d1d8cbe884c7240d18db50c0ae8d7",
+      "bytes": 620126
     },
     "aurora-rover-regression": {
       "path": "reports/aurora/aurora-rover-regression.png",
-      "sha256": "bf5d52b617ef83fb5d891b05f16250fd806b066c1a8a104529be1d85a5cf59dc",
-      "bytes": 338043
+      "sha256": "3575ef280bdc7a8f3258d57eb6db7c71e32c22ca7f19c9e6ebdc3e1a9e46d13b",
+      "bytes": 338061
     }
   },
   "video": {
     "path": "reports/aurora/browser.webm",
-    "sha256": "208a4a8846db428dd52d5ae7d2aac6f68b3b0a505c21e71fd11865dd1c232ef8",
-    "bytes": 11241198,
+    "sha256": "585428a66a5af56ff86c34a1142b2a95bfa885a3181bb20f1fcbbe4f00fc922e",
+    "bytes": 11441248,
     "browser_reached_ended": true,
-    "duration_s": 115.88,
-    "presented_frames": 2897,
+    "duration_s": 115.68,
+    "presented_frames": 2892,
     "dropped_frames": 4,
-    "media_error": null,
-    "postprocessing": {
-      "type": "vp9_quality_transcode",
-      "source_sha256": "cd98e3c573eeda6793491fc1c6ffabdd23cd54c68f29eb5d6b3b7feab13ff4bd",
-      "codec": "libvpx-vp9",
-      "crf": 33,
-      "resolution": "1440x900",
-      "frame_count_preserved": true,
-      "verified_at": "2026-12-08T09:56:52.331Z"
-    }
+    "media_error": null
   },
   "video_decode_verified": true,
   "productionExecution": false,

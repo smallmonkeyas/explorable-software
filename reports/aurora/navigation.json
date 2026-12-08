@@ -1,9 +1,9 @@
 {
   "schema_version": "ctp_world.aurora-navigation.v1",
-  "generated_at": "2026-12-08T01:26:25.926Z",
+  "generated_at": "2026-12-08T11:03:13.722Z",
   "result": "passed",
   "execution_class": "deterministic_presentation_pathfinding_model",
-  "git_commit": "f6fb43dbf39be12d7aeeae7e1378b6cb931abc93",
+  "git_commit": "29219ddbcc8a256606600196cb3eab82bce98a35",
   "git_worktree_dirty": true,
   "source_files": [
     {
