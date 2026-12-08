@@ -27,9 +27,9 @@ const sourcePaths = [
   &#x27;tools/test_aurora_mobile.mjs&#x27;
 ];
 const runtimeAssetPaths = [
-  &#x27;assets/aurora/linlan-life.png&#x27;,
-  &#x27;assets/aurora/linlan-research.png&#x27;,
-  &#x27;assets/aurora/player-traveler.png&#x27;
+  &#x27;assets/aurora/linlan-life.webp&#x27;,
+  &#x27;assets/aurora/linlan-research.webp&#x27;,
+  &#x27;assets/aurora/player-traveler.webp&#x27;
 ];
 const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
 const baseUrl = (process.env.GAME_URL || &#x27;http://127.0.0.1:5173&#x27;).replace(/\/$/, &#x27;&#x27;);
@@ -90,6 +90,21 @@ function check(id, name, condition, details) {
   const passed = Boolean(condition);
   report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
   console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}`);
+}
+function reportValue(value) {
+  if (Array.isArray(value)) return value.map(reportValue);
+  if (value &amp;&amp; typeof value === &#x27;object&#x27;) {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) =&gt; [key, reportValue(child)]));
+  }
+  if (typeof value !== &#x27;string&#x27;) return value;
+  try {
+    const url = new URL(value);
+    const workspacePrefix = `/@fs/${root.replace(/\\/g, &#x27;/&#x27;)}/`;
+    if (url.pathname.toLowerCase().startsWith(workspacePrefix.toLowerCase())) {
+      return url.pathname.slice(workspacePrefix.length) + url.search + url.hash;
+    }
+  } catch { /* Not an absolute URL; preserve the original evidence value. */ }
+  return value;
 }
 async function wait(predicate, argument = null, timeout = 30000) {await page.waitForFunction(predicate, argument, {timeout});}
 async function navigation() {return page.evaluate(() =&gt; window.__gameTest.getAuroraNavigation());}
@@ -285,7 +300,7 @@ try {
   await screenshot(&#x27;aurora-mobile-small&#x27;);
 
   report.asset_requests = await page.evaluate(() =&gt; performance.getEntriesByType(&#x27;resource&#x27;)
-    .filter(item =&gt; /(?:linlan-(?:life|research)|player-traveler)(?:-[A-Za-z0-9_-]+)?\.png/.test(item.name))
+    .filter(item =&gt; /(?:linlan-(?:life|research)|player-traveler)(?:-[A-Za-z0-9_-]+)?\.webp/.test(item.name))
     .map(item =&gt; ({name: item.name, encodedBodySize: item.encodedBodySize, decodedBodySize: item.decodedBodySize, duration_ms: item.duration})));
   report.performance = await page.evaluate(() =&gt; window.__gameTest.getMetrics());
   check(&#x27;AURORA-MOBILE-009&#x27;, &#x27;both contextual outfits and the formal player asset load once while mobile rendering continues to present frames&#x27;, report.asset_requests.length === 3 &amp;&amp;
@@ -305,7 +320,7 @@ try {
   report.total = report.checks.length;
   report.result = report.scenario_errors.length === 0 &amp;&amp; report.console_errors.length === 0 &amp;&amp; report.total &gt; 0 &amp;&amp; report.passed === report.total ? &#x27;passed&#x27; : &#x27;failed&#x27;;
   report.generated_at = new Date().toISOString();
-  writeFileSync(resolve(output, &#x27;mobile.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+  writeFileSync(resolve(output, &#x27;mobile.json&#x27;), JSON.stringify(reportValue(report), null, 2) + &#x27;\n&#x27;);
   await context.close();
   await browser.close();
 }

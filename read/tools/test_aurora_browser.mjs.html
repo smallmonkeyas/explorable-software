@@ -23,9 +23,9 @@ const output = resolve(root, process.env.AURORA_OUTPUT_DIR || &#x27;reports/auro
 const workspacePath = path =&gt; relative(root, path).replace(/\\/g, &#x27;/&#x27;);
 mkdirSync(resolve(output, &#x27;videos&#x27;), {recursive: true});
 const runtimeAssetPaths = [
-  &#x27;assets/aurora/linlan-life.png&#x27;,
-  &#x27;assets/aurora/linlan-research.png&#x27;,
-  &#x27;assets/aurora/player-traveler.png&#x27;
+  &#x27;assets/aurora/linlan-life.webp&#x27;,
+  &#x27;assets/aurora/linlan-research.webp&#x27;,
+  &#x27;assets/aurora/player-traveler.webp&#x27;
 ];
 const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
 const baseUrl = (process.env.GAME_URL || &#x27;http://127.0.0.1:5173&#x27;).replace(/\/$/, &#x27;&#x27;);
@@ -113,6 +113,21 @@ function check(id, name, condition, details) {
   report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
   console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}`);
 }
+function reportValue(value) {
+  if (Array.isArray(value)) return value.map(reportValue);
+  if (value &amp;&amp; typeof value === &#x27;object&#x27;) {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) =&gt; [key, reportValue(child)]));
+  }
+  if (typeof value !== &#x27;string&#x27;) return value;
+  try {
+    const url = new URL(value);
+    const workspacePrefix = `/@fs/${root.replace(/\\/g, &#x27;/&#x27;)}/`;
+    if (url.pathname.toLowerCase().startsWith(workspacePrefix.toLowerCase())) {
+      return url.pathname.slice(workspacePrefix.length) + url.search + url.hash;
+    }
+  } catch { /* Not an absolute URL; preserve the original evidence value. */ }
+  return value;
+}
 async function state() {return page.evaluate(() =&gt; window.__gameTest.getState());}
 async function projection() {return page.evaluate(() =&gt; window.__gameTest.getAuroraProjection());}
 async function navigation() {return page.evaluate(() =&gt; window.__gameTest.getAuroraNavigation());}
@@ -123,37 +138,57 @@ async function waitForValue(predicate, argument = null, timeout = 30000) {
   try {return await handle.jsonValue();} finally {await handle.dispose();}
 }
 async function clickAuroraGround(point, {waitForClear = false, observationKey = null} = {}) {
-  const screen = await page.evaluate(value =&gt; window.__gameTest.getAuroraGroundScreenPosition(value), point);
-  const hit = await page.evaluate(({x, y}) =&gt; {
-    const element = document.elementFromPoint(x, y);
-    return {canvas: element === document.querySelector(&#x27;#world&#x27;), tag: element?.tagName || null, id: element?.id || null};
-  }, screen);
-  assert.ok(Number.isFinite(screen.x) &amp;&amp; Number.isFinite(screen.y) &amp;&amp; screen.x &gt;= 0 &amp;&amp; screen.x &lt; 1440 &amp;&amp; screen.y &gt;= 0 &amp;&amp; screen.y &lt; 900,
-    `ground point is outside the viewport: ${JSON.stringify({point, screen})}`);
-  assert.ok(hit.canvas, `ground point is covered by UI: ${JSON.stringify({point, screen, hit})}`);
-  if (waitForClear) {
-    const startedAt = Date.now();
-    let initialInteraction = null;
-    let currentInteraction = null;
-    let probes = 0;
-    do {
-      // Use the production hover path as a read-only probe. A moving resident
-      // may legitimately cover the projected ground point; wait for a clear
-      // real-mouse click instead of turning that click into a conversation.
-      await page.mouse.move(screen.x, screen.y);
-      currentInteraction = await page.evaluate(() =&gt; window.__gameTest.getPointerInteraction());
-      initialInteraction ??= currentInteraction;
-      probes += 1;
-      if (!currentInteraction) break;
-      assert.ok(Date.now() - startedAt &lt; 30000,
-        `ground point stayed occluded by an interaction: ${JSON.stringify({point, screen, currentInteraction, probes})}`);
-      await page.waitForTimeout(50);
-    } while (currentInteraction);
-    if (observationKey) {
-      report.observations[observationKey] = {point, screen, initialInteraction, probes, waitedMs: Date.now() - startedAt};
-    }
-  }
+  const startedAt = Date.now();
+  let initialInteraction = null;
+  let currentInteraction = null;
+  let probes = 0;
+  let stableClearProbes = 0;
+  let previousSample = null;
+  let screen = null;
+  const recentProbes = [];
+  do {
+    // Project again after every real animation interval: the third-person camera
+    // keeps easing towards the player even when no new pointer input is sent.
+    const sample = await page.evaluate(value =&gt; ({
+      screen: window.__gameTest.getAuroraGroundScreenPosition(value),
+      camera: window.__gameTest.getCameraState(),
+      tick: window.__gameTest.getState().tick
+    }), point);
+    screen = sample.screen;
+    const hit = await page.evaluate(({x, y}) =&gt; {
+      const element = document.elementFromPoint(x, y);
+      return {canvas: element === document.querySelector(&#x27;#world&#x27;), tag: element?.tagName || null, id: element?.id || null};
+    }, screen);
+    assert.ok(Number.isFinite(screen.x) &amp;&amp; Number.isFinite(screen.y) &amp;&amp; screen.x &gt;= 0 &amp;&amp; screen.x &lt; 1440 &amp;&amp; screen.y &gt;= 0 &amp;&amp; screen.y &lt; 900,
+      `ground point is outside the viewport: ${JSON.stringify({point, screen})}`);
+    assert.ok(hit.canvas, `ground point is covered by UI: ${JSON.stringify({point, screen, hit})}`);
+
+    // Use the production hover path as a read-only probe. A moving resident may
+    // legitimately cover the ground; require clear, stable consecutive frames
+    // before sending the same real mouse input available to a player.
+    await page.mouse.move(screen.x, screen.y);
+    currentInteraction = await page.evaluate(() =&gt; window.__gameTest.getPointerInteraction());
+    initialInteraction ??= currentInteraction;
+    probes += 1;
+    const stable = previousSample &amp;&amp;
+      Math.hypot(screen.x - previousSample.screen.x, screen.y - previousSample.screen.y) &lt; 0.25 &amp;&amp;
+      Math.hypot(...sample.camera.position.map((value, index) =&gt; value - previousSample.camera.position[index])) &lt; 0.001;
+    stableClearProbes = !currentInteraction &amp;&amp; stable ? stableClearProbes + 1 : 0;
+    recentProbes.push({screen, cameraPosition: sample.camera.position, tick: sample.tick, interaction: currentInteraction, stableClearProbes});
+    if (recentProbes.length &gt; 8) recentProbes.shift();
+    if (!waitForClear || stableClearProbes &gt;= 2) break;
+    assert.ok(Date.now() - startedAt &lt; 30000,
+      `ground point did not become clear with a stable camera: ${JSON.stringify({point, screen, currentInteraction, probes, recentProbes})}`);
+    previousSample = sample;
+    await page.waitForTimeout(50);
+  } while (true);
   await page.mouse.click(screen.x, screen.y);
+  if (observationKey) {
+    report.observations[observationKey] = {
+      point, screen, initialInteraction, finalInteraction: currentInteraction,
+      probes, stableClearProbes, waitedMs: Date.now() - startedAt, recentProbes
+    };
+  }
   return screen;
 }
 async function waitForArrival(targetKey = null) {
@@ -222,9 +257,21 @@ async function verifyVideoPlayback(videoPath) {
 }
 
 try {
+  const startupStartedAt = Date.now();
   await page.goto(auroraUrl, {waitUntil: &#x27;domcontentloaded&#x27;});
+  const domContentLoadedMs = Date.now() - startupStartedAt;
   await wait(() =&gt; window.__gameReady === true);
+  const gameReadyMs = Date.now() - startupStartedAt;
   await wait(() =&gt; window.__gameTest.getAuroraProjection().playerAssetLoaded === true);
+  report.observations.startup = {
+    domContentLoadedMs,
+    gameReadyMs,
+    playerAssetReadyMs: Date.now() - startupStartedAt,
+    timeoutMs: 30000,
+    resources: await page.evaluate(() =&gt; performance.getEntriesByType(&#x27;resource&#x27;)
+      .filter(item =&gt; /(?:world_worker|linlan-(?:life|research)|player-traveler)/.test(item.name))
+      .map(item =&gt; ({name: item.name, duration_ms: item.duration, encodedBodySize: item.encodedBodySize, decodedBodySize: item.decodedBodySize})))
+  };
   let current = await state();
   let view = await projection();
   check(&#x27;AURORA-BROWSER-001&#x27;, &#x27;Aurora opens on a visible third-person living place with a compact welcome instead of a blocking drawer&#x27;, current.experience === &#x27;aurora&#x27; &amp;&amp; current.mode === &#x27;business&#x27; &amp;&amp;
@@ -236,7 +283,7 @@ try {
   check(&#x27;AURORA-BROWSER-002&#x27;, &#x27;other business presentations do not intrude into the initial Aurora home&#x27;, await page.locator(&#x27;#rover-panel&#x27;).isHidden() &amp;&amp;
     await page.locator(&#x27;#business-panel&#x27;).isHidden() &amp;&amp; await page.locator(&#x27;.resources&#x27;).isHidden() &amp;&amp; await page.locator(&#x27;.mission&#x27;).isHidden());
   const playerAssetRequests = await page.evaluate(() =&gt; performance.getEntriesByType(&#x27;resource&#x27;)
-    .filter(item =&gt; /player-traveler(?:-[A-Za-z0-9_-]+)?\.png/.test(item.name))
+    .filter(item =&gt; /player-traveler(?:-[A-Za-z0-9_-]+)?\.webp/.test(item.name))
     .map(item =&gt; ({name: item.name, encodedBodySize: item.encodedBodySize, decodedBodySize: item.decodedBodySize})));
   report.observations.playerArt = {
     assetId: view.playerAssetId,
@@ -245,13 +292,13 @@ try {
     footClearance: view.playerFootClearance,
     requests: playerAssetRequests
   };
-  check(&#x27;AURORA-BROWSER-B1-009&#x27;, &#x27;the formal visiting-researcher PNG loads once with the expected identity, world scale and grounded feet&#x27;, view.playerCharacterId === &#x27;player&#x27; &amp;&amp;
+  check(&#x27;AURORA-BROWSER-B1-009&#x27;, &#x27;the formal visiting-researcher WebP loads once with the expected identity, world scale and grounded feet&#x27;, view.playerCharacterId === &#x27;player&#x27; &amp;&amp;
     view.playerOutfitId === &#x27;visiting_researcher&#x27; &amp;&amp; view.playerAssetId === &#x27;player-traveler-v1-original-fictional-adult&#x27; &amp;&amp;
     view.playerAssetLoaded &amp;&amp; !view.playerAssetLoadError &amp;&amp; view.playerImageSize[0] === 524 &amp;&amp; view.playerImageSize[1] === 1492 &amp;&amp;
     Math.abs(view.playerWorldSize[1] - 2.04) &lt; 0.001 &amp;&amp; view.playerWorldSize[0] &gt; 0.65 &amp;&amp; view.playerWorldSize[0] &lt; 0.8 &amp;&amp;
     view.playerFootClearance &gt; 0 &amp;&amp; view.playerFootClearance &lt; 0.05 &amp;&amp; view.waterRippleCount === 3 &amp;&amp;
     playerAssetRequests.length === 1 &amp;&amp; playerAssetRequests[0].encodedBodySize &gt; 0 &amp;&amp;
-    /\/player-traveler(?:-[A-Za-z0-9_-]+)?\.png$/.test(new URL(playerAssetRequests[0].name).pathname), report.observations.playerArt);
+    /\/player-traveler(?:-[A-Za-z0-9_-]+)?\.webp$/.test(new URL(playerAssetRequests[0].name).pathname), report.observations.playerArt);
   await screenshot(&#x27;aurora-entry&#x27;);
 
   const playerBeforeUi = await playerPosition();
@@ -468,7 +515,7 @@ try {
     encounterView.characterOutfit === &#x27;research_work&#x27; &amp;&amp; encounterView.researchOutfitVisible &amp;&amp;
     !encounterView.lifeOutfitVisible &amp;&amp; encounterView.ui.portraitOutfit === &#x27;research_work&#x27; &amp;&amp;
     encounterView.characterAssetId === &#x27;linlan-research-v1-original-fictional-adult&#x27; &amp;&amp;
-    /\/linlan-research(?:-[A-Za-z0-9_-]+)?\.png$/.test(new URL(encounterView.ui.portraitAsset).pathname) &amp;&amp;
+    /\/linlan-research(?:-[A-Za-z0-9_-]+)?\.webp$/.test(new URL(encounterView.ui.portraitAsset).pathname) &amp;&amp;
     encounterView.ui.encounter &amp;&amp; encounterView.ui.open &amp;&amp;
     await page.locator(&#x27;#aurora-portrait&#x27;).isVisible() &amp;&amp;
     await page.evaluate(() =&gt; document.querySelector(&#x27;#aurora-portrait&#x27;).complete &amp;&amp; document.querySelector(&#x27;#aurora-portrait&#x27;).naturalWidth &gt; 0),
@@ -724,7 +771,7 @@ try {
   report.result = report.scenario_errors.length === 0 &amp;&amp; report.console_errors.length === 0 &amp;&amp; report.total &gt; 0 &amp;&amp; report.passed === report.total ? &#x27;passed&#x27; : &#x27;failed&#x27;;
   report.generated_at = new Date().toISOString();
   const reportPath = resolve(output, publicStatic ? &#x27;browser_public.json&#x27; : &#x27;browser.json&#x27;);
-  writeFileSync(reportPath, JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+  writeFileSync(reportPath, JSON.stringify(reportValue(report), null, 2) + &#x27;\n&#x27;);
   await browser.close();
 }
 

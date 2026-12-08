@@ -1,10 +1,10 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-public-change-index.v1",
-  "release_id": "g06a-20261208T100945747Z-29219ddbcc",
+  "release_id": "g06a-20261208T122152997Z-0aaf9a06a4",
   "baseline_release_id": "g05ca-20261203T150428938Z-605fd887ca",
   "baseline_source_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
   "baseline_source_snapshot_sha256": "d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676",
-  "current_source_snapshot_sha256": "617836d4a751246516690b788c861f9784cd1add2353c30ba17d584033d15997",
+  "current_source_snapshot_sha256": "4d6d5c1864b8d2ef7c015905830e17ca6fd5ffa5a36aa4238f40a528540221be",
   "scope": "public_core_files_only_no_internal_source_or_patch_content",
   "summary": {
     "added": 12,
@@ -88,7 +88,7 @@
       "path": "game/aurora_characters.js",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "a1cd4fb79c36c479f8b413a20faf51ae94ca7302283c9067c6f6214ed815f3d7"
+      "current_public_sha256": "2f4b52d58893fa02f1f57b9d318342ca7860cc2049cc13157183d06a13848748"
     },
     {
       "path": "game/aurora_navigation.js",
@@ -370,7 +370,7 @@
       "path": "tools/test_aurora_browser.mjs",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "aa3ffe8c7df46068ea2df575685e203288650b1ba3b8c8602860aa76645de1af"
+      "current_public_sha256": "40d5537f1806bf4938c6fa780e5390f944dc65171c765410b93f5cefc9e52e55"
     },
     {
       "path": "tools/test_aurora_navigation.mjs",
@@ -382,7 +382,7 @@
       "path": "tools/test_aurora_mobile.mjs",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "80d57d1e21fd16e1396c4b61aa7879b4f752070e74c1ee2815fe76de96140d9a"
+      "current_public_sha256": "b120be0ad6a16cd642a89658d0e0f9cba1acf3d57de9226e4fb6879fc18db4cb"
     },
     {
       "path": "tools/project_runtime_coverage.py",

@@ -1,9 +1,9 @@
 ﻿{
   "schema_version": "ctp_world.aurora-worker.v1",
-  "generated_at": "2026-12-08T01:35:04.380Z",
+  "generated_at": "2026-12-08T11:03:29.773Z",
   "result": "passed",
   "execution_class": "browser_worker_simulation_model",
-  "git_commit": "f6fb43dbf39be12d7aeeae7e1378b6cb931abc93",
+  "git_commit": "29219ddbcc8a256606600196cb3eab82bce98a35",
   "git_worktree_dirty": true,
   "source_files": [
     {
@@ -12138,13 +12138,13 @@
   "guestToolExecutorExecuted": false,
   "realCtpInputChainExecuted": false,
   "human_playtest": "not_performed_automation_cannot_judge_belonging_or_character_appeal",
-  "url": "http://127.0.0.1:59353/",
+  "url": "http://127.0.0.1:54841/",
   "passed": 12,
   "total": 12,
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "45ecdd41fff1741ccaa42ea525645c3d843a87d537f69801cf4546d24b88656e",
+    "internal_report_sha256": "dcb9199667da64883e173425535c83f70ab9ea62bcbbe6cab2f4be868490e9bb",
     "redacted_field_count": 12,
     "redacted_fields": [
       {

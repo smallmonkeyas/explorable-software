@@ -1,8 +1,8 @@
 ﻿# CTP World G0.6-A 在线评审
 
-> 发布 ID：`g06a-20261208T100945747Z-29219ddbcc`  
-> 发布时间：`2026-12-08T10:09:45.747Z`  
-> Git commit：`29219ddbcc8a256606600196cb3eab82bce98a35`（工作树快照，dirty=false）
+> 发布 ID：`g06a-20261208T122152997Z-0aaf9a06a4`  
+> 发布时间：`2026-12-08T12:21:52.997Z`  
+> Git commit：`0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34`（工作树快照，dirty=false）
 
 ## 评审入口
 

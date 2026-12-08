@@ -16,9 +16,9 @@ const output = resolve(root, process.env.AURORA_OUTPUT_DIR || 'reports/aurora');
 const workspacePath = path => relative(root, path).replace(/\\/g, '/');
 mkdirSync(resolve(output, 'videos'), {recursive: true});
 const runtimeAssetPaths = [
-  'assets/aurora/linlan-life.png',
-  'assets/aurora/linlan-research.png',
-  'assets/aurora/player-traveler.png'
+  'assets/aurora/linlan-life.webp',
+  'assets/aurora/linlan-research.webp',
+  'assets/aurora/player-traveler.webp'
 ];
 const baseline = JSON.parse(readFileSync(resolve(root, 'baseline/baseline.json'), 'utf8'));
 const baseUrl = (process.env.GAME_URL || 'http://127.0.0.1:5173').replace(/\/$/, '');
@@ -106,6 +106,21 @@ function check(id, name, condition, details) {
   report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
   console.log(`${passed ? 'PASS' : 'FAIL'} ${id} ${name}`);
 }
+function reportValue(value) {
+  if (Array.isArray(value)) return value.map(reportValue);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, reportValue(child)]));
+  }
+  if (typeof value !== 'string') return value;
+  try {
+    const url = new URL(value);
+    const workspacePrefix = `/@fs/${root.replace(/\\/g, '/')}/`;
+    if (url.pathname.toLowerCase().startsWith(workspacePrefix.toLowerCase())) {
+      return url.pathname.slice(workspacePrefix.length) + url.search + url.hash;
+    }
+  } catch { /* Not an absolute URL; preserve the original evidence value. */ }
+  return value;
+}
 async function state() {return page.evaluate(() => window.__gameTest.getState());}
 async function projection() {return page.evaluate(() => window.__gameTest.getAuroraProjection());}
 async function navigation() {return page.evaluate(() => window.__gameTest.getAuroraNavigation());}
@@ -116,37 +131,57 @@ async function waitForValue(predicate, argument = null, timeout = 30000) {
   try {return await handle.jsonValue();} finally {await handle.dispose();}
 }
 async function clickAuroraGround(point, {waitForClear = false, observationKey = null} = {}) {
-  const screen = await page.evaluate(value => window.__gameTest.getAuroraGroundScreenPosition(value), point);
-  const hit = await page.evaluate(({x, y}) => {
-    const element = document.elementFromPoint(x, y);
-    return {canvas: element === document.querySelector('#world'), tag: element?.tagName || null, id: element?.id || null};
-  }, screen);
-  assert.ok(Number.isFinite(screen.x) && Number.isFinite(screen.y) && screen.x >= 0 && screen.x < 1440 && screen.y >= 0 && screen.y < 900,
-    `ground point is outside the viewport: ${JSON.stringify({point, screen})}`);
-  assert.ok(hit.canvas, `ground point is covered by UI: ${JSON.stringify({point, screen, hit})}`);
-  if (waitForClear) {
-    const startedAt = Date.now();
-    let initialInteraction = null;
-    let currentInteraction = null;
-    let probes = 0;
-    do {
-      // Use the production hover path as a read-only probe. A moving resident
-      // may legitimately cover the projected ground point; wait for a clear
-      // real-mouse click instead of turning that click into a conversation.
-      await page.mouse.move(screen.x, screen.y);
-      currentInteraction = await page.evaluate(() => window.__gameTest.getPointerInteraction());
-      initialInteraction ??= currentInteraction;
-      probes += 1;
-      if (!currentInteraction) break;
-      assert.ok(Date.now() - startedAt < 30000,
-        `ground point stayed occluded by an interaction: ${JSON.stringify({point, screen, currentInteraction, probes})}`);
-      await page.waitForTimeout(50);
-    } while (currentInteraction);
-    if (observationKey) {
-      report.observations[observationKey] = {point, screen, initialInteraction, probes, waitedMs: Date.now() - startedAt};
-    }
-  }
+  const startedAt = Date.now();
+  let initialInteraction = null;
+  let currentInteraction = null;
+  let probes = 0;
+  let stableClearProbes = 0;
+  let previousSample = null;
+  let screen = null;
+  const recentProbes = [];
+  do {
+    // Project again after every real animation interval: the third-person camera
+    // keeps easing towards the player even when no new pointer input is sent.
+    const sample = await page.evaluate(value => ({
+      screen: window.__gameTest.getAuroraGroundScreenPosition(value),
+      camera: window.__gameTest.getCameraState(),
+      tick: window.__gameTest.getState().tick
+    }), point);
+    screen = sample.screen;
+    const hit = await page.evaluate(({x, y}) => {
+      const element = document.elementFromPoint(x, y);
+      return {canvas: element === document.querySelector('#world'), tag: element?.tagName || null, id: element?.id || null};
+    }, screen);
+    assert.ok(Number.isFinite(screen.x) && Number.isFinite(screen.y) && screen.x >= 0 && screen.x < 1440 && screen.y >= 0 && screen.y < 900,
+      `ground point is outside the viewport: ${JSON.stringify({point, screen})}`);
+    assert.ok(hit.canvas, `ground point is covered by UI: ${JSON.stringify({point, screen, hit})}`);
+
+    // Use the production hover path as a read-only probe. A moving resident may
+    // legitimately cover the ground; require clear, stable consecutive frames
+    // before sending the same real mouse input available to a player.
+    await page.mouse.move(screen.x, screen.y);
+    currentInteraction = await page.evaluate(() => window.__gameTest.getPointerInteraction());
+    initialInteraction ??= currentInteraction;
+    probes += 1;
+    const stable = previousSample &&
+      Math.hypot(screen.x - previousSample.screen.x, screen.y - previousSample.screen.y) < 0.25 &&
+      Math.hypot(...sample.camera.position.map((value, index) => value - previousSample.camera.position[index])) < 0.001;
+    stableClearProbes = !currentInteraction && stable ? stableClearProbes + 1 : 0;
+    recentProbes.push({screen, cameraPosition: sample.camera.position, tick: sample.tick, interaction: currentInteraction, stableClearProbes});
+    if (recentProbes.length > 8) recentProbes.shift();
+    if (!waitForClear || stableClearProbes >= 2) break;
+    assert.ok(Date.now() - startedAt < 30000,
+      `ground point did not become clear with a stable camera: ${JSON.stringify({point, screen, currentInteraction, probes, recentProbes})}`);
+    previousSample = sample;
+    await page.waitForTimeout(50);
+  } while (true);
   await page.mouse.click(screen.x, screen.y);
+  if (observationKey) {
+    report.observations[observationKey] = {
+      point, screen, initialInteraction, finalInteraction: currentInteraction,
+      probes, stableClearProbes, waitedMs: Date.now() - startedAt, recentProbes
+    };
+  }
   return screen;
 }
 async function waitForArrival(targetKey = null) {
@@ -215,9 +250,21 @@ async function verifyVideoPlayback(videoPath) {
 }
 
 try {
+  const startupStartedAt = Date.now();
   await page.goto(auroraUrl, {waitUntil: 'domcontentloaded'});
+  const domContentLoadedMs = Date.now() - startupStartedAt;
   await wait(() => window.__gameReady === true);
+  const gameReadyMs = Date.now() - startupStartedAt;
   await wait(() => window.__gameTest.getAuroraProjection().playerAssetLoaded === true);
+  report.observations.startup = {
+    domContentLoadedMs,
+    gameReadyMs,
+    playerAssetReadyMs: Date.now() - startupStartedAt,
+    timeoutMs: 30000,
+    resources: await page.evaluate(() => performance.getEntriesByType('resource')
+      .filter(item => /(?:world_worker|linlan-(?:life|research)|player-traveler)/.test(item.name))
+      .map(item => ({name: item.name, duration_ms: item.duration, encodedBodySize: item.encodedBodySize, decodedBodySize: item.decodedBodySize})))
+  };
   let current = await state();
   let view = await projection();
   check('AURORA-BROWSER-001', 'Aurora opens on a visible third-person living place with a compact welcome instead of a blocking drawer', current.experience === 'aurora' && current.mode === 'business' &&
@@ -229,7 +276,7 @@ try {
   check('AURORA-BROWSER-002', 'other business presentations do not intrude into the initial Aurora home', await page.locator('#rover-panel').isHidden() &&
     await page.locator('#business-panel').isHidden() && await page.locator('.resources').isHidden() && await page.locator('.mission').isHidden());
   const playerAssetRequests = await page.evaluate(() => performance.getEntriesByType('resource')
-    .filter(item => /player-traveler(?:-[A-Za-z0-9_-]+)?\.png/.test(item.name))
+    .filter(item => /player-traveler(?:-[A-Za-z0-9_-]+)?\.webp/.test(item.name))
     .map(item => ({name: item.name, encodedBodySize: item.encodedBodySize, decodedBodySize: item.decodedBodySize})));
   report.observations.playerArt = {
     assetId: view.playerAssetId,
@@ -238,13 +285,13 @@ try {
     footClearance: view.playerFootClearance,
     requests: playerAssetRequests
   };
-  check('AURORA-BROWSER-B1-009', 'the formal visiting-researcher PNG loads once with the expected identity, world scale and grounded feet', view.playerCharacterId === 'player' &&
+  check('AURORA-BROWSER-B1-009', 'the formal visiting-researcher WebP loads once with the expected identity, world scale and grounded feet', view.playerCharacterId === 'player' &&
     view.playerOutfitId === 'visiting_researcher' && view.playerAssetId === 'player-traveler-v1-original-fictional-adult' &&
     view.playerAssetLoaded && !view.playerAssetLoadError && view.playerImageSize[0] === 524 && view.playerImageSize[1] === 1492 &&
     Math.abs(view.playerWorldSize[1] - 2.04) < 0.001 && view.playerWorldSize[0] > 0.65 && view.playerWorldSize[0] < 0.8 &&
     view.playerFootClearance > 0 && view.playerFootClearance < 0.05 && view.waterRippleCount === 3 &&
     playerAssetRequests.length === 1 && playerAssetRequests[0].encodedBodySize > 0 &&
-    /\/player-traveler(?:-[A-Za-z0-9_-]+)?\.png$/.test(new URL(playerAssetRequests[0].name).pathname), report.observations.playerArt);
+    /\/player-traveler(?:-[A-Za-z0-9_-]+)?\.webp$/.test(new URL(playerAssetRequests[0].name).pathname), report.observations.playerArt);
   await screenshot('aurora-entry');
 
   const playerBeforeUi = await playerPosition();
@@ -461,7 +508,7 @@ try {
     encounterView.characterOutfit === 'research_work' && encounterView.researchOutfitVisible &&
     !encounterView.lifeOutfitVisible && encounterView.ui.portraitOutfit === 'research_work' &&
     encounterView.characterAssetId === 'linlan-research-v1-original-fictional-adult' &&
-    /\/linlan-research(?:-[A-Za-z0-9_-]+)?\.png$/.test(new URL(encounterView.ui.portraitAsset).pathname) &&
+    /\/linlan-research(?:-[A-Za-z0-9_-]+)?\.webp$/.test(new URL(encounterView.ui.portraitAsset).pathname) &&
     encounterView.ui.encounter && encounterView.ui.open &&
     await page.locator('#aurora-portrait').isVisible() &&
     await page.evaluate(() => document.querySelector('#aurora-portrait').complete && document.querySelector('#aurora-portrait').naturalWidth > 0),
@@ -717,7 +764,7 @@ try {
   report.result = report.scenario_errors.length === 0 && report.console_errors.length === 0 && report.total > 0 && report.passed === report.total ? 'passed' : 'failed';
   report.generated_at = new Date().toISOString();
   const reportPath = resolve(output, publicStatic ? 'browser_public.json' : 'browser.json');
-  writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
+  writeFileSync(reportPath, JSON.stringify(reportValue(report), null, 2) + '\n');
   await browser.close();
 }
 
