@@ -13,8 +13,15 @@ export function createGameUi(registry) {
   app.innerHTML = `
     <canvas id="world" tabindex="0" aria-label="CTP World 远程观测与软件探索三维场景"></canvas>
     <div class="hud">
+      <section class="startup-status" id="startup-status" data-phase="renderer" role="status" aria-live="polite">
+        <span class="eyebrow">CTP WORLD · G0.6-B1.1</span>
+        <h2 id="startup-title">正在准备世界</h2>
+        <p id="startup-detail">正在初始化图形渲染，尚未恢复或修改存档。</p>
+        <div class="startup-ledger"><span id="startup-render-state">渲染：初始化中</span><span id="startup-world-state">世界：尚未启动</span></div>
+        <div class="actions startup-actions" id="startup-actions" hidden><button class="primary" id="startup-retry">重试启动</button><button id="startup-return">返回项目说明</button></div>
+      </section>
       <header class="topbar">
-        <div class="brand"><span class="brand-kicker">CTP WORLD / GENESIS</span><h1 id="brand-title">雾溪谷研究站 <b>07</b></h1><p id="mode-description">G0.5b.2 · 从一次自主勘察进入活着的 Input 世界</p></div>
+        <div class="brand"><span class="brand-kicker">CTP WORLD / GENESIS</span><h1 id="brand-title">雾溪谷研究站 <b>07</b></h1><p id="mode-description">正在准备当前体验</p></div>
         <div class="top-actions">
           <label class="quality-control" for="quality">画质<select id="quality" aria-label="画质档位"><option value="performance">流畅 · 1×</option><option value="balanced">均衡 · 1.5×</option><option value="high">清晰 · 2×</option></select></label>
           <button class="return-business technical-only" id="return-business">← 返回远程观测</button>
@@ -69,7 +76,7 @@ export function createGameUi(registry) {
         <p class="hint">实时真实货物和历史恢复分别标记；完整字节在证据目录。</p><div class="world-log" id="world-log"></div>
       </aside>
       <div class="notice" id="notice" role="status"></div>
-      <div class="npc technical-only"><span class="npc-avatar">林</span><div><b>林博士 <small>研究伙伴</small></b><span id="npc-dialogue">正在进入港口…</span></div></div>
+      <div class="npc technical-only"><span class="npc-avatar">林</span><div><b>林博士 <small>研究伙伴</small></b><span id="npc-dialogue">正在等待世界快照…</span></div></div>
       <div class="stats technical-only" id="stats"></div>
       <div class="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
       <div class="interaction-prompt" id="interaction-prompt"><span class="interaction-key" id="interaction-key">E</span><div><b id="interaction-name">寻找加工台</b><small id="interaction-action">靠近并将准星对准设施</small></div><span id="proximity" hidden></span></div>
@@ -77,7 +84,7 @@ export function createGameUi(registry) {
     </div>`;
 
   const elements = {};
-  for (const id of ['world','energy','materials','research','tick','quality','proximity','device-panel','cargo-panel','workshop-panel','knowledge-panel','history-panel','preset','payload','message-type','proxy-id','timeout','variant','device-availability','execute','cancel','retry','protocol-output','build-cards','knowledge-list','world-log','notice','npc-dialogue','stats','view','follow','interact','map','history','pause','save','data-follow','machine-status','machine-state-label','machine-state-detail','interaction-prompt','interaction-name','interaction-action','interaction-key','cargo-capture-meta','cargo-content','cargo-follow','cargo-explode','cargo-knowledge','mode-steady','mode-burst','transport-live','mission-cargo-step','return-business','mode-description','open-business','brand-title']) {
+  for (const id of ['world','energy','materials','research','tick','quality','proximity','device-panel','cargo-panel','workshop-panel','knowledge-panel','history-panel','preset','payload','message-type','proxy-id','timeout','variant','device-availability','execute','cancel','retry','protocol-output','build-cards','knowledge-list','world-log','notice','npc-dialogue','stats','view','follow','interact','map','history','pause','save','data-follow','machine-status','machine-state-label','machine-state-detail','interaction-prompt','interaction-name','interaction-action','interaction-key','cargo-capture-meta','cargo-content','cargo-follow','cargo-explode','cargo-knowledge','mode-steady','mode-burst','transport-live','mission-cargo-step','return-business','mode-description','open-business','brand-title','startup-status','startup-title','startup-detail','startup-render-state','startup-world-state','startup-actions','startup-retry','startup-return']) {
     elements[id] = document.getElementById(id);
   }
   let noticeTimer = null;
@@ -167,7 +174,7 @@ export function createGameUi(registry) {
     const businessDescriptions = {
       rover: 'G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域',
       g04: 'G0.4 · 从一次云电脑操作理解真实软件',
-      aurora: 'Project Aurora · 先在这里生活，再决定想创造什么'
+      aurora: 'G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么'
     };
     elements['mode-description'].textContent = businessMode
       ? businessDescriptions[experience]
@@ -299,6 +306,69 @@ export function createGameUi(registry) {
   function refreshAvailability() {
     elements['device-availability'].textContent = deviceAvailable ? '设备已锁定：本次将调用真实 C++ 组件。' : '加工台未锁定：回到第一人称，靠近并将准星对准设备。';
   }
+  const startupControlIds = ['quality','return-business','open-business','view','follow','data-follow','interact','map','history','pause','save'];
+  function setStartupControlsEnabled(enabled) {
+    for (const id of startupControlIds) {
+      if (elements[id]) elements[id].disabled = !enabled;
+    }
+    for (const region of document.querySelectorAll('.hud > *:not(#startup-status)')) region.inert = !enabled;
+    elements.world.tabIndex = enabled ? 0 : -1;
+  }
+  function setStartupStatus(phase) {
+    const presentation = {
+      renderer: ['正在初始化图形环境', '正在创建 WebGL 渲染器；此时尚未启动世界或恢复存档。', '渲染：初始化中', '世界：尚未启动'],
+      resources: ['正在准备场景与人物', '图形环境已创建，正在准备当前场景与人物资源。', '渲染：已初始化', '世界：等待启动'],
+      world: ['正在启动世界', '正在启动世界 Worker、恢复存档并等待首个快照。', '渲染：已初始化', '世界：初始化中'],
+      first_snapshot: ['世界已响应，正在绘制首帧', '已收到世界快照；完成人物资源加载和首次成功绘制后才可正常操作。', '渲染：等待首帧', '世界：已响应'],
+      ready: ['可以开始探索', '世界、人物资源与首帧渲染均已就绪。', '渲染：正常', '世界：运行中']
+    }[phase] || ['正在准备世界', '请稍候。', '渲染：等待', '世界：等待'];
+    const [title, detail, renderState, worldState] = presentation;
+    elements['startup-title'].textContent = title;
+    elements['startup-detail'].textContent = detail;
+    elements['startup-render-state'].textContent = renderState;
+    elements['startup-world-state'].textContent = worldState;
+    elements['startup-status'].dataset.phase = phase;
+    elements['startup-status'].hidden = phase === 'ready';
+    elements['startup-actions'].hidden = true;
+    document.body.dataset.startup = phase;
+    window.__startupStatus = {phase, title, detail, renderState, worldState};
+    setStartupControlsEnabled(phase === 'ready');
+  }
+  function showStartupFailure({stage = 'renderer', error = null, worldStarted = false} = {}) {
+    const rendererFailure = stage === 'renderer';
+    const resourceFailure = stage === 'resources';
+    const title = rendererFailure ? '无法启动三维画面' : resourceFailure ? '人物资源未能加载' : '世界初始化未完成';
+    const detail = rendererFailure
+      ? '浏览器无法创建 WebGL 图形上下文。可能是浏览器设置、企业策略、显卡驱动或远程浏览环境禁用了 WebGL。世界尚未启动，存档没有被恢复或覆盖。'
+      : resourceFailure
+        ? '世界仍在运行，但人物图片没有成功加载。本次不会标记为可正常试玩；可以重试，或返回项目说明。'
+        : '世界 Worker 未能在限定时间内提供有效快照。请重试；已有存档不会被本次失败主动清除。';
+    elements['startup-title'].textContent = title;
+    elements['startup-detail'].textContent = detail;
+    elements['startup-render-state'].textContent = rendererFailure ? '渲染：不可用' : '渲染：已初始化';
+    elements['startup-world-state'].textContent = worldStarted ? '世界：部分功能不可用' : '世界：未启动';
+    elements['startup-status'].dataset.phase = 'failed';
+    elements['startup-status'].hidden = false;
+    elements['startup-actions'].hidden = false;
+    document.body.dataset.startup = 'failed';
+    window.__gameReady = false;
+    window.__startupStatus = {
+      phase: 'failed', stage, title, detail,
+      renderState: rendererFailure ? 'unavailable' : 'initialized',
+      worldState: worldStarted ? 'degraded' : 'not_started',
+      error: error ? String(error.message || error) : null
+    };
+    setStartupControlsEnabled(false);
+    elements['startup-retry'].onclick = () => location.reload();
+    elements['startup-return'].onclick = () => {
+      const destination = location.pathname.includes('/play/')
+        ? new URL('../', location.href)
+        : new URL('https://smallmonkeyas.github.io/explorable-software/');
+      location.assign(destination.href);
+    };
+    elements['startup-retry'].focus({preventScroll: true});
+  }
+  setStartupControlsEnabled(false);
   return {
     elements,
     openPanel,
@@ -309,9 +379,18 @@ export function createGameUi(registry) {
     update,
     showCargo,
     showResponse,
+    setStartupStatus,
+    showStartupFailure,
     setBusinessExperience(value) {
       experience = ['g04', 'rover', 'aurora'].includes(value) ? value : 'rover';
       document.body.dataset.experience = experience;
+      document.body.dataset.mode = 'business';
+      const descriptions = {
+        rover: 'G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域',
+        g04: 'G0.4 · 从一次云电脑操作理解真实软件',
+        aurora: 'G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么'
+      };
+      elements['mode-description'].textContent = descriptions[experience];
       const titles = {
         rover: '雾溪谷研究站 <b>07</b>',
         g04: '远程观测研究室 <b>07</b>',

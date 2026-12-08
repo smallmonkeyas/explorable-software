@@ -24,9 +24,9 @@ from public_evidence_sanitizer import PublicEvidenceError, inspect_public_json, 
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".js", ".mjs", ".css", ".html", ".py", ".yaml", ".yml", ".csv", ".xml"}
-PUBLIC_VERSION = "G0.6-A"
+PUBLIC_VERSION = "G0.6-B1.1"
 PACKAGE_VERSION = "0.6.0"
-RELEASE_PREFIX = "g06a"
+RELEASE_PREFIX = "g06b11"
 BASELINE_RELEASE_ID = "g05ca-20261203T150428938Z-605fd887ca"
 BASELINE_SOURCE_COMMIT = "605fd887caa68ec5b390855c5bf17df6eaf38090"
 BASELINE_SOURCE_SNAPSHOT_SHA256 = "d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676"
@@ -89,6 +89,7 @@ CORE_FILES = [
     "tools/test_g05b2_input_research_browser.mjs",
     "tools/test_g05c_atlas_browser.mjs",
     "tools/test_aurora_model.mjs",
+    "tools/test_aurora_startup.mjs",
     "tools/test_aurora_world.mjs",
     "tools/test_aurora_browser.mjs",
     "tools/test_aurora_navigation.mjs",
@@ -139,6 +140,11 @@ EVIDENCE_FILES = [
     "reports/g0.5c/atlas-small-public.png",
     "reports/g0.5c/atlas-browser-public.webm",
     "reports/aurora/model.json",
+    "reports/aurora/startup.json",
+    "reports/aurora/startup-webgl-disabled.png",
+    "reports/aurora/startup-worker-error.png",
+    "reports/aurora/startup-worker-timeout.png",
+    "reports/aurora/startup-player-resource-failure.png",
     "reports/aurora/navigation.json",
     "reports/aurora/world.json",
     "reports/aurora/mobile.json",
@@ -175,6 +181,7 @@ SOURCE_BOUND_EVIDENCE_FILES = [
     "reports/g0.5c/atlas_browser_public.json",
     "reports/g0.5c/atlas_video_playback.json",
     "reports/aurora/model.json",
+    "reports/aurora/startup.json",
     "reports/aurora/navigation.json",
     "reports/aurora/world.json",
     "reports/aurora/mobile.json",
@@ -220,6 +227,11 @@ EVIDENCE_METHODS = {
     "reports/g0.5c/atlas-small-public.png": "visually_inspected_public_atlas_700x640_layout_screenshot",
     "reports/g0.5c/atlas-browser-public.webm": "public_static_atlas_browser_recording_decoded_and_played_to_ended",
     "reports/aurora/model.json": "deterministic_aurora_life_npc_research_creation_restore_and_public_identity_boundary_regression",
+    "reports/aurora/startup.json": "real_edge_webgl_worker_resource_fault_matrix_with_save_and_input_guards",
+    "reports/aurora/startup-webgl-disabled.png": "real_edge_webgl_disabled_startup_failure_screenshot",
+    "reports/aurora/startup-worker-error.png": "real_edge_injected_worker_startup_failure_screenshot",
+    "reports/aurora/startup-worker-timeout.png": "real_edge_bounded_worker_timeout_failure_screenshot",
+    "reports/aurora/startup-player-resource-failure.png": "real_edge_player_resource_failure_degraded_world_screenshot",
     "reports/aurora/navigation.json": "deterministic_aurora_walkability_collision_replanning_and_facility_approach_regression",
     "reports/aurora/world.json": "real_module_worker_aurora_shared_tick_research_creation_transport_and_rover_boundary_contract",
     "reports/aurora/mobile.json": "mobile_browser_touch_simulation_dynamic_encounter_layout_asset_cache_and_software_rendering_not_real_device",
@@ -710,6 +722,7 @@ def main() -> None:
         "public static Atlas browser path": ROOT / "reports/g0.5c/atlas_browser_public.json",
         "Atlas video playback": ROOT / "reports/g0.5c/atlas_video_playback.json",
         "Aurora model": ROOT / "reports/aurora/model.json",
+        "Aurora startup fault matrix": ROOT / "reports/aurora/startup.json",
         "Aurora navigation": ROOT / "reports/aurora/navigation.json",
         "Aurora shared Worker": ROOT / "reports/aurora/world.json",
         "Aurora mobile simulation": ROOT / "reports/aurora/mobile.json",
@@ -741,8 +754,9 @@ def main() -> None:
         "reports/g0.5c/atlas_browser.json": 16,
         "reports/g0.5c/atlas_browser_public.json": 16,
         "reports/aurora/model.json": 8,
-        "reports/aurora/navigation.json": 8,
-        "reports/aurora/world.json": 12,
+        "reports/aurora/startup.json": 42,
+        "reports/aurora/navigation.json": 9,
+        "reports/aurora/world.json": 15,
         "reports/aurora/mobile.json": 10,
         "reports/aurora/browser.json": 28,
         "reports/aurora/browser_public.json": 29,

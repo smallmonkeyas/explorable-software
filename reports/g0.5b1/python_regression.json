@@ -1,10 +1,10 @@
 {
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-08T09:59:18.131Z",
+  "generated_at": "2026-12-08T18:30:08.413Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "3ca53dcb97be133cf10449087c459ff8f761ac04",
+  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
   "git_worktree_dirty": true,
   "tests_run": 61,
   "discovered_tests": 61,
@@ -53,7 +53,7 @@
     "test_public_review.PublicReviewEncodingTests.test_public_change_index_compares_sanitized_core_files_to_sanitized_baseline",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_is_release_bound_and_withholds_source_locations",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_refuses_stale_model_bindings",
-    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g06a",
+    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g06b11",
     "test_public_review.PublicReviewEncodingTests.test_reader_navigation_targets_the_project_at_any_directory_depth",
     "test_public_review.PublicReviewEncodingTests.test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings",
     "test_public_review.PublicReviewEncodingTests.test_review_zip_contains_only_review_play_and_verified_manifest",
@@ -109,7 +109,7 @@
     },
     {
       "path": "tests/test_public_review.py",
-      "sha256": "5b614a358fb6e7ce6b1cb5ae869a5b1c4b5dfd8c5347df85e508a60300601b52"
+      "sha256": "9f3c797feb53f79afd1b8d9a9239c7ec0761c9139d20dc64f71710d7e6400988"
     },
     {
       "path": "tests/test_source_service.py",
@@ -121,7 +121,7 @@
     },
     {
       "path": "tools/build_public_review.py",
-      "sha256": "8b9164e0a03e98650eb18ee55d7fbf63e0660e6a668ad70b4903a5ca68be7a45"
+      "sha256": "91f99a8e5864a8f873cbdba8b5b4dc23fab5dfc3d11d6c8f7081bbaab6803092"
     },
     {
       "path": "tools/public_evidence_sanitizer.py",

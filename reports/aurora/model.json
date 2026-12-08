@@ -1,9 +1,9 @@
 {
   "schema_version": "ctp_world.aurora-model.v1",
-  "generated_at": "2026-12-08T11:03:11.387Z",
+  "generated_at": "2026-12-08T17:55:06.418Z",
   "result": "passed",
   "execution_class": "simulation_model",
-  "git_commit": "29219ddbcc8a256606600196cb3eab82bce98a35",
+  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
   "source_files": [
     {
       "path": "game/guest_tool_model.js",

@@ -1,14 +1,14 @@
 {
   "schema_version": "ctp_world.g05b1-browser-path.v1",
-  "generated_at": "2026-12-07T17:35:57.641Z",
+  "generated_at": "2026-12-08T18:32:24.226Z",
   "result": "passed",
   "execution_class": "simulation_model_with_archived_real_component_comparison",
   "public_static": true,
-  "git_commit": "f6fb43dbf39be12d7aeeae7e1378b6cb931abc93",
+  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec"
+      "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85"
     },
     {
       "path": "game/rover_ui.js",
@@ -39,15 +39,15 @@
       "sha256": "cfc35cf339100b8d3b0dab3172c232bd07b38ee31f092cad92f0ed250be4d348"
     }
   ],
-  "url": "http://127.0.0.1:4173/?public=1",
+  "url": "http://127.0.0.1:8766/explorable-software/play?public=1",
   "checks": [
     {
       "id": "G05B1-PATH-ENTER",
       "name": "actual W down enters the same operation with resolved message identity",
       "passed": true,
       "details": {
-        "downId": "rover-input-cfe37b10-dd04-4a4e-ab63-d808df5cbd9f",
-        "actual": "rover-input-cfe37b10-dd04-4a4e-ab63-d808df5cbd9f",
+        "downId": "rover-input-42d38f41-b757-42d6-99ea-ba83a427141a",
+        "actual": "rover-input-42d38f41-b757-42d6-99ea-ba83a427141a",
         "messageIntegrity": "resolved"
       }
     },
@@ -56,8 +56,8 @@
       "name": "same gesture retains its independent W up operation and message",
       "passed": true,
       "details": {
-        "upId": "rover-input-93d4a5ec-277c-481c-a318-ec4e4509937b",
-        "counterpart": "rover-input-93d4a5ec-277c-481c-a318-ec4e4509937b"
+        "upId": "rover-input-ee6b7c07-0e5a-4e57-af11-7bba8354f1b3",
+        "counterpart": "rover-input-ee6b7c07-0e5a-4e57-af11-7bba8354f1b3"
       }
     },
     {
@@ -65,8 +65,8 @@
       "name": "software exploration refreshes while the Rover world continues ticking",
       "passed": true,
       "details": {
-        "tickBefore": 271,
-        "tickAfter": 281
+        "tickBefore": 241,
+        "tickAfter": 246
       }
     },
     {
@@ -75,7 +75,7 @@
       "passed": true,
       "details": {
         "presentedBefore": 93,
-        "drawn": "rover-session-b55cd549-1708-4699-94a5-3156a6c9cd6a:frame:94",
+        "drawn": "rover-session-8fd651b5-6e07-4459-8b3d-6513d36f4a1c:frame:94",
         "presented": null
       }
     },
