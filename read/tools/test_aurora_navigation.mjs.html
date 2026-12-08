@@ -11,8 +11,7 @@ import {createHash} from &#x27;node:crypto&#x27;;
 import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
 import {dirname, resolve} from &#x27;node:path&#x27;;
 import {fileURLToPath} from &#x27;node:url&#x27;;
-import {createAuroraNavigator, AURORA_NAV_BOUNDS} from &#x27;../game/aurora_navigation.js&#x27;;
-import {AURORA_OBSTACLES} from &#x27;../game/aurora_scene.js&#x27;;
+import {createAuroraNavigator, AURORA_NAV_BOUNDS, AURORA_OBSTACLES} from &#x27;../game/aurora_navigation.js&#x27;;
 import {getAuroraActivities} from &#x27;../game/aurora_model.js&#x27;;
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
@@ -49,6 +48,16 @@ function validPath(result, start) {
     Math.hypot(result.path[0].x - start.x, result.path[0].z - start.z) &lt; 0.001 &amp;&amp;
     result.path.every(point =&gt; navigator.isWalkable(point)) &amp;&amp;
     result.path.slice(1).every((point, index) =&gt; navigator.lineWalkable(result.path[index], point));
+}
+function denseWalkable(result) {
+  return result.path.slice(1).every((point, index) =&gt; {
+    const previous = result.path[index];
+    for (let sample = 0; sample &lt;= 500; sample += 1) {
+      const ratio = sample / 500;
+      if (!navigator.isWalkable({x: previous.x + (point.x - previous.x) * ratio, z: previous.z + (point.z - previous.z) * ratio})) return false;
+    }
+    return true;
+  });
 }
 
 try {
@@ -93,6 +102,12 @@ try {
   report.observations.approaches = approachResults;
   check(&#x27;AURORA-NAV-008&#x27;, &#x27;tea, research desk and outdoor bench each have at least one reachable approach&#x27;, Object.values(approachResults).every(results =&gt; results.some(result =&gt; validPath(result, spawn))),
     Object.fromEntries(Object.entries(approachResults).map(([id, results]) =&gt; [id, results.map(result =&gt; result.status)])));
+
+  const cornerStart = {x: -0.75, z: -0.1};
+  const cornerRoute = navigator.plan(cornerStart, {x: 0, z: 4.16});
+  report.observations.paddedCorner = cornerRoute;
+  check(&#x27;AURORA-NAV-009&#x27;, &#x27;smoothing cannot clip the padded tea-table corner between a free start and grid cells&#x27;, validPath(cornerRoute, cornerStart) &amp;&amp; denseWalkable(cornerRoute),
+    {path: cornerRoute.path, denseWalkable: denseWalkable(cornerRoute)});
 } catch (error) {
   report.error = String(error.stack || error);
   console.error(error);

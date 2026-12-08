@@ -1,21 +1,9 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {LINLAN_OUTFITS, PLAYER_APPEARANCE, resolveLinlanAppearance} from './aurora_characters.js';
+import {AURORA_TRANSPORT_POSITION, AURORA_OBSTACLES, AURORA_INTERACTION_SPECS} from './aurora_navigation.js';
 
-export const AURORA_TRANSPORT_POSITION = Object.freeze({x: 4, z: 0});
-export const AURORA_OBSTACLES = Object.freeze([
-  {type: 'rect', x: -1.8, z: 1.8, halfX: 0.92, halfZ: 1.35},
-  {type: 'circle', x: 2.1, z: -1.6, radius: 0.4},
-  {type: 'rect', x: -1.9, z: -1.6, halfX: 1.0, halfZ: 0.55},
-  {type: 'rect', x: -3.8, z: 2.7, halfX: 0.95, halfZ: 0.58},
-  {type: 'circle', x: 0.25, z: 0.4, radius: 0.25},
-  {type: 'rect', x: 3.75, z: -3.45, halfX: 1.0, halfZ: 0.38},
-  {type: 'rect', x: 4, z: 0, halfX: 0.85, halfZ: 0.7},
-  {type: 'rect', x: 7.25, z: -1.55, halfX: 1.18, halfZ: 0.64},
-  {type: 'rect', x: 7.55, z: 3.25, halfX: 1.12, halfZ: 0.46},
-  {type: 'rect', x: 7.3, z: -4.25, halfX: 2.4, halfZ: 0.1},
-  {type: 'rect', x: 7.3, z: 4.75, halfX: 2.4, halfZ: 0.1}
-].map(obstacle => Object.freeze(obstacle)));
+export {AURORA_TRANSPORT_POSITION, AURORA_OBSTACLES} from './aurora_navigation.js';
 
 function markInteractive(group, key) {
   group.userData.interaction = key;
@@ -689,18 +677,17 @@ export function createAuroraScene({scene, material, part, label, ring}) {
   pathLine.visible = false;
   root.add(pathLine);
 
-  const interactions = {
-    aurora_tea: {object: tea, position: new THREE.Vector3(-1.8, 0.8, 1.8), range: 1.65, name: '茶桌', action: '坐下来喝茶', approachOffsets: [[0, 1.65], [1.55, 0], [-1.55, 0]]},
-    aurora_plant: {object: plant, position: new THREE.Vector3(2.1, 0.8, -1.6), range: 1.45, name: '窗边蕨类', action: '照料植物', approachOffsets: [[0, 1.25], [-1.15, 0.55], [1.15, 0.55]]},
-    aurora_research: {object: research, position: new THREE.Vector3(-1.9, 0.9, -1.6), range: 1.65, name: '研究桌', action: '查看研究', approachOffsets: [[0, 1.45], [1.55, 0.55], [-1.55, 0.55]]},
-    aurora_rest: {object: rest, position: new THREE.Vector3(-3.8, 0.5, 2.7), range: 1.55, name: '窗边躺椅', action: '休息一会儿', approachOffsets: [[1.45, 0], [0, -1.3], [0, 1.3]]},
-    aurora_light: {object: lamp, position: new THREE.Vector3(0.25, 1.2, 0.4), range: 1.25, name: '落地灯', action: '切换灯光', approachOffsets: [[0.95, 0], [-0.95, 0], [0, 0.95]]},
-    aurora_shelf: {object: shelf, position: new THREE.Vector3(3.75, 1.1, -3.45), range: 1.6, name: '植物志书架', action: '查看书架', approachOffsets: [[0, 1.35], [-1.35, 0.7], [1.25, 0.75]]},
-    aurora_remote: {object: transport, position: new THREE.Vector3(4, 0.8, 0), range: 1.65, name: '居所运输台', action: '回收运输库存', approachOffsets: [[0, 1.5], [-1.45, 0], [0, -1.5]]},
-    aurora_talk: {object: npc, position: new THREE.Vector3(-1.9, 1, -0.55), range: 1.5, name: '林澜', action: '和她聊聊', dynamic: true, approachOffsets: [[0, 1.25], [1.15, 0.45], [-1.15, 0.45], [0, -1.25]]},
-    aurora_garden: {object: garden, position: new THREE.Vector3(7.25, 0.8, -1.55), range: 1.65, name: '小花园', action: '看看新开的花', approachOffsets: [[0, 1.45], [-1.5, 0], [1.5, 0]]},
-    aurora_overlook: {object: overlook, position: new THREE.Vector3(7.55, 0.8, 3.25), range: 1.6, name: '晚风长椅', action: '坐下来吹吹风', approachOffsets: [[0, -1.35], [-1.5, -0.55], [1.45, -0.55]]}
+  const interactionObjects = {
+    aurora_tea: tea, aurora_plant: plant, aurora_research: research,
+    aurora_rest: rest, aurora_light: lamp, aurora_shelf: shelf,
+    aurora_remote: transport, aurora_talk: npc, aurora_garden: garden,
+    aurora_overlook: overlook
   };
+  const interactions = Object.fromEntries(Object.entries(AURORA_INTERACTION_SPECS).map(([key, spec]) => [key, {
+    ...spec,
+    object: interactionObjects[key],
+    position: new THREE.Vector3(...spec.position)
+  }]));
   const obstacles = AURORA_OBSTACLES;
 
   function update(state, now = 0) {

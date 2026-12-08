@@ -1,9 +1,9 @@
 {
   "schema_version": "ctp_world.aurora-model.v1",
-  "generated_at": "2026-12-08T11:03:11.387Z",
+  "generated_at": "2026-12-08T17:55:06.418Z",
   "result": "passed",
   "execution_class": "simulation_model",
-  "git_commit": "29219ddbcc8a256606600196cb3eab82bce98a35",
+  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
   "source_files": [
     {
       "path": "game/guest_tool_model.js",
@@ -316,7 +316,7 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "1e959f8f64db0c5e5086a5002fbea2910c63d7871bb780d3b67409e7c2a592cc",
+    "internal_report_sha256": "1a32ba2069298c5710296233070057b8b6d9dc62597a3681efa80a88da6fb9e5",
     "redacted_field_count": 1,
     "redacted_fields": [
       {

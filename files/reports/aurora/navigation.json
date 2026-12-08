@@ -1,18 +1,18 @@
 {
   "schema_version": "ctp_world.aurora-navigation.v1",
-  "generated_at": "2026-12-08T11:03:13.722Z",
+  "generated_at": "2026-12-08T17:55:10.960Z",
   "result": "passed",
   "execution_class": "deterministic_presentation_pathfinding_model",
-  "git_commit": "29219ddbcc8a256606600196cb3eab82bce98a35",
+  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
   "git_worktree_dirty": true,
   "source_files": [
     {
       "path": "game/aurora_navigation.js",
-      "sha256": "2064ab9b589cb2a1dd970a06075933b78bb33c8a4f85325a0b4d2eb360eeb033"
+      "sha256": "241e910d70d269a93646a9d165d77a8c1f3c9f332032524f60c9c389ad89e209"
     },
     {
       "path": "game/aurora_scene.js",
-      "sha256": "7333faa4cb49936803d8c140f549a2b1ce23bf301f29e7027ef7d54a6a2da088"
+      "sha256": "aed2e1566cb03dec5ef9e3046787ecc993a99a127f5c562be7f8f040f0f00259"
     },
     {
       "path": "game/aurora_model.js",
@@ -20,7 +20,7 @@
     },
     {
       "path": "tools/test_aurora_navigation.mjs",
-      "sha256": "6672bad465eb028bf49c57e2578a09d7c76b9984edf57d5e5884ab0168572c38"
+      "sha256": "3b70254e178f4dcc97b61bcef2e821c09488dc8c9047d078dd5ee79d3ac3403d"
     }
   ],
   "bounds": {
@@ -176,6 +176,28 @@
           "ok",
           "ok"
         ]
+      }
+    },
+    {
+      "id": "AURORA-NAV-009",
+      "name": "smoothing cannot clip the padded tea-table corner between a free start and grid cells",
+      "passed": true,
+      "details": {
+        "path": [
+          {
+            "x": -0.75,
+            "z": -0.1
+          },
+          {
+            "x": -0.64,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "z": 4.16
+          }
+        ],
+        "denseWalkable": true
       }
     }
   ],
@@ -403,7 +425,7 @@
             },
             {
               "x": 8.96,
-              "z": 2.56
+              "z": 2.24
             },
             {
               "x": 9,
@@ -418,6 +440,30 @@
           "nodesExpanded": 522
         }
       ]
+    },
+    "paddedCorner": {
+      "status": "ok",
+      "reason": null,
+      "path": [
+        {
+          "x": -0.75,
+          "z": -0.1
+        },
+        {
+          "x": -0.64,
+          "z": 0
+        },
+        {
+          "x": 0,
+          "z": 4.16
+        }
+      ],
+      "destination": {
+        "x": 0,
+        "z": 4.16
+      },
+      "adjustedDestination": false,
+      "nodesExpanded": 161
     }
   },
   "world_tick_modified": false,
@@ -425,12 +471,12 @@
   "productionExecution": false,
   "guestToolExecutorExecuted": false,
   "realCtpInputChainExecuted": false,
-  "passed": 8,
-  "total": 8,
+  "passed": 9,
+  "total": 9,
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "aad5d42ace00153fba9b6b4acdc1277c7ad88c600a20d975fb87be498ed5131c",
+    "internal_report_sha256": "4937c0be9a9b3d1d89bb1a9e241eb80819137e84eb7afbece6ca763144ab49f1",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 56,

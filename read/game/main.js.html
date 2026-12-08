@@ -22,8 +22,20 @@ let businessExperience = [&#x27;g04&#x27;, &#x27;rover&#x27;, &#x27;aurora&#x27;
 
 const ui = createGameUi(registry);
 ui.setBusinessExperience(businessExperience);
+ui.setStartupStatus(&#x27;renderer&#x27;);
+window.__gameReady = false;
+let startupFailed = false;
 const canvas = ui.elements.world;
-const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: &#x27;high-performance&#x27;});
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: &#x27;high-performance&#x27;});
+} catch (error) {
+  startupFailed = true;
+  ui.showStartupFailure({stage: &#x27;renderer&#x27;, error, worldStarted: false});
+  // Keep the original exception visible to browser diagnostics after showing
+  // an actionable failure UI; none of the world/worker startup below may run.
+  throw error;
+}
 const QUALITY_LEVELS = {
   performance: {label: &#x27;流畅&#x27;, maxDpr: 1, maxPixels: 2100000},
   balanced: {label: &#x27;均衡&#x27;, maxDpr: 1.5, maxPixels: 3600000},
@@ -398,6 +410,7 @@ function updateRoverWorld(rover) {
 let deliveredFrameTexture = null;
 const auroraWorld = createAuroraScene({scene, material, part, label, ring});
 const auroraNavigator = createAuroraNavigator({obstacles: auroraWorld.obstacles});
+ui.setStartupStatus(&#x27;resources&#x27;);
 
 function updateBusinessWorld(business) {
   if (!business) return;
@@ -681,8 +694,23 @@ function reconcileProtocolCache() {
 let projectAtlasUi = null;
 let atlasOpening = false;
 let atlasOpenToken = 0;
+ui.setStartupStatus(&#x27;world&#x27;);
 const worker = new Worker(new URL(&#x27;./world_worker.js&#x27;, import.meta.url), {type: &#x27;module&#x27;});
+function failWorldStartup(stage, error = null) {
+  if (startupFailed || window.__gameReady) return;
+  startupFailed = true;
+  ui.showStartupFailure({stage, error, worldStarted: stage !== &#x27;world&#x27;});
+}
+worker.onerror = event =&gt; {
+  event.preventDefault();
+  failWorldStartup(&#x27;world&#x27;, event.message || &#x27;World Worker error&#x27;);
+};
+worker.onmessageerror = event =&gt; failWorldStartup(&#x27;world&#x27;, event.data || &#x27;World snapshot could not be deserialized&#x27;);
+const startupTimeout = setTimeout(() =&gt; {
+  if (!window.__gameReady) failWorldStartup(playerInitialized ? &#x27;resources&#x27; : &#x27;world&#x27;);
+}, 30000);
 worker.onmessage = event =&gt; {
+  if (startupFailed) return;
   const message = event.data;
   if (message.type === &#x27;ready&#x27;) {
     let saved = null;
@@ -690,6 +718,7 @@ worker.onmessage = event =&gt; {
     worker.postMessage({type: &#x27;init&#x27;, saved, experience: businessExperience});
   }
   if (message.type === &#x27;snapshot&#x27;) {
+    if (!playerInitialized) ui.setStartupStatus(&#x27;first_snapshot&#x27;);
     latestState = message.state;
     metrics.world_ticks = latestState.tick;
     auroraUi.update(latestState, businessExperience === &#x27;aurora&#x27; &amp;&amp; latestState.mode === &#x27;business&#x27;);
@@ -706,7 +735,6 @@ worker.onmessage = event =&gt; {
       player.set(latestState.player.x, latestState.player.y, latestState.player.z);
       if (isAuroraHome() &amp;&amp; !auroraNavigator.isWalkable({x: player.x, z: player.z})) player.set(0, 1.7, 4.15);
       playerInitialized = true;
-      window.__gameReady = true;
     }
     npc.userData.targetPosition = {x: latestState.npc.x, z: latestState.npc.z};
     npc.userData.behavior = latestState.npc.state;
@@ -919,6 +947,7 @@ const softwareWorldUi = createSoftwareWorldUi({
   onNotice(text, kind) {ui.notify(text, kind);}
 });
 function sendAuroraAction(action, value = null) {
+  if (!window.__gameReady) return;
   worker.postMessage({
     type: &#x27;aurora_action&#x27;,
     action,
@@ -989,7 +1018,7 @@ function completeAuroraRoute() {
   auroraMove.targetAnchor = null;
 }
 function startAuroraRoute(point, targetKey = null, intent = null, {silent = false, replan = false} = {}) {
-  if (!isAuroraHome() || !playerInitialized) return false;
+  if (!window.__gameReady || !isAuroraHome() || !playerInitialized) return false;
   const target = resolveInteraction(targetKey);
   if (targetKey &amp;&amp; !target) return false;
   auroraUi.hideWelcome();
@@ -1069,7 +1098,7 @@ function advanceAuroraNavigation(dt, now) {
     const dx = waypoint.x - player.x;
     const dz = waypoint.z - player.z;
     const distance = Math.hypot(dx, dz);
-    if (distance &lt;= remaining + 0.015) {
+    if (distance &lt;= remaining) {
       player.x = waypoint.x;
       player.z = waypoint.z;
       auroraMove.pathIndex += 1;
@@ -1686,6 +1715,7 @@ ui.setKnowledgeFocus(id =&gt; {
 });
 
 addEventListener(&#x27;keydown&#x27;, event =&gt; {
+  if (!window.__gameReady) return;
   if (atlasOpening &amp;&amp; event.code === &#x27;Escape&#x27;) {
     event.preventDefault();
     closeProjectAtlas();
@@ -1763,7 +1793,7 @@ function handleAuroraTap(event) {
   }
 }
 canvas.addEventListener(&#x27;pointerdown&#x27;, event =&gt; {
-  if (!isAuroraHome()) return;
+  if (!window.__gameReady || !isAuroraHome()) return;
   if (event.button === 2) {
     event.preventDefault();
     auroraGestureMetrics.cancels += 1;
@@ -1790,6 +1820,7 @@ canvas.addEventListener(&#x27;pointerdown&#x27;, event =&gt; {
   }
 });
 canvas.addEventListener(&#x27;pointermove&#x27;, event =&gt; {
+  if (!window.__gameReady) return;
   if (isAuroraHome()) {
     const pointer = auroraPointers.get(event.pointerId);
     if (!pointer) {
@@ -1857,7 +1888,7 @@ canvas.addEventListener(&#x27;pointerleave&#x27;, () =&gt; {
   }
 });
 canvas.addEventListener(&#x27;wheel&#x27;, event =&gt; {
-  if (!isAuroraHome()) return;
+  if (!window.__gameReady || !isAuroraHome()) return;
   event.preventDefault();
   auroraCameraDistance = THREE.MathUtils.clamp(auroraCameraDistance + event.deltaY * 0.008, 4.2, 12.5);
   auroraGestureMetrics.lastGesture = &#x27;wheel&#x27;;
@@ -2164,6 +2195,16 @@ function frame(now) {
   }
 
   renderer.render(scene, camera);
+  if (!window.__gameReady &amp;&amp; playerInitialized &amp;&amp; !startupFailed) {
+    const auroraPresentation = businessExperience === &#x27;aurora&#x27; ? auroraWorld.getDebugState() : null;
+    if (auroraPresentation?.playerAssetLoadError) {
+      failWorldStartup(&#x27;resources&#x27;, new Error(&#x27;Aurora player asset failed to load&#x27;));
+    } else if (!auroraPresentation || auroraPresentation.playerAssetLoaded) {
+      window.__gameReady = true;
+      clearTimeout(startupTimeout);
+      ui.setStartupStatus(&#x27;ready&#x27;);
+    }
+  }
   if (!metricsInitialized) {
     const gl = renderer.getContext();
     const extension = gl.getExtension(&#x27;WEBGL_debug_renderer_info&#x27;);

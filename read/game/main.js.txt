@@ -15,8 +15,20 @@ let businessExperience = ['g04', 'rover', 'aurora'].includes(requestedExperience
 
 const ui = createGameUi(registry);
 ui.setBusinessExperience(businessExperience);
+ui.setStartupStatus('renderer');
+window.__gameReady = false;
+let startupFailed = false;
 const canvas = ui.elements.world;
-const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+} catch (error) {
+  startupFailed = true;
+  ui.showStartupFailure({stage: 'renderer', error, worldStarted: false});
+  // Keep the original exception visible to browser diagnostics after showing
+  // an actionable failure UI; none of the world/worker startup below may run.
+  throw error;
+}
 const QUALITY_LEVELS = {
   performance: {label: '流畅', maxDpr: 1, maxPixels: 2100000},
   balanced: {label: '均衡', maxDpr: 1.5, maxPixels: 3600000},
@@ -391,6 +403,7 @@ function updateRoverWorld(rover) {
 let deliveredFrameTexture = null;
 const auroraWorld = createAuroraScene({scene, material, part, label, ring});
 const auroraNavigator = createAuroraNavigator({obstacles: auroraWorld.obstacles});
+ui.setStartupStatus('resources');
 
 function updateBusinessWorld(business) {
   if (!business) return;
@@ -674,8 +687,23 @@ function reconcileProtocolCache() {
 let projectAtlasUi = null;
 let atlasOpening = false;
 let atlasOpenToken = 0;
+ui.setStartupStatus('world');
 const worker = new Worker(new URL('./world_worker.js', import.meta.url), {type: 'module'});
+function failWorldStartup(stage, error = null) {
+  if (startupFailed || window.__gameReady) return;
+  startupFailed = true;
+  ui.showStartupFailure({stage, error, worldStarted: stage !== 'world'});
+}
+worker.onerror = event => {
+  event.preventDefault();
+  failWorldStartup('world', event.message || 'World Worker error');
+};
+worker.onmessageerror = event => failWorldStartup('world', event.data || 'World snapshot could not be deserialized');
+const startupTimeout = setTimeout(() => {
+  if (!window.__gameReady) failWorldStartup(playerInitialized ? 'resources' : 'world');
+}, 30000);
 worker.onmessage = event => {
+  if (startupFailed) return;
   const message = event.data;
   if (message.type === 'ready') {
     let saved = null;
@@ -683,6 +711,7 @@ worker.onmessage = event => {
     worker.postMessage({type: 'init', saved, experience: businessExperience});
   }
   if (message.type === 'snapshot') {
+    if (!playerInitialized) ui.setStartupStatus('first_snapshot');
     latestState = message.state;
     metrics.world_ticks = latestState.tick;
     auroraUi.update(latestState, businessExperience === 'aurora' && latestState.mode === 'business');
@@ -699,7 +728,6 @@ worker.onmessage = event => {
       player.set(latestState.player.x, latestState.player.y, latestState.player.z);
       if (isAuroraHome() && !auroraNavigator.isWalkable({x: player.x, z: player.z})) player.set(0, 1.7, 4.15);
       playerInitialized = true;
-      window.__gameReady = true;
     }
     npc.userData.targetPosition = {x: latestState.npc.x, z: latestState.npc.z};
     npc.userData.behavior = latestState.npc.state;
@@ -912,6 +940,7 @@ const softwareWorldUi = createSoftwareWorldUi({
   onNotice(text, kind) {ui.notify(text, kind);}
 });
 function sendAuroraAction(action, value = null) {
+  if (!window.__gameReady) return;
   worker.postMessage({
     type: 'aurora_action',
     action,
@@ -982,7 +1011,7 @@ function completeAuroraRoute() {
   auroraMove.targetAnchor = null;
 }
 function startAuroraRoute(point, targetKey = null, intent = null, {silent = false, replan = false} = {}) {
-  if (!isAuroraHome() || !playerInitialized) return false;
+  if (!window.__gameReady || !isAuroraHome() || !playerInitialized) return false;
   const target = resolveInteraction(targetKey);
   if (targetKey && !target) return false;
   auroraUi.hideWelcome();
@@ -1062,7 +1091,7 @@ function advanceAuroraNavigation(dt, now) {
     const dx = waypoint.x - player.x;
     const dz = waypoint.z - player.z;
     const distance = Math.hypot(dx, dz);
-    if (distance <= remaining + 0.015) {
+    if (distance <= remaining) {
       player.x = waypoint.x;
       player.z = waypoint.z;
       auroraMove.pathIndex += 1;
@@ -1679,6 +1708,7 @@ ui.setKnowledgeFocus(id => {
 });
 
 addEventListener('keydown', event => {
+  if (!window.__gameReady) return;
   if (atlasOpening && event.code === 'Escape') {
     event.preventDefault();
     closeProjectAtlas();
@@ -1756,7 +1786,7 @@ function handleAuroraTap(event) {
   }
 }
 canvas.addEventListener('pointerdown', event => {
-  if (!isAuroraHome()) return;
+  if (!window.__gameReady || !isAuroraHome()) return;
   if (event.button === 2) {
     event.preventDefault();
     auroraGestureMetrics.cancels += 1;
@@ -1783,6 +1813,7 @@ canvas.addEventListener('pointerdown', event => {
   }
 });
 canvas.addEventListener('pointermove', event => {
+  if (!window.__gameReady) return;
   if (isAuroraHome()) {
     const pointer = auroraPointers.get(event.pointerId);
     if (!pointer) {
@@ -1850,7 +1881,7 @@ canvas.addEventListener('pointerleave', () => {
   }
 });
 canvas.addEventListener('wheel', event => {
-  if (!isAuroraHome()) return;
+  if (!window.__gameReady || !isAuroraHome()) return;
   event.preventDefault();
   auroraCameraDistance = THREE.MathUtils.clamp(auroraCameraDistance + event.deltaY * 0.008, 4.2, 12.5);
   auroraGestureMetrics.lastGesture = 'wheel';
@@ -2157,6 +2188,16 @@ function frame(now) {
   }
 
   renderer.render(scene, camera);
+  if (!window.__gameReady && playerInitialized && !startupFailed) {
+    const auroraPresentation = businessExperience === 'aurora' ? auroraWorld.getDebugState() : null;
+    if (auroraPresentation?.playerAssetLoadError) {
+      failWorldStartup('resources', new Error('Aurora player asset failed to load'));
+    } else if (!auroraPresentation || auroraPresentation.playerAssetLoaded) {
+      window.__gameReady = true;
+      clearTimeout(startupTimeout);
+      ui.setStartupStatus('ready');
+    }
+  }
   if (!metricsInitialized) {
     const gl = renderer.getContext();
     const extension = gl.getExtension('WEBGL_debug_renderer_info');

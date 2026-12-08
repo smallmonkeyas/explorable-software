@@ -8,21 +8,9 @@
 <pre>import * as THREE from &#x27;three&#x27;;
 import {RoundedBoxGeometry} from &#x27;three/addons/geometries/RoundedBoxGeometry.js&#x27;;
 import {LINLAN_OUTFITS, PLAYER_APPEARANCE, resolveLinlanAppearance} from &#x27;./aurora_characters.js&#x27;;
+import {AURORA_TRANSPORT_POSITION, AURORA_OBSTACLES, AURORA_INTERACTION_SPECS} from &#x27;./aurora_navigation.js&#x27;;
 
-export const AURORA_TRANSPORT_POSITION = Object.freeze({x: 4, z: 0});
-export const AURORA_OBSTACLES = Object.freeze([
-  {type: &#x27;rect&#x27;, x: -1.8, z: 1.8, halfX: 0.92, halfZ: 1.35},
-  {type: &#x27;circle&#x27;, x: 2.1, z: -1.6, radius: 0.4},
-  {type: &#x27;rect&#x27;, x: -1.9, z: -1.6, halfX: 1.0, halfZ: 0.55},
-  {type: &#x27;rect&#x27;, x: -3.8, z: 2.7, halfX: 0.95, halfZ: 0.58},
-  {type: &#x27;circle&#x27;, x: 0.25, z: 0.4, radius: 0.25},
-  {type: &#x27;rect&#x27;, x: 3.75, z: -3.45, halfX: 1.0, halfZ: 0.38},
-  {type: &#x27;rect&#x27;, x: 4, z: 0, halfX: 0.85, halfZ: 0.7},
-  {type: &#x27;rect&#x27;, x: 7.25, z: -1.55, halfX: 1.18, halfZ: 0.64},
-  {type: &#x27;rect&#x27;, x: 7.55, z: 3.25, halfX: 1.12, halfZ: 0.46},
-  {type: &#x27;rect&#x27;, x: 7.3, z: -4.25, halfX: 2.4, halfZ: 0.1},
-  {type: &#x27;rect&#x27;, x: 7.3, z: 4.75, halfX: 2.4, halfZ: 0.1}
-].map(obstacle =&gt; Object.freeze(obstacle)));
+export {AURORA_TRANSPORT_POSITION, AURORA_OBSTACLES} from &#x27;./aurora_navigation.js&#x27;;
 
 function markInteractive(group, key) {
   group.userData.interaction = key;
@@ -696,18 +684,17 @@ export function createAuroraScene({scene, material, part, label, ring}) {
   pathLine.visible = false;
   root.add(pathLine);
 
-  const interactions = {
-    aurora_tea: {object: tea, position: new THREE.Vector3(-1.8, 0.8, 1.8), range: 1.65, name: &#x27;茶桌&#x27;, action: &#x27;坐下来喝茶&#x27;, approachOffsets: [[0, 1.65], [1.55, 0], [-1.55, 0]]},
-    aurora_plant: {object: plant, position: new THREE.Vector3(2.1, 0.8, -1.6), range: 1.45, name: &#x27;窗边蕨类&#x27;, action: &#x27;照料植物&#x27;, approachOffsets: [[0, 1.25], [-1.15, 0.55], [1.15, 0.55]]},
-    aurora_research: {object: research, position: new THREE.Vector3(-1.9, 0.9, -1.6), range: 1.65, name: &#x27;研究桌&#x27;, action: &#x27;查看研究&#x27;, approachOffsets: [[0, 1.45], [1.55, 0.55], [-1.55, 0.55]]},
-    aurora_rest: {object: rest, position: new THREE.Vector3(-3.8, 0.5, 2.7), range: 1.55, name: &#x27;窗边躺椅&#x27;, action: &#x27;休息一会儿&#x27;, approachOffsets: [[1.45, 0], [0, -1.3], [0, 1.3]]},
-    aurora_light: {object: lamp, position: new THREE.Vector3(0.25, 1.2, 0.4), range: 1.25, name: &#x27;落地灯&#x27;, action: &#x27;切换灯光&#x27;, approachOffsets: [[0.95, 0], [-0.95, 0], [0, 0.95]]},
-    aurora_shelf: {object: shelf, position: new THREE.Vector3(3.75, 1.1, -3.45), range: 1.6, name: &#x27;植物志书架&#x27;, action: &#x27;查看书架&#x27;, approachOffsets: [[0, 1.35], [-1.35, 0.7], [1.25, 0.75]]},
-    aurora_remote: {object: transport, position: new THREE.Vector3(4, 0.8, 0), range: 1.65, name: &#x27;居所运输台&#x27;, action: &#x27;回收运输库存&#x27;, approachOffsets: [[0, 1.5], [-1.45, 0], [0, -1.5]]},
-    aurora_talk: {object: npc, position: new THREE.Vector3(-1.9, 1, -0.55), range: 1.5, name: &#x27;林澜&#x27;, action: &#x27;和她聊聊&#x27;, dynamic: true, approachOffsets: [[0, 1.25], [1.15, 0.45], [-1.15, 0.45], [0, -1.25]]},
-    aurora_garden: {object: garden, position: new THREE.Vector3(7.25, 0.8, -1.55), range: 1.65, name: &#x27;小花园&#x27;, action: &#x27;看看新开的花&#x27;, approachOffsets: [[0, 1.45], [-1.5, 0], [1.5, 0]]},
-    aurora_overlook: {object: overlook, position: new THREE.Vector3(7.55, 0.8, 3.25), range: 1.6, name: &#x27;晚风长椅&#x27;, action: &#x27;坐下来吹吹风&#x27;, approachOffsets: [[0, -1.35], [-1.5, -0.55], [1.45, -0.55]]}
+  const interactionObjects = {
+    aurora_tea: tea, aurora_plant: plant, aurora_research: research,
+    aurora_rest: rest, aurora_light: lamp, aurora_shelf: shelf,
+    aurora_remote: transport, aurora_talk: npc, aurora_garden: garden,
+    aurora_overlook: overlook
   };
+  const interactions = Object.fromEntries(Object.entries(AURORA_INTERACTION_SPECS).map(([key, spec]) =&gt; [key, {
+    ...spec,
+    object: interactionObjects[key],
+    position: new THREE.Vector3(...spec.position)
+  }]));
   const obstacles = AURORA_OBSTACLES;
 
   function update(state, now = 0) {

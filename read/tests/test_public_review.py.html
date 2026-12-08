@@ -98,10 +98,10 @@ class PublicReviewEncodingTests(unittest.TestCase):
                 MODULE.public_coverage(&quot;must-not-build&quot;)
         self.assertEqual(&quot;stale_model&quot;, raised.exception.code)
 
-    def test_public_release_metadata_and_whitelist_are_g06a(self) -&gt; None:
-        self.assertEqual(MODULE.PUBLIC_VERSION, &quot;G0.6-A&quot;)
+    def test_public_release_metadata_and_whitelist_are_g06b11(self) -&gt; None:
+        self.assertEqual(MODULE.PUBLIC_VERSION, &quot;G0.6-B1.1&quot;)
         self.assertEqual(MODULE.PACKAGE_VERSION, &quot;0.6.0&quot;)
-        self.assertEqual(MODULE.RELEASE_PREFIX, &quot;g06a&quot;)
+        self.assertEqual(MODULE.RELEASE_PREFIX, &quot;g06b11&quot;)
         self.assertEqual(MODULE.BASELINE_SOURCE_COMMIT, &quot;605fd887caa68ec5b390855c5bf17df6eaf38090&quot;)
         self.assertEqual(MODULE.BASELINE_SOURCE_SNAPSHOT_SHA256, &quot;d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676&quot;)
         expected = {
@@ -113,11 +113,13 @@ class PublicReviewEncodingTests(unittest.TestCase):
             &quot;game/aurora_ui.js&quot;,
             &quot;game/guest_tool_model.js&quot;,
             &quot;tools/test_aurora_model.mjs&quot;,
+            &quot;tools/test_aurora_startup.mjs&quot;,
             &quot;tools/test_aurora_world.mjs&quot;,
             &quot;tools/test_aurora_browser.mjs&quot;,
             &quot;tools/test_aurora_navigation.mjs&quot;,
             &quot;tools/test_aurora_mobile.mjs&quot;,
             &quot;reports/aurora/model.json&quot;,
+            &quot;reports/aurora/startup.json&quot;,
             &quot;reports/aurora/navigation.json&quot;,
             &quot;reports/aurora/world.json&quot;,
             &quot;reports/aurora/mobile.json&quot;,

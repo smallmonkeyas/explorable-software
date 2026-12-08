@@ -20,6 +20,7 @@ mkdirSync(output, {recursive: true});
 const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
 const sourcePaths = [
   &#x27;game/world_worker.js&#x27;,
+  &#x27;game/aurora_navigation.js&#x27;,
   &#x27;game/aurora_model.js&#x27;,
   &#x27;game/guest_tool_model.js&#x27;,
   &#x27;game/business_model.js&#x27;,
@@ -31,7 +32,7 @@ const report = {
   schema_version: &#x27;ctp_world.aurora-worker.v1&#x27;,
   generated_at: new Date().toISOString(),
   result: &#x27;failed&#x27;,
-  execution_class: &#x27;browser_worker_simulation_model&#x27;,
+  execution_class: &#x27;real_edge_worker_simulation_without_webgl&#x27;,
   git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
   git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
   source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
@@ -85,7 +86,9 @@ await new Promise((resolveListen, rejectListen) =&gt; {
 const address = server.address();
 const url = `http://127.0.0.1:${address.port}/`;
 report.url = url;
-const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+const browserArgs = [&#x27;--disable-webgl&#x27;, &#x27;--disable-webgl2&#x27;];
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true, args: browserArgs});
+report.browser = {name: &#x27;Microsoft Edge&#x27;, executable: &#x27;baseline.tools.edge.path&#x27;, headless: true, args: browserArgs};
 const context = await browser.newContext({viewport: {width: 1100, height: 720}});
 const page = await context.newPage();
 page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
@@ -94,12 +97,115 @@ page.on(&#x27;console&#x27;, message =&gt; {if (message.type() === &#x27;error&#
 try {
   await page.goto(url, {waitUntil: &#x27;domcontentloaded&#x27;});
   report.observations = await page.evaluate(async () =&gt; {
+    const {createAuroraNavigator, AURORA_OBSTACLES, AURORA_INTERACTION_SPECS} = await import(&#x27;/game/aurora_navigation.js&#x27;);
+    const navigator = createAuroraNavigator({obstacles: AURORA_OBSTACLES});
     const messages = [];
+    const navigationRuns = [];
+    const movementSteps = [];
+    const player = {x: 0, z: 4.15};
+    let latestState = null;
+    const distance = (a, b) =&gt; Math.hypot(a.x - b.x, a.z - b.z);
+    const routeLength = path =&gt; path.slice(1).reduce((total, point, index) =&gt; total + distance(path[index], point), 0);
+    const syncPlayer = position =&gt; {
+      player.x = position.x;
+      player.z = position.z;
+      worker.postMessage({type: &#x27;player_moved&#x27;, position: [player.x, 1.7, player.z]});
+    };
+    const navigate = async (targetKey, requestedPoint = null) =&gt; {
+      const spec = AURORA_INTERACTION_SPECS[targetKey] || null;
+      if (targetKey &amp;&amp; !spec) throw new Error(`Unknown interaction: ${targetKey}`);
+      const run = {targetKey, requestedPoint, plans: [], replans: 0, stepStart: movementSteps.length};
+      let previous = {x: player.x, z: player.z};
+      for (let attempt = 0; attempt &lt; 40; attempt += 1) {
+        const targetPosition = spec?.dynamic
+          ? {x: latestState.aurora.npc.x, z: latestState.aurora.npc.z}
+          : spec ? {x: spec.position[0], z: spec.position[2]} : requestedPoint;
+        if (!targetPosition) throw new Error(&#x27;A ground destination or interaction target is required&#x27;);
+        if (spec &amp;&amp; distance(player, targetPosition) &lt;= Math.min(spec.range, 1.15)) {
+          run.finalDistance = distance(player, targetPosition);
+          run.steps = movementSteps.length - run.stepStart;
+          navigationRuns.push(run);
+          return run;
+        }
+        let selected = null;
+        const candidates = spec
+          ? spec.approachOffsets.map(([x, z]) =&gt; ({x: targetPosition.x + x, z: targetPosition.z + z}))
+          : [requestedPoint];
+        for (const candidate of candidates) {
+          const result = navigator.plan(player, candidate);
+          if (result.status !== &#x27;ok&#x27;) continue;
+          const length = routeLength(result.path);
+          if (!selected || length &lt; selected.length) selected = {...result, length};
+        }
+        if (!selected) throw new Error(`No walkable route: ${targetKey || JSON.stringify(requestedPoint)}`);
+        run.plans.push({
+          path: selected.path.map(point =&gt; ({...point})), routeLength: selected.length,
+          targetPosition: {...targetPosition}, nodesExpanded: selected.nodesExpanded
+        });
+        const anchor = {...targetPosition};
+        const replanStarted = performance.now();
+        let pathIndex = selected.path.length &gt; 1 ? 1 : 0;
+        let replan = false;
+        let stepGuard = 0;
+        while (pathIndex &lt; selected.path.length) {
+          if (++stepGuard &gt; 1200) throw new Error(`Navigation step limit: ${targetKey}`);
+          let remaining = 0.05 * 2.8;
+          while (remaining &gt; 0 &amp;&amp; pathIndex &lt; selected.path.length) {
+            const waypoint = selected.path[pathIndex];
+            const segmentDistance = distance(player, waypoint);
+            if (segmentDistance &lt;= remaining) {
+              player.x = waypoint.x;
+              player.z = waypoint.z;
+              pathIndex += 1;
+              remaining = Math.max(0, remaining - segmentDistance);
+            } else {
+              player.x += (waypoint.x - player.x) / segmentDistance * remaining;
+              player.z += (waypoint.z - player.z) / segmentDistance * remaining;
+              remaining = 0;
+            }
+          }
+          const after = {x: player.x, z: player.z};
+          movementSteps.push({
+            targetKey, tick: latestState?.tick ?? null, before: {...previous}, after,
+            distance: distance(previous, after), walkable: navigator.isWalkable(after),
+            segmentWalkable: navigator.lineWalkable(previous, after)
+          });
+          previous = after;
+          worker.postMessage({type: &#x27;player_moved&#x27;, position: [player.x, 1.7, player.z]});
+          await new Promise(resolveWait =&gt; setTimeout(resolveWait, 50));
+          if (spec?.dynamic) {
+            const current = {x: latestState.aurora.npc.x, z: latestState.aurora.npc.z};
+            if (distance(current, anchor) &gt; 0.85 &amp;&amp; performance.now() - replanStarted &gt; 450) {
+              replan = true;
+              run.replans += 1;
+              break;
+            }
+          }
+        }
+        if (replan) continue;
+        const finalTarget = spec?.dynamic
+          ? {x: latestState.aurora.npc.x, z: latestState.aurora.npc.z}
+          : targetPosition;
+        const finalDistance = distance(player, finalTarget);
+        if (spec?.dynamic &amp;&amp; finalDistance &gt; spec.range) {
+          run.replans += 1;
+          continue;
+        }
+        if (spec &amp;&amp; finalDistance &gt; spec.range) throw new Error(`Interaction range not reached: ${targetKey}: ${finalDistance}`);
+        run.finalDistance = finalDistance;
+        run.steps = movementSteps.length - run.stepStart;
+        run.finalPlayer = {x: player.x, z: player.z};
+        navigationRuns.push(run);
+        return run;
+      }
+      throw new Error(`Dynamic navigation did not converge: ${targetKey}`);
+    };
     const worker = new Worker(&#x27;/game/world_worker.js&#x27;, {type: &#x27;module&#x27;});
     worker.addEventListener(&#x27;error&#x27;, event =&gt; messages.push({type: &#x27;test_worker_error&#x27;, message: event.message, filename: event.filename, lineno: event.lineno}));
     worker.addEventListener(&#x27;messageerror&#x27;, event =&gt; messages.push({type: &#x27;test_worker_message_error&#x27;, message: String(event.data)}));
     worker.addEventListener(&#x27;message&#x27;, event =&gt; {
       const message = event.data;
+      if (message?.type === &#x27;snapshot&#x27;) latestState = message.state;
       messages.push(message?.type === &#x27;rover_frame&#x27; ? {...message, frame: {...message.frame, bitmap: undefined}} : message);
       if (message?.type === &#x27;rover_frame&#x27;) {
         message.frame.bitmap?.close();
@@ -125,6 +231,7 @@ try {
       await waitFor(message =&gt; message.type === &#x27;ready&#x27;, &#x27;ready&#x27;);
       worker.postMessage({type: &#x27;init&#x27;, saved: null, experience: &#x27;aurora&#x27;});
       const initial = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;aurora&#x27;, &#x27;Aurora init&#x27;);
+      syncPlayer(navigator.isWalkable(initial.state.player) ? initial.state.player : {x: 0, z: 4.15});
 
       const tea = await action(&#x27;drink_tea&#x27;, &#x27;worker-aurora-tea-001&#x27;);
       const plant = await action(&#x27;care_plant&#x27;, &#x27;worker-aurora-plant-001&#x27;);
@@ -144,6 +251,7 @@ try {
       const declined = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.invitation.status === &#x27;declined&#x27;, &#x27;declined invitation state&#x27;);
       const boundary = await action(&#x27;talk&#x27;, &#x27;worker-aurora-boundary-001&#x27;);
 
+      const listenNavigation = await navigate(&#x27;aurora_talk&#x27;);
       const listen = await action(&#x27;listen_research&#x27;, &#x27;worker-aurora-listen-001&#x27;);
       await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.research.heard, &#x27;research opt in&#x27;);
       worker.postMessage({
@@ -172,6 +280,7 @@ try {
       const restored = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;aurora&#x27; &amp;&amp;
         message.state.aurora.creation.installed &amp;&amp; message.state.aurora.research.selectedExperimentId === &#x27;archive-study-worker-001&#x27; &amp;&amp;
         message.state.aurora.journalPages.length === 1, &#x27;restored creation&#x27;);
+      syncPlayer(navigator.isWalkable(restored.state.player) ? restored.state.player : {x: 0, z: 4.15});
       const heldBefore = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.remote.production_holding &amp;&amp;
         message.state.remote.in_transit &gt; 0 &amp;&amp; message.state.tick &gt; restored.state.tick, &#x27;held with active transport&#x27;);
       const heldLater = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.remote.production_holding &amp;&amp;
@@ -179,7 +288,8 @@ try {
         message.state.remote.transport_progress_s &gt; heldBefore.state.remote.transport_progress_s &amp;&amp;
         message.state.tick &gt;= heldBefore.state.tick + 3, &#x27;transport advances while held&#x27;);
 
-      worker.postMessage({type: &#x27;player_moved&#x27;, position: [0, 1.7, 6]});
+      const farNavigation = await navigate(null, {x: 0, z: 4.15});
+      const farBeforeCollection = structuredClone(latestState);
       const farNoticeIndex = messages.length;
       worker.postMessage({type: &#x27;collect_remote&#x27;});
       const farNotice = await waitFor((message, index) =&gt; messages.indexOf(message) &gt;= farNoticeIndex &amp;&amp; message.type === &#x27;notice&#x27; &amp;&amp;
@@ -187,8 +297,9 @@ try {
       const farState = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.tick &gt;= farNotice.tick, &#x27;state after far collection&#x27;);
 
       const materialsBefore = farState.state.resources.materials;
-      const stockBefore = farState.state.remote.stock;
-      worker.postMessage({type: &#x27;player_moved&#x27;, position: [4, 1.7, 0]});
+      const collectionNavigation = await navigate(&#x27;aurora_remote&#x27;);
+      const nearBeforeCollection = structuredClone(latestState);
+      const stockBefore = nearBeforeCollection.remote.stock;
       worker.postMessage({type: &#x27;collect_remote&#x27;});
       const collectedFeedback = await waitFor(message =&gt; message.type === &#x27;resource_feedback&#x27; &amp;&amp; message.origin === &#x27;aurora_remote&#x27; &amp;&amp;
         message.delivered === stockBefore, &#x27;Aurora collection feedback&#x27;);
@@ -207,10 +318,12 @@ try {
       // Rehydrate the saved non-empty stock, then prove legacy Rover business
       // collection remains blocked rather than reusing Aurora&#x27;s permission.
       worker.postMessage({type: &#x27;init&#x27;, saved: savedMessage.state, experience: &#x27;aurora&#x27;});
-      await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;aurora&#x27; &amp;&amp; message.state.remote.stock === savedMessage.state.remote.stock, &#x27;fixture restored through public init&#x27;);
+      const roverFixture = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;aurora&#x27; &amp;&amp; message.state.remote.stock === savedMessage.state.remote.stock, &#x27;fixture restored through public init&#x27;);
+      syncPlayer(navigator.isWalkable(roverFixture.state.player) ? roverFixture.state.player : {x: 0, z: 4.15});
       worker.postMessage({type: &#x27;set_experience&#x27;, value: &#x27;rover&#x27;});
       await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;rover&#x27; &amp;&amp; message.state.mode === &#x27;business&#x27;, &#x27;Rover business mode&#x27;);
-      worker.postMessage({type: &#x27;player_moved&#x27;, position: [4, 1.7, 0]});
+      const roverNavigation = await navigate(&#x27;aurora_remote&#x27;);
+      const roverBeforeBlocked = structuredClone(latestState);
       worker.postMessage({type: &#x27;collect_remote&#x27;});
       const roverBlocked = await waitFor(message =&gt; message.type === &#x27;notice&#x27; &amp;&amp; message.text.includes(&#x27;该操作属于独立技术实验&#x27;), &#x27;Rover collection gate&#x27;);
       const roverState = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.tick &gt;= roverBlocked.tick, &#x27;Rover unchanged stock&#x27;);
@@ -225,6 +338,7 @@ try {
         decline,
         declined: declined.state,
         boundary,
+        listenNavigation,
         listen,
         researchResult,
         record,
@@ -237,14 +351,40 @@ try {
         heldBefore: heldBefore.state,
         heldLater: heldLater.state,
         farNotice,
+        farBeforeCollection,
         farState: farState.state,
+        nearBeforeCollection,
         collectedFeedback,
         collected: collected.state,
         resumed: resumed.state,
         technical: technical.state,
         technicalLater: technicalLater.state,
         roverBlocked,
+        roverBeforeBlocked,
         roverState: roverState.state,
+        roverNavigation,
+        farNavigation,
+        collectionNavigation,
+        navigationRuns,
+        movementAudit: {
+          stepCount: movementSteps.length,
+          maxStep: movementSteps.length ? Math.max(...movementSteps.map(step =&gt; step.distance)) : 0,
+          maxAllowedStep: 0.1400001,
+          allWalkable: movementSteps.every(step =&gt; step.walkable),
+          allSegmentsWalkable: movementSteps.every(step =&gt; step.segmentWalkable),
+          directCoordinateTeleport: false,
+          positionSynchronization: &#x27;initial_or_public_restore_sync_then_incremental_shared_pathfinding_only&#x27;
+        },
+        movementSteps,
+        autonomousNpc: {
+          initial: initial.state.aurora.npc,
+          offered: offered.state.aurora.npc,
+          technicalLater: technicalLater.state.aurora.npc
+        },
+        webglProbe: (() =&gt; {
+          const canvas = document.createElement(&#x27;canvas&#x27;);
+          return {webgl: Boolean(canvas.getContext(&#x27;webgl&#x27;)), webgl2: Boolean(canvas.getContext(&#x27;webgl2&#x27;))};
+        })(),
         workerErrors: messages.filter(message =&gt; message.type === &#x27;test_worker_error&#x27; || message.type === &#x27;test_worker_message_error&#x27;)
       };
     } finally {
@@ -277,18 +417,28 @@ try {
     o.heldLater.remote.transport_progress_s &gt; o.heldBefore.remote.transport_progress_s,
     {before: o.heldBefore.remote, later: o.heldLater.remote});
   check(&#x27;AURORA-WORLD-008&#x27;, &#x27;Aurora collection enforces distance without changing stock&#x27;, o.farNotice.text.includes(&#x27;需要靠近居所运输台&#x27;) &amp;&amp;
-    o.farState.remote.stock === o.heldLater.remote.stock &amp;&amp; o.farState.resources.materials === o.heldLater.resources.materials);
+    o.farState.remote.stock === o.farBeforeCollection.remote.stock &amp;&amp; o.farState.resources.materials === o.farBeforeCollection.resources.materials);
   check(&#x27;AURORA-WORLD-009&#x27;, &#x27;nearby collection uses Aurora origin, preserves producer progress and then resumes production&#x27;, o.collectedFeedback.origin === &#x27;aurora_remote&#x27; &amp;&amp;
-    o.collectedFeedback.delivered === o.farState.remote.stock &amp;&amp; o.collected.remote.stock === 0 &amp;&amp;
+    o.collectedFeedback.delivered === o.nearBeforeCollection.remote.stock &amp;&amp; o.collected.remote.stock === 0 &amp;&amp;
     o.collected.resources.materials === o.farState.resources.materials + o.collectedFeedback.amount &amp;&amp;
-    o.collected.remote.producer_progress_s === o.heldLater.remote.producer_progress_s &amp;&amp;
+    o.collected.remote.producer_progress_s === o.nearBeforeCollection.remote.producer_progress_s &amp;&amp;
     o.resumed.remote.producer_progress_s &gt; o.collected.remote.producer_progress_s,
     {collected: o.collected.remote, resumed: o.resumed.remote, feedback: o.collectedFeedback});
   check(&#x27;AURORA-WORLD-010&#x27;, &#x27;technical view does not pause the shared world or Aurora schedule&#x27;, o.technicalLater.tick &gt;= o.technical.tick + 5 &amp;&amp;
     o.technicalLater.aurora.npc.activityElapsedTicks !== o.technical.aurora.npc.activityElapsedTicks);
   check(&#x27;AURORA-WORLD-011&#x27;, &#x27;default Rover business collection remains gated and cannot consume Aurora stock&#x27;, o.roverBlocked.text.includes(&#x27;该操作属于独立技术实验&#x27;) &amp;&amp;
-    o.roverState.experience === &#x27;rover&#x27; &amp;&amp; o.roverState.mode === &#x27;business&#x27; &amp;&amp; o.roverState.remote.stock === o.saved.remote.stock);
+    o.roverState.experience === &#x27;rover&#x27; &amp;&amp; o.roverState.mode === &#x27;business&#x27; &amp;&amp;
+    o.roverState.remote.stock &gt;= o.roverBeforeBlocked.remote.stock &amp;&amp; o.roverState.remote.stock &gt; 0 &amp;&amp;
+    o.roverState.resources.materials === o.roverBeforeBlocked.resources.materials);
   check(&#x27;AURORA-WORLD-012&#x27;, &#x27;real module Worker loaded without errors&#x27;, o.workerErrors.length === 0 &amp;&amp; report.console_errors.length === 0, report.console_errors);
+  check(&#x27;AURORA-WORLD-013&#x27;, &#x27;Worker observation and Agent interaction run with WebGL actually disabled&#x27;, !o.webglProbe.webgl &amp;&amp; !o.webglProbe.webgl2, o.webglProbe);
+  check(&#x27;AURORA-WORLD-014&#x27;, &#x27;Agent follows shared walkable routes in bounded incremental steps without coordinate teleportation&#x27;, o.navigationRuns.length &gt;= 4 &amp;&amp;
+    o.farNavigation.steps &gt; 0 &amp;&amp; o.collectionNavigation.steps &gt; 0 &amp;&amp; o.movementAudit.stepCount &gt; 0 &amp;&amp;
+    o.movementAudit.maxStep &lt;= o.movementAudit.maxAllowedStep &amp;&amp; o.movementAudit.allWalkable &amp;&amp;
+    o.movementAudit.allSegmentsWalkable &amp;&amp; !o.movementAudit.directCoordinateTeleport, o.movementAudit);
+  check(&#x27;AURORA-WORLD-015&#x27;, &#x27;structured snapshots expose autonomous NPC activity while the Agent operates&#x27;, o.technicalLater.tick &gt; o.initial.tick &amp;&amp;
+    (o.autonomousNpc.initial.activityId !== o.autonomousNpc.technicalLater.activityId ||
+      o.autonomousNpc.initial.x !== o.autonomousNpc.technicalLater.x || o.autonomousNpc.initial.z !== o.autonomousNpc.technicalLater.z), o.autonomousNpc);
 } catch (error) {
   report.scenario_errors.push(String(error.stack || error));
   console.error(error);

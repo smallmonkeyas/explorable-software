@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g06a-20261208T122152997Z-0aaf9a06a4",
+  "release_id": "g06b11-20261208T210517015Z-9ef235e252",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
@@ -239,7 +239,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
+            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
             "symbols": [
               "onInput",
               "operationId"
@@ -417,7 +417,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
+            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
             "symbols": [
               "onFramePresented",
               "rover_presented"
@@ -489,7 +489,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
+            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
             "symbols": [
               "updateRoverWorld",
               "presented_findings"
@@ -739,7 +739,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
+            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
             "symbols": [
               "getInputResearchState"
             ]
@@ -905,7 +905,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
+            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
             "symbols": [
               "createAuroraUi",
               "onResearch",

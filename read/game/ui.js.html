@@ -20,8 +20,15 @@ export function createGameUi(registry) {
   app.innerHTML = `
     &lt;canvas id=&quot;world&quot; tabindex=&quot;0&quot; aria-label=&quot;CTP World 远程观测与软件探索三维场景&quot;&gt;&lt;/canvas&gt;
     &lt;div class=&quot;hud&quot;&gt;
+      &lt;section class=&quot;startup-status&quot; id=&quot;startup-status&quot; data-phase=&quot;renderer&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;
+        &lt;span class=&quot;eyebrow&quot;&gt;CTP WORLD · G0.6-B1.1&lt;/span&gt;
+        &lt;h2 id=&quot;startup-title&quot;&gt;正在准备世界&lt;/h2&gt;
+        &lt;p id=&quot;startup-detail&quot;&gt;正在初始化图形渲染，尚未恢复或修改存档。&lt;/p&gt;
+        &lt;div class=&quot;startup-ledger&quot;&gt;&lt;span id=&quot;startup-render-state&quot;&gt;渲染：初始化中&lt;/span&gt;&lt;span id=&quot;startup-world-state&quot;&gt;世界：尚未启动&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;actions startup-actions&quot; id=&quot;startup-actions&quot; hidden&gt;&lt;button class=&quot;primary&quot; id=&quot;startup-retry&quot;&gt;重试启动&lt;/button&gt;&lt;button id=&quot;startup-return&quot;&gt;返回项目说明&lt;/button&gt;&lt;/div&gt;
+      &lt;/section&gt;
       &lt;header class=&quot;topbar&quot;&gt;
-        &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;brand-kicker&quot;&gt;CTP WORLD / GENESIS&lt;/span&gt;&lt;h1 id=&quot;brand-title&quot;&gt;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&lt;/h1&gt;&lt;p id=&quot;mode-description&quot;&gt;G0.5b.2 · 从一次自主勘察进入活着的 Input 世界&lt;/p&gt;&lt;/div&gt;
+        &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;brand-kicker&quot;&gt;CTP WORLD / GENESIS&lt;/span&gt;&lt;h1 id=&quot;brand-title&quot;&gt;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&lt;/h1&gt;&lt;p id=&quot;mode-description&quot;&gt;正在准备当前体验&lt;/p&gt;&lt;/div&gt;
         &lt;div class=&quot;top-actions&quot;&gt;
           &lt;label class=&quot;quality-control&quot; for=&quot;quality&quot;&gt;画质&lt;select id=&quot;quality&quot; aria-label=&quot;画质档位&quot;&gt;&lt;option value=&quot;performance&quot;&gt;流畅 · 1×&lt;/option&gt;&lt;option value=&quot;balanced&quot;&gt;均衡 · 1.5×&lt;/option&gt;&lt;option value=&quot;high&quot;&gt;清晰 · 2×&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
           &lt;button class=&quot;return-business technical-only&quot; id=&quot;return-business&quot;&gt;← 返回远程观测&lt;/button&gt;
@@ -76,7 +83,7 @@ export function createGameUi(registry) {
         &lt;p class=&quot;hint&quot;&gt;实时真实货物和历史恢复分别标记；完整字节在证据目录。&lt;/p&gt;&lt;div class=&quot;world-log&quot; id=&quot;world-log&quot;&gt;&lt;/div&gt;
       &lt;/aside&gt;
       &lt;div class=&quot;notice&quot; id=&quot;notice&quot; role=&quot;status&quot;&gt;&lt;/div&gt;
-      &lt;div class=&quot;npc technical-only&quot;&gt;&lt;span class=&quot;npc-avatar&quot;&gt;林&lt;/span&gt;&lt;div&gt;&lt;b&gt;林博士 &lt;small&gt;研究伙伴&lt;/small&gt;&lt;/b&gt;&lt;span id=&quot;npc-dialogue&quot;&gt;正在进入港口…&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;npc technical-only&quot;&gt;&lt;span class=&quot;npc-avatar&quot;&gt;林&lt;/span&gt;&lt;div&gt;&lt;b&gt;林博士 &lt;small&gt;研究伙伴&lt;/small&gt;&lt;/b&gt;&lt;span id=&quot;npc-dialogue&quot;&gt;正在等待世界快照…&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
       &lt;div class=&quot;stats technical-only&quot; id=&quot;stats&quot;&gt;&lt;/div&gt;
       &lt;div class=&quot;crosshair&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
       &lt;div class=&quot;interaction-prompt&quot; id=&quot;interaction-prompt&quot;&gt;&lt;span class=&quot;interaction-key&quot; id=&quot;interaction-key&quot;&gt;E&lt;/span&gt;&lt;div&gt;&lt;b id=&quot;interaction-name&quot;&gt;寻找加工台&lt;/b&gt;&lt;small id=&quot;interaction-action&quot;&gt;靠近并将准星对准设施&lt;/small&gt;&lt;/div&gt;&lt;span id=&quot;proximity&quot; hidden&gt;&lt;/span&gt;&lt;/div&gt;
@@ -84,7 +91,7 @@ export function createGameUi(registry) {
     &lt;/div&gt;`;
 
   const elements = {};
-  for (const id of [&#x27;world&#x27;,&#x27;energy&#x27;,&#x27;materials&#x27;,&#x27;research&#x27;,&#x27;tick&#x27;,&#x27;quality&#x27;,&#x27;proximity&#x27;,&#x27;device-panel&#x27;,&#x27;cargo-panel&#x27;,&#x27;workshop-panel&#x27;,&#x27;knowledge-panel&#x27;,&#x27;history-panel&#x27;,&#x27;preset&#x27;,&#x27;payload&#x27;,&#x27;message-type&#x27;,&#x27;proxy-id&#x27;,&#x27;timeout&#x27;,&#x27;variant&#x27;,&#x27;device-availability&#x27;,&#x27;execute&#x27;,&#x27;cancel&#x27;,&#x27;retry&#x27;,&#x27;protocol-output&#x27;,&#x27;build-cards&#x27;,&#x27;knowledge-list&#x27;,&#x27;world-log&#x27;,&#x27;notice&#x27;,&#x27;npc-dialogue&#x27;,&#x27;stats&#x27;,&#x27;view&#x27;,&#x27;follow&#x27;,&#x27;interact&#x27;,&#x27;map&#x27;,&#x27;history&#x27;,&#x27;pause&#x27;,&#x27;save&#x27;,&#x27;data-follow&#x27;,&#x27;machine-status&#x27;,&#x27;machine-state-label&#x27;,&#x27;machine-state-detail&#x27;,&#x27;interaction-prompt&#x27;,&#x27;interaction-name&#x27;,&#x27;interaction-action&#x27;,&#x27;interaction-key&#x27;,&#x27;cargo-capture-meta&#x27;,&#x27;cargo-content&#x27;,&#x27;cargo-follow&#x27;,&#x27;cargo-explode&#x27;,&#x27;cargo-knowledge&#x27;,&#x27;mode-steady&#x27;,&#x27;mode-burst&#x27;,&#x27;transport-live&#x27;,&#x27;mission-cargo-step&#x27;,&#x27;return-business&#x27;,&#x27;mode-description&#x27;,&#x27;open-business&#x27;,&#x27;brand-title&#x27;]) {
+  for (const id of [&#x27;world&#x27;,&#x27;energy&#x27;,&#x27;materials&#x27;,&#x27;research&#x27;,&#x27;tick&#x27;,&#x27;quality&#x27;,&#x27;proximity&#x27;,&#x27;device-panel&#x27;,&#x27;cargo-panel&#x27;,&#x27;workshop-panel&#x27;,&#x27;knowledge-panel&#x27;,&#x27;history-panel&#x27;,&#x27;preset&#x27;,&#x27;payload&#x27;,&#x27;message-type&#x27;,&#x27;proxy-id&#x27;,&#x27;timeout&#x27;,&#x27;variant&#x27;,&#x27;device-availability&#x27;,&#x27;execute&#x27;,&#x27;cancel&#x27;,&#x27;retry&#x27;,&#x27;protocol-output&#x27;,&#x27;build-cards&#x27;,&#x27;knowledge-list&#x27;,&#x27;world-log&#x27;,&#x27;notice&#x27;,&#x27;npc-dialogue&#x27;,&#x27;stats&#x27;,&#x27;view&#x27;,&#x27;follow&#x27;,&#x27;interact&#x27;,&#x27;map&#x27;,&#x27;history&#x27;,&#x27;pause&#x27;,&#x27;save&#x27;,&#x27;data-follow&#x27;,&#x27;machine-status&#x27;,&#x27;machine-state-label&#x27;,&#x27;machine-state-detail&#x27;,&#x27;interaction-prompt&#x27;,&#x27;interaction-name&#x27;,&#x27;interaction-action&#x27;,&#x27;interaction-key&#x27;,&#x27;cargo-capture-meta&#x27;,&#x27;cargo-content&#x27;,&#x27;cargo-follow&#x27;,&#x27;cargo-explode&#x27;,&#x27;cargo-knowledge&#x27;,&#x27;mode-steady&#x27;,&#x27;mode-burst&#x27;,&#x27;transport-live&#x27;,&#x27;mission-cargo-step&#x27;,&#x27;return-business&#x27;,&#x27;mode-description&#x27;,&#x27;open-business&#x27;,&#x27;brand-title&#x27;,&#x27;startup-status&#x27;,&#x27;startup-title&#x27;,&#x27;startup-detail&#x27;,&#x27;startup-render-state&#x27;,&#x27;startup-world-state&#x27;,&#x27;startup-actions&#x27;,&#x27;startup-retry&#x27;,&#x27;startup-return&#x27;]) {
     elements[id] = document.getElementById(id);
   }
   let noticeTimer = null;
@@ -174,7 +181,7 @@ export function createGameUi(registry) {
     const businessDescriptions = {
       rover: &#x27;G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域&#x27;,
       g04: &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;,
-      aurora: &#x27;Project Aurora · 先在这里生活，再决定想创造什么&#x27;
+      aurora: &#x27;G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么&#x27;
     };
     elements[&#x27;mode-description&#x27;].textContent = businessMode
       ? businessDescriptions[experience]
@@ -306,6 +313,69 @@ export function createGameUi(registry) {
   function refreshAvailability() {
     elements[&#x27;device-availability&#x27;].textContent = deviceAvailable ? &#x27;设备已锁定：本次将调用真实 C++ 组件。&#x27; : &#x27;加工台未锁定：回到第一人称，靠近并将准星对准设备。&#x27;;
   }
+  const startupControlIds = [&#x27;quality&#x27;,&#x27;return-business&#x27;,&#x27;open-business&#x27;,&#x27;view&#x27;,&#x27;follow&#x27;,&#x27;data-follow&#x27;,&#x27;interact&#x27;,&#x27;map&#x27;,&#x27;history&#x27;,&#x27;pause&#x27;,&#x27;save&#x27;];
+  function setStartupControlsEnabled(enabled) {
+    for (const id of startupControlIds) {
+      if (elements[id]) elements[id].disabled = !enabled;
+    }
+    for (const region of document.querySelectorAll(&#x27;.hud &gt; *:not(#startup-status)&#x27;)) region.inert = !enabled;
+    elements.world.tabIndex = enabled ? 0 : -1;
+  }
+  function setStartupStatus(phase) {
+    const presentation = {
+      renderer: [&#x27;正在初始化图形环境&#x27;, &#x27;正在创建 WebGL 渲染器；此时尚未启动世界或恢复存档。&#x27;, &#x27;渲染：初始化中&#x27;, &#x27;世界：尚未启动&#x27;],
+      resources: [&#x27;正在准备场景与人物&#x27;, &#x27;图形环境已创建，正在准备当前场景与人物资源。&#x27;, &#x27;渲染：已初始化&#x27;, &#x27;世界：等待启动&#x27;],
+      world: [&#x27;正在启动世界&#x27;, &#x27;正在启动世界 Worker、恢复存档并等待首个快照。&#x27;, &#x27;渲染：已初始化&#x27;, &#x27;世界：初始化中&#x27;],
+      first_snapshot: [&#x27;世界已响应，正在绘制首帧&#x27;, &#x27;已收到世界快照；完成人物资源加载和首次成功绘制后才可正常操作。&#x27;, &#x27;渲染：等待首帧&#x27;, &#x27;世界：已响应&#x27;],
+      ready: [&#x27;可以开始探索&#x27;, &#x27;世界、人物资源与首帧渲染均已就绪。&#x27;, &#x27;渲染：正常&#x27;, &#x27;世界：运行中&#x27;]
+    }[phase] || [&#x27;正在准备世界&#x27;, &#x27;请稍候。&#x27;, &#x27;渲染：等待&#x27;, &#x27;世界：等待&#x27;];
+    const [title, detail, renderState, worldState] = presentation;
+    elements[&#x27;startup-title&#x27;].textContent = title;
+    elements[&#x27;startup-detail&#x27;].textContent = detail;
+    elements[&#x27;startup-render-state&#x27;].textContent = renderState;
+    elements[&#x27;startup-world-state&#x27;].textContent = worldState;
+    elements[&#x27;startup-status&#x27;].dataset.phase = phase;
+    elements[&#x27;startup-status&#x27;].hidden = phase === &#x27;ready&#x27;;
+    elements[&#x27;startup-actions&#x27;].hidden = true;
+    document.body.dataset.startup = phase;
+    window.__startupStatus = {phase, title, detail, renderState, worldState};
+    setStartupControlsEnabled(phase === &#x27;ready&#x27;);
+  }
+  function showStartupFailure({stage = &#x27;renderer&#x27;, error = null, worldStarted = false} = {}) {
+    const rendererFailure = stage === &#x27;renderer&#x27;;
+    const resourceFailure = stage === &#x27;resources&#x27;;
+    const title = rendererFailure ? &#x27;无法启动三维画面&#x27; : resourceFailure ? &#x27;人物资源未能加载&#x27; : &#x27;世界初始化未完成&#x27;;
+    const detail = rendererFailure
+      ? &#x27;浏览器无法创建 WebGL 图形上下文。可能是浏览器设置、企业策略、显卡驱动或远程浏览环境禁用了 WebGL。世界尚未启动，存档没有被恢复或覆盖。&#x27;
+      : resourceFailure
+        ? &#x27;世界仍在运行，但人物图片没有成功加载。本次不会标记为可正常试玩；可以重试，或返回项目说明。&#x27;
+        : &#x27;世界 Worker 未能在限定时间内提供有效快照。请重试；已有存档不会被本次失败主动清除。&#x27;;
+    elements[&#x27;startup-title&#x27;].textContent = title;
+    elements[&#x27;startup-detail&#x27;].textContent = detail;
+    elements[&#x27;startup-render-state&#x27;].textContent = rendererFailure ? &#x27;渲染：不可用&#x27; : &#x27;渲染：已初始化&#x27;;
+    elements[&#x27;startup-world-state&#x27;].textContent = worldStarted ? &#x27;世界：部分功能不可用&#x27; : &#x27;世界：未启动&#x27;;
+    elements[&#x27;startup-status&#x27;].dataset.phase = &#x27;failed&#x27;;
+    elements[&#x27;startup-status&#x27;].hidden = false;
+    elements[&#x27;startup-actions&#x27;].hidden = false;
+    document.body.dataset.startup = &#x27;failed&#x27;;
+    window.__gameReady = false;
+    window.__startupStatus = {
+      phase: &#x27;failed&#x27;, stage, title, detail,
+      renderState: rendererFailure ? &#x27;unavailable&#x27; : &#x27;initialized&#x27;,
+      worldState: worldStarted ? &#x27;degraded&#x27; : &#x27;not_started&#x27;,
+      error: error ? String(error.message || error) : null
+    };
+    setStartupControlsEnabled(false);
+    elements[&#x27;startup-retry&#x27;].onclick = () =&gt; location.reload();
+    elements[&#x27;startup-return&#x27;].onclick = () =&gt; {
+      const destination = location.pathname.includes(&#x27;/play/&#x27;)
+        ? new URL(&#x27;../&#x27;, location.href)
+        : new URL(&#x27;https://smallmonkeyas.github.io/explorable-software/&#x27;);
+      location.assign(destination.href);
+    };
+    elements[&#x27;startup-retry&#x27;].focus({preventScroll: true});
+  }
+  setStartupControlsEnabled(false);
   return {
     elements,
     openPanel,
@@ -316,9 +386,18 @@ export function createGameUi(registry) {
     update,
     showCargo,
     showResponse,
+    setStartupStatus,
+    showStartupFailure,
     setBusinessExperience(value) {
       experience = [&#x27;g04&#x27;, &#x27;rover&#x27;, &#x27;aurora&#x27;].includes(value) ? value : &#x27;rover&#x27;;
       document.body.dataset.experience = experience;
+      document.body.dataset.mode = &#x27;business&#x27;;
+      const descriptions = {
+        rover: &#x27;G0.5c-A · 从雾溪谷进入版本化 CTP 认知疆域&#x27;,
+        g04: &#x27;G0.4 · 从一次云电脑操作理解真实软件&#x27;,
+        aurora: &#x27;G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么&#x27;
+      };
+      elements[&#x27;mode-description&#x27;].textContent = descriptions[experience];
       const titles = {
         rover: &#x27;雾溪谷研究站 &lt;b&gt;07&lt;/b&gt;&#x27;,
         g04: &#x27;远程观测研究室 &lt;b&gt;07&lt;/b&gt;&#x27;,

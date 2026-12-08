@@ -12,8 +12,7 @@ import {mkdirSync, readFileSync, statSync, writeFileSync} from &#x27;node:fs&#x2
 import {dirname, relative, resolve} from &#x27;node:path&#x27;;
 import {fileURLToPath, pathToFileURL} from &#x27;node:url&#x27;;
 import {chromium} from &#x27;playwright-core&#x27;;
-import {createAuroraNavigator} from &#x27;../game/aurora_navigation.js&#x27;;
-import {AURORA_OBSTACLES} from &#x27;../game/aurora_scene.js&#x27;;
+import {createAuroraNavigator, AURORA_OBSTACLES} from &#x27;../game/aurora_navigation.js&#x27;;
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
 const auroraNavigator = createAuroraNavigator({obstacles: AURORA_OBSTACLES});

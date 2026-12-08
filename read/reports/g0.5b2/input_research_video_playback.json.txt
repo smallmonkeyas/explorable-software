@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.video-playback-verification.v1",
-  "generated_at": "2026-12-07T17:38:18.668Z",
+  "generated_at": "2026-12-08T18:36:38.675Z",
   "result": "passed",
   "execution_class": "browser_video_decode_and_playback_verification",
   "source_files": [
@@ -13,41 +13,105 @@
   "videos": [
     {
       "path": "runtime/g05b2-input-research/input-research-browser.webm",
-      "bytes": 8970780,
-      "sha256": "faaf501a177860c3161074f66d69e8ea76ad10069f58ae1ce305f3be0d736da7",
+      "bytes": 7410368,
+      "sha256": "c2201b71182891cbbece605643df371cd0197104cd6886a7db2a4a8057a9c8ae",
       "passed": true,
       "ended": true,
-      "currentTime": 32.28,
+      "currentTime": 23.8,
       "metadata": {
-        "duration": 32.28,
+        "duration": 23.8,
         "videoWidth": 1440,
         "videoHeight": 900
       },
-      "totalVideoFrames": 807,
+      "totalVideoFrames": 595,
       "droppedVideoFrames": 4,
-      "readyState": 4
+      "readyState": 4,
+      "contact_sheet": {
+        "path": "runtime/g06b11-media-review/input/c2201b71182891cbbece605643df371cd0197104cd6886a7db2a4a8057a9c8ae.png",
+        "sample_times": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          23.75
+        ],
+        "sample_step_seconds": 1,
+        "limitation": "Sampled visual review is not a proof that every transient frame is free of sensitive content."
+      }
     },
     {
       "path": "runtime/g05b2-input-research/input-research-browser-public.webm",
-      "bytes": 8092930,
-      "sha256": "0f04dd772aec372e1b4e1c735033eb7a3319af8b311e9e80c065bf598d189d7b",
+      "bytes": 6982609,
+      "sha256": "9bd4c7521f805fe8aee5773472d2be82ad7940e3c9357fb22b0a1000007127fd",
       "passed": true,
       "ended": true,
-      "currentTime": 29.28,
+      "currentTime": 23.8,
       "metadata": {
-        "duration": 29.28,
+        "duration": 23.8,
         "videoWidth": 1440,
         "videoHeight": 900
       },
-      "totalVideoFrames": 732,
-      "droppedVideoFrames": 4,
-      "readyState": 4
+      "totalVideoFrames": 595,
+      "droppedVideoFrames": 5,
+      "readyState": 4,
+      "contact_sheet": {
+        "path": "runtime/g06b11-media-review/input/9bd4c7521f805fe8aee5773472d2be82ad7940e3c9357fb22b0a1000007127fd.png",
+        "sample_times": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          23.75
+        ],
+        "sample_step_seconds": 1,
+        "limitation": "Sampled visual review is not a proof that every transient frame is free of sensitive content."
+      }
     }
   ],
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "7b8f02f146b19b0bafba17143412e352b5489adbcf507e022e1fa02ff8a1b987",
+    "internal_report_sha256": "f89ac8a3235244b18aead1e932bd22228ccd332cbdac2f274b395321cabc186b",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 56,

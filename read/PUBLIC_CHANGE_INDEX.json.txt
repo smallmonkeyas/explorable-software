@@ -1,13 +1,13 @@
 ﻿{
   "schema_version": "ctp_world.g05b1-public-change-index.v1",
-  "release_id": "g06a-20261208T122152997Z-0aaf9a06a4",
+  "release_id": "g06b11-20261208T210517015Z-9ef235e252",
   "baseline_release_id": "g05ca-20261203T150428938Z-605fd887ca",
   "baseline_source_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
   "baseline_source_snapshot_sha256": "d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676",
-  "current_source_snapshot_sha256": "4d6d5c1864b8d2ef7c015905830e17ca6fd5ffa5a36aa4238f40a528540221be",
+  "current_source_snapshot_sha256": "ce42b5c72a3a27a0ac397f8d653cd876673fe298e0e4834b97c9518240b7d71b",
   "scope": "public_core_files_only_no_internal_source_or_patch_content",
   "summary": {
-    "added": 12,
+    "added": 13,
     "modified": 9,
     "unchanged": 47
   },
@@ -22,7 +22,7 @@
       "path": "package.json",
       "status": "modified",
       "baseline_sha256": "80b1107407f37353e9431b0d9f6cae2d172254e2d915eac58c306473ed62dd0e",
-      "current_public_sha256": "213ff3b055504215c93bb40d61312c0de756a02014e8f9bb206f941b36bcebf6"
+      "current_public_sha256": "a3aa913159b64baff8ee0cd519576fe261d6f25c2abd0f338a3ab2a3af4f7f2f"
     },
     {
       "path": "vite.config.js",
@@ -34,7 +34,7 @@
       "path": "index.html",
       "status": "modified",
       "baseline_sha256": "eed8dd3c93cdac1c248fe9d24978b7c0ac882a793791ca0e7a35233153f43e9f",
-      "current_public_sha256": "6f98041d1a856d91e82cbdd963d3cabd4eb66423c49b9f3977c2d67b122e102e"
+      "current_public_sha256": "41912c5d51edeb8d3eef3aa9da3b7976415708b215852ee617674e8f4ab23f04"
     },
     {
       "path": "docs/PRODUCT_CHARTER.md",
@@ -76,7 +76,7 @@
       "path": "game/main.js",
       "status": "modified",
       "baseline_sha256": "6d324264c9e4dcf286478b24a3a3d1dec2c114294799f4be82429c5756004a1d",
-      "current_public_sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec"
+      "current_public_sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85"
     },
     {
       "path": "game/aurora_model.js",
@@ -94,13 +94,13 @@
       "path": "game/aurora_navigation.js",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "2064ab9b589cb2a1dd970a06075933b78bb33c8a4f85325a0b4d2eb360eeb033"
+      "current_public_sha256": "241e910d70d269a93646a9d165d77a8c1f3c9f332032524f60c9c389ad89e209"
     },
     {
       "path": "game/aurora_scene.js",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "7333faa4cb49936803d8c140f549a2b1ce23bf301f29e7027ef7d54a6a2da088"
+      "current_public_sha256": "aed2e1566cb03dec5ef9e3046787ecc993a99a127f5c562be7f8f040f0f00259"
     },
     {
       "path": "game/aurora_ui.js",
@@ -220,13 +220,13 @@
       "path": "game/ui.js",
       "status": "modified",
       "baseline_sha256": "62273f7cd8a0ac77804209d0ed84adcb3ae66ce2a214f0d83c0c6a9f4a350c1e",
-      "current_public_sha256": "6242112974acb6931708618a9280f383772cb9dbf25adf3d1124e85a5197ef84"
+      "current_public_sha256": "a3972dc0602486d7e25a90c37d668eb6408a44f14756f3385af4b497fdd61cb7"
     },
     {
       "path": "game/styles.css",
       "status": "modified",
       "baseline_sha256": "3e25d479ab275a2a732a5fe91ab289b08179d116aadf9d7b21a1ef8551b18d52",
-      "current_public_sha256": "01a50fa131835f8beabc80df41c991adefef84411b03dd96512c0a7c2243ea3e"
+      "current_public_sha256": "9859c1a39544c1db36550ec5bfb2a8dcd774ffb4d8756c191c23a749b7a12e8c"
     },
     {
       "path": "spikes/g05-remote-frame/index.html",
@@ -361,22 +361,28 @@
       "current_public_sha256": "14c69f85f7a2383f4381977b2de4d809e3a3e4d3185d25ff485101a823ef775c"
     },
     {
+      "path": "tools/test_aurora_startup.mjs",
+      "status": "added",
+      "baseline_sha256": null,
+      "current_public_sha256": "69ce25962dca2fea94c80c0db2eaabd6858a3fa31dc3cf12751a8365cc408818"
+    },
+    {
       "path": "tools/test_aurora_world.mjs",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "aff3ddf5ca667680f0a199559cb53a203b703e1c87f2dfece6d0197e515475fc"
+      "current_public_sha256": "2e7f5d26209061c5db4e627ba473ad97ba80c8620bb216f21c97b6adf3d2d5e1"
     },
     {
       "path": "tools/test_aurora_browser.mjs",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "40d5537f1806bf4938c6fa780e5390f944dc65171c765410b93f5cefc9e52e55"
+      "current_public_sha256": "17798f3e4895bad8196a0e84995ca5dc624cd47552609e3cc979091adc5b6fc4"
     },
     {
       "path": "tools/test_aurora_navigation.mjs",
       "status": "added",
       "baseline_sha256": null,
-      "current_public_sha256": "6672bad465eb028bf49c57e2578a09d7c76b9984edf57d5e5884ab0168572c38"
+      "current_public_sha256": "3b70254e178f4dcc97b61bcef2e821c09488dc8c9047d078dd5ee79d3ac3403d"
     },
     {
       "path": "tools/test_aurora_mobile.mjs",
@@ -412,7 +418,7 @@
       "path": "tests/test_public_review.py",
       "status": "modified",
       "baseline_sha256": "044c31fafb68f165a8e4b3a89b23f24643d3ba6f9679409caf32a8003606857e",
-      "current_public_sha256": "5b614a358fb6e7ce6b1cb5ae869a5b1c4b5dfd8c5347df85e508a60300601b52"
+      "current_public_sha256": "9f3c797feb53f79afd1b8d9a9239c7ec0761c9139d20dc64f71710d7e6400988"
     },
     {
       "path": "tests/test_project_atlas.py",

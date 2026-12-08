@@ -5,8 +5,7 @@ import {mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, relative, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
-import {createAuroraNavigator} from '../game/aurora_navigation.js';
-import {AURORA_OBSTACLES} from '../game/aurora_scene.js';
+import {createAuroraNavigator, AURORA_OBSTACLES} from '../game/aurora_navigation.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const auroraNavigator = createAuroraNavigator({obstacles: AURORA_OBSTACLES});

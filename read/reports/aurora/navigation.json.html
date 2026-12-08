@@ -7,19 +7,19 @@
 <main><h1>reports/aurora/navigation.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>{
   &quot;schema_version&quot;: &quot;ctp_world.aurora-navigation.v1&quot;,
-  &quot;generated_at&quot;: &quot;2026-12-08T11:03:13.722Z&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-08T17:55:10.960Z&quot;,
   &quot;result&quot;: &quot;passed&quot;,
   &quot;execution_class&quot;: &quot;deterministic_presentation_pathfinding_model&quot;,
-  &quot;git_commit&quot;: &quot;29219ddbcc8a256606600196cb3eab82bce98a35&quot;,
+  &quot;git_commit&quot;: &quot;0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34&quot;,
   &quot;git_worktree_dirty&quot;: true,
   &quot;source_files&quot;: [
     {
       &quot;path&quot;: &quot;game/aurora_navigation.js&quot;,
-      &quot;sha256&quot;: &quot;2064ab9b589cb2a1dd970a06075933b78bb33c8a4f85325a0b4d2eb360eeb033&quot;
+      &quot;sha256&quot;: &quot;241e910d70d269a93646a9d165d77a8c1f3c9f332032524f60c9c389ad89e209&quot;
     },
     {
       &quot;path&quot;: &quot;game/aurora_scene.js&quot;,
-      &quot;sha256&quot;: &quot;7333faa4cb49936803d8c140f549a2b1ce23bf301f29e7027ef7d54a6a2da088&quot;
+      &quot;sha256&quot;: &quot;aed2e1566cb03dec5ef9e3046787ecc993a99a127f5c562be7f8f040f0f00259&quot;
     },
     {
       &quot;path&quot;: &quot;game/aurora_model.js&quot;,
@@ -27,7 +27,7 @@
     },
     {
       &quot;path&quot;: &quot;tools/test_aurora_navigation.mjs&quot;,
-      &quot;sha256&quot;: &quot;6672bad465eb028bf49c57e2578a09d7c76b9984edf57d5e5884ab0168572c38&quot;
+      &quot;sha256&quot;: &quot;3b70254e178f4dcc97b61bcef2e821c09488dc8c9047d078dd5ee79d3ac3403d&quot;
     }
   ],
   &quot;bounds&quot;: {
@@ -183,6 +183,28 @@
           &quot;ok&quot;,
           &quot;ok&quot;
         ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-009&quot;,
+      &quot;name&quot;: &quot;smoothing cannot clip the padded tea-table corner between a free start and grid cells&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;path&quot;: [
+          {
+            &quot;x&quot;: -0.75,
+            &quot;z&quot;: -0.1
+          },
+          {
+            &quot;x&quot;: -0.64,
+            &quot;z&quot;: 0
+          },
+          {
+            &quot;x&quot;: 0,
+            &quot;z&quot;: 4.16
+          }
+        ],
+        &quot;denseWalkable&quot;: true
       }
     }
   ],
@@ -410,7 +432,7 @@
             },
             {
               &quot;x&quot;: 8.96,
-              &quot;z&quot;: 2.56
+              &quot;z&quot;: 2.24
             },
             {
               &quot;x&quot;: 9,
@@ -425,6 +447,30 @@
           &quot;nodesExpanded&quot;: 522
         }
       ]
+    },
+    &quot;paddedCorner&quot;: {
+      &quot;status&quot;: &quot;ok&quot;,
+      &quot;reason&quot;: null,
+      &quot;path&quot;: [
+        {
+          &quot;x&quot;: -0.75,
+          &quot;z&quot;: -0.1
+        },
+        {
+          &quot;x&quot;: -0.64,
+          &quot;z&quot;: 0
+        },
+        {
+          &quot;x&quot;: 0,
+          &quot;z&quot;: 4.16
+        }
+      ],
+      &quot;destination&quot;: {
+        &quot;x&quot;: 0,
+        &quot;z&quot;: 4.16
+      },
+      &quot;adjustedDestination&quot;: false,
+      &quot;nodesExpanded&quot;: 161
     }
   },
   &quot;world_tick_modified&quot;: false,
@@ -432,12 +478,12 @@
   &quot;productionExecution&quot;: false,
   &quot;guestToolExecutorExecuted&quot;: false,
   &quot;realCtpInputChainExecuted&quot;: false,
-  &quot;passed&quot;: 8,
-  &quot;total&quot;: 8,
+  &quot;passed&quot;: 9,
+  &quot;total&quot;: 9,
   &quot;public_redaction&quot;: {
     &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
     &quot;public_copy&quot;: true,
-    &quot;internal_report_sha256&quot;: &quot;aad5d42ace00153fba9b6b4acdc1277c7ad88c600a20d975fb87be498ed5131c&quot;,
+    &quot;internal_report_sha256&quot;: &quot;4937c0be9a9b3d1d89bb1a9e241eb80819137e84eb7afbece6ca763144ab49f1&quot;,
     &quot;redacted_field_count&quot;: 0,
     &quot;redacted_fields&quot;: [],
     &quot;registered_source_ranges_scanned&quot;: 56,

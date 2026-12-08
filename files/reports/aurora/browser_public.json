@@ -1,15 +1,15 @@
 {
   "schema_version": "ctp_world.aurora-browser.v1",
-  "generated_at": "2026-12-08T12:06:07.275Z",
+  "generated_at": "2026-12-08T18:36:11.229Z",
   "result": "passed",
   "execution_class": "browser_simulation_model",
   "public_static": true,
-  "git_commit": "29219ddbcc8a256606600196cb3eab82bce98a35",
+  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
   "git_worktree_dirty": true,
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec"
+      "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85"
     },
     {
       "path": "game/aurora_ui.js",
@@ -17,7 +17,7 @@
     },
     {
       "path": "game/aurora_scene.js",
-      "sha256": "7333faa4cb49936803d8c140f549a2b1ce23bf301f29e7027ef7d54a6a2da088"
+      "sha256": "aed2e1566cb03dec5ef9e3046787ecc993a99a127f5c562be7f8f040f0f00259"
     },
     {
       "path": "game/aurora_model.js",
@@ -29,7 +29,7 @@
     },
     {
       "path": "game/aurora_navigation.js",
-      "sha256": "2064ab9b589cb2a1dd970a06075933b78bb33c8a4f85325a0b4d2eb360eeb033"
+      "sha256": "241e910d70d269a93646a9d165d77a8c1f3c9f332032524f60c9c389ad89e209"
     },
     {
       "path": "game/guest_tool_model.js",
@@ -45,7 +45,7 @@
     },
     {
       "path": "tools/test_aurora_browser.mjs",
-      "sha256": "40d5537f1806bf4938c6fa780e5390f944dc65171c765410b93f5cefc9e52e55"
+      "sha256": "17798f3e4895bad8196a0e84995ca5dc624cd47552609e3cc979091adc5b6fc4"
     }
   ],
   "runtime_assets": [
@@ -99,7 +99,7 @@
           0.7164611260053619,
           2.04
         ],
-        "playerFootClearance": 0.02499999999999991,
+        "playerFootClearance": 0.019889591038151355,
         "waterRippleCount": 3,
         "lifeOutfitVisible": true,
         "researchOutfitVisible": false,
@@ -115,7 +115,7 @@
           "activeTab": "moment",
           "welcomeVisible": true,
           "encounter": false,
-          "portraitExpression": "neutral",
+          "portraitExpression": "warm",
           "portraitOutfit": "new_chinese_life",
           "portraitAsset": "http://127.0.0.1:8766/explorable-software/play/assets/linlan-life-DcoCUPRc.webp",
           "navigationVisible": false,
@@ -155,7 +155,7 @@
           0.7164611260053619,
           2.04
         ],
-        "footClearance": 0.02499999999999991,
+        "footClearance": 0.019889591038151355,
         "requests": [
           {
             "name": "http://127.0.0.1:8766/explorable-software/play/assets/player-traveler-8YKxdsU4.webp",
@@ -257,7 +257,7 @@
             "requestId": 2,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.96988629240761
+            "routeLength": 3.969886050597124
           },
           {
             "type": "target_replaced",
@@ -269,7 +269,7 @@
             "requestId": 3,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.4403128079550505
+            "routeLength": 3.2283670395854767
           },
           {
             "type": "cancelled",
@@ -336,7 +336,7 @@
             "requestId": 2,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.96988629240761
+            "routeLength": 3.969886050597124
           },
           {
             "type": "target_replaced",
@@ -348,7 +348,7 @@
             "requestId": 3,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.4403128079550505
+            "routeLength": 3.2283670395854767
           },
           {
             "type": "cancelled",
@@ -360,7 +360,7 @@
             "requestId": 5,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 1.6829468609748703
+            "routeLength": 2.635495221074951
           },
           {
             "type": "cancelled",
@@ -392,9 +392,9 @@
       "details": {
         "before": {
           "position": [
-            5.033437768807463,
+            4.315159214645701,
             5.223793157887389,
-            10.738804389693753
+            10.786401507049966
           ],
           "view": "third",
           "orbitYaw": 0,
@@ -403,9 +403,9 @@
         },
         "afterDrag": {
           "position": [
-            1.6125649175809862,
+            0.8942863777848143,
             6.304157551812761,
-            9.039141837910535
+            9.086738957574045
           ],
           "view": "third",
           "orbitYaw": -0.5499999999999999,
@@ -414,9 +414,9 @@
         },
         "afterWheel": {
           "position": [
-            2.3386815343042437,
+            1.6204029945080718,
             5.185124485211884,
-            7.844390120303357
+            7.891987239966868
           ],
           "view": "third",
           "orbitYaw": -0.5499999999999999,
@@ -451,22 +451,22 @@
             "requestId": 15,
             "targetKey": "aurora_talk",
             "pathPoints": 3,
-            "routeLength": 6.056857410117464
+            "routeLength": 6.093739469440584
           },
           {
             "type": "replanned",
             "requestId": 16,
             "targetKey": "aurora_talk",
             "pathPoints": 3,
-            "routeLength": 3.187682218832242
+            "routeLength": 2.9920310445424905
           },
           {
             "type": "arrived",
             "requestId": 16,
             "targetKey": "aurora_talk",
             "destination": {
-              "x": 1.3738716933965867,
-              "z": 2.0172059640338507
+              "x": 1.3318775255149236,
+              "z": 1.9209693293050394
             }
           }
         ]
@@ -510,7 +510,7 @@
             0.7164611260053619,
             2.04
           ],
-          "playerFootClearance": 0.030998217529715877,
+          "playerFootClearance": 0.023052225152381034,
           "waterRippleCount": 3,
           "lifeOutfitVisible": false,
           "researchOutfitVisible": true,
@@ -549,9 +549,9 @@
         "encounterView": {
           "visible": true,
           "npcPosition": [
-            2.229912518224945,
+            2.243910574185499,
             0,
-            0.8935495209321718
+            0.9256283991751089
           ],
           "playerPosition": [
             2.159922238422173,
@@ -574,7 +574,7 @@
             0.7164611260053619,
             2.04
           ],
-          "playerFootClearance": 0.020175628746912144,
+          "playerFootClearance": 0.030242395765158303,
           "waterRippleCount": 3,
           "lifeOutfitVisible": false,
           "researchOutfitVisible": true,
@@ -660,12 +660,12 @@
         "before": {
           "health": "MODEL_ONLY",
           "mode": "steady",
-          "queue": 3,
+          "queue": 1,
           "in_transit": 2,
-          "processed": 12,
-          "stock": 4,
-          "producer_progress_s": 0.4499999999999989,
-          "transport_progress_s": 1.5500000000000007,
+          "processed": 14,
+          "stock": 6,
+          "producer_progress_s": 0.4999999999999989,
+          "transport_progress_s": 0.05,
           "travel_time_s": 2,
           "queue_capacity": 6,
           "stock_capacity": 8,
@@ -675,16 +675,16 @@
           "real_shipments": 0
         },
         "observed": {
-          "tick": 1825,
+          "tick": 1810,
           "remote": {
             "health": "MODEL_ONLY",
             "mode": "steady",
-            "queue": 3,
+            "queue": 1,
             "in_transit": 2,
-            "processed": 12,
-            "stock": 4,
-            "producer_progress_s": 0.4499999999999989,
-            "transport_progress_s": 1.7000000000000008,
+            "processed": 14,
+            "stock": 6,
+            "producer_progress_s": 0.4999999999999989,
+            "transport_progress_s": 0.2,
             "travel_time_s": 2,
             "queue_capacity": 6,
             "stock_capacity": 8,
@@ -713,16 +713,16 @@
           "health": "MODEL_ONLY",
           "mode": "steady",
           "queue": 1,
-          "in_transit": 2,
-          "processed": 14,
-          "stock": 6,
-          "producer_progress_s": 0.4499999999999989,
-          "transport_progress_s": 1.4000000000000006,
+          "in_transit": 0,
+          "processed": 16,
+          "stock": 8,
+          "producer_progress_s": 0.4999999999999989,
+          "transport_progress_s": 0,
           "travel_time_s": 2,
           "queue_capacity": 6,
           "stock_capacity": 8,
           "vehicle_capacity": 2,
-          "blocked": "none",
+          "blocked": "output_full",
           "production_holding": true,
           "real_shipments": 0
         },
@@ -733,7 +733,7 @@
           "in_transit": 1,
           "processed": 16,
           "stock": 0,
-          "producer_progress_s": 0.599999999999999,
+          "producer_progress_s": 0.649999999999999,
           "transport_progress_s": 0.1,
           "travel_time_s": 2,
           "queue_capacity": 6,
@@ -743,7 +743,7 @@
           "production_holding": false,
           "real_shipments": 0
         },
-        "heldProgress": 0.4499999999999989,
+        "heldProgress": 0.4999999999999989,
         "delivered": 8,
         "materialGain": 24,
         "notice": "居所运输台回收 8 单元库存，材料 +24；生产保持已解除。"
@@ -796,8 +796,8 @@
       "passed": true,
       "details": {
         "browser_reached_ended": true,
-        "duration_s": 110.96,
-        "presented_frames": 2774,
+        "duration_s": 109.64,
+        "presented_frames": 2741,
         "dropped_frames": 19,
         "media_error": null
       }
@@ -805,32 +805,32 @@
   ],
   "observations": {
     "startup": {
-      "domContentLoadedMs": 466,
-      "gameReadyMs": 1015,
-      "playerAssetReadyMs": 1018,
+      "domContentLoadedMs": 235,
+      "gameReadyMs": 1165,
+      "playerAssetReadyMs": 2193,
       "timeoutMs": 30000,
       "resources": [
         {
           "name": "http://127.0.0.1:8766/explorable-software/play/assets/linlan-life-DcoCUPRc.webp",
-          "duration_ms": 4.5,
+          "duration_ms": 4.899999998509884,
           "encodedBodySize": 143314,
           "decodedBodySize": 143314
         },
         {
           "name": "http://127.0.0.1:8766/explorable-software/play/assets/linlan-research-tWbw7eRN.webp",
-          "duration_ms": 6,
+          "duration_ms": 4.9000000059604645,
           "encodedBodySize": 102098,
           "decodedBodySize": 102098
         },
         {
           "name": "http://127.0.0.1:8766/explorable-software/play/assets/player-traveler-8YKxdsU4.webp",
-          "duration_ms": 6.5,
+          "duration_ms": 5.700000002980232,
           "encodedBodySize": 142880,
           "decodedBodySize": 142880
         },
         {
           "name": "http://127.0.0.1:8766/explorable-software/play/assets/world_worker-T0NEgGxH.js",
-          "duration_ms": -487.5,
+          "duration_ms": -477.1000000014901,
           "encodedBodySize": 81514,
           "decodedBodySize": 81514
         }
@@ -846,7 +846,7 @@
         0.7164611260053619,
         2.04
       ],
-      "footClearance": 0.02499999999999991,
+      "footClearance": 0.019889591038151355,
       "requests": [
         {
           "name": "http://127.0.0.1:8766/explorable-software/play/assets/player-traveler-8YKxdsU4.webp",
@@ -874,54 +874,68 @@
         "z": -1.3
       },
       "screen": {
-        "x": 696.2719277761759,
-        "y": 403.22292535360367
+        "x": 698.7869900762888,
+        "y": 405.9459523019783
       },
-      "initialInteraction": null,
+      "initialInteraction": "aurora_talk",
       "finalInteraction": null,
-      "probes": 3,
+      "probes": 4,
       "stableClearProbes": 2,
-      "waitedMs": 1341,
+      "waitedMs": 1843,
       "recentProbes": [
         {
           "screen": {
-            "x": 696.2719068877649,
-            "y": 403.2229371805157
+            "x": 698.7869799205777,
+            "y": 405.94595860299745
           },
           "cameraPosition": [
-            1.3738709274631076,
+            1.331877145639645,
             5.223793157887389,
-            9.30688773130944
+            9.21065080262993
           ],
-          "tick": 1152,
+          "tick": 1148,
           "interaction": null,
           "stableClearProbes": 0
         },
         {
           "screen": {
-            "x": 696.2719244024508,
-            "y": 403.2229272637894
+            "x": 698.7869883986073,
+            "y": 405.94595334288056
           },
           "cameraPosition": [
-            1.373871566788634,
+            1.3318774627219623,
             5.223793157887389,
-            9.306887182090023
+            9.210650498771487
           ],
-          "tick": 1159,
+          "tick": 1155,
+          "interaction": "aurora_talk",
+          "stableClearProbes": 0
+        },
+        {
+          "screen": {
+            "x": 698.7869900316675,
+            "y": 405.94595232966316
+          },
+          "cameraPosition": [
+            1.331877523799186,
+            5.223793157887389,
+            9.21065044024148
+          ],
+          "tick": 1165,
           "interaction": null,
           "stableClearProbes": 1
         },
         {
           "screen": {
-            "x": 696.2719277761759,
-            "y": 403.22292535360367
+            "x": 698.7869900762888,
+            "y": 405.9459523019783
           },
           "cameraPosition": [
-            1.3738716899371861,
+            1.3318775254680433,
             5.223793157887389,
-            9.306887076297944
+            9.210650438642224
           ],
-          "tick": 1170,
+          "tick": 1175,
           "interaction": null,
           "stableClearProbes": 2
         }
@@ -933,41 +947,41 @@
         "z": -1.3
       },
       "screen": {
-        "x": 696.2719277761759,
-        "y": 403.22292535360367
+        "x": 698.7869900762888,
+        "y": 405.9459523019783
       },
-      "tick": 1182,
+      "tick": 1187,
       "player": [
-        1.3425123124102645,
+        1.3031792271172977,
         1.7,
-        1.738967596398913
+        1.6424439127465487
       ],
       "npc": {
         "activityIndex": 3,
-        "activityElapsedTicks": 82,
-        "x": 0.020745572694138646,
-        "z": 2.9918947537844587,
+        "activityElapsedTicks": 87,
+        "x": -0.1438336287784351,
+        "z": 3.0513816131960123,
         "activityId": "tea",
         "activityLabel": "给自己泡一壶茶",
         "dialogue": "我想先把这一页读完。茶给你留着，晚些时候再来，好吗？",
-        "quietUntilTick": 1158
+        "quietUntilTick": 1150
       },
       "navigation": {
         "status": "moving",
         "targetKey": null,
         "intent": null,
         "destination": {
-          "x": 0.9999997494868205,
-          "z": -1.299999800433456
+          "x": 0.9999999575403897,
+          "z": -1.2999999625249163
         },
         "path": [
           {
-            "x": 1.3738716933965867,
-            "z": 2.0172059640338507
+            "x": 1.3318775255149236,
+            "z": 1.9209693293050394
           },
           {
-            "x": 0.9999997494868205,
-            "z": -1.299999800433456
+            "x": 0.9999999575403897,
+            "z": -1.2999999625249163
           }
         ],
         "pathIndex": 1,
@@ -995,7 +1009,7 @@
             "requestId": 2,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.96988629240761
+            "routeLength": 3.969886050597124
           },
           {
             "type": "target_replaced",
@@ -1007,7 +1021,7 @@
             "requestId": 3,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.4403128079550505
+            "routeLength": 3.2283670395854767
           },
           {
             "type": "cancelled",
@@ -1019,7 +1033,7 @@
             "requestId": 5,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 1.6829468609748703
+            "routeLength": 2.635495221074951
           },
           {
             "type": "cancelled",
@@ -1037,7 +1051,7 @@
             "requestId": 9,
             "targetKey": "aurora_tea",
             "pathPoints": 2,
-            "routeLength": 5.534828116640153
+            "routeLength": 4.870270929701794
           },
           {
             "type": "arrived",
@@ -1133,22 +1147,22 @@
             "requestId": 15,
             "targetKey": "aurora_talk",
             "pathPoints": 3,
-            "routeLength": 6.056857410117464
+            "routeLength": 6.093739469440584
           },
           {
             "type": "replanned",
             "requestId": 16,
             "targetKey": "aurora_talk",
             "pathPoints": 3,
-            "routeLength": 3.187682218832242
+            "routeLength": 2.9920310445424905
           },
           {
             "type": "arrived",
             "requestId": 16,
             "targetKey": "aurora_talk",
             "destination": {
-              "x": 1.3738716933965867,
-              "z": 2.0172059640338507
+              "x": 1.3318775255149236,
+              "z": 1.9209693293050394
             }
           },
           {
@@ -1156,8 +1170,8 @@
             "requestId": 17,
             "targetKey": "aurora_talk",
             "destination": {
-              "x": 1.3738716933965867,
-              "z": 2.0172059640338507
+              "x": 1.3318775255149236,
+              "z": 1.9209693293050394
             }
           },
           {
@@ -1165,7 +1179,7 @@
             "requestId": 18,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.338208249084828
+            "routeLength": 3.2380219114509186
           }
         ],
         "gestures": {
@@ -1204,30 +1218,30 @@
         "z": -1.3
       },
       "player": [
-        0.9999997494868205,
+        0.9999999575403897,
         1.7,
-        -1.299999800433456
+        -1.2999999625249163
       ],
       "walkable": true
     },
     "researchReapproach": {
-      "tick": 1421,
+      "tick": 1420,
       "player": [
-        0.9999997494868205,
+        0.9999999575403897,
         1.7,
-        -1.299999800433456
+        -1.2999999625249163
       ],
       "npc": {
         "activityIndex": 2,
-        "activityElapsedTicks": 1,
-        "x": 1.6139980559605525,
-        "z": -0.5179211217570628,
+        "activityElapsedTicks": 0,
+        "x": 1.599999999999998,
+        "z": -0.55,
         "activityId": "walking",
         "activityLabel": "沿窗散步并整理野外笔记",
         "dialogue": "我想先把这一页读完。茶给你留着，晚些时候再来，好吗？",
-        "quietUntilTick": 1158
+        "quietUntilTick": 1150
       },
-      "distance": 0.9943042693224363
+      "distance": 0.960468632876112
     },
     "researchEncounterArrival": {
       "type": "arrived",
@@ -1248,68 +1262,68 @@
   "screenshots": {
     "aurora-entry-public": {
       "path": "reports/aurora/aurora-entry-public.png",
-      "sha256": "9a1305ec59ddd3ac1e7a35b742588bc9acddb4fefdb1d16677e9dc91d2483a34",
-      "bytes": 674519
+      "sha256": "9100b873766446c789e08221b95b85f894ad5253416164c253e880cf9fa8480a",
+      "bytes": 674814
     },
     "aurora-ground-arrived-public": {
       "path": "reports/aurora/aurora-ground-arrived-public.png",
-      "sha256": "b8f2f985608ce9fce5b1a96b0f846da7fca7246b7c1f14ed1123bc406ea67a2a",
-      "bytes": 656483
+      "sha256": "5ef1dafdcb30abd09d15114c7c925c4bcb09305f8e92a7374477fb7ea807e7d7",
+      "bytes": 657561
     },
     "aurora-unreachable-public": {
       "path": "reports/aurora/aurora-unreachable-public.png",
-      "sha256": "d1f6de61980e79bee85ab8b2c18b05c33784a388a4e3895e9eab9ef598d326c1",
-      "bytes": 656295
+      "sha256": "7bd6131183c1386cb50b278de7ddd33c0be608c81dae5b92bfdbea0e942df64c",
+      "bytes": 663085
     },
     "aurora-life-public": {
       "path": "reports/aurora/aurora-life-public.png",
-      "sha256": "e17ac1a2868b5259627990bcab3fc801e848d6d157d2ba9aefe922c6ae2c891e",
-      "bytes": 562589
+      "sha256": "eb8889dd792b1692cd3d248f0787f9d3053a0dcf4306477e51d8dcf7be069454",
+      "bytes": 563240
     },
     "aurora-field-notes-public": {
       "path": "reports/aurora/aurora-field-notes-public.png",
-      "sha256": "b47811485e0513c16dcc2abfb57ff0d37c2c2a182ce04251ec1a97d0bbd077d6",
-      "bytes": 554612
+      "sha256": "c596396ae169ced1a1e1a34721f4e6c4f56bf73d2b29c649895fb6335776cc88",
+      "bytes": 555409
     },
     "aurora-encounter-public": {
       "path": "reports/aurora/aurora-encounter-public.png",
-      "sha256": "4ecb682ed357dbe491a6a02e9e54ab04e9e5820b780792c9c8e5a02dd1b4d4f6",
-      "bytes": 718303
+      "sha256": "d98ed2ae5579d055428303d39bad0462b9ed381f0e20c4dfaf7645579cbbe102",
+      "bytes": 719644
     },
     "aurora-research-public": {
       "path": "reports/aurora/aurora-research-public.png",
-      "sha256": "e02419002a734204aeaae8f630c6a0bae1c33b32c835c55b5480ea24cce21cf1",
-      "bytes": 601836
+      "sha256": "6b9ad0894ae6905619de600b7fe475bfbe349e5b5f4557c222fe2b1f8a3e28cc",
+      "bytes": 604301
     },
     "aurora-created-public": {
       "path": "reports/aurora/aurora-created-public.png",
-      "sha256": "d8f864ac64c323ec3bc4ccdbb64553415f6311f397895d99a58584c18059fee9",
-      "bytes": 629023
+      "sha256": "f1963f7365b76061ce2360b452f6fd69f2621c163a8058421de5fa6e1864c793",
+      "bytes": 629400
     },
     "aurora-holding-public": {
       "path": "reports/aurora/aurora-holding-public.png",
-      "sha256": "c77682229021e8ac004efe043aa8f78e62c11278b5357cbc54ea2667fb54b507",
-      "bytes": 627294
+      "sha256": "87b7d0b3cdba96a7825545518f8ab8a51fc8bcef7ddd021482d6ddaee114eb32",
+      "bytes": 630473
     },
     "aurora-restored-public": {
       "path": "reports/aurora/aurora-restored-public.png",
-      "sha256": "42e7c202db46c92c434e8e649006ec36276bec76664eb1394e7c0c37d126b403",
-      "bytes": 628755
+      "sha256": "ee63fb923ca8b1fe957b5218e0e707e07b3c092a5c67c4294b7d6fce59ad8d8a",
+      "bytes": 631042
     },
     "aurora-rover-regression-public": {
       "path": "reports/aurora/aurora-rover-regression-public.png",
-      "sha256": "2bb4ac87f348b11168e2601e5d84ade1f772bedacdea609f2f041063abc07240",
-      "bytes": 338420
+      "sha256": "4e68d0b782cab13008556446029d46b03aace43bacabbea86619c1373032a06b",
+      "bytes": 338541
     }
   },
   "video": {
     "path": "reports/aurora/browser-public.webm",
-    "sha256": "2e93d0cf931ba4173391943037a577914282c17d20ae7ec640ae23bf6a46214a",
-    "bytes": 10727505,
+    "sha256": "412d8ed87c8c081477a659658fc0430a39e81bdbf8fecfa8e914b9bd9f254a85",
+    "bytes": 9761467,
     "browser_reached_ended": true,
-    "duration_s": 110.96,
-    "presented_frames": 2774,
-    "dropped_frames": 4,
+    "duration_s": 109.64,
+    "presented_frames": 2741,
+    "dropped_frames": 19,
     "media_error": null
   },
   "video_decode_verified": true,
@@ -1323,7 +1337,7 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "a7db54cd740d317e89e4dca3dc5c4ea4df829161fd31b1df9f28db24720a7e35",
+    "internal_report_sha256": "d763742f38f9cecc635b561923400ba7a250952e39ebd429a424d1ae01ae2c03",
     "redacted_field_count": 1,
     "redacted_fields": [
       {

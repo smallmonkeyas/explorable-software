@@ -1,10 +1,10 @@
 {
   "schema_version": "ctp_world.public-completeness-audit.v1",
-  "release_id": "g06a-20261208T122152997Z-0aaf9a06a4",
-  "published_at": "2026-12-08T12:21:52.997Z",
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "release_id": "g06b11-20261208T210517015Z-9ef235e252",
+  "published_at": "2026-12-08T21:05:17.015Z",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "git_worktree_dirty": false,
-  "included_count": 124,
+  "included_count": 130,
   "included_paths": [
     "CHANGELOG.md",
     "PUBLIC_CHANGE_INDEX.json",
@@ -59,6 +59,11 @@
     "reports/aurora/mobile.json",
     "reports/aurora/model.json",
     "reports/aurora/navigation.json",
+    "reports/aurora/startup-player-resource-failure.png",
+    "reports/aurora/startup-webgl-disabled.png",
+    "reports/aurora/startup-worker-error.png",
+    "reports/aurora/startup-worker-timeout.png",
+    "reports/aurora/startup.json",
     "reports/aurora/world.json",
     "reports/g0.4/business_acceptance.json",
     "reports/g0.4/world_acceptance.json",
@@ -113,6 +118,7 @@
     "tools/test_aurora_mobile.mjs",
     "tools/test_aurora_model.mjs",
     "tools/test_aurora_navigation.mjs",
+    "tools/test_aurora_startup.mjs",
     "tools/test_aurora_world.mjs",
     "tools/test_business_model.mjs",
     "tools/test_g04_world.mjs",
@@ -1455,7 +1461,7 @@
     }
   ],
   "redacted_internal_count": 0,
-  "public_evidence_json_count": 31,
-  "public_evidence_redacted_field_count": 14,
+  "public_evidence_json_count": 32,
+  "public_evidence_redacted_field_count": 17,
   "note": "excluded 列出 Git 跟踪但未进入本次公开快照的候选文件及排除原因；含内部特征的路径仅以计数保留。"
 }

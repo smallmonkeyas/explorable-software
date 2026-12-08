@@ -4,8 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createAuroraNavigator, AURORA_NAV_BOUNDS} from '../game/aurora_navigation.js';
-import {AURORA_OBSTACLES} from '../game/aurora_scene.js';
+import {createAuroraNavigator, AURORA_NAV_BOUNDS, AURORA_OBSTACLES} from '../game/aurora_navigation.js';
 import {getAuroraActivities} from '../game/aurora_model.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,6 +41,16 @@ function validPath(result, start) {
     Math.hypot(result.path[0].x - start.x, result.path[0].z - start.z) < 0.001 &&
     result.path.every(point => navigator.isWalkable(point)) &&
     result.path.slice(1).every((point, index) => navigator.lineWalkable(result.path[index], point));
+}
+function denseWalkable(result) {
+  return result.path.slice(1).every((point, index) => {
+    const previous = result.path[index];
+    for (let sample = 0; sample <= 500; sample += 1) {
+      const ratio = sample / 500;
+      if (!navigator.isWalkable({x: previous.x + (point.x - previous.x) * ratio, z: previous.z + (point.z - previous.z) * ratio})) return false;
+    }
+    return true;
+  });
 }
 
 try {
@@ -86,6 +95,12 @@ try {
   report.observations.approaches = approachResults;
   check('AURORA-NAV-008', 'tea, research desk and outdoor bench each have at least one reachable approach', Object.values(approachResults).every(results => results.some(result => validPath(result, spawn))),
     Object.fromEntries(Object.entries(approachResults).map(([id, results]) => [id, results.map(result => result.status)])));
+
+  const cornerStart = {x: -0.75, z: -0.1};
+  const cornerRoute = navigator.plan(cornerStart, {x: 0, z: 4.16});
+  report.observations.paddedCorner = cornerRoute;
+  check('AURORA-NAV-009', 'smoothing cannot clip the padded tea-table corner between a free start and grid cells', validPath(cornerRoute, cornerStart) && denseWalkable(cornerRoute),
+    {path: cornerRoute.path, denseWalkable: denseWalkable(cornerRoute)});
 } catch (error) {
   report.error = String(error.stack || error);
   console.error(error);
