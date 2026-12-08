@@ -391,7 +391,7 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["submitRoverInput", "input_gestures"]},
           {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
-          {"path": "game/main.js", "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197", "symbols": ["onInput", "operationId"]},
+          {"path": "game/main.js", "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec", "symbols": ["onInput", "operationId"]},
           {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["rover_input", "submitRoverInput", "operation_capacity_full"]}
         ]
       },
@@ -653,7 +653,7 @@
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["display_frame_produced", "display_frame_delivered", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "transferToImageBitmap"]},
           {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
-          {"path": "game/main.js", "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197", "symbols": ["onFramePresented", "rover_presented"]},
+          {"path": "game/main.js", "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec", "symbols": ["onFramePresented", "rover_presented"]},
           {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["rover_presented", "presentRoverFrame"]}
         ]
       },
@@ -712,7 +712,7 @@
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["business_goal_achieved", "presented_findings", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "ROVER_SITES"]},
           {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["updateFindings", "presented_findings"]},
-          {"path": "game/main.js", "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197", "symbols": ["updateRoverWorld", "presented_findings"]},
+          {"path": "game/main.js", "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec", "symbols": ["updateRoverWorld", "presented_findings"]},
           {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["rover_companion", "presented_findings"]}
         ]
       },
@@ -1002,7 +1002,7 @@
           {"path": "game/input_research_model.js", "sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a", "symbols": ["normalizeInputResearchParameters", "createInputResearchInitialState", "buildInputResearchSequence", "runInputResearchExperiment", "x11Executed"]},
           {"path": "game/input_research_store.js", "sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8", "symbols": ["listCompletedWGestures", "createInputResearchRecord", "appendInputResearchExecution", "readInputResearchBook", "personalCoverage"]},
           {"path": "game/input_research_ui.js", "sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45", "symbols": ["createInputResearchUi", "runInputResearchExperiment", "discuss", "reload", "getDebugState"]},
-          {"path": "game/main.js", "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197", "symbols": ["getInputResearchState"]}
+          {"path": "game/main.js", "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec", "symbols": ["getInputResearchState"]}
         ]
       },
       "source_evidence": {
@@ -1219,9 +1219,9 @@
         "binding_id": "aurora-guest-archive-v2",
         "files": [
           {"path": "game/guest_tool_model.js", "sha256": "7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174", "symbols": ["GUEST_TOOL_KNOWLEDGE_ID", "runGuestToolResearchExperiment", "validateGuestToolExperiment", "v4DocumentReview"]},
-          {"path": "game/aurora_model.js", "sha256": "42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd", "symbols": ["createAuroraState", "runAuroraResearch", "installWatchfulArchiver", "restoreAuroraState"]},
-          {"path": "game/aurora_ui.js", "sha256": "091c04dd03c224a96aa6bba06902a4e15122cd5aff8ce204e0e9e3d76bc07dc3", "symbols": ["createAuroraUi", "GUEST_TOOL_KNOWLEDGE_ID", "aurora-source"]},
-          {"path": "game/main.js", "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197", "symbols": ["createAuroraUi", "onResearch", "onOpenSource"]},
+          {"path": "game/aurora_model.js", "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a", "symbols": ["createAuroraState", "runAuroraResearch", "installWatchfulArchiver", "restoreAuroraState"]},
+          {"path": "game/aurora_ui.js", "sha256": "127eb4f63a7f0a9df0d7f718b579b477b8657a5ba905cc7e7f4bb18d374e5466", "symbols": ["createAuroraUi", "GUEST_TOOL_KNOWLEDGE_ID", "aurora-source"]},
+          {"path": "game/main.js", "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec", "symbols": ["createAuroraUi", "onResearch", "onOpenSource"]},
           {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["aurora_research", "aurora_install", "advanceAuroraState", "collect_remote"]}
         ]
       },
@@ -1272,11 +1272,11 @@
           "branch": "main",
           "commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
           "relative_path": "game/aurora_model.js",
-          "sha256": "42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd",
+          "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a",
           "symbol": "installWatchfulArchiver",
-          "start_line": 286,
-          "end_line": 318,
-          "summary": "静态可见安装必须引用有效研究和实际反例，只生成一个绑定来源的页面，并明确不修改现实源码；库存保持规则不是现实工程副作用。"
+          "start_line": 308,
+          "end_line": 336,
+          "summary": "静态可见安装必须引用有效研究和实际反例，只生成一个绑定来源的页面，并明确不修改现实源码；库存保持规则不是现实工程副作用。研究记录有界保留会优先保护创造来源和本次新记录；恢复创造只要求来源实验仍存在、完整有效且反例成立，不再要求它仍是当前选中的研究。上述规则已覆盖超过历史上限、切换选择、来源篡改与伪造创造的模型回归。"
         }
       ]
     }

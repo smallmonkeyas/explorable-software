@@ -1,0 +1,430 @@
+{
+  "schema_version": "ctp_world.aurora-navigation.v1",
+  "generated_at": "2026-12-08T01:26:25.926Z",
+  "result": "passed",
+  "execution_class": "deterministic_presentation_pathfinding_model",
+  "git_commit": "f6fb43dbf39be12d7aeeae7e1378b6cb931abc93",
+  "git_worktree_dirty": true,
+  "source_files": [
+    {
+      "path": "game/aurora_navigation.js",
+      "sha256": "2064ab9b589cb2a1dd970a06075933b78bb33c8a4f85325a0b4d2eb360eeb033"
+    },
+    {
+      "path": "game/aurora_scene.js",
+      "sha256": "7333faa4cb49936803d8c140f549a2b1ce23bf301f29e7027ef7d54a6a2da088"
+    },
+    {
+      "path": "game/aurora_model.js",
+      "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a"
+    },
+    {
+      "path": "tools/test_aurora_navigation.mjs",
+      "sha256": "6672bad465eb028bf49c57e2578a09d7c76b9984edf57d5e5884ab0168572c38"
+    }
+  ],
+  "bounds": {
+    "minX": -5.15,
+    "maxX": 9.3,
+    "minZ": -4.05,
+    "maxZ": 4.95
+  },
+  "obstacle_count": 11,
+  "checks": [
+    {
+      "id": "AURORA-NAV-001",
+      "name": "spawn and every autonomous Lin Lan activity stand on walkable floor",
+      "passed": true,
+      "details": {
+        "spawn": {
+          "x": 0,
+          "z": 4.15
+        },
+        "activities": [
+          {
+            "id": "reading",
+            "label": "读《河谷植物志》",
+            "x": -1.9,
+            "z": -0.55,
+            "durationTicks": 120
+          },
+          {
+            "id": "tending",
+            "label": "照料她培育的蕨类",
+            "x": 2.1,
+            "z": -0.55,
+            "durationTicks": 100
+          },
+          {
+            "id": "walking",
+            "label": "沿窗散步并整理野外笔记",
+            "x": 2.8,
+            "z": 2.2,
+            "durationTicks": 80
+          },
+          {
+            "id": "tea",
+            "label": "给自己泡一壶茶",
+            "x": -1.8,
+            "z": 3.65,
+            "durationTicks": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "AURORA-NAV-002",
+      "name": "room-to-garden route is walkable and smoothed without crossing furniture",
+      "passed": true,
+      "details": {
+        "path": [
+          {
+            "x": 0,
+            "z": 4.15
+          },
+          {
+            "x": 7.25,
+            "z": -0.1
+          }
+        ],
+        "nodesExpanded": 490
+      }
+    },
+    {
+      "id": "AURORA-NAV-003",
+      "name": "ground destination inside the tea table is rejected without teleporting",
+      "passed": true,
+      "details": {
+        "status": "unreachable",
+        "reason": "destination_blocked",
+        "path": [],
+        "destination": null,
+        "nodesExpanded": 0
+      }
+    },
+    {
+      "id": "AURORA-NAV-004",
+      "name": "explicit approach adjustment finds a nearby walkable cell and marks the adjustment",
+      "passed": true,
+      "details": {
+        "destination": {
+          "x": -0.64,
+          "z": 1.92
+        },
+        "adjusted": true
+      }
+    },
+    {
+      "id": "AURORA-NAV-005",
+      "name": "route around tea furniture never cuts a blocked corner",
+      "passed": true,
+      "details": {
+        "path": [
+          {
+            "x": -3.05,
+            "z": 0.1
+          },
+          {
+            "x": -0.64,
+            "z": 0
+          },
+          {
+            "x": -0.35,
+            "z": 3.7
+          }
+        ],
+        "segmentsWalkable": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "AURORA-NAV-006",
+      "name": "fully enclosed destination returns no_route rather than leaking through a wall",
+      "passed": true,
+      "details": {
+        "status": "unreachable",
+        "reason": "no_route",
+        "path": [],
+        "destination": null,
+        "nodesExpanded": 152
+      }
+    },
+    {
+      "id": "AURORA-NAV-007",
+      "name": "same inventory and endpoints produce a deterministic path",
+      "passed": true
+    },
+    {
+      "id": "AURORA-NAV-008",
+      "name": "tea, research desk and outdoor bench each have at least one reachable approach",
+      "passed": true,
+      "details": {
+        "tea": [
+          "ok",
+          "ok",
+          "unreachable"
+        ],
+        "research": [
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "overlook": [
+          "ok",
+          "ok",
+          "ok"
+        ]
+      }
+    }
+  ],
+  "observations": {
+    "garden": {
+      "status": "ok",
+      "reason": null,
+      "path": [
+        {
+          "x": 0,
+          "z": 4.15
+        },
+        {
+          "x": 7.25,
+          "z": -0.1
+        }
+      ],
+      "destination": {
+        "x": 7.25,
+        "z": -0.1
+      },
+      "adjustedDestination": false,
+      "nodesExpanded": 490
+    },
+    "aroundTea": {
+      "status": "ok",
+      "reason": null,
+      "path": [
+        {
+          "x": -3.05,
+          "z": 0.1
+        },
+        {
+          "x": -0.64,
+          "z": 0
+        },
+        {
+          "x": -0.35,
+          "z": 3.7
+        }
+      ],
+      "destination": {
+        "x": -0.35,
+        "z": 3.7
+      },
+      "adjustedDestination": false,
+      "nodesExpanded": 251
+    },
+    "approaches": {
+      "tea": [
+        {
+          "status": "ok",
+          "reason": null,
+          "path": [
+            {
+              "x": 0,
+              "z": 4.15
+            },
+            {
+              "x": -1.8,
+              "z": 3.45
+            }
+          ],
+          "destination": {
+            "x": -1.8,
+            "z": 3.45
+          },
+          "adjustedDestination": false,
+          "nodesExpanded": 47
+        },
+        {
+          "status": "ok",
+          "reason": null,
+          "path": [
+            {
+              "x": 0,
+              "z": 4.15
+            },
+            {
+              "x": -0.25,
+              "z": 1.8
+            }
+          ],
+          "destination": {
+            "x": -0.25,
+            "z": 1.8
+          },
+          "adjustedDestination": false,
+          "nodesExpanded": 60
+        },
+        {
+          "status": "unreachable",
+          "reason": "no_route",
+          "path": [],
+          "destination": null,
+          "nodesExpanded": 829
+        }
+      ],
+      "research": [
+        {
+          "status": "ok",
+          "reason": null,
+          "path": [
+            {
+              "x": 0,
+              "z": 4.15
+            },
+            {
+              "x": -0.64,
+              "z": 0
+            },
+            {
+              "x": -1.9,
+              "z": -0.15000000000000013
+            }
+          ],
+          "destination": {
+            "x": -1.9,
+            "z": -0.15000000000000013
+          },
+          "adjustedDestination": false,
+          "nodesExpanded": 218
+        },
+        {
+          "status": "ok",
+          "reason": null,
+          "path": [
+            {
+              "x": 0,
+              "z": 4.15
+            },
+            {
+              "x": -0.34999999999999987,
+              "z": -1.05
+            }
+          ],
+          "destination": {
+            "x": -0.34999999999999987,
+            "z": -1.05
+          },
+          "adjustedDestination": false,
+          "nodesExpanded": 194
+        },
+        {
+          "status": "ok",
+          "reason": null,
+          "path": [
+            {
+              "x": 0,
+              "z": 4.15
+            },
+            {
+              "x": -0.64,
+              "z": 0
+            },
+            {
+              "x": -3.2,
+              "z": -0.64
+            },
+            {
+              "x": -3.45,
+              "z": -1.05
+            }
+          ],
+          "destination": {
+            "x": -3.45,
+            "z": -1.05
+          },
+          "adjustedDestination": false,
+          "nodesExpanded": 344
+        }
+      ],
+      "overlook": [
+        {
+          "status": "ok",
+          "reason": null,
+          "path": [
+            {
+              "x": 0,
+              "z": 4.15
+            },
+            {
+              "x": 7.55,
+              "z": 1.9
+            }
+          ],
+          "destination": {
+            "x": 7.55,
+            "z": 1.9
+          },
+          "adjustedDestination": false,
+          "nodesExpanded": 424
+        },
+        {
+          "status": "ok",
+          "reason": null,
+          "path": [
+            {
+              "x": 0,
+              "z": 4.15
+            },
+            {
+              "x": 6.05,
+              "z": 2.7
+            }
+          ],
+          "destination": {
+            "x": 6.05,
+            "z": 2.7
+          },
+          "adjustedDestination": false,
+          "nodesExpanded": 304
+        },
+        {
+          "status": "ok",
+          "reason": null,
+          "path": [
+            {
+              "x": 0,
+              "z": 4.15
+            },
+            {
+              "x": 7.36,
+              "z": 2.24
+            },
+            {
+              "x": 8.96,
+              "z": 2.56
+            },
+            {
+              "x": 9,
+              "z": 2.7
+            }
+          ],
+          "destination": {
+            "x": 9,
+            "z": 2.7
+          },
+          "adjustedDestination": false,
+          "nodesExpanded": 522
+        }
+      ]
+    }
+  },
+  "world_tick_modified": false,
+  "business_state_modified": false,
+  "productionExecution": false,
+  "guestToolExecutorExecuted": false,
+  "realCtpInputChainExecuted": false,
+  "passed": 8,
+  "total": 8
+}

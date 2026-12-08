@@ -43,6 +43,8 @@ CORE_FILES = [
     "docs/AURORA_VERTICAL_SLICE.md",
     "game/main.js",
     "game/aurora_model.js",
+    "game/aurora_characters.js",
+    "game/aurora_navigation.js",
     "game/aurora_scene.js",
     "game/aurora_ui.js",
     "game/guest_tool_model.js",
@@ -89,6 +91,8 @@ CORE_FILES = [
     "tools/test_aurora_model.mjs",
     "tools/test_aurora_world.mjs",
     "tools/test_aurora_browser.mjs",
+    "tools/test_aurora_navigation.mjs",
+    "tools/test_aurora_mobile.mjs",
     "tools/project_runtime_coverage.py",
     "tools/project_g05b1_coverage.py",
     "tools/project_atlas.py",
@@ -135,7 +139,9 @@ EVIDENCE_FILES = [
     "reports/g0.5c/atlas-small-public.png",
     "reports/g0.5c/atlas-browser-public.webm",
     "reports/aurora/model.json",
+    "reports/aurora/navigation.json",
     "reports/aurora/world.json",
+    "reports/aurora/mobile.json",
     "reports/aurora/browser.json",
     "reports/aurora/browser_public.json",
     "reports/aurora/browser-public.webm",
@@ -169,7 +175,9 @@ SOURCE_BOUND_EVIDENCE_FILES = [
     "reports/g0.5c/atlas_browser_public.json",
     "reports/g0.5c/atlas_video_playback.json",
     "reports/aurora/model.json",
+    "reports/aurora/navigation.json",
     "reports/aurora/world.json",
+    "reports/aurora/mobile.json",
     "reports/aurora/browser.json",
     "reports/aurora/browser_public.json",
 ]
@@ -212,7 +220,9 @@ EVIDENCE_METHODS = {
     "reports/g0.5c/atlas-small-public.png": "visually_inspected_public_atlas_700x640_layout_screenshot",
     "reports/g0.5c/atlas-browser-public.webm": "public_static_atlas_browser_recording_decoded_and_played_to_ended",
     "reports/aurora/model.json": "deterministic_aurora_life_npc_research_creation_restore_and_public_identity_boundary_regression",
+    "reports/aurora/navigation.json": "deterministic_aurora_walkability_collision_replanning_and_facility_approach_regression",
     "reports/aurora/world.json": "real_module_worker_aurora_shared_tick_research_creation_transport_and_rover_boundary_contract",
+    "reports/aurora/mobile.json": "mobile_browser_touch_simulation_dynamic_encounter_layout_asset_cache_and_software_rendering_not_real_device",
     "reports/aurora/browser.json": "local_aurora_complete_life_research_creation_source_navigation_restore_and_video_playback_path",
     "reports/aurora/browser_public.json": "public_static_aurora_complete_path_with_zero_internal_api_source_or_real_component_requests",
     "reports/aurora/browser-public.webm": "public_static_aurora_browser_recording_decoded_and_played_to_ended",
@@ -700,7 +710,9 @@ def main() -> None:
         "public static Atlas browser path": ROOT / "reports/g0.5c/atlas_browser_public.json",
         "Atlas video playback": ROOT / "reports/g0.5c/atlas_video_playback.json",
         "Aurora model": ROOT / "reports/aurora/model.json",
+        "Aurora navigation": ROOT / "reports/aurora/navigation.json",
         "Aurora shared Worker": ROOT / "reports/aurora/world.json",
+        "Aurora mobile simulation": ROOT / "reports/aurora/mobile.json",
         "local Aurora browser path": ROOT / "reports/aurora/browser.json",
         "public static Aurora browser path": ROOT / "reports/aurora/browser_public.json",
         "public static capture": ROOT / "reports/g0.5/public-expedition.json",
@@ -729,9 +741,11 @@ def main() -> None:
         "reports/g0.5c/atlas_browser.json": 16,
         "reports/g0.5c/atlas_browser_public.json": 16,
         "reports/aurora/model.json": 8,
+        "reports/aurora/navigation.json": 8,
         "reports/aurora/world.json": 12,
-        "reports/aurora/browser.json": 19,
-        "reports/aurora/browser_public.json": 20,
+        "reports/aurora/mobile.json": 10,
+        "reports/aurora/browser.json": 28,
+        "reports/aurora/browser_public.json": 29,
     }
     for path, expected in expected_check_counts.items():
         passed, total = report_summary(read_json(ROOT / path))
@@ -828,16 +842,25 @@ def main() -> None:
     ):
         raise ValueError("Atlas public video must exactly match and actually decode to ended")
     aurora_model = read_json(ROOT / "reports/aurora/model.json")
+    aurora_navigation = read_json(ROOT / "reports/aurora/navigation.json")
     aurora_worker = read_json(ROOT / "reports/aurora/world.json")
+    aurora_mobile = read_json(ROOT / "reports/aurora/mobile.json")
     aurora_local = read_json(ROOT / "reports/aurora/browser.json")
     aurora_public = read_json(ROOT / "reports/aurora/browser_public.json")
-    for document in (aurora_model, aurora_worker, aurora_local, aurora_public):
+    for document in (aurora_model, aurora_navigation, aurora_worker, aurora_mobile, aurora_local, aurora_public):
         if (
             document.get("productionExecution") is not False
             or document.get("guestToolExecutorExecuted") is not False
             or document.get("realCtpInputChainExecuted") is not False
         ):
             raise ValueError("Aurora evidence must preserve production, Guest Tool Executor and real CTP non-execution boundaries")
+    if aurora_navigation.get("world_tick_modified") is not False or aurora_navigation.get("business_state_modified") is not False:
+        raise ValueError("Aurora navigation evidence must remain presentation-only")
+    if (
+        aurora_mobile.get("real_phone_executed") is not False
+        or aurora_mobile.get("execution_class") != "mobile_browser_simulation_not_real_device"
+    ):
+        raise ValueError("Aurora mobile evidence must remain touch simulation, not a real-phone claim")
     if aurora_local.get("public_static") or aurora_local.get("console_errors"):
         raise ValueError("Local Aurora evidence has incorrect mode or browser errors")
     if (
@@ -1195,7 +1218,10 @@ def main() -> None:
         "g05c_public_atlas_browser_checks": f"{report_summary(atlas_public)[0]}/{report_summary(atlas_public)[1]}",
         "g05c_atlas_videos_played_to_ended": f"{atlas_playback_passed}/{len(atlas_videos)}",
         "aurora_model_checks": f"{report_summary(aurora_model)[0]}/{report_summary(aurora_model)[1]}",
+        "aurora_navigation_checks": f"{report_summary(aurora_navigation)[0]}/{report_summary(aurora_navigation)[1]}",
         "aurora_worker_checks": f"{report_summary(aurora_worker)[0]}/{report_summary(aurora_worker)[1]}",
+        "aurora_mobile_simulation_checks": f"{report_summary(aurora_mobile)[0]}/{report_summary(aurora_mobile)[1]}",
+        "aurora_mobile_real_phone_executed": aurora_mobile["real_phone_executed"],
         "aurora_browser_checks": f"{report_summary(aurora_local)[0]}/{report_summary(aurora_local)[1]}",
         "aurora_public_browser_checks": f"{report_summary(aurora_public)[0]}/{report_summary(aurora_public)[1]}",
         "aurora_public_video_played_to_ended": aurora_public["video"]["browser_reached_ended"],

@@ -1,0 +1,133 @@
+{
+  "schema_version": "ctp_world.aurora-assets.v1",
+  "character": {
+    "id": "linlan",
+    "identity_class": "original_fictional_adult_woman",
+    "age_in_world_model": 32,
+    "reference_policy": "五张本次可见的用户参考图只用于非身份性的东方未来主义、服装和气质方向校准；参考原图未复制进资产目录，未作为生成输入，不复制现实人物身份或肖像。",
+    "identity_continuity": "科研装由生活装原创图进行同角色服装编辑，保留相同面容、低盘发和银莲发簪。",
+    "appearance_module": "game/aurora_characters.js",
+    "behavior_dependency": "仅读取 aurora.npc.activityId；外观模块不拥有或修改 NPC 行为、记忆、关系或世界 tick。"
+  },
+  "player": {
+    "id": "player",
+    "identity_class": "original_fictional_adult_visiting_researcher",
+    "outfit_id": "visiting_researcher",
+    "asset_id": "player-traveler-v1-original-fictional-adult",
+    "presentation": "第三人称背身全身 Sprite；炭靛色新中式外套、灰色长裤和橄榄绿记事包。",
+    "appearance_module": "game/aurora_characters.js",
+    "behavior_dependency": "外观配置只提供玩家资产身份和 URL；玩家位置、寻路、碰撞、世界 Worker 与相机仍由既有系统所有。",
+    "generation": {
+      "tool": "WorkBuddy ImageGen",
+      "operations": [
+        "原创虚构成年背身到访研究者生成",
+        "保留同一角色与服装的纯绿背景高保真编辑"
+      ],
+      "quality": "high",
+      "source_dimensions": [1024, 1536],
+      "estimated_credit_budget": "10-20 credits（两次生成，每次约5-10；非实际扣费账单）",
+      "reference_images_used_as_generation_input": false
+    }
+  },
+  "generation": {
+    "tool": "WorkBuddy ImageGen",
+    "operations": [
+      "原创生活装全身角色生成",
+      "以原创生活装为一致性来源的科研装编辑",
+      "生活装纯绿背景转换",
+      "科研装纯绿背景转换"
+    ],
+    "quality": "high",
+    "source_dimensions": [1024, 1536],
+    "estimated_credit_budget": "20-40 credits（四次生成，每次约5-10；非实际扣费账单）",
+    "third_party_stock_or_game_assets": false,
+    "reference_images_used_as_generation_input": false
+  },
+  "local_processing": {
+    "script": "tools/process_aurora_art.mjs",
+    "method": "本地浏览器 Canvas 绿幕去背、边缘去绿、最大人物连通域保留、孤立水印移除和透明裁剪；未上传参考图。",
+    "matting_service_attempt": "内置 matting 因本地 requests 依赖安装失败而未产生结果；未重复提交，最终资产不依赖该失败服务。",
+    "visual_review": "已复核最终桌面与移动模拟的入口、地面到达、科研装近景、横屏和小屏截图：林澜两套全身与玩家背身全身均正常显示，玩家长外套、记事包、裤腿和鞋底可辨，人物脚底接近地面；实例化树冠、竹干与池边石保留颜色差异，未见人物消失、明显透明排序错误或 Lambert 材质导致的整体失色。发丝、衣料和鞋边仍有轻微绿幕边缘；树冠、草叶、石板与家具仍明显简化，小屏底栏文字存在换行。此次自动截图目检不构成真人试玩、高品质美术或人物魅力验收。"
+  },
+  "runtime_assets": [
+    {
+      "outfit_id": "new_chinese_life",
+      "path": "assets/aurora/linlan-life.png",
+      "dimensions": [674, 1517],
+      "bytes": 1175445,
+      "sha256": "da5e185538b2b60934cb590f7aca2b4c9ed9777f2f10c86af558e0daaf0251cc",
+      "activities": ["reading", "tending", "tea"]
+    },
+    {
+      "outfit_id": "research_work",
+      "path": "assets/aurora/linlan-research.png",
+      "dimensions": [503, 1517],
+      "bytes": 899840,
+      "sha256": "ef9cbf3fa17bc384b7afc3cb6d5a3d432e07f6f12b3895d07e3cd6edb1743565",
+      "activities": ["walking"]
+    },
+    {
+      "character_id": "player",
+      "outfit_id": "visiting_researcher",
+      "asset_id": "player-traveler-v1-original-fictional-adult",
+      "path": "assets/aurora/player-traveler.png",
+      "dimensions": [524, 1492],
+      "bytes": 1038102,
+      "sha256": "5f7480e5b0a894dd84c780af6dcc832261db87d7c4db68bc75312728cbcf9884",
+      "usage": "player_world_sprite"
+    }
+  ],
+  "source_plates": [
+    {"path": "assets/aurora/Original_fictional_adult_East__2026-12-07T14-17-36.png", "sha256": "c405169f663ba6902abaa16961fedc053268e870cca46240760cb61646ce4ec3"},
+    {"path": "assets/aurora/Edit_this_exact_same_original__2026-12-07T14-19-35.png", "sha256": "6ca1388a92a83648b41fbddcf4f9a9ca1b8e21ae8da045b87c730e1f0d263cf8"},
+    {"path": "assets/aurora/Preserve_this_exact_original_f_2026-12-07T14-34-38.png", "sha256": "f5580cd57c43d2477d13eb70322696d0143013ba1f8e80684b0264c3c23bf906"},
+    {"path": "assets/aurora/Preserve_this_exact_original_f_2026-12-07T14-34-55.png", "sha256": "dea5ba3f3ec3f9559fe1298f31f80988f76c8604528d9765bb53da1847084842"},
+    {"path": "assets/aurora/Create_one_original_fictional__2026-12-08T00-40-13.png", "sha256": "cd24ee8e049e759128d9f6165d263529131c4b1c0f2046809d67e3daca25c633", "bytes": 2048274, "character_id": "player", "role": "initial_composition_with_unwanted_courtyard_background", "visibility": "internal_only"},
+    {"path": "assets/aurora/Preserve_this_exact_same_origi_2026-12-08T00-41-44.png", "sha256": "6f4b5d1c61c76525005d980bd955c61163f9065598fdc8314e554ead15e6b657", "bytes": 1162681, "character_id": "player", "role": "same_character_green_screen_matting_source", "visibility": "internal_only"}
+  ],
+  "performance": {
+    "runtime_png_bytes_total": 3113387,
+    "linlan_runtime_png_bytes": 2075285,
+    "player_runtime_png_bytes": 1038102,
+    "world_representation": "林澜每个服装一张透明 Sprite，同一时刻仅显示当前服装，近景复用同一图片；玩家一张独立背身 Sprite。人物不新增骨骼、3D人体网格或第二世界调度器。庭院纹理由本地 Canvas 确定性生成，水面只使用三个轻量 Ripple 环，不引入后处理或实时阴影渲染。重复树干、树枝、树冠、竹干、竹叶、露台木板、池边石、莲花与前景草叶使用 InstancedMesh；人物、家具和树木使用透明径向接触阴影。",
+    "rendering_optimization": "实例化后的软件渲染样本未改善，因此进一步移除本轮新增 windowGlow 点光源，并将大面积墙面、地板、林地、地毯与露台从 MeshStandardMaterial 改为 MeshLambertMaterial；既有灯光与 <100ms 移动模拟断言未放宽。",
+    "mobile_software_rendering": {
+      "report": "reports/aurora/mobile.json",
+      "execution_class": "mobile_browser_simulation_not_real_device",
+      "average_frame_ms": 76.80221153843289,
+      "rendered_frames": 208,
+      "world_ticks": 359,
+      "pixel_ratio": 1.5,
+      "drawing_buffer": [480, 852],
+      "renderer": "ANGLE / SwiftShader",
+      "historical_sample_average_frame_ms": 56.689841409711306,
+      "difference_from_historical_sample_ms": 20.112370128721584,
+      "comparison_caution": "历史样本与本轮不是同次受控基准实验，只用于记录明显开销信号。",
+      "real_phone_executed": false
+    },
+    "production_build": {
+      "commands": ["npm run build", "npm run build:public"],
+      "result": "passed",
+      "modules_transformed": 38,
+      "hashed_runtime_assets": {
+        "assets/aurora/linlan-life.png": "assets/linlan-life-BFf9jw2P.png",
+        "assets/aurora/linlan-research.png": "assets/linlan-research-DTm8WmB5.png",
+        "assets/aurora/player-traveler.png": "assets/player-traveler-C3CWKSar.png"
+      },
+      "source_and_built_sha256_match": true,
+      "dist_png_file_count": 3,
+      "source_plates_in_dist": false,
+      "asset_manifest_in_dist": false,
+      "chunk_size_warning": "Three.js 与 Babylon 相关 chunk 超过 500kB；构建成功，未通过调整警告阈值隐藏。"
+    },
+    "optimization_pending": "公开发布前可生成 WebP/AVIF 和多级分辨率，需重新记录哈希与移动端显存实测；真实手机 GPU、发热和触摸舒适度仍未验证。"
+  },
+  "release_review": {
+    "status": "local_prototype_only_pending_public_release_review",
+    "reference_images_in_public_assets": false,
+    "source_plates_in_public_assets": false,
+    "real_person_identity_or_likeness_claim": false,
+    "publication_authorized": false,
+    "notes": "原创虚构角色不等于已完成全部法律与平台条款审查。正式发布前仍须由产品负责人确认生成服务条款适用性、资产清单和公开发布授权；当前未提交、未部署、未发布。"
+  }
+}

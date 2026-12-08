@@ -5,13 +5,21 @@ import {mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, relative, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {createAuroraNavigator} from '../game/aurora_navigation.js';
+import {AURORA_OBSTACLES} from '../game/aurora_scene.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const auroraNavigator = createAuroraNavigator({obstacles: AURORA_OBSTACLES});
 const publicStatic = process.env.PUBLIC_STATIC === '1' || process.argv.includes('--public');
 const suffix = publicStatic ? '-public' : '';
 const output = resolve(root, process.env.AURORA_OUTPUT_DIR || 'reports/aurora');
 const workspacePath = path => relative(root, path).replace(/\\/g, '/');
 mkdirSync(resolve(output, 'videos'), {recursive: true});
+const runtimeAssetPaths = [
+  'assets/aurora/linlan-life.png',
+  'assets/aurora/linlan-research.png',
+  'assets/aurora/player-traveler.png'
+];
 const baseline = JSON.parse(readFileSync(resolve(root, 'baseline/baseline.json'), 'utf8'));
 const baseUrl = (process.env.GAME_URL || 'http://127.0.0.1:5173').replace(/\/$/, '');
 const auroraEntry = new URL(`${baseUrl}/`);
@@ -25,6 +33,8 @@ const sourcePaths = [
   'game/aurora_ui.js',
   'game/aurora_scene.js',
   'game/aurora_model.js',
+  'game/aurora_characters.js',
+  'game/aurora_navigation.js',
   'game/guest_tool_model.js',
   'game/world_worker.js',
   'game/source_ui.js',
@@ -39,10 +49,13 @@ const report = {
   git_commit: execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim(),
   git_worktree_dirty: Boolean(execFileSync('git', ['status', '--porcelain'], {cwd: root, encoding: 'utf8'}).trim()),
   source_files: sourcePaths.map(path => ({path, sha256: createHash('sha256').update(readFileSync(resolve(root, path))).digest('hex')})),
+  runtime_assets: runtimeAssetPaths.map(path => ({path, sha256: createHash('sha256').update(readFileSync(resolve(root, path))).digest('hex'), bytes: statSync(resolve(root, path)).size})),
   url: auroraUrl,
   checks: [],
+  observations: {},
   scenario_errors: [],
   console_errors: [],
+  expected_local_health_failures: [],
   internal_api_requests: [],
   source_content_requests: [],
   real_component_requests: [],
@@ -64,8 +77,21 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const video = page.video();
 page.on('pageerror', error => report.console_errors.push(`pageerror: ${error.message}`));
-page.on('console', message => {if (message.type() === 'error') report.console_errors.push(`console: ${message.text()}`);});
+page.on('console', message => {
+  if (message.type() !== 'error') return;
+  const sourceUrl = message.location().url || '';
+  if (!publicStatic && /\/api\/health$/.test(sourceUrl) && message.text().includes('Failed to load resource')) {
+    report.expected_local_health_failures.push(message.text());
+    return;
+  }
+  report.console_errors.push(`console: ${message.text()}`);
+});
 page.on('response', response => {
+  const path = new URL(response.url()).pathname;
+  if (!publicStatic && path === '/api/health' && response.status() === 500) {
+    report.expected_local_health_failures.push(`http 500: ${path}`);
+    return;
+  }
   if (response.status() >= 400) report.console_errors.push(`http ${response.status()}: ${response.url()}`);
 });
 page.on('request', request => {
@@ -82,7 +108,68 @@ function check(id, name, condition, details) {
 }
 async function state() {return page.evaluate(() => window.__gameTest.getState());}
 async function projection() {return page.evaluate(() => window.__gameTest.getAuroraProjection());}
+async function navigation() {return page.evaluate(() => window.__gameTest.getAuroraNavigation());}
+async function playerPosition() {return page.evaluate(() => window.__gameTest.getPlayer());}
 async function wait(predicate, argument = null, timeout = 30000) {await page.waitForFunction(predicate, argument, {timeout});}
+async function waitForValue(predicate, argument = null, timeout = 30000) {
+  const handle = await page.waitForFunction(predicate, argument, {timeout});
+  try {return await handle.jsonValue();} finally {await handle.dispose();}
+}
+async function clickAuroraGround(point, {waitForClear = false, observationKey = null} = {}) {
+  const screen = await page.evaluate(value => window.__gameTest.getAuroraGroundScreenPosition(value), point);
+  const hit = await page.evaluate(({x, y}) => {
+    const element = document.elementFromPoint(x, y);
+    return {canvas: element === document.querySelector('#world'), tag: element?.tagName || null, id: element?.id || null};
+  }, screen);
+  assert.ok(Number.isFinite(screen.x) && Number.isFinite(screen.y) && screen.x >= 0 && screen.x < 1440 && screen.y >= 0 && screen.y < 900,
+    `ground point is outside the viewport: ${JSON.stringify({point, screen})}`);
+  assert.ok(hit.canvas, `ground point is covered by UI: ${JSON.stringify({point, screen, hit})}`);
+  if (waitForClear) {
+    const startedAt = Date.now();
+    let initialInteraction = null;
+    let currentInteraction = null;
+    let probes = 0;
+    do {
+      // Use the production hover path as a read-only probe. A moving resident
+      // may legitimately cover the projected ground point; wait for a clear
+      // real-mouse click instead of turning that click into a conversation.
+      await page.mouse.move(screen.x, screen.y);
+      currentInteraction = await page.evaluate(() => window.__gameTest.getPointerInteraction());
+      initialInteraction ??= currentInteraction;
+      probes += 1;
+      if (!currentInteraction) break;
+      assert.ok(Date.now() - startedAt < 30000,
+        `ground point stayed occluded by an interaction: ${JSON.stringify({point, screen, currentInteraction, probes})}`);
+      await page.waitForTimeout(50);
+    } while (currentInteraction);
+    if (observationKey) {
+      report.observations[observationKey] = {point, screen, initialInteraction, probes, waitedMs: Date.now() - startedAt};
+    }
+  }
+  await page.mouse.click(screen.x, screen.y);
+  return screen;
+}
+async function waitForArrival(targetKey = null) {
+  await wait(key => {
+    const current = window.__gameTest.getAuroraNavigation();
+    return current.status === 'arrived' && current.events.some(event => event.type === 'arrived' && (!key || event.targetKey === key));
+  }, targetKey);
+}
+async function navigateFromPanel(selector, targetKey, predicate) {
+  await page.locator(selector).click();
+  await waitForArrival(targetKey);
+  try {
+    await wait(predicate);
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      player: window.__gameTest.getPlayer(),
+      navigation: window.__gameTest.getAuroraNavigation(),
+      life: window.__gameTest.getState().aurora.life,
+      dialogue: window.__gameTest.getState().aurora.npc.dialogue
+    }));
+    throw new Error(`${selector} arrival did not produce its action: ${JSON.stringify(diagnostic)}`, {cause: error});
+  }
+}
 async function screenshot(name) {
   const path = resolve(output, `${name}${suffix}.png`);
   await page.screenshot({path});
@@ -130,32 +217,150 @@ async function verifyVideoPlayback(videoPath) {
 try {
   await page.goto(auroraUrl, {waitUntil: 'domcontentloaded'});
   await wait(() => window.__gameReady === true);
+  await wait(() => window.__gameTest.getAuroraProjection().playerAssetLoaded === true);
   let current = await state();
   let view = await projection();
-  check('AURORA-BROWSER-001', 'Aurora URL enters the visible living place and automatically opens its panel', current.experience === 'aurora' && current.mode === 'business' &&
-    view.experience === 'aurora' && view.visible && view.ui.open && await page.locator('#aurora-panel').isVisible() &&
-    (await page.locator('#brand-title').textContent()).includes('林间居所'), view);
+  check('AURORA-BROWSER-001', 'Aurora opens on a visible third-person living place with a compact welcome instead of a blocking drawer', current.experience === 'aurora' && current.mode === 'business' &&
+    view.experience === 'aurora' && view.visible && !view.ui.open && view.ui.welcomeVisible && await page.locator('#aurora-panel').isHidden() &&
+    await page.locator('#aurora-welcome').isVisible() && (await page.locator('#brand-title').textContent()).includes('林间居所') &&
+    view.characterOutfit === 'new_chinese_life' && view.ui.portraitOutfit === 'new_chinese_life' &&
+    (await page.evaluate(() => window.__gameTest.getCameraState())).view === 'third' &&
+    await page.evaluate(() => document.querySelector('#aurora-welcome-portrait').complete && document.querySelector('#aurora-welcome-portrait').naturalWidth > 0), view);
   check('AURORA-BROWSER-002', 'other business presentations do not intrude into the initial Aurora home', await page.locator('#rover-panel').isHidden() &&
     await page.locator('#business-panel').isHidden() && await page.locator('.resources').isHidden() && await page.locator('.mission').isHidden());
+  const playerAssetRequests = await page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(item => /player-traveler(?:-[A-Za-z0-9_-]+)?\.png/.test(item.name))
+    .map(item => ({name: item.name, encodedBodySize: item.encodedBodySize, decodedBodySize: item.decodedBodySize})));
+  report.observations.playerArt = {
+    assetId: view.playerAssetId,
+    imageSize: view.playerImageSize,
+    worldSize: view.playerWorldSize,
+    footClearance: view.playerFootClearance,
+    requests: playerAssetRequests
+  };
+  check('AURORA-BROWSER-B1-009', 'the formal visiting-researcher PNG loads once with the expected identity, world scale and grounded feet', view.playerCharacterId === 'player' &&
+    view.playerOutfitId === 'visiting_researcher' && view.playerAssetId === 'player-traveler-v1-original-fictional-adult' &&
+    view.playerAssetLoaded && !view.playerAssetLoadError && view.playerImageSize[0] === 524 && view.playerImageSize[1] === 1492 &&
+    Math.abs(view.playerWorldSize[1] - 2.04) < 0.001 && view.playerWorldSize[0] > 0.65 && view.playerWorldSize[0] < 0.8 &&
+    view.playerFootClearance > 0 && view.playerFootClearance < 0.05 && view.waterRippleCount === 3 &&
+    playerAssetRequests.length === 1 && playerAssetRequests[0].encodedBodySize > 0 &&
+    /\/player-traveler(?:-[A-Za-z0-9_-]+)?\.png$/.test(new URL(playerAssetRequests[0].name).pathname), report.observations.playerArt);
   await screenshot('aurora-entry');
 
-  await page.locator('#aurora-tea').click();
-  await page.locator('#aurora-plant').click();
-  await page.locator('#aurora-light').click();
-  await page.locator('#aurora-rest').click();
+  const playerBeforeUi = await playerPosition();
+  await page.locator('#aurora-welcome-dismiss').click();
+  await page.waitForTimeout(180);
+  const afterWelcomeUi = await navigation();
+  check('AURORA-BROWSER-B1-001', 'welcome UI input stays isolated from the world canvas', afterWelcomeUi.gestures.taps === 0 &&
+    JSON.stringify(await playerPosition()) === JSON.stringify(playerBeforeUi) && await page.locator('#aurora-welcome').isHidden());
+
+  const tickBeforeGround = (await state()).tick;
+  await clickAuroraGround({x: 3, z: 4.2});
+  await wait(() => window.__gameTest.getAuroraNavigation().events.some(event => event.type === 'route_started'));
+  await waitForArrival();
+  const groundNavigation = await navigation();
+  const groundPlayer = await playerPosition();
+  check('AURORA-BROWSER-B1-002', 'a real canvas click follows a path frame by frame and reaches the projected destination', groundNavigation.gestures.taps === 1 &&
+    groundNavigation.events.some(event => event.type === 'route_started' && event.pathPoints > 1) &&
+    groundNavigation.events.some(event => event.type === 'arrived') && groundNavigation.destination &&
+    Math.hypot(groundPlayer[0] - groundNavigation.destination.x, groundPlayer[2] - groundNavigation.destination.z) < 0.06 &&
+    (await state()).tick > tickBeforeGround && !(await projection()).navigationMarkerVisible, {navigation: groundNavigation, player: groundPlayer});
+  await screenshot('aurora-ground-arrived');
+
+  await clickAuroraGround({x: 6, z: 1.6});
+  await wait(() => window.__gameTest.getAuroraNavigation().status === 'moving');
+  await clickAuroraGround({x: 0.2, z: 3.8});
+  await wait(() => window.__gameTest.getAuroraNavigation().events.some(event => event.type === 'target_replaced'));
+  await page.keyboard.press('Escape');
+  await wait(() => window.__gameTest.getAuroraNavigation().status === 'idle');
+  const escapePlayer = await playerPosition();
+  await page.waitForTimeout(220);
+  const escapeNavigation = await navigation();
+  check('AURORA-BROWSER-B1-003', 'a second click replaces the active destination and Escape stops actual movement', escapeNavigation.events.some(event => event.type === 'target_replaced') &&
+    escapeNavigation.events.some(event => event.type === 'cancelled') && escapeNavigation.gestures.cancels >= 1 &&
+    JSON.stringify(await playerPosition()) === JSON.stringify(escapePlayer), escapeNavigation);
+
+  await clickAuroraGround({x: 5.8, z: 3.8});
+  await wait(() => window.__gameTest.getAuroraNavigation().status === 'moving');
+  const tapsBeforeRightClick = (await navigation()).gestures.taps;
+  const rightClickPoint = await page.evaluate(() => window.__gameTest.getAuroraGroundScreenPosition({x: 5.8, z: 3.8}));
+  await page.mouse.click(rightClickPoint.x, rightClickPoint.y, {button: 'right'});
+  await wait(() => window.__gameTest.getAuroraNavigation().status === 'idle');
+  const rightClickNavigation = await navigation();
+  check('AURORA-BROWSER-B1-004', 'right click cancels a route without emitting a movement tap', rightClickNavigation.gestures.cancels >= 2 &&
+    rightClickNavigation.gestures.taps === tapsBeforeRightClick && rightClickNavigation.events.filter(event => event.type === 'cancelled').length >= 2, rightClickNavigation.gestures);
+
+  const beforeBlocked = await playerPosition();
+  await clickAuroraGround({x: 7.3, z: 4.75});
+  await wait(() => window.__gameTest.getAuroraNavigation().status === 'unreachable');
+  const blockedNavigation = await navigation();
+  check('AURORA-BROWSER-B1-005', 'clicking blocked rail ground reports unreachable without teleporting or truncating collision checks', blockedNavigation.failureReason === 'no_walkable_approach' &&
+    blockedNavigation.events.some(event => event.type === 'unreachable') && JSON.stringify(await playerPosition()) === JSON.stringify(beforeBlocked), blockedNavigation);
+  await screenshot('aurora-unreachable');
+
+  const cameraBeforeDrag = await page.evaluate(() => window.__gameTest.getCameraState());
+  const tapsBeforeDrag = (await navigation()).gestures.taps;
+  const playerBeforeDrag = await playerPosition();
+  await page.mouse.move(760, 400);
+  await page.mouse.down();
+  await page.mouse.move(870, 452, {steps: 8});
+  await page.mouse.up();
+  await wait(yaw => Math.abs(window.__gameTest.getCameraState().orbitYaw - yaw) > 0.2, cameraBeforeDrag.orbitYaw);
+  const cameraAfterDrag = await page.evaluate(() => window.__gameTest.getCameraState());
+  const dragNavigation = await navigation();
+  const distanceBeforeWheel = cameraAfterDrag.distance;
+  await page.mouse.wheel(0, -240);
+  await wait(distance => window.__gameTest.getCameraState().distance < distance - 0.5, distanceBeforeWheel);
+  const cameraAfterWheel = await page.evaluate(() => window.__gameTest.getCameraState());
+  await page.keyboard.press('KeyV');
   await wait(() => {
-    const aurora = window.__gameTest.getState().aurora;
-    return aurora.life.teaCount === 1 && aurora.life.plantCareCount === 1 && aurora.life.restCount === 1 && aurora.life.light === 'bright';
+    const camera = window.__gameTest.getCameraState();
+    return camera.orbitYaw === 0 && camera.orbitPitch === 0.52 && camera.distance === 8.4;
   });
+  check('AURORA-BROWSER-B1-006', 'drag orbits, wheel zooms, V resets, and neither gesture creates a fake tap or player motion', dragNavigation.gestures.drags >= 1 &&
+    dragNavigation.gestures.taps === tapsBeforeDrag && Math.abs(cameraAfterDrag.orbitYaw - cameraBeforeDrag.orbitYaw) > 0.2 &&
+    cameraAfterWheel.distance < distanceBeforeWheel && JSON.stringify(await playerPosition()) === JSON.stringify(playerBeforeDrag) &&
+    (await page.evaluate(() => window.__gameTest.getCameraState())).view === 'third', {before: cameraBeforeDrag, afterDrag: cameraAfterDrag, afterWheel: cameraAfterWheel, gestures: dragNavigation.gestures});
+
+  await page.locator('#open-business').click();
+  await wait(() => window.__gameTest.getAuroraProjection().ui.open);
+  await navigateFromPanel('#aurora-tea', 'aurora_tea', () => window.__gameTest.getState().aurora.life.teaCount === 1);
+  await navigateFromPanel('#aurora-plant', 'aurora_plant', () => window.__gameTest.getState().aurora.life.plantCareCount === 1);
+  await navigateFromPanel('#aurora-light', 'aurora_light', () => window.__gameTest.getState().aurora.life.light === 'bright');
+  await navigateFromPanel('#aurora-garden', 'aurora_garden', () => window.__gameTest.getState().aurora.life.gardenVisits === 1);
+  await navigateFromPanel('#aurora-overlook', 'aurora_overlook', () => window.__gameTest.getState().aurora.life.breezeMoments === 1);
+  await navigateFromPanel('#aurora-rest', 'aurora_rest', () => window.__gameTest.getState().aurora.life.restCount === 1);
   current = await state();
-  check('AURORA-BROWSER-003', 'real panel buttons perform life activities without starting research', current.aurora.research.heard === false &&
+  check('AURORA-BROWSER-003', 'panel choices walk to each real facility before performing life activities without starting research', current.aurora.research.heard === false &&
     current.aurora.life.teaCount === 1 && current.aurora.life.plantCareCount === 1 && current.aurora.life.restCount === 1 &&
-    current.aurora.sharedMemories.length >= 3 && current.aurora.creation.installed === false);
+    current.aurora.life.gardenVisits === 1 && current.aurora.life.breezeMoments === 1 && current.aurora.life.light === 'bright' &&
+    current.aurora.sharedMemories.length >= 5 && current.aurora.creation.installed === false &&
+    (await navigation()).events.filter(event => event.type === 'arrived').length >= 7);
   await screenshot('aurora-life');
 
   await wait(() => window.__gameTest.getState().aurora.invitation.status === 'offered');
+  const researchActivityObservation = await waitForValue(() => {
+    const snapshot = window.__gameTest.getState();
+    const npc = snapshot.aurora.npc;
+    if (!(npc.activityId === 'walking' && npc.activityIndex === 2 && npc.activityElapsedTicks < 15)) return false;
+    const currentView = window.__gameTest.getAuroraProjection();
+    if (!(currentView.characterOutfit === 'research_work' && currentView.researchOutfitVisible &&
+      !currentView.lifeOutfitVisible && currentView.ui.portraitOutfit === 'research_work')) return false;
+    return {tick: snapshot.tick, npc: structuredClone(npc), view: currentView};
+  }, null, 40000);
+  const researchActivityView = researchActivityObservation.view;
+  report.observations.researchActivity = {
+    tick: researchActivityObservation.tick,
+    npc: researchActivityObservation.npc
+  };
+  await screenshot('aurora-field-notes');
+  const replansBeforeInvitation = (await navigation()).replans;
   await page.locator('#aurora-accept').click();
   await wait(() => window.__gameTest.getState().aurora.invitation.status === 'accepted');
+  const dynamicNavigation = await navigation();
+  check('AURORA-BROWSER-B1-007', 'approaching the autonomous moving Lin Lan replans instead of walking to a stale coordinate', dynamicNavigation.replans > replansBeforeInvitation &&
+    dynamicNavigation.events.some(event => event.type === 'replanned' && event.targetKey === 'aurora_talk') &&
+    dynamicNavigation.events.some(event => event.type === 'arrived' && event.targetKey === 'aurora_talk'), {before: replansBeforeInvitation, after: dynamicNavigation.replans, events: dynamicNavigation.events.filter(event => event.targetKey === 'aurora_talk')});
   await page.locator('#aurora-talk').click();
   await wait(() => window.__gameTest.getState().aurora.events.some(event => event.type === 'linlan_boundary_asserted'));
   current = await state();
@@ -164,6 +369,104 @@ try {
   check('AURORA-BROWSER-004', 'autonomous invitation is acceptable and a quiet boundary is not punished', current.aurora.life.teaCount === 2 &&
     acceptedEvent?.causal_event_ids.includes(offeredEvent?.event_id) && current.aurora.events.some(event =>
       event.type === 'linlan_boundary_asserted' && event.playerPunished === false) && current.aurora.ownGoal.playerMayCompleteForHer === false);
+
+  // The first conversation ends near her tea route, while the next field-note
+  // activity starts beside the window. Walk to a legal point beside that later
+  // route instead of waiting at the old approach for an impossible encounter.
+  // This uses the same canvas input and navigator as a player; no coordinates
+  // or autonomous activity state are written by the test.
+  const fieldNoteStand = {x: 1, z: -1.3};
+  assert.ok(auroraNavigator.isWalkable(fieldNoteStand), `field-note stand is blocked: ${JSON.stringify(fieldNoteStand)}`);
+  await page.keyboard.press('KeyK');
+  await wait(() => !window.__gameTest.getAuroraProjection().ui.open);
+  const fieldNoteScreen = await clickAuroraGround(fieldNoteStand, {waitForClear: true, observationKey: 'fieldNoteGroundOcclusion'});
+  const fieldNoteClick = await page.evaluate(() => ({
+    tick: window.__gameTest.getState().tick,
+    player: window.__gameTest.getPlayer(),
+    npc: structuredClone(window.__gameTest.getState().aurora.npc),
+    navigation: window.__gameTest.getAuroraNavigation(),
+    pointerInteraction: window.__gameTest.getPointerInteraction(),
+    ui: window.__gameTest.getAuroraProjection().ui
+  }));
+  report.observations.fieldNoteClick = {point: fieldNoteStand, screen: fieldNoteScreen, ...fieldNoteClick};
+  assert.ok(fieldNoteClick.navigation.targetKey === null && fieldNoteClick.navigation.destination &&
+    Math.hypot(fieldNoteClick.navigation.destination.x - fieldNoteStand.x,
+      fieldNoteClick.navigation.destination.z - fieldNoteStand.z) < 0.06,
+  `field-note ground click did not create the requested ground route: ${JSON.stringify(report.observations.fieldNoteClick)}`);
+  try {
+    await wait(point => {
+      const currentNavigation = window.__gameTest.getAuroraNavigation();
+      return currentNavigation.status === 'arrived' && currentNavigation.destination &&
+        Math.hypot(currentNavigation.destination.x - point.x, currentNavigation.destination.z - point.z) < 0.06;
+    }, fieldNoteStand);
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      tick: window.__gameTest.getState().tick,
+      player: window.__gameTest.getPlayer(),
+      npc: structuredClone(window.__gameTest.getState().aurora.npc),
+      navigation: window.__gameTest.getAuroraNavigation(),
+      pointerInteraction: window.__gameTest.getPointerInteraction(),
+      ui: window.__gameTest.getAuroraProjection().ui
+    }));
+    report.observations.fieldNoteRouteFailure = diagnostic;
+    throw new Error(`field-note ground route did not arrive: ${JSON.stringify(diagnostic)}`, {cause: error});
+  }
+  const fieldNoteStandPlayer = await playerPosition();
+  assert.ok(Math.hypot(fieldNoteStandPlayer[0] - fieldNoteStand.x, fieldNoteStandPlayer[2] - fieldNoteStand.z) < 0.06,
+    `real route did not reach field-note stand: ${JSON.stringify({fieldNoteStand, fieldNoteStandPlayer})}`);
+  report.observations.fieldNoteStand = {point: fieldNoteStand, player: fieldNoteStandPlayer, walkable: true};
+  await page.locator('#open-business').click();
+  await wait(() => window.__gameTest.getAuroraProjection().ui.open);
+
+  // Her field-note activity lasts four seconds. Sample the state atomically when
+  // she naturally walks within interaction range, then require a new arrival to
+  // open the same research outfit in the world and in the character close-up.
+  let researchReapproach;
+  try {
+    researchReapproach = await waitForValue(() => {
+      const snapshot = window.__gameTest.getState();
+      const npc = snapshot.aurora.npc;
+      const player = window.__gameTest.getPlayer();
+      const distance = Math.hypot(player[0] - npc.x, player[2] - npc.z);
+      if (!(npc.activityId === 'walking' && npc.activityIndex === 2 && npc.activityElapsedTicks < 15 && distance <= 1.45)) return false;
+      return {tick: snapshot.tick, player, npc: structuredClone(npc), distance};
+    }, null, 40000);
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      tick: window.__gameTest.getState().tick,
+      player: window.__gameTest.getPlayer(),
+      npc: window.__gameTest.getState().aurora.npc,
+      navigation: window.__gameTest.getAuroraNavigation()
+    }));
+    report.observations.fieldNoteWaitFailure = diagnostic;
+    throw new Error(`field-note reapproach precondition was not reachable: ${JSON.stringify(diagnostic)}`, {cause: error});
+  }
+  report.observations.researchReapproach = researchReapproach;
+  const priorTalkArrivals = (await navigation()).events.filter(event => event.type === 'arrived' && event.targetKey === 'aurora_talk').length;
+  await page.locator('#aurora-talk').click();
+  const researchEncounter = await waitForValue(count => {
+    const currentNavigation = window.__gameTest.getAuroraNavigation();
+    const arrivals = currentNavigation.events.filter(event => event.type === 'arrived' && event.targetKey === 'aurora_talk');
+    if (arrivals.length <= count) return false;
+    const currentView = window.__gameTest.getAuroraProjection();
+    if (!(currentView.characterOutfit === 'research_work' && currentView.researchOutfitVisible &&
+      !currentView.lifeOutfitVisible && currentView.ui.portraitOutfit === 'research_work' && currentView.ui.encounter)) return false;
+    return {view: currentView, arrival: arrivals.at(-1)};
+  }, priorTalkArrivals);
+  const encounterView = researchEncounter.view;
+  report.observations.researchEncounterArrival = researchEncounter.arrival;
+  check('AURORA-BROWSER-B1-008', 'autonomous field-note activity selects research clothing and arrival opens the same character in close-up',
+    researchActivityView.characterOutfit === 'research_work' && researchActivityView.researchOutfitVisible &&
+    !researchActivityView.lifeOutfitVisible && researchActivityView.ui.portraitOutfit === 'research_work' &&
+    encounterView.characterOutfit === 'research_work' && encounterView.researchOutfitVisible &&
+    !encounterView.lifeOutfitVisible && encounterView.ui.portraitOutfit === 'research_work' &&
+    encounterView.characterAssetId === 'linlan-research-v1-original-fictional-adult' &&
+    /\/linlan-research(?:-[A-Za-z0-9_-]+)?\.png$/.test(new URL(encounterView.ui.portraitAsset).pathname) &&
+    encounterView.ui.encounter && encounterView.ui.open &&
+    await page.locator('#aurora-portrait').isVisible() &&
+    await page.evaluate(() => document.querySelector('#aurora-portrait').complete && document.querySelector('#aurora-portrait').naturalWidth > 0),
+    {researchActivityView, encounterView});
+  await screenshot('aurora-encounter');
 
   await page.locator('#aurora-listen').click();
   await wait(() => window.__gameTest.getState().aurora.research.heard && window.__gameTest.getAuroraProjection().ui.activeTab === 'research');
@@ -215,11 +518,27 @@ try {
   check('AURORA-BROWSER-009', 'Escape closes only Source Navigator and restores focus inside the Aurora panel', await page.locator('#aurora-panel').isVisible() &&
     await page.evaluate(() => document.querySelector('#aurora-panel').contains(document.activeElement)));
 
-  // Let the existing transport reach a state where holding and in-flight motion
-  // can be observed together. No direct state writes are used by this test.
+  // The longer point-to-move journey may arrive here after the stock has
+  // already filled and all deliveries have finished. Recover through the real
+  // UI and walking route, then let natural production recreate the transient
+  // holding + in-flight precondition. Never write remote state in this test.
+  const transportPrecondition = await state();
+  if (transportPrecondition.remote.stock >= 4 && transportPrecondition.remote.in_transit === 0) {
+    await page.locator('#aurora-tab-shelf').click();
+    await page.locator('#aurora-collect').click();
+    await waitForArrival('aurora_remote');
+    await wait(() => window.__gameTest.getState().remote.stock === 0);
+    await page.locator('#aurora-tab-research').click();
+  }
+  // Start installation with enough of the same natural shipment remaining for
+  // an atomic before/after observation. A stock + in-flight snapshot alone is
+  // insufficient: a screenshot may otherwise cross the delivery boundary.
   await wait(() => {
-    const remote = window.__gameTest.getState().remote;
-    return remote.stock >= 4 && remote.in_transit > 0;
+    const currentState = window.__gameTest.getState();
+    const remote = currentState.remote;
+    const threshold = currentState.aurora.creation.stockHoldThreshold;
+    return remote.stock >= threshold && remote.stock < remote.stock_capacity &&
+      remote.in_transit > 0 && remote.transport_progress_s <= remote.travel_time_s - 1;
   }, null, 40000);
   await page.locator('#aurora-install').click();
   await wait(() => window.__gameTest.getState().aurora.creation.installed && window.__gameTest.getAuroraProjection().ui.activeTab === 'shelf');
@@ -228,47 +547,94 @@ try {
   check('AURORA-BROWSER-010', 'creation adds one page to both the panel and the Three.js shelf', current.aurora.journalPages.length === 1 &&
     current.aurora.creation.sourceExperimentId === current.aurora.research.selectedExperimentId && view.archiverVisible && view.archivedPageVisible &&
     view.ui.renderedPages === 1 && await page.locator('[data-page-id="linlan-field-guide-001"]').isVisible());
-  await screenshot('aurora-created');
 
-  const heldBeforeState = await state();
-  const heldBefore = heldBeforeState.remote;
-  await wait(before => {
+  const heldBeforeState = await waitForValue(() => {
     const currentState = window.__gameTest.getState();
     const remote = currentState.remote;
-    return currentState.tick >= before.tick + 3 && remote.production_holding && remote.stock === before.stock &&
-      remote.in_transit === before.in_transit && remote.transport_progress_s > before.transport_progress_s;
-  }, {stock: heldBefore.stock, in_transit: heldBefore.in_transit, transport_progress_s: heldBefore.transport_progress_s, tick: heldBeforeState.tick});
-  const heldLaterState = await state();
-  const heldLater = heldLaterState.remote;
+    if (!(currentState.aurora.creation.installed && remote.production_holding && remote.in_transit > 0 &&
+      remote.transport_progress_s <= remote.travel_time_s - 0.25)) return false;
+    return {tick: currentState.tick, remote: structuredClone(remote)};
+  });
+  const heldBefore = heldBeforeState.remote;
+  let heldObservation;
+  try {
+    heldObservation = await waitForValue(before => {
+      const currentState = window.__gameTest.getState();
+      const remote = currentState.remote;
+      if (!(currentState.tick >= before.tick + 3 && remote.production_holding && remote.stock === before.stock &&
+        remote.in_transit === before.in_transit && remote.transport_progress_s > before.transport_progress_s)) return false;
+      // Return the exact state that satisfied the predicate. A later read could
+      // otherwise observe the next delivery after the 50 ms Worker tick.
+      return {
+        tick: currentState.tick,
+        remote: structuredClone(remote),
+        productionHolding: window.__gameTest.getAuroraProjection().productionHolding,
+        transportHolding: document.querySelector('#aurora-transport-state').dataset.holding
+      };
+    }, {stock: heldBefore.stock, in_transit: heldBefore.in_transit, transport_progress_s: heldBefore.transport_progress_s, tick: heldBeforeState.tick});
+  } catch (error) {
+    const currentState = await page.evaluate(() => ({
+      state: window.__gameTest.getState(),
+      productionHolding: window.__gameTest.getAuroraProjection().productionHolding,
+      transportHolding: document.querySelector('#aurora-transport-state')?.dataset.holding || null
+    }));
+    report.observations.holdingWaitFailure = {before: heldBeforeState, current: currentState};
+    throw new Error(`holding feedback was not observed: ${JSON.stringify(report.observations.holdingWaitFailure)}`, {cause: error});
+  }
   view = await projection();
-  check('AURORA-BROWSER-011', 'holding freezes production while the same in-flight transport and world ticks continue', heldLaterState.tick >= current.tick + 2 &&
-    heldLater.production_holding && heldLater.producer_progress_s === heldBefore.producer_progress_s &&
-    heldLater.transport_progress_s > heldBefore.transport_progress_s && view.productionHolding &&
-    (await page.locator('#aurora-transport-state').getAttribute('data-holding')) === 'true', {before: heldBefore, later: heldLater});
+  check('AURORA-BROWSER-011', 'holding freezes production while the same in-flight transport and world ticks continue', heldObservation.tick >= current.tick + 2 &&
+    heldObservation.remote.production_holding && heldObservation.remote.producer_progress_s === heldBefore.producer_progress_s &&
+    heldObservation.remote.transport_progress_s > heldBefore.transport_progress_s && heldObservation.productionHolding &&
+    heldObservation.transportHolding === 'true', {before: heldBefore, observed: heldObservation, laterView: view.productionHolding});
+  await screenshot('aurora-created');
   await screenshot('aurora-holding');
 
-  // Use actual movement keys to approach the transport bench; the UI collection
-  // callback then sends that real player position before collect_remote.
-  await page.keyboard.down('KeyW');
-  await page.keyboard.down('KeyD');
-  await wait(() => {
-    const [x, , z] = window.__gameTest.getPlayer();
-    return x > 2.5 && z < 3.5;
-  }, null, 10000);
-  await page.keyboard.up('KeyW');
-  await page.keyboard.up('KeyD');
-  const player = await page.evaluate(() => window.__gameTest.getPlayer());
-  assert.ok(Math.hypot(player[0] - 4, player[2]) < 4, `player did not reach Aurora transport: ${player}`);
+  // Collection now uses the same real point-to-move route as every other facility.
+  // More stock may arrive while walking, so reconcile against the actual
+  // collection feedback instead of the stale stock at button-click time.
   const beforeCollect = await state();
   await page.locator('#aurora-collect').click();
-  await wait(previous => {
-    const currentState = window.__gameTest.getState();
-    return currentState.remote.stock === 0 && currentState.resources.materials > previous.materials && !currentState.remote.production_holding;
-  }, {materials: beforeCollect.resources.materials});
-  const collected = await state();
-  check('AURORA-BROWSER-012', 'keyboard approach and panel collection reduce stock and grant model materials', collected.remote.stock === 0 &&
-    collected.resources.materials === beforeCollect.resources.materials + beforeCollect.remote.stock * 3 &&
-    collected.remote.producer_progress_s >= beforeCollect.remote.producer_progress_s, {player, before: beforeCollect.remote, after: collected.remote, heldProgress: heldLater.producer_progress_s});
+  let collection;
+  try {
+    collection = await waitForValue(previous => {
+      const currentState = window.__gameTest.getState();
+      const notice = document.querySelector('#notice');
+      const match = notice?.dataset.kind === 'resource'
+        ? notice.textContent.match(/居所运输台回收 (\d+) 单元库存，材料 \+(\d+)/) : null;
+      if (!(currentState.remote.stock === 0 && currentState.resources.materials > previous.materials &&
+        !currentState.remote.production_holding && match)) return false;
+      return {
+        state: structuredClone(currentState),
+        delivered: Number(match[1]),
+        materialGain: Number(match[2]),
+        notice: notice.textContent
+      };
+    }, {materials: beforeCollect.resources.materials});
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      state: window.__gameTest.getState(),
+      player: window.__gameTest.getPlayer(),
+      navigation: window.__gameTest.getAuroraNavigation(),
+      notice: {
+        text: document.querySelector('#notice')?.textContent || '',
+        kind: document.querySelector('#notice')?.dataset.kind || null,
+        visible: document.querySelector('#notice')?.classList.contains('visible') || false
+      }
+    }));
+    report.observations.collectionWaitFailure = diagnostic;
+    throw new Error(`collection feedback was not observed: ${JSON.stringify(diagnostic)}`, {cause: error});
+  }
+  await waitForArrival('aurora_remote');
+  const collected = collection.state;
+  const player = await playerPosition();
+  assert.ok(Math.hypot(player[0] - 4, player[2]) <= 1.66, `player did not reach Aurora transport: ${player}`);
+  check('AURORA-BROWSER-012', 'point-to-move approach and panel collection reduce stock and grant model materials only after arrival', collected.remote.stock === 0 &&
+    collection.materialGain === collected.resources.materials - beforeCollect.resources.materials &&
+    collection.materialGain === collection.delivered * 3 && collection.delivered > 0 &&
+    collected.remote.producer_progress_s >= beforeCollect.remote.producer_progress_s &&
+    (await navigation()).events.some(event => event.type === 'arrived' && event.targetKey === 'aurora_remote'),
+    {player, before: beforeCollect.remote, after: collected.remote, heldProgress: heldObservation.remote.producer_progress_s,
+      delivered: collection.delivered, materialGain: collection.materialGain, notice: collection.notice});
   await wait(progress => window.__gameTest.getState().remote.producer_progress_s > progress, collected.remote.producer_progress_s);
   const resumed = await state();
   check('AURORA-BROWSER-013', 'production resumes from the preserved progress after collection', resumed.remote.producer_progress_s > collected.remote.producer_progress_s);
@@ -282,10 +648,12 @@ try {
   await wait(() => window.__gameReady === true && window.__gameTest.getState().aurora.creation.installed);
   current = await state();
   view = await projection();
-  check('AURORA-BROWSER-014', 'reload restores research, creation, archived page and visible Aurora presentation', current.experience === 'aurora' &&
+  check('AURORA-BROWSER-014', 'reload restores research, creation and archived page while preserving the new non-blocking first screen', current.experience === 'aurora' &&
     current.aurora.research.selectedExperimentId === experimentId && current.aurora.research.records.length > 0 &&
     current.aurora.journalPages.length === 1 && current.aurora.recoveryWarnings.length === 0 && view.visible && view.archiverVisible &&
-    view.archivedPageVisible && view.ui.open && view.ui.renderedPages === 1);
+    view.archivedPageVisible && !view.ui.open && view.ui.welcomeVisible && view.ui.renderedPages === 1);
+  await page.locator('#open-business').click();
+  await wait(() => window.__gameTest.getAuroraProjection().ui.open);
   await page.locator('#aurora-tab-shelf').click();
   await screenshot('aurora-restored');
 
@@ -298,7 +666,9 @@ try {
     current.tick >= tickBeforeTechnical + 5 && current.aurora.npc.activityElapsedTicks !== activityBeforeTechnical &&
     !(await projection()).visible && await page.locator('#aurora-panel').isHidden());
   await page.evaluate(() => window.__gameTest.setWorldMode('business'));
-  await wait(() => window.__gameTest.getState().mode === 'business' && window.__gameTest.getAuroraProjection().ui.open);
+  await wait(() => window.__gameTest.getState().mode === 'business' && window.__gameTest.getAuroraProjection().visible);
+  if (!(await projection()).ui.open) await page.locator('#open-business').click();
+  await wait(() => window.__gameTest.getAuroraProjection().ui.open);
   await page.keyboard.press('KeyK');
   await wait(() => !window.__gameTest.getAuroraProjection().ui.open);
   await page.locator('#open-business').click();
