@@ -1,9 +1,9 @@
 {
   "schema_version": "ctp_world.aurora-worker.v1",
-  "generated_at": "2026-12-06T02:28:54.012Z",
+  "generated_at": "2026-12-08T01:35:04.380Z",
   "result": "passed",
   "execution_class": "browser_worker_simulation_model",
-  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
+  "git_commit": "f6fb43dbf39be12d7aeeae7e1378b6cb931abc93",
   "git_worktree_dirty": true,
   "source_files": [
     {
@@ -12,7 +12,7 @@
     },
     {
       "path": "game/aurora_model.js",
-      "sha256": "42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd"
+      "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a"
     },
     {
       "path": "game/guest_tool_model.js",
@@ -250,7 +250,7 @@
           "activityIndex": 0,
           "activityElapsedTicks": 0,
           "x": -1.9,
-          "z": -1.6,
+          "z": -0.55,
           "activityId": "reading",
           "activityLabel": "读《河谷植物志》",
           "dialogue": "窗边的蕨类刚展开新叶。你可以随便坐坐，不必帮我解决什么。",
@@ -268,6 +268,8 @@
           "teaCount": 0,
           "plantCareCount": 0,
           "restCount": 0,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "warm"
         },
         "invitation": {
@@ -516,7 +518,7 @@
       },
       "npc": {
         "x": -1.9,
-        "z": -1.6,
+        "z": -0.55,
         "state": "aurora_reading",
         "target": 0,
         "wait_ticks": 0,
@@ -537,7 +539,7 @@
           "activityIndex": 0,
           "activityElapsedTicks": 1,
           "x": -1.9,
-          "z": -1.6,
+          "z": -0.55,
           "activityId": "reading",
           "activityLabel": "读《河谷植物志》",
           "dialogue": "嗯，我在这儿。你不必一直有所产出。",
@@ -555,6 +557,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -835,7 +839,7 @@
       },
       "npc": {
         "x": -1.9,
-        "z": -1.6,
+        "z": -0.55,
         "state": "aurora_reading",
         "target": 0,
         "wait_ticks": 0,
@@ -856,7 +860,7 @@
           "activityIndex": 0,
           "activityElapsedTicks": 30,
           "x": -1.9,
-          "z": -1.6,
+          "z": -0.55,
           "activityId": "reading",
           "activityLabel": "读《河谷植物志》",
           "dialogue": "我刚温了一壶茶。愿意陪我坐一会儿吗？如果你想自己走走，也很好。",
@@ -874,6 +878,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -1160,7 +1166,7 @@
       },
       "npc": {
         "x": -1.9,
-        "z": -1.6,
+        "z": -0.55,
         "state": "aurora_reading",
         "target": 0,
         "wait_ticks": 0,
@@ -1181,7 +1187,7 @@
           "activityIndex": 0,
           "activityElapsedTicks": 30,
           "x": -1.9,
-          "z": -1.6,
+          "z": -0.55,
           "activityId": "reading",
           "activityLabel": "读《河谷植物志》",
           "dialogue": "好，我正好再读几页。你去看看院子吧，不用迁就我。",
@@ -1199,6 +1205,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -1947,8 +1955,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8213315554337657,
-        "z": -0.8991167411264058,
+        "x": 1.8939591751716398,
+        "z": 0.12365644310168017,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -1968,8 +1976,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 21,
-          "x": 1.8213315554337657,
-          "z": -0.8991167411264058,
+          "x": 1.8939591751716398,
+          "z": 0.12365644310168017,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "如果你愿意，我想请你看看：野外笔记迟迟不回终态时，换新请求重放会不会把同一页归档两次？不愿意也没关系。",
@@ -1987,6 +1995,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -2781,8 +2791,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8213315554337657,
-        "z": -0.8991167411264058,
+        "x": 1.8939591751716398,
+        "z": 0.12365644310168017,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -2802,8 +2812,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 21,
-          "x": 1.8213315554337657,
-          "z": -0.8991167411264058,
+          "x": 1.8939591751716398,
+          "z": 0.12365644310168017,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -2821,6 +2831,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -3635,8 +3647,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8213315554337657,
-        "z": -0.8991167411264058,
+        "x": 1.8939591751716398,
+        "z": 0.12365644310168017,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -3656,8 +3668,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 21,
-          "x": 1.8213315554337657,
-          "z": -0.8991167411264058,
+          "x": 1.8939591751716398,
+          "z": 0.12365644310168017,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -3675,6 +3687,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -4483,8 +4497,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8213315554337657,
-        "z": -0.8991167411264058,
+        "x": 1.8939591751716398,
+        "z": 0.12365644310168017,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -4504,8 +4518,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 21,
-          "x": 1.8213315554337657,
-          "z": -0.8991167411264058,
+          "x": 1.8939591751716398,
+          "z": 0.12365644310168017,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -4523,6 +4537,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -5331,8 +5347,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8318711533115641,
-        "z": -0.8657413478467109,
+        "x": 1.9079572311321942,
+        "z": 0.15573532134461732,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -5352,8 +5368,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 22,
-          "x": 1.8318711533115641,
-          "z": -0.8657413478467109,
+          "x": 1.9079572311321942,
+          "z": 0.15573532134461732,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -5371,6 +5387,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -6179,8 +6197,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8634899469449595,
-        "z": -0.765615168007626,
+        "x": 1.9499513990138573,
+        "z": 0.25197195607342876,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -6200,8 +6218,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 25,
-          "x": 1.8634899469449595,
-          "z": -0.765615168007626,
+          "x": 1.9499513990138573,
+          "z": 0.25197195607342876,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -6219,6 +6237,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -7033,8 +7053,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8634899469449595,
-        "z": -0.765615168007626,
+        "x": 1.9499513990138573,
+        "z": 0.25197195607342876,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -7054,8 +7074,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 25,
-          "x": 1.8634899469449595,
-          "z": -0.765615168007626,
+          "x": 1.9499513990138573,
+          "z": 0.25197195607342876,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -7073,6 +7093,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -7888,8 +7910,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8634899469449595,
-        "z": -0.765615168007626,
+        "x": 1.9499513990138573,
+        "z": 0.25197195607342876,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -7909,8 +7931,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 25,
-          "x": 1.8634899469449595,
-          "z": -0.765615168007626,
+          "x": 1.9499513990138573,
+          "z": 0.25197195607342876,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -7928,6 +7950,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -8736,8 +8760,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8951087405783549,
-        "z": -0.6654889881685411,
+        "x": 1.9919455668955204,
+        "z": 0.3482085908022402,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -8757,8 +8781,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 28,
-          "x": 1.8951087405783549,
-          "z": -0.6654889881685411,
+          "x": 1.9919455668955204,
+          "z": 0.3482085908022402,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -8776,6 +8800,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -9584,8 +9610,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8951087405783549,
-        "z": -0.6654889881685411,
+        "x": 1.9919455668955204,
+        "z": 0.3482085908022402,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -9605,8 +9631,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 28,
-          "x": 1.8951087405783549,
-          "z": -0.6654889881685411,
+          "x": 1.9919455668955204,
+          "z": 0.3482085908022402,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -9624,6 +9650,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -10432,8 +10460,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.7448793142613892,
-        "z": -0.5334620232391168,
+        "x": 1.8018628113313522,
+        "z": 0.41040622771179386,
         "state": "walking_to_next_station",
         "target": 0,
         "wait_ticks": 0,
@@ -10453,8 +10481,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 33,
-          "x": 1.9478067299673472,
-          "z": -0.49861202177006625,
+          "x": 2.0619358466982924,
+          "z": 0.508602982016926,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -10472,6 +10500,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -11286,8 +11316,8 @@
         "real_shipments": 0
       },
       "npc": {
-        "x": 1.8213315554337657,
-        "z": -0.8991167411264058,
+        "x": 1.8939591751716398,
+        "z": 0.12365644310168017,
         "state": "aurora_walking",
         "target": 0,
         "wait_ticks": 0,
@@ -11307,8 +11337,8 @@
         "npc": {
           "activityIndex": 2,
           "activityElapsedTicks": 21,
-          "x": 1.8213315554337657,
-          "z": -0.8991167411264058,
+          "x": 1.8939591751716398,
+          "z": 0.12365644310168017,
           "activityId": "walking",
           "activityLabel": "沿窗散步并整理野外笔记",
           "dialogue": "它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。",
@@ -11326,6 +11356,8 @@
           "teaCount": 1,
           "plantCareCount": 1,
           "restCount": 1,
+          "gardenVisits": 0,
+          "breezeMoments": 0,
           "light": "dim"
         },
         "invitation": {
@@ -12106,13 +12138,13 @@
   "guestToolExecutorExecuted": false,
   "realCtpInputChainExecuted": false,
   "human_playtest": "not_performed_automation_cannot_judge_belonging_or_character_appeal",
-  "url": "http://127.0.0.1:62145/",
+  "url": "http://127.0.0.1:59353/",
   "passed": 12,
   "total": 12,
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "aceb3bf58d4149b5e988a12d202b134852086a53ea343ed6cbbaffb82ef62b98",
+    "internal_report_sha256": "45ecdd41fff1741ccaa42ea525645c3d843a87d537f69801cf4546d24b88656e",
     "redacted_field_count": 12,
     "redacted_fields": [
       {

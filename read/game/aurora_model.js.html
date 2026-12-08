@@ -22,10 +22,10 @@ export const AURORA_MAX_RESEARCH_RECORDS = 8;
 export const AURORA_MAX_EVENTS = 64;
 
 const ACTIVITIES = Object.freeze([
-  {id: &#x27;reading&#x27;, label: &#x27;读《河谷植物志》&#x27;, x: -1.9, z: -1.6, durationTicks: 120},
-  {id: &#x27;tending&#x27;, label: &#x27;照料她培育的蕨类&#x27;, x: 2.1, z: -1.6, durationTicks: 100},
+  {id: &#x27;reading&#x27;, label: &#x27;读《河谷植物志》&#x27;, x: -1.9, z: -0.55, durationTicks: 120},
+  {id: &#x27;tending&#x27;, label: &#x27;照料她培育的蕨类&#x27;, x: 2.1, z: -0.55, durationTicks: 100},
   {id: &#x27;walking&#x27;, label: &#x27;沿窗散步并整理野外笔记&#x27;, x: 2.8, z: 2.2, durationTicks: 80},
-  {id: &#x27;tea&#x27;, label: &#x27;给自己泡一壶茶&#x27;, x: -1.8, z: 1.8, durationTicks: 100}
+  {id: &#x27;tea&#x27;, label: &#x27;给自己泡一壶茶&#x27;, x: -1.8, z: 3.65, durationTicks: 100}
 ]);
 
 function copy(value) {
@@ -76,6 +76,8 @@ export function createAuroraState() {
       teaCount: 0,
       plantCareCount: 0,
       restCount: 0,
+      gardenVisits: 0,
+      breezeMoments: 0,
       light: &#x27;warm&#x27;
     },
     invitation: {
@@ -159,6 +161,10 @@ export function advanceAuroraState(state, tick) {
     npc.activityIndex = (npc.activityIndex + 1) % ACTIVITIES.length;
     npc.activityElapsedTicks = 0;
     const next = ACTIVITIES[npc.activityIndex];
+    // Publish the whole activity identity atomically. A renderer must never see
+    // the next index with the previous activity&#x27;s clothing for one world tick.
+    npc.activityId = next.id;
+    npc.activityLabel = next.label;
     if (completed.id === &#x27;tending&#x27;) {
       state.ownGoal.careSessions += 1;
       state.ownGoal.progress = Math.min(1, state.ownGoal.progress + 0.02);
@@ -192,7 +198,7 @@ export function advanceAuroraState(state, tick) {
 export function submitAuroraAction(state, tick, action = {}) {
   const type = action.type;
   const operationId = validIdentity(action.operationId) ? action.operationId : null;
-  const supported = [&#x27;talk&#x27;, &#x27;accept_invitation&#x27;, &#x27;decline_invitation&#x27;, &#x27;drink_tea&#x27;, &#x27;care_plant&#x27;, &#x27;set_light&#x27;, &#x27;rest&#x27;, &#x27;listen_research&#x27;];
+  const supported = [&#x27;talk&#x27;, &#x27;accept_invitation&#x27;, &#x27;decline_invitation&#x27;, &#x27;drink_tea&#x27;, &#x27;care_plant&#x27;, &#x27;set_light&#x27;, &#x27;rest&#x27;, &#x27;observe_garden&#x27;, &#x27;enjoy_breeze&#x27;, &#x27;listen_research&#x27;];
   if (!supported.includes(type)) return {accepted: false, reason: &#x27;unknown_action&#x27;};
   if (type === &#x27;talk&#x27; &amp;&amp; tick &lt; state.npc.quietUntilTick) {
     state.npc.dialogue = &#x27;我想先把这一页读完。茶给你留着，晚些时候再来，好吗？&#x27;;
@@ -245,6 +251,17 @@ export function submitAuroraAction(state, tick, action = {}) {
     state.life.restCount += 1;
     state.npc.dialogue = &#x27;嗯，我在这儿。你不必一直有所产出。&#x27;;
     addMemory(state, tick, `rest-${tick}`, &#x27;你在居所里休息了一会儿，没有接受任何任务。&#x27;);
+  } else if (type === &#x27;observe_garden&#x27;) {
+    state.life.gardenVisits += 1;
+    const blossom = [&#x27;锈金色的花&#x27;, &#x27;淡粉色的花&#x27;, &#x27;刚展开的奶油色花苞&#x27;][(state.life.gardenVisits - 1) % 3];
+    state.npc.dialogue = `你也看见那朵${blossom}了吗？我昨天路过时它还没有开。`;
+    addMemory(state, tick, `garden-${tick}`, `你在小花园发现了${blossom}，没有急着把它变成资源。`);
+    details = {...details, observation: blossom, harvested: false};
+  } else if (type === &#x27;enjoy_breeze&#x27;) {
+    state.life.breezeMoments += 1;
+    state.npc.dialogue = &#x27;晚风从平台那边过来了。坐一会儿吧，今天不需要再证明什么。&#x27;;
+    addMemory(state, tick, `breeze-${tick}`, &#x27;你在晚风长椅上听了一会儿树叶声。&#x27;);
+    details = {...details, timedTaskStarted: false};
   } else if (type === &#x27;listen_research&#x27;) {
     state.research.heard = true;
     state.npc.dialogue = &#x27;如果你愿意，我想请你看看：野外笔记迟迟不回终态时，换新请求重放会不会把同一页归档两次？不愿意也没关系。&#x27;;
@@ -273,7 +290,16 @@ export function runAuroraResearch(state, tick, options = {}) {
     experiment,
     researchEventId: null
   };
-  state.research.records = [...state.research.records, record].slice(-AURORA_MAX_RESEARCH_RECORDS);
+  const records = [...state.research.records, record];
+  while (records.length &gt; AURORA_MAX_RESEARCH_RECORDS) {
+    const removable = records.findIndex(item =&gt;
+      item.experiment.experimentId !== state.creation.sourceExperimentId &amp;&amp;
+      item.experiment.experimentId !== experimentId
+    );
+    if (removable &lt; 0) break;
+    records.splice(removable, 1);
+  }
+  state.research.records = records;
   state.research.selectedExperimentId = experimentId;
   const event = appendEvent(state, tick, &#x27;aurora_research_execution_recorded&#x27;, options.operationId || null, {
     experimentId,
@@ -382,7 +408,7 @@ export function restoreAuroraState(saved) {
     draftCount: safeInteger(saved.ownGoal?.draftCount, fresh.ownGoal.draftCount),
     careSessions: safeInteger(saved.ownGoal?.careSessions)
   };
-  for (const key of [&#x27;teaCount&#x27;, &#x27;plantCareCount&#x27;, &#x27;restCount&#x27;]) fresh.life[key] = safeInteger(saved.life?.[key]);
+  for (const key of [&#x27;teaCount&#x27;, &#x27;plantCareCount&#x27;, &#x27;restCount&#x27;, &#x27;gardenVisits&#x27;, &#x27;breezeMoments&#x27;]) fresh.life[key] = safeInteger(saved.life?.[key]);
   fresh.life.light = [&#x27;warm&#x27;, &#x27;bright&#x27;, &#x27;dim&#x27;].includes(saved.life?.light) ? saved.life.light : &#x27;warm&#x27;;
   const invitationStatus = [&#x27;not_offered&#x27;, &#x27;offered&#x27;, &#x27;accepted&#x27;, &#x27;declined&#x27;].includes(saved.invitation?.status) ? saved.invitation.status : &#x27;not_offered&#x27;;
   fresh.invitation = {
@@ -404,7 +430,7 @@ export function restoreAuroraState(saved) {
   };
   const source = restoredResearch.records.find(record =&gt; record.experiment.experimentId === saved.creation?.sourceExperimentId);
   const creationValid = saved.creation?.installed === true &amp;&amp; source &amp;&amp;
-    source.experiment.comparison.naiveReplaySafetyClaimFalsified &amp;&amp; restoredResearch.selected === source.experiment.experimentId;
+    source.experiment.comparison.naiveReplaySafetyClaimFalsified;
   if (saved.creation?.installed === true &amp;&amp; !creationValid) warnings.push(&#x27;discarded_unbound_watchful_archiver&#x27;);
   fresh.creation = {
     ...fresh.creation,

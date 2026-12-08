@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_aurora_mobile.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_aurora_mobile.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, statSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, relative, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {chromium} from &#x27;playwright-core&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/aurora&#x27;);
+mkdirSync(output, {recursive: true});
+const sourcePaths = [
+  &#x27;game/main.js&#x27;,
+  &#x27;game/aurora_ui.js&#x27;,
+  &#x27;game/aurora_scene.js&#x27;,
+  &#x27;game/aurora_model.js&#x27;,
+  &#x27;game/aurora_characters.js&#x27;,
+  &#x27;game/aurora_navigation.js&#x27;,
+  &#x27;game/world_worker.js&#x27;,
+  &#x27;tools/test_aurora_mobile.mjs&#x27;
+];
+const runtimeAssetPaths = [
+  &#x27;assets/aurora/linlan-life.png&#x27;,
+  &#x27;assets/aurora/linlan-research.png&#x27;,
+  &#x27;assets/aurora/player-traveler.png&#x27;
+];
+const baseline = JSON.parse(readFileSync(resolve(root, &#x27;baseline/baseline.json&#x27;), &#x27;utf8&#x27;));
+const baseUrl = (process.env.GAME_URL || &#x27;http://127.0.0.1:5173&#x27;).replace(/\/$/, &#x27;&#x27;);
+const entry = new URL(`${baseUrl}/`);
+entry.searchParams.set(&#x27;experience&#x27;, &#x27;aurora&#x27;);
+const report = {
+  schema_version: &#x27;ctp_world.aurora-mobile-simulation.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;mobile_browser_simulation_not_real_device&#x27;,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+  source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
+  runtime_assets: runtimeAssetPaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;), bytes: statSync(resolve(root, path)).size})),
+  viewport: {width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true},
+  checks: [],
+  scenario_errors: [],
+  console_errors: [],
+  expected_local_health_failures: [],
+  screenshots: {},
+  asset_requests: [],
+  performance: null,
+  failure_diagnostics: null,
+  productionExecution: false,
+  guestToolExecutorExecuted: false,
+  realCtpInputChainExecuted: false,
+  real_phone_executed: false,
+  human_playtest: &#x27;not_performed_touch_simulation_cannot_judge_character_appeal_or_comfort&#x27;
+};
+const browser = await chromium.launch({executablePath: baseline.tools.edge.path, headless: true});
+const context = await browser.newContext({
+  viewport: {width: 390, height: 844},
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true
+});
+const page = await context.newPage();
+const cdp = await context.newCDPSession(page);
+page.on(&#x27;pageerror&#x27;, error =&gt; report.console_errors.push(`pageerror: ${error.message}`));
+page.on(&#x27;console&#x27;, message =&gt; {
+  if (message.type() !== &#x27;error&#x27;) return;
+  const sourceUrl = message.location().url || &#x27;&#x27;;
+  if (/\/api\/health$/.test(sourceUrl) &amp;&amp; message.text().includes(&#x27;Failed to load resource&#x27;)) {
+    report.expected_local_health_failures.push(message.text());
+    return;
+  }
+  report.console_errors.push(`console: ${message.text()}`);
+});
+page.on(&#x27;response&#x27;, response =&gt; {
+  const path = new URL(response.url()).pathname;
+  if (path === &#x27;/api/health&#x27; &amp;&amp; response.status() === 500) {
+    report.expected_local_health_failures.push(`http 500: ${path}`);
+    return;
+  }
+  if (response.status() &gt;= 400) report.console_errors.push(`http ${response.status()}: ${response.url()}`);
+});
+function check(id, name, condition, details) {
+  const passed = Boolean(condition);
+  report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}`);
+}
+async function wait(predicate, argument = null, timeout = 30000) {await page.waitForFunction(predicate, argument, {timeout});}
+async function navigation() {return page.evaluate(() =&gt; window.__gameTest.getAuroraNavigation());}
+async function player() {return page.evaluate(() =&gt; window.__gameTest.getPlayer());}
+async function camera() {return page.evaluate(() =&gt; window.__gameTest.getCameraState());}
+async function screenshot(name) {
+  const path = resolve(output, `${name}.png`);
+  await page.screenshot({path});
+  report.screenshots[name] = {
+    path: relative(root, path).replace(/\\/g, &#x27;/&#x27;),
+    sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(path)).digest(&#x27;hex&#x27;),
+    bytes: statSync(path).size
+  };
+}
+async function visibleGround(candidates) {
+  for (const point of candidates) {
+    const screen = await page.evaluate(value =&gt; window.__gameTest.getAuroraGroundScreenPosition(value), point);
+    if (!Number.isFinite(screen.x) || !Number.isFinite(screen.y) || screen.x &lt; 8 || screen.x &gt; 382 || screen.y &lt; 70 || screen.y &gt; 750) continue;
+    const hit = await page.evaluate(({x, y}) =&gt; document.elementFromPoint(x, y) === document.querySelector(&#x27;#world&#x27;), screen);
+    if (hit) return {point, screen};
+  }
+  throw new Error(`no visible mobile ground candidate: ${JSON.stringify(candidates)}`);
+}
+async function touchSwipe(from, to, steps = 8) {
+  await cdp.send(&#x27;Input.dispatchTouchEvent&#x27;, {type: &#x27;touchStart&#x27;, touchPoints: [{x: from.x, y: from.y, id: 1}]});
+  for (let index = 1; index &lt;= steps; index += 1) {
+    const ratio = index / steps;
+    await cdp.send(&#x27;Input.dispatchTouchEvent&#x27;, {type: &#x27;touchMove&#x27;, touchPoints: [{x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio, id: 1}]});
+  }
+  await cdp.send(&#x27;Input.dispatchTouchEvent&#x27;, {type: &#x27;touchEnd&#x27;, touchPoints: []});
+}
+async function touchPinch(center, startHalfDistance, endHalfDistance) {
+  const point = (x, id) =&gt; ({x, y: center.y, id});
+  await cdp.send(&#x27;Input.dispatchTouchEvent&#x27;, {type: &#x27;touchStart&#x27;, touchPoints: [point(center.x - startHalfDistance, 1), point(center.x + startHalfDistance, 2)]});
+  for (let index = 1; index &lt;= 8; index += 1) {
+    const half = startHalfDistance + (endHalfDistance - startHalfDistance) * index / 8;
+    await cdp.send(&#x27;Input.dispatchTouchEvent&#x27;, {type: &#x27;touchMove&#x27;, touchPoints: [point(center.x - half, 1), point(center.x + half, 2)]});
+  }
+  await cdp.send(&#x27;Input.dispatchTouchEvent&#x27;, {type: &#x27;touchEnd&#x27;, touchPoints: []});
+}
+async function layoutWithinViewport() {
+  return page.evaluate(() =&gt; {
+    const box = selector =&gt; {
+      const element = document.querySelector(selector);
+      if (!element || element.hidden) return null;
+      const rect = element.getBoundingClientRect();
+      return {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom};
+    };
+    const panel = box(&#x27;#aurora-panel&#x27;);
+    const portrait = box(&#x27;.aurora-portrait-frame&#x27;);
+    const close = box(&#x27;#aurora-close&#x27;);
+    const navigation = box(&#x27;#aurora-navigation-status&#x27;);
+    const inside = (outer, inner) =&gt; !outer || !inner ||
+      inner.left &gt;= outer.left - 1 &amp;&amp; inner.right &lt;= outer.right + 1 &amp;&amp;
+      inner.top &gt;= outer.top - 1 &amp;&amp; inner.bottom &lt;= outer.bottom + 1;
+    const overlaps = (a, b) =&gt; Boolean(a &amp;&amp; b &amp;&amp;
+      Math.min(a.right, b.right) &gt; Math.max(a.left, b.left) + 1 &amp;&amp;
+      Math.min(a.bottom, b.bottom) &gt; Math.max(a.top, b.top) + 1);
+    return {
+      horizontalOverflow: document.documentElement.scrollWidth &gt; innerWidth + 1,
+      panelInside: !panel || panel.left &gt;= -1 &amp;&amp; panel.right &lt;= innerWidth + 1 &amp;&amp; panel.top &gt;= -1 &amp;&amp; panel.bottom &lt;= innerHeight + 1,
+      portraitInsidePanel: inside(panel, portrait),
+      closeInsidePanel: inside(panel, close),
+      navigationOverlapsPanel: overlaps(panel, navigation),
+      boxes: {panel, portrait, close, navigation},
+      canvas: {width: document.querySelector(&#x27;#world&#x27;).width, height: document.querySelector(&#x27;#world&#x27;).height},
+      viewport: {width: innerWidth, height: innerHeight}
+    };
+  });
+}
+async function instrumentEncounter() {
+  await page.evaluate(() =&gt; {
+    const diagnostics = window.__auroraMobileDiagnostics = {events: [], encounterMutations: []};
+    for (const type of [&#x27;pointerdown&#x27;, &#x27;pointerup&#x27;, &#x27;click&#x27;]) {
+      document.addEventListener(type, event =&gt; {
+        const target = event.target.closest?.(&#x27;#open-business, #aurora-talk, #aurora-tab-moment, #aurora-close&#x27;);
+        if (!target) return;
+        diagnostics.events.push({
+          type, id: target.id, at_ms: performance.now(),
+          client: {x: event.clientX, y: event.clientY},
+          pointerType: event.pointerType || null
+        });
+      }, true);
+    }
+    const panel = document.querySelector(&#x27;#aurora-panel&#x27;);
+    new MutationObserver(records =&gt; {
+      for (const record of records) diagnostics.encounterMutations.push({
+        at_ms: performance.now(), oldValue: record.oldValue,
+        newValue: panel.dataset.encounter,
+        activeTab: window.__gameTest.getAuroraProjection().ui.activeTab
+      });
+    }).observe(panel, {attributes: true, attributeFilter: [&#x27;data-encounter&#x27;], attributeOldValue: true});
+  });
+}
+async function captureFailureDiagnostics() {
+  return page.evaluate(() =&gt; {
+    const rect = id =&gt; {
+      const element = document.querySelector(id);
+      if (!element) return null;
+      const box = element.getBoundingClientRect();
+      const center = {x: box.left + box.width / 2, y: box.top + box.height / 2};
+      const hit = document.elementFromPoint(center.x, center.y);
+      return {
+        hidden: element.hidden, box: {left: box.left, top: box.top, right: box.right, bottom: box.bottom},
+        center, hit: hit ? {tag: hit.tagName, id: hit.id, className: hit.className} : null,
+        scroll: {top: element.scrollTop, height: element.scrollHeight, clientHeight: element.clientHeight}
+      };
+    };
+    const state = window.__gameTest.getState();
+    return {
+      projection: window.__gameTest.getAuroraProjection(),
+      navigation: window.__gameTest.getAuroraNavigation(),
+      player: window.__gameTest.getPlayer(),
+      npc: state?.aurora ? {tick: state.tick, ...state.aurora.npc} : null,
+      diagnostics: window.__auroraMobileDiagnostics || null,
+      elements: Object.fromEntries([&#x27;#aurora-panel&#x27;, &#x27;#aurora-talk&#x27;, &#x27;#aurora-welcome&#x27;, &#x27;#aurora-navigation-status&#x27;, &#x27;.toolbar&#x27;, &#x27;#open-business&#x27;].map(id =&gt; [id, rect(id)]))
+    };
+  });
+}
+
+try {
+  await page.goto(entry.href, {waitUntil: &#x27;domcontentloaded&#x27;});
+  await wait(() =&gt; window.__gameReady === true);
+  await wait(() =&gt; window.__gameTest.getAuroraProjection().playerAssetLoaded === true);
+  const initial = await page.evaluate(() =&gt; window.__gameTest.getAuroraProjection());
+  check(&#x27;AURORA-MOBILE-001&#x27;, &#x27;mobile opens the original life-outfit character, formal player art and a non-blocking touch-first welcome&#x27;, initial.characterOutfit === &#x27;new_chinese_life&#x27; &amp;&amp;
+    initial.playerAssetLoaded &amp;&amp; !initial.playerAssetLoadError &amp;&amp; initial.playerAssetId === &#x27;player-traveler-v1-original-fictional-adult&#x27; &amp;&amp;
+    initial.ui.welcomeVisible &amp;&amp; !initial.ui.open &amp;&amp; await page.locator(&#x27;#aurora-welcome-portrait&#x27;).isVisible() &amp;&amp;
+    await page.locator(&#x27;.aurora-welcome .touch-only&#x27;).isVisible() &amp;&amp; await page.locator(&#x27;.aurora-welcome .desktop-only&#x27;).isHidden(), initial);
+  await screenshot(&#x27;aurora-mobile-entry&#x27;);
+
+  const beforeUi = await player();
+  await page.locator(&#x27;#aurora-welcome-dismiss&#x27;).tap();
+  const afterUi = await navigation();
+  check(&#x27;AURORA-MOBILE-002&#x27;, &#x27;touching welcome UI does not move the world player&#x27;, afterUi.gestures.taps === 0 &amp;&amp;
+    JSON.stringify(await player()) === JSON.stringify(beforeUi) &amp;&amp; await page.locator(&#x27;#aurora-welcome&#x27;).isHidden(), afterUi.gestures);
+
+  const ground = await visibleGround([{x: 3, z: 4.2}, {x: 1.2, z: 3.6}, {x: 0.4, z: 2.8}, {x: 4.2, z: 3.4}]);
+  await page.touchscreen.tap(ground.screen.x, ground.screen.y);
+  await wait(() =&gt; window.__gameTest.getAuroraNavigation().status === &#x27;arrived&#x27;);
+  const arrivedNavigation = await navigation();
+  const arrivedPlayer = await player();
+  check(&#x27;AURORA-MOBILE-003&#x27;, &#x27;one-finger ground tap follows a real path and reaches the destination&#x27;, arrivedNavigation.gestures.taps === 1 &amp;&amp;
+    arrivedNavigation.events.some(event =&gt; event.type === &#x27;route_started&#x27;) &amp;&amp; arrivedNavigation.events.some(event =&gt; event.type === &#x27;arrived&#x27;) &amp;&amp;
+    arrivedNavigation.destination &amp;&amp; Math.hypot(arrivedPlayer[0] - arrivedNavigation.destination.x, arrivedPlayer[2] - arrivedNavigation.destination.z) &lt; 0.06,
+    {ground, navigation: arrivedNavigation, player: arrivedPlayer});
+  await screenshot(&#x27;aurora-mobile-arrived&#x27;);
+
+  const beforeSwipeCamera = await camera();
+  const beforeSwipe = await navigation();
+  const beforeSwipePlayer = await player();
+  await touchSwipe({x: 175, y: 340}, {x: 275, y: 392});
+  await wait(yaw =&gt; Math.abs(window.__gameTest.getCameraState().orbitYaw - yaw) &gt; 0.2, beforeSwipeCamera.orbitYaw);
+  const afterSwipe = await navigation();
+  check(&#x27;AURORA-MOBILE-004&#x27;, &#x27;one-finger swipe orbits without emitting a tap or moving the player&#x27;, afterSwipe.gestures.drags &gt;= 1 &amp;&amp;
+    afterSwipe.gestures.taps === beforeSwipe.gestures.taps &amp;&amp; JSON.stringify(await player()) === JSON.stringify(beforeSwipePlayer) &amp;&amp;
+    Math.abs((await camera()).orbitYaw - beforeSwipeCamera.orbitYaw) &gt; 0.2, {before: beforeSwipeCamera, after: await camera(), gestures: afterSwipe.gestures});
+
+  const beforePinchCamera = await camera();
+  const beforePinch = await navigation();
+  const beforePinchPlayer = await player();
+  await touchPinch({x: 195, y: 360}, 45, 105);
+  await wait(distance =&gt; window.__gameTest.getCameraState().distance &lt; distance - 0.5, beforePinchCamera.distance);
+  const afterPinch = await navigation();
+  check(&#x27;AURORA-MOBILE-005&#x27;, &#x27;two-finger pinch zooms without a false tap or player movement&#x27;, afterPinch.gestures.pinches &gt;= 1 &amp;&amp;
+    afterPinch.gestures.lastPinchRatio &gt; 1.2 &amp;&amp; afterPinch.gestures.taps === beforePinch.gestures.taps &amp;&amp;
+    (await camera()).distance &lt; beforePinchCamera.distance &amp;&amp; JSON.stringify(await player()) === JSON.stringify(beforePinchPlayer),
+    {before: beforePinchCamera, after: await camera(), gestures: afterPinch.gestures});
+
+  await page.locator(&#x27;#open-business&#x27;).tap();
+  await wait(() =&gt; window.__gameTest.getAuroraProjection().ui.open);
+  await instrumentEncounter();
+  await page.locator(&#x27;#aurora-talk&#x27;).tap();
+  await wait(() =&gt; window.__gameTest.getAuroraProjection().ui.encounter &amp;&amp; window.__gameTest.getAuroraNavigation().status === &#x27;arrived&#x27;);
+  const encounter = await page.evaluate(() =&gt; window.__gameTest.getAuroraProjection());
+  check(&#x27;AURORA-MOBILE-006&#x27;, &#x27;touch approach opens the high-resolution close-up after arrival&#x27;, encounter.ui.encounter &amp;&amp; encounter.ui.open &amp;&amp;
+    await page.locator(&#x27;#aurora-portrait&#x27;).isVisible() &amp;&amp; await page.evaluate(() =&gt; document.querySelector(&#x27;#aurora-portrait&#x27;).complete &amp;&amp; document.querySelector(&#x27;#aurora-portrait&#x27;).naturalWidth &gt; 0), encounter);
+  await screenshot(&#x27;aurora-mobile-encounter&#x27;);
+
+  await page.setViewportSize({width: 844, height: 390});
+  await page.waitForTimeout(250);
+  const landscape = await layoutWithinViewport();
+  check(&#x27;AURORA-MOBILE-007&#x27;, &#x27;landscape keeps the close-up and canvas inside the viewport without horizontal overflow&#x27;, !landscape.horizontalOverflow &amp;&amp; landscape.panelInside &amp;&amp;
+    landscape.portraitInsidePanel &amp;&amp; landscape.closeInsidePanel &amp;&amp; !landscape.navigationOverlapsPanel, landscape);
+  await screenshot(&#x27;aurora-mobile-landscape&#x27;);
+
+  await page.setViewportSize({width: 320, height: 568});
+  await page.waitForTimeout(250);
+  const small = await layoutWithinViewport();
+  check(&#x27;AURORA-MOBILE-008&#x27;, &#x27;small portrait viewport remains operable without horizontal overflow&#x27;, !small.horizontalOverflow &amp;&amp; small.panelInside &amp;&amp;
+    small.portraitInsidePanel &amp;&amp; small.closeInsidePanel &amp;&amp; !small.navigationOverlapsPanel &amp;&amp;
+    await page.locator(&#x27;#aurora-close&#x27;).isVisible(), small);
+  await screenshot(&#x27;aurora-mobile-small&#x27;);
+
+  report.asset_requests = await page.evaluate(() =&gt; performance.getEntriesByType(&#x27;resource&#x27;)
+    .filter(item =&gt; /(?:linlan-(?:life|research)|player-traveler)(?:-[A-Za-z0-9_-]+)?\.png/.test(item.name))
+    .map(item =&gt; ({name: item.name, encodedBodySize: item.encodedBodySize, decodedBodySize: item.decodedBodySize, duration_ms: item.duration})));
+  report.performance = await page.evaluate(() =&gt; window.__gameTest.getMetrics());
+  check(&#x27;AURORA-MOBILE-009&#x27;, &#x27;both contextual outfits and the formal player asset load once while mobile rendering continues to present frames&#x27;, report.asset_requests.length === 3 &amp;&amp;
+    [&#x27;linlan-life&#x27;, &#x27;linlan-research&#x27;, &#x27;player-traveler&#x27;].every(assetId =&gt; report.asset_requests.filter(item =&gt; new URL(item.name).pathname.includes(`/${assetId}`)).length === 1) &amp;&amp;
+    report.asset_requests.every(item =&gt; item.encodedBodySize &gt; 0) &amp;&amp; report.performance.rendered_frames &gt; 10 &amp;&amp; report.performance.average_frame_ms &lt; 100,
+    {assets: report.asset_requests, performance: report.performance, realPhoneExecuted: report.real_phone_executed});
+  check(&#x27;AURORA-MOBILE-010&#x27;, &#x27;mobile simulation completed without JavaScript or unexpected HTTP errors&#x27;, report.console_errors.length === 0, report.console_errors);
+} catch (error) {
+  report.scenario_errors.push(String(error.stack || error));
+  console.error(error);
+  try {report.failure_diagnostics = await captureFailureDiagnostics();} catch (diagnosticError) {
+    report.failure_diagnostics = {error: String(diagnosticError.stack || diagnosticError)};
+  }
+  try {await screenshot(&#x27;aurora-mobile-failure&#x27;);} catch { /* browser may already be closed */ }
+} finally {
+  report.passed = report.checks.filter(item =&gt; item.passed).length;
+  report.total = report.checks.length;
+  report.result = report.scenario_errors.length === 0 &amp;&amp; report.console_errors.length === 0 &amp;&amp; report.total &gt; 0 &amp;&amp; report.passed === report.total ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+  report.generated_at = new Date().toISOString();
+  writeFileSync(resolve(output, &#x27;mobile.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+  await context.close();
+  await browser.close();
+}
+console.log(`Aurora mobile simulation: ${report.passed}/${report.total}; result=${report.result}; report=reports/aurora/mobile.json`);
+assert.equal(report.result, &#x27;passed&#x27;, JSON.stringify({scenario_errors: report.scenario_errors, failed: report.checks.filter(item =&gt; !item.passed).map(item =&gt; item.id), console_errors: report.console_errors}));
+</pre></main></body></html>

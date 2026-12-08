@@ -1,4 +1,7 @@
 import {GUEST_TOOL_KNOWLEDGE_ID} from './guest_tool_model.js';
+import {LINLAN_OUTFITS, resolveLinlanAppearance} from './aurora_characters.js';
+
+const LINLAN_DEFAULT_URL = LINLAN_OUTFITS.new_chinese_life.url;
 
 function element(tag, className = '', text = '') {
   const node = document.createElement(tag);
@@ -13,6 +16,8 @@ export function createAuroraUi({
   onInstall = () => {},
   onOpenSource = () => {},
   onCollect = () => {},
+  onNavigate = () => {},
+  onCancelMove = () => {},
   onClose = () => {}
 } = {}) {
   const root = element('aside', 'drawer aurora-panel');
@@ -30,23 +35,28 @@ export function createAuroraUi({
       <button id="aurora-tab-shelf" data-tab="shelf" role="tab">书架</button>
     </div>
     <section id="aurora-view-moment" class="aurora-view" data-view="moment">
-      <div class="aurora-presence"><span class="aurora-avatar">林</span><div><b id="aurora-activity">正在读《河谷植物志》</b><p id="aurora-dialogue"></p></div></div>
+      <div class="aurora-presence">
+        <div class="aurora-portrait-frame"><img id="aurora-portrait" src="${LINLAN_DEFAULT_URL}" alt="原创虚构成年女性系统研究员林澜" draggable="false"></div>
+        <div><span class="eyebrow">LIN LAN · HERE ON HER OWN TERMS</span><b id="aurora-activity">正在读《河谷植物志》</b><small class="aurora-outfit" id="aurora-outfit">新中式生活装 · 由她的日程选择</small><p id="aurora-dialogue"></p></div>
+      </div>
       <p class="aurora-own-goal" id="aurora-own-goal"></p>
       <div id="aurora-invitation" class="aurora-invitation" hidden>
         <b>林澜邀请你喝杯茶</b><p>可以接受，也可以拒绝。她的日程和你的自由都不受影响。</p>
-        <div class="actions"><button class="primary" id="aurora-accept">一起坐坐</button><button id="aurora-decline">这次先不了</button></div>
+        <div class="actions"><button class="primary" id="aurora-accept">走到她身边，一起坐坐</button><button id="aurora-decline">走过去告诉她，这次先不了</button></div>
       </div>
       <div class="aurora-life-grid">
-        <button id="aurora-tea"><b>喝一杯茶</b><small>不需要先完成任务</small></button>
-        <button id="aurora-plant"><b>照料窗边植物</b><small>帮一点忙，而不是接管她的目标</small></button>
-        <button id="aurora-light"><b>调暗灯光</b><small>暖光 / 明亮 / 柔和暗光</small></button>
-        <button id="aurora-rest"><b>在窗边休息</b><small>允许自己暂时没有产出</small></button>
+        <button id="aurora-tea"><b>喝一杯茶</b><small>走到茶桌旁，不需要先完成任务</small></button>
+        <button id="aurora-plant"><b>照料窗边植物</b><small>走到蕨类旁，帮一点忙</small></button>
+        <button id="aurora-light"><b>调暗灯光</b><small>走到落地灯旁切换暖光</small></button>
+        <button id="aurora-rest"><b>在窗边休息</b><small>走到躺椅旁，允许自己没有产出</small></button>
+        <button id="aurora-garden"><b>看看小花园</b><small>沿木平台走过去，看看新开了什么</small></button>
+        <button id="aurora-overlook"><b>去晚风长椅</b><small>到屋外坐一会儿，没有任务计时</small></button>
       </div>
-      <div class="actions aurora-social-actions"><button id="aurora-talk">和林澜聊聊</button><button id="aurora-listen">听她讲讲最近的烦恼</button></div>
-      <p class="hint">三维场景中也可接近茶桌、植物、落地灯、躺椅与研究桌，按 E 互动。</p>
+      <div class="actions aurora-social-actions"><button id="aurora-talk">走到林澜身边聊聊</button><button id="aurora-listen">走近她，听听最近的烦恼</button></div>
+      <p class="hint">直接点击三维场景中的地面、人物或设施也可以移动与互动。点击新目标会替换旧目标。</p>
     </section>
     <section id="aurora-view-research" class="aurora-view" data-view="research" hidden>
-      <div id="aurora-research-locked" class="aurora-empty"><h3>这里没有待办清单</h3><p>只有你想了解林澜的烦恼时，研究才会开始。</p><button id="aurora-research-opt-in">我愿意听听</button></div>
+      <div id="aurora-research-locked" class="aurora-empty"><h3>这里没有待办清单</h3><p>只有你想了解林澜的烦恼时，研究才会开始。</p><button id="aurora-research-opt-in">走到她身边，我愿意听听</button></div>
       <div id="aurora-research-content" hidden>
         <div class="aurora-question"><span class="eyebrow">VOLUNTARY ENGINEERING QUESTION</span><h3>迟到的应答，会让同一篇野外笔记归档两次吗？</h3><p>这是合成归档业务的非幂等追加，不是 V4.0 file.write 的接口语义；等待超时没有取消原请求。比较“换新请求 ID 重放”与“保留原请求身份，先查询并允许 UNKNOWN”。</p></div>
         <label class="aurora-hypothesis" for="aurora-hypothesis"><span>你的假设（会绑定到本次执行）</span><textarea id="aurora-hypothesis" rows="3" maxlength="1000">如果原请求之后仍会追加，那么超时后换新请求 ID 可能造成重复归档。</textarea></label>
@@ -68,21 +78,44 @@ export function createAuroraUi({
     <section id="aurora-view-shelf" class="aurora-view" data-view="shelf" hidden>
       <div class="aurora-shelf-goal"><h3>林澜自己的植物志</h3><p id="aurora-shelf-progress"></p><small>玩家可以帮助，但不能替她宣称完成。</small></div>
       <div id="aurora-pages" class="aurora-pages"></div>
-      <section class="aurora-transport"><h3>同一世界的运输业务</h3><p id="aurora-transport-state"></p><button id="aurora-collect">回收一次运输库存</button><small>回收会让库存下降；守候归档器随后允许生产恢复。</small></section>
+      <section class="aurora-transport"><h3>同一世界的运输业务</h3><p id="aurora-transport-state"></p><button id="aurora-collect">走到运输台并回收一次库存</button><small>到达后才会回收；守候归档器随后允许生产恢复。</small></section>
     </section>
     <div class="aurora-memory"><span>共同经历</span><p id="aurora-memories">你们还没有共同经历。安静待着也算一种开始。</p></div>
   `;
-  document.querySelector('.hud').append(root);
-  const byId = id => root.querySelector(`#${id}`);
+  const welcome = element('section', 'aurora-welcome');
+  welcome.id = 'aurora-welcome';
+  welcome.hidden = true;
+  welcome.setAttribute('aria-label', '欢迎来到林间居所');
+  welcome.innerHTML = `
+    <button class="aurora-welcome-dismiss" id="aurora-welcome-dismiss" aria-label="收起迎宾卡">×</button>
+    <img id="aurora-welcome-portrait" src="${LINLAN_DEFAULT_URL}" alt="原创虚构角色林澜的新中式生活装全身立绘" draggable="false">
+    <div class="aurora-welcome-copy">
+      <span class="eyebrow">EVENING AT THE FOREST HOME</span>
+      <h2>先随意走走，不必完成任务</h2>
+      <p id="aurora-welcome-dialogue">窗边的蕨类刚展开新叶。林澜在这里过自己的生活。</p>
+      <div class="aurora-welcome-actions"><button class="primary" id="aurora-welcome-talk">去找林澜</button><button id="aurora-welcome-garden">去花园看看</button></div>
+      <button class="aurora-welcome-note" id="aurora-welcome-invitation" hidden>林澜刚温好茶了 · 走过去回应她</button>
+      <small><span class="desktop-only">单击移动 · 拖拽环绕 · 滚轮缩放 · 右键取消</span><span class="touch-only">轻触移动 · 滑动环绕 · 双指缩放</span></small>
+    </div>`;
+  const navigation = element('section', 'aurora-navigation-status');
+  navigation.id = 'aurora-navigation-status';
+  navigation.hidden = true;
+  navigation.setAttribute('role', 'status');
+  navigation.innerHTML = `<span class="aurora-navigation-dot"></span><div><b id="aurora-navigation-title">准备出发</b><small id="aurora-navigation-detail">点击地面选择目的地</small></div><button id="aurora-cancel-move">取消移动</button>`;
+  document.querySelector('.hud').append(welcome, root, navigation);
+  const byId = id => document.getElementById(id);
   let activeTab = 'moment';
   let active = false;
+  let welcomeDismissed = false;
   let latestState = null;
   let resultSignature = '';
   let pageSignature = '';
+  let navigationState = {status: 'idle', title: '', detail: ''};
   const tabs = [...root.querySelectorAll('[data-tab]')];
 
   function showTab(tab) {
     activeTab = ['moment', 'research', 'shelf'].includes(tab) ? tab : 'moment';
+    if (activeTab !== 'moment') root.dataset.encounter = 'false';
     for (const button of tabs) {
       const selected = button.dataset.tab === activeTab;
       button.setAttribute('aria-selected', String(selected));
@@ -90,15 +123,26 @@ export function createAuroraUi({
     }
     for (const view of root.querySelectorAll('.aurora-view')) view.hidden = view.dataset.view !== activeTab;
   }
-  function open(tab = activeTab) {
+  function open(tab = activeTab, encounter = false) {
     if (!active) return;
     root.hidden = false;
+    root.dataset.encounter = String(encounter && tab === 'moment');
+    welcome.hidden = true;
     showTab(tab);
+    if (encounter && tab === 'moment') root.scrollTop = 0;
   }
   function close() {
-    if (root.hidden) return;
-    root.hidden = true;
+    if (!root.hidden) root.hidden = true;
+    if (active) welcome.hidden = welcomeDismissed;
     onClose();
+  }
+  function setNavigationStatus(next = {}) {
+    navigationState = {status: 'idle', title: '', detail: '', ...next};
+    navigation.hidden = !active || navigationState.status === 'idle';
+    navigation.dataset.status = navigationState.status;
+    byId('aurora-navigation-title').textContent = navigationState.title || '自由探索';
+    byId('aurora-navigation-detail').textContent = navigationState.detail || '';
+    byId('aurora-cancel-move').hidden = navigationState.status !== 'moving';
   }
   function renderEvents(experiment) {
     const streams = byId('aurora-event-streams');
@@ -117,15 +161,35 @@ export function createAuroraUi({
     }
   }
   function update(state, isActive) {
+    const wasActive = active;
     active = isActive;
     latestState = state;
-    root.hidden = !active || root.hidden;
+    if (!active) {
+      root.hidden = true;
+      welcome.hidden = true;
+      navigation.hidden = true;
+    } else if (!wasActive) {
+      welcome.hidden = welcomeDismissed || !root.hidden;
+      if (navigationState.status !== 'idle') navigation.hidden = false;
+    }
     if (!state?.aurora) return;
     const aurora = state.aurora;
+    const warmExpression = aurora.invitation.status === 'offered' || aurora.invitation.status === 'accepted' ||
+      /真好|谢谢|它真的|松木香/.test(aurora.npc.dialogue);
+    const appearance = resolveLinlanAppearance(aurora.npc.activityId);
+    if (byId('aurora-portrait').getAttribute('src') !== appearance.url) byId('aurora-portrait').src = appearance.url;
+    if (byId('aurora-welcome-portrait').getAttribute('src') !== appearance.url) byId('aurora-welcome-portrait').src = appearance.url;
+    byId('aurora-portrait').dataset.expression = warmExpression ? 'warm' : 'neutral';
+    byId('aurora-welcome-portrait').dataset.expression = warmExpression ? 'warm' : 'neutral';
+    byId('aurora-portrait').dataset.outfit = appearance.outfitId;
+    byId('aurora-welcome-portrait').dataset.outfit = appearance.outfitId;
+    byId('aurora-outfit').textContent = `${appearance.outfitLabel} · 由她的日程选择`;
     byId('aurora-activity').textContent = `林澜正在${aurora.npc.activityLabel}`;
     byId('aurora-dialogue').textContent = aurora.npc.dialogue;
+    byId('aurora-welcome-dialogue').textContent = aurora.npc.dialogue;
     byId('aurora-own-goal').textContent = `她自己的目标：${aurora.ownGoal.title} · 草稿 ${aurora.ownGoal.draftCount} 篇 · 自主养护 ${aurora.ownGoal.careSessions} 次`;
     byId('aurora-invitation').hidden = aurora.invitation.status !== 'offered';
+    byId('aurora-welcome-invitation').hidden = aurora.invitation.status !== 'offered';
     byId('aurora-light').querySelector('b').textContent = {warm: '调成明亮灯光', bright: '调成柔和暗光', dim: '调成温暖灯光'}[aurora.life.light];
     byId('aurora-research-locked').hidden = aurora.research.heard;
     byId('aurora-research-content').hidden = !aurora.research.heard;
@@ -158,8 +222,7 @@ export function createAuroraUi({
       const pages = byId('aurora-pages');
       pages.replaceChildren();
       if (!aurora.journalPages.length) {
-        const empty = element('div', 'aurora-empty', '书架暂时还空着。你可以继续生活，也可以自愿帮助她解决归档问题。');
-        pages.append(empty);
+        pages.append(element('div', 'aurora-empty', '书架暂时还空着。你可以继续生活，也可以自愿帮助她解决归档问题。'));
       } else {
         for (const page of aurora.journalPages) {
           const article = element('article', 'aurora-page');
@@ -178,18 +241,22 @@ export function createAuroraUi({
   }
 
   byId('aurora-close').onclick = close;
+  byId('aurora-welcome-dismiss').onclick = () => {welcomeDismissed = true; welcome.hidden = true;};
+  byId('aurora-welcome-talk').onclick = () => onNavigate('aurora_talk');
+  byId('aurora-welcome-garden').onclick = () => onNavigate('aurora_garden');
+  byId('aurora-welcome-invitation').onclick = () => onNavigate('aurora_talk');
+  byId('aurora-cancel-move').onclick = onCancelMove;
   for (const button of tabs) button.onclick = () => showTab(button.dataset.tab);
-  byId('aurora-accept').onclick = () => onAction('accept_invitation');
-  byId('aurora-decline').onclick = () => onAction('decline_invitation');
-  byId('aurora-tea').onclick = () => onAction('drink_tea');
-  byId('aurora-plant').onclick = () => onAction('care_plant');
-  byId('aurora-light').onclick = () => {
-    const current = latestState?.aurora.life.light || 'warm';
-    onAction('set_light', {warm: 'bright', bright: 'dim', dim: 'warm'}[current]);
-  };
-  byId('aurora-rest').onclick = () => onAction('rest');
-  byId('aurora-talk').onclick = () => onAction('talk');
-  const listen = () => {onAction('listen_research'); showTab('research');};
+  byId('aurora-accept').onclick = () => onNavigate('aurora_talk', 'accept_invitation');
+  byId('aurora-decline').onclick = () => onNavigate('aurora_talk', 'decline_invitation');
+  byId('aurora-tea').onclick = () => onNavigate('aurora_tea');
+  byId('aurora-plant').onclick = () => onNavigate('aurora_plant');
+  byId('aurora-light').onclick = () => onNavigate('aurora_light');
+  byId('aurora-rest').onclick = () => onNavigate('aurora_rest');
+  byId('aurora-garden').onclick = () => onNavigate('aurora_garden');
+  byId('aurora-overlook').onclick = () => onNavigate('aurora_overlook');
+  byId('aurora-talk').onclick = () => onNavigate('aurora_talk');
+  const listen = () => onNavigate('aurora_talk', 'listen_research');
   byId('aurora-listen').onclick = listen;
   byId('aurora-research-opt-in').onclick = listen;
   byId('aurora-run').onclick = () => onResearch(byId('aurora-hypothesis').value);
@@ -203,11 +270,20 @@ export function createAuroraUi({
     close,
     showTab,
     update,
+    setNavigationStatus,
+    hideWelcome: () => {welcome.hidden = true;},
     isOpen: () => !root.hidden,
     focus: () => byId('aurora-close').focus({preventScroll: true}),
     getDebugState: () => ({
       open: !root.hidden,
       activeTab,
+      welcomeVisible: !welcome.hidden,
+      encounter: root.dataset.encounter === 'true',
+      portraitExpression: byId('aurora-portrait').dataset.expression || 'neutral',
+      portraitOutfit: byId('aurora-portrait').dataset.outfit || 'new_chinese_life',
+      portraitAsset: byId('aurora-portrait').getAttribute('src'),
+      navigationVisible: !navigation.hidden,
+      navigation: {...navigationState},
       selectedExperimentId: latestState?.aurora.research.selectedExperimentId || null,
       renderedEvents: byId('aurora-event-streams').querySelectorAll('li').length,
       renderedPages: byId('aurora-pages').querySelectorAll('[data-page-id]').length

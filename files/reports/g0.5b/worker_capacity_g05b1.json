@@ -1,13 +1,14 @@
 {
   "schema_version": "ctp_world.g05b-browser-risks.v1",
-  "generated_at": "2026-12-06T02:14:32.145Z",
+  "generated_at": "2026-12-07T17:36:54.093Z",
+  "result": "passed",
   "execution_class": "simulation_model",
   "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
-  "git_commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
+  "git_commit": "f6fb43dbf39be12d7aeeae7e1378b6cb931abc93",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197"
+      "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec"
     },
     {
       "path": "game/rover_ui.js",
@@ -23,7 +24,7 @@
     },
     {
       "path": "game/aurora_model.js",
-      "sha256": "42dda743cbfebb4257d7c399a37b7bae4ff52227b8666852c3c20284b6547efd"
+      "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a"
     },
     {
       "path": "game/guest_tool_model.js",
@@ -40,10 +41,6 @@
   ],
   "rover_model_changed_from_head": false,
   "url": "http://127.0.0.1:8765",
-  "scenario_errors": [],
-  "console_errors": [],
-  "visibility_scope": "DOM hidden, layout bounds and viewport intersection only; not human sight or production CTP scanout",
-  "human_playtest": "not_performed_automation_cannot_judge_fun",
   "checks": [
     {
       "id": "G05B-WORKER-OP-CAPACITY",
@@ -99,17 +96,17 @@
       }
     }
   ],
-  "derived_from_report": "reports/g0.5b/browser_risks_g05b1.json",
-  "derived_from_generated_at": "2026-12-06T02:14:32.145Z",
-  "derived_from_sha256": "1c37ac84a5107e311fdbd14697b90e1dc9bbf48b44cf90512abb8c0fb6170413",
+  "scenario_errors": [],
+  "console_errors": [],
+  "visibility_scope": "DOM hidden, layout bounds and viewport intersection only; not human sight or production CTP scanout",
+  "human_playtest": "not_performed_automation_cannot_judge_fun",
   "check_count": 3,
   "passed_checks": 3,
   "failed_checks": [],
-  "result": "passed",
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "eb92277b18ebdf7d241666effa9054d1b7c9ec1e2d1fb7d93cf4e713e607b7dd",
+    "internal_report_sha256": "af4f526497571c152840c6d18a6c750c02e9b2e25ba300065a7327ebafc32551",
     "redacted_field_count": 0,
     "redacted_fields": [],
     "registered_source_ranges_scanned": 56,

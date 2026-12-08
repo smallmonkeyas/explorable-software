@@ -1,10 +1,10 @@
 {
   "schema_version": "ctp_world.public-completeness-audit.v1",
-  "release_id": "g06a-20261206T025305974Z-f6fb43dbf3",
-  "published_at": "2026-12-06T02:53:05.974Z",
-  "git_commit": "f6fb43dbf39be12d7aeeae7e1378b6cb931abc93",
+  "release_id": "g06a-20261208T100945747Z-29219ddbcc",
+  "published_at": "2026-12-08T10:09:45.747Z",
+  "git_commit": "29219ddbcc8a256606600196cb3eab82bce98a35",
   "git_worktree_dirty": false,
-  "included_count": 118,
+  "included_count": 124,
   "included_paths": [
     "CHANGELOG.md",
     "PUBLIC_CHANGE_INDEX.json",
@@ -20,7 +20,9 @@
     "docs/G05_VERTICAL_SLICE_DESIGN.md",
     "docs/GENESIS_GAME_DESIGN.md",
     "docs/PRODUCT_CHARTER.md",
+    "game/aurora_characters.js",
     "game/aurora_model.js",
+    "game/aurora_navigation.js",
     "game/aurora_scene.js",
     "game/aurora_ui.js",
     "game/business_model.js",
@@ -54,7 +56,9 @@
     "reports/aurora/browser-public.webm",
     "reports/aurora/browser.json",
     "reports/aurora/browser_public.json",
+    "reports/aurora/mobile.json",
     "reports/aurora/model.json",
+    "reports/aurora/navigation.json",
     "reports/aurora/world.json",
     "reports/g0.4/business_acceptance.json",
     "reports/g0.4/world_acceptance.json",
@@ -106,7 +110,9 @@
     "tools/project_g05b1_coverage.py",
     "tools/project_runtime_coverage.py",
     "tools/test_aurora_browser.mjs",
+    "tools/test_aurora_mobile.mjs",
     "tools/test_aurora_model.mjs",
+    "tools/test_aurora_navigation.mjs",
     "tools/test_aurora_world.mjs",
     "tools/test_business_model.mjs",
     "tools/test_g04_world.mjs",
@@ -125,7 +131,7 @@
     "tools/test_rover_model.mjs",
     "vite.config.js"
   ],
-  "excluded_count": 315,
+  "excluded_count": 330,
   "excluded": [
     {
       "path": ".gitignore",
@@ -360,7 +366,31 @@
       "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
     },
     {
+      "path": "reports/aurora/aurora-encounter-public.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-encounter.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
       "path": "reports/aurora/aurora-entry.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-field-notes-public.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-field-notes.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-ground-arrived-public.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-ground-arrived.png",
       "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
     },
     {
@@ -373,6 +403,30 @@
     },
     {
       "path": "reports/aurora/aurora-life.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-mobile-arrived.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-mobile-encounter.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-mobile-entry.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-mobile-failure.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-mobile-landscape.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-mobile-small.png",
       "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
     },
     {
@@ -393,6 +447,14 @@
     },
     {
       "path": "reports/aurora/aurora-rover-regression.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-unreachable-public.png",
+      "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
+    },
+    {
+      "path": "reports/aurora/aurora-unreachable.png",
       "reason": "内部证据、诊断媒体或未脱敏内容，不公开"
     },
     {
@@ -1328,6 +1390,10 @@
       "reason": "未登记公开用途"
     },
     {
+      "path": "tools/process_aurora_art.mjs",
+      "reason": "未登记公开用途"
+    },
+    {
       "path": "tools/public_evidence_sanitizer.py",
       "reason": "未登记公开用途"
     },
@@ -1389,7 +1455,7 @@
     }
   ],
   "redacted_internal_count": 0,
-  "public_evidence_json_count": 29,
+  "public_evidence_json_count": 31,
   "public_evidence_redacted_field_count": 14,
   "note": "excluded 列出 Git 跟踪但未进入本次公开快照的候选文件及排除原因；含内部特征的路径仅以计数保留。"
 }

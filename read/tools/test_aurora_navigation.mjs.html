@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_aurora_navigation.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_aurora_navigation.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {createAuroraNavigator, AURORA_NAV_BOUNDS} from &#x27;../game/aurora_navigation.js&#x27;;
+import {AURORA_OBSTACLES} from &#x27;../game/aurora_scene.js&#x27;;
+import {getAuroraActivities} from &#x27;../game/aurora_model.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/aurora&#x27;);
+mkdirSync(output, {recursive: true});
+const sourcePaths = [&#x27;game/aurora_navigation.js&#x27;, &#x27;game/aurora_scene.js&#x27;, &#x27;game/aurora_model.js&#x27;, &#x27;tools/test_aurora_navigation.mjs&#x27;];
+const report = {
+  schema_version: &#x27;ctp_world.aurora-navigation.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;deterministic_presentation_pathfinding_model&#x27;,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  git_worktree_dirty: Boolean(execFileSync(&#x27;git&#x27;, [&#x27;status&#x27;, &#x27;--porcelain&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim()),
+  source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
+  bounds: AURORA_NAV_BOUNDS,
+  obstacle_count: AURORA_OBSTACLES.length,
+  checks: [],
+  observations: {},
+  world_tick_modified: false,
+  business_state_modified: false,
+  productionExecution: false,
+  guestToolExecutorExecuted: false,
+  realCtpInputChainExecuted: false
+};
+const navigator = createAuroraNavigator({obstacles: AURORA_OBSTACLES});
+const spawn = {x: 0, z: 4.15};
+function check(id, name, condition, details) {
+  const passed = Boolean(condition);
+  report.checks.push({id, name, passed, ...(details === undefined ? {} : {details})});
+  console.log(`${passed ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} ${id} ${name}`);
+}
+function validPath(result, start) {
+  return result.status === &#x27;ok&#x27; &amp;&amp; result.path.length &gt;= 1 &amp;&amp;
+    Math.hypot(result.path[0].x - start.x, result.path[0].z - start.z) &lt; 0.001 &amp;&amp;
+    result.path.every(point =&gt; navigator.isWalkable(point)) &amp;&amp;
+    result.path.slice(1).every((point, index) =&gt; navigator.lineWalkable(result.path[index], point));
+}
+
+try {
+  check(&#x27;AURORA-NAV-001&#x27;, &#x27;spawn and every autonomous Lin Lan activity stand on walkable floor&#x27;, navigator.isWalkable(spawn) &amp;&amp; getAuroraActivities().every(activity =&gt; navigator.isWalkable(activity)),
+    {spawn, activities: getAuroraActivities()});
+
+  const garden = navigator.plan(spawn, {x: 7.25, z: -0.1});
+  report.observations.garden = garden;
+  check(&#x27;AURORA-NAV-002&#x27;, &#x27;room-to-garden route is walkable and smoothed without crossing furniture&#x27;, validPath(garden, spawn) &amp;&amp; garden.path.length &gt;= 2 &amp;&amp; garden.nodesExpanded &gt; 0 &amp;&amp; garden.nodesExpanded &lt; 5000,
+    {path: garden.path, nodesExpanded: garden.nodesExpanded});
+
+  const blocked = navigator.plan(spawn, {x: -1.8, z: 1.8});
+  check(&#x27;AURORA-NAV-003&#x27;, &#x27;ground destination inside the tea table is rejected without teleporting&#x27;, blocked.status === &#x27;unreachable&#x27; &amp;&amp; blocked.reason === &#x27;destination_blocked&#x27; &amp;&amp; blocked.path.length === 0, blocked);
+
+  const adjusted = navigator.plan(spawn, {x: -1.8, z: 1.8}, {adjustGoal: true});
+  check(&#x27;AURORA-NAV-004&#x27;, &#x27;explicit approach adjustment finds a nearby walkable cell and marks the adjustment&#x27;, validPath(adjusted, spawn) &amp;&amp; adjusted.adjustedDestination === true &amp;&amp; navigator.isWalkable(adjusted.destination),
+    {destination: adjusted.destination, adjusted: adjusted.adjustedDestination});
+
+  const aroundTea = navigator.plan({x: -3.05, z: 0.1}, {x: -0.35, z: 3.7});
+  report.observations.aroundTea = aroundTea;
+  check(&#x27;AURORA-NAV-005&#x27;, &#x27;route around tea furniture never cuts a blocked corner&#x27;, validPath(aroundTea, {x: -3.05, z: 0.1}) &amp;&amp; aroundTea.path.length &gt;= 3,
+    {path: aroundTea.path, segmentsWalkable: aroundTea.path.slice(1).map((point, index) =&gt; navigator.lineWalkable(aroundTea.path[index], point))});
+
+  const enclosedNavigator = createAuroraNavigator({
+    bounds: {minX: 0, maxX: 5, minZ: 0, maxZ: 5},
+    obstacles: [{type: &#x27;rect&#x27;, x: 2.5, z: 2.5, halfX: 0.2, halfZ: 2.5}],
+    cellSize: 0.25,
+    actorRadius: 0.2
+  });
+  const enclosed = enclosedNavigator.plan({x: 0.5, z: 2.5}, {x: 4.5, z: 2.5});
+  check(&#x27;AURORA-NAV-006&#x27;, &#x27;fully enclosed destination returns no_route rather than leaking through a wall&#x27;, enclosed.status === &#x27;unreachable&#x27; &amp;&amp; enclosed.reason === &#x27;no_route&#x27; &amp;&amp; enclosed.path.length === 0, enclosed);
+
+  const repeated = navigator.plan(spawn, {x: 7.25, z: -0.1});
+  check(&#x27;AURORA-NAV-007&#x27;, &#x27;same inventory and endpoints produce a deterministic path&#x27;, JSON.stringify(repeated) === JSON.stringify(garden));
+
+  const approaches = {
+    tea: [[0, 1.65], [1.55, 0], [-1.55, 0]].map(([x, z]) =&gt; ({x: -1.8 + x, z: 1.8 + z})),
+    research: [[0, 1.45], [1.55, 0.55], [-1.55, 0.55]].map(([x, z]) =&gt; ({x: -1.9 + x, z: -1.6 + z})),
+    overlook: [[0, -1.35], [-1.5, -0.55], [1.45, -0.55]].map(([x, z]) =&gt; ({x: 7.55 + x, z: 3.25 + z}))
+  };
+  const approachResults = Object.fromEntries(Object.entries(approaches).map(([id, points]) =&gt; [id, points.map(point =&gt; navigator.plan(spawn, point))]));
+  report.observations.approaches = approachResults;
+  check(&#x27;AURORA-NAV-008&#x27;, &#x27;tea, research desk and outdoor bench each have at least one reachable approach&#x27;, Object.values(approachResults).every(results =&gt; results.some(result =&gt; validPath(result, spawn))),
+    Object.fromEntries(Object.entries(approachResults).map(([id, results]) =&gt; [id, results.map(result =&gt; result.status)])));
+} catch (error) {
+  report.error = String(error.stack || error);
+  console.error(error);
+} finally {
+  report.passed = report.checks.filter(item =&gt; item.passed).length;
+  report.total = report.checks.length;
+  report.result = !report.error &amp;&amp; report.total &gt; 0 &amp;&amp; report.passed === report.total ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+  report.generated_at = new Date().toISOString();
+  writeFileSync(resolve(output, &#x27;navigation.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+}
+
+assert.equal(report.result, &#x27;passed&#x27;, JSON.stringify({error: report.error, failed: report.checks.filter(item =&gt; !item.passed).map(item =&gt; item.id)}));
+console.log(`Aurora navigation: ${report.passed}/${report.total}; report=reports/aurora/navigation.json`);
+</pre></main></body></html>

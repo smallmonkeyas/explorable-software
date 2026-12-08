@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/aurora/navigation.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/aurora/navigation.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.aurora-navigation.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-08T01:26:25.926Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;deterministic_presentation_pathfinding_model&quot;,
+  &quot;git_commit&quot;: &quot;f6fb43dbf39be12d7aeeae7e1378b6cb931abc93&quot;,
+  &quot;git_worktree_dirty&quot;: true,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/aurora_navigation.js&quot;,
+      &quot;sha256&quot;: &quot;2064ab9b589cb2a1dd970a06075933b78bb33c8a4f85325a0b4d2eb360eeb033&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_scene.js&quot;,
+      &quot;sha256&quot;: &quot;7333faa4cb49936803d8c140f549a2b1ce23bf301f29e7027ef7d54a6a2da088&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_model.js&quot;,
+      &quot;sha256&quot;: &quot;3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_aurora_navigation.mjs&quot;,
+      &quot;sha256&quot;: &quot;6672bad465eb028bf49c57e2578a09d7c76b9984edf57d5e5884ab0168572c38&quot;
+    }
+  ],
+  &quot;bounds&quot;: {
+    &quot;minX&quot;: -5.15,
+    &quot;maxX&quot;: 9.3,
+    &quot;minZ&quot;: -4.05,
+    &quot;maxZ&quot;: 4.95
+  },
+  &quot;obstacle_count&quot;: 11,
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-001&quot;,
+      &quot;name&quot;: &quot;spawn and every autonomous Lin Lan activity stand on walkable floor&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;spawn&quot;: {
+          &quot;x&quot;: 0,
+          &quot;z&quot;: 4.15
+        },
+        &quot;activities&quot;: [
+          {
+            &quot;id&quot;: &quot;reading&quot;,
+            &quot;label&quot;: &quot;读《河谷植物志》&quot;,
+            &quot;x&quot;: -1.9,
+            &quot;z&quot;: -0.55,
+            &quot;durationTicks&quot;: 120
+          },
+          {
+            &quot;id&quot;: &quot;tending&quot;,
+            &quot;label&quot;: &quot;照料她培育的蕨类&quot;,
+            &quot;x&quot;: 2.1,
+            &quot;z&quot;: -0.55,
+            &quot;durationTicks&quot;: 100
+          },
+          {
+            &quot;id&quot;: &quot;walking&quot;,
+            &quot;label&quot;: &quot;沿窗散步并整理野外笔记&quot;,
+            &quot;x&quot;: 2.8,
+            &quot;z&quot;: 2.2,
+            &quot;durationTicks&quot;: 80
+          },
+          {
+            &quot;id&quot;: &quot;tea&quot;,
+            &quot;label&quot;: &quot;给自己泡一壶茶&quot;,
+            &quot;x&quot;: -1.8,
+            &quot;z&quot;: 3.65,
+            &quot;durationTicks&quot;: 100
+          }
+        ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-002&quot;,
+      &quot;name&quot;: &quot;room-to-garden route is walkable and smoothed without crossing furniture&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;path&quot;: [
+          {
+            &quot;x&quot;: 0,
+            &quot;z&quot;: 4.15
+          },
+          {
+            &quot;x&quot;: 7.25,
+            &quot;z&quot;: -0.1
+          }
+        ],
+        &quot;nodesExpanded&quot;: 490
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-003&quot;,
+      &quot;name&quot;: &quot;ground destination inside the tea table is rejected without teleporting&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;status&quot;: &quot;unreachable&quot;,
+        &quot;reason&quot;: &quot;destination_blocked&quot;,
+        &quot;path&quot;: [],
+        &quot;destination&quot;: null,
+        &quot;nodesExpanded&quot;: 0
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-004&quot;,
+      &quot;name&quot;: &quot;explicit approach adjustment finds a nearby walkable cell and marks the adjustment&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;destination&quot;: {
+          &quot;x&quot;: -0.64,
+          &quot;z&quot;: 1.92
+        },
+        &quot;adjusted&quot;: true
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-005&quot;,
+      &quot;name&quot;: &quot;route around tea furniture never cuts a blocked corner&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;path&quot;: [
+          {
+            &quot;x&quot;: -3.05,
+            &quot;z&quot;: 0.1
+          },
+          {
+            &quot;x&quot;: -0.64,
+            &quot;z&quot;: 0
+          },
+          {
+            &quot;x&quot;: -0.35,
+            &quot;z&quot;: 3.7
+          }
+        ],
+        &quot;segmentsWalkable&quot;: [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-006&quot;,
+      &quot;name&quot;: &quot;fully enclosed destination returns no_route rather than leaking through a wall&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;status&quot;: &quot;unreachable&quot;,
+        &quot;reason&quot;: &quot;no_route&quot;,
+        &quot;path&quot;: [],
+        &quot;destination&quot;: null,
+        &quot;nodesExpanded&quot;: 152
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-007&quot;,
+      &quot;name&quot;: &quot;same inventory and endpoints produce a deterministic path&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-NAV-008&quot;,
+      &quot;name&quot;: &quot;tea, research desk and outdoor bench each have at least one reachable approach&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;tea&quot;: [
+          &quot;ok&quot;,
+          &quot;ok&quot;,
+          &quot;unreachable&quot;
+        ],
+        &quot;research&quot;: [
+          &quot;ok&quot;,
+          &quot;ok&quot;,
+          &quot;ok&quot;
+        ],
+        &quot;overlook&quot;: [
+          &quot;ok&quot;,
+          &quot;ok&quot;,
+          &quot;ok&quot;
+        ]
+      }
+    }
+  ],
+  &quot;observations&quot;: {
+    &quot;garden&quot;: {
+      &quot;status&quot;: &quot;ok&quot;,
+      &quot;reason&quot;: null,
+      &quot;path&quot;: [
+        {
+          &quot;x&quot;: 0,
+          &quot;z&quot;: 4.15
+        },
+        {
+          &quot;x&quot;: 7.25,
+          &quot;z&quot;: -0.1
+        }
+      ],
+      &quot;destination&quot;: {
+        &quot;x&quot;: 7.25,
+        &quot;z&quot;: -0.1
+      },
+      &quot;adjustedDestination&quot;: false,
+      &quot;nodesExpanded&quot;: 490
+    },
+    &quot;aroundTea&quot;: {
+      &quot;status&quot;: &quot;ok&quot;,
+      &quot;reason&quot;: null,
+      &quot;path&quot;: [
+        {
+          &quot;x&quot;: -3.05,
+          &quot;z&quot;: 0.1
+        },
+        {
+          &quot;x&quot;: -0.64,
+          &quot;z&quot;: 0
+        },
+        {
+          &quot;x&quot;: -0.35,
+          &quot;z&quot;: 3.7
+        }
+      ],
+      &quot;destination&quot;: {
+        &quot;x&quot;: -0.35,
+        &quot;z&quot;: 3.7
+      },
+      &quot;adjustedDestination&quot;: false,
+      &quot;nodesExpanded&quot;: 251
+    },
+    &quot;approaches&quot;: {
+      &quot;tea&quot;: [
+        {
+          &quot;status&quot;: &quot;ok&quot;,
+          &quot;reason&quot;: null,
+          &quot;path&quot;: [
+            {
+              &quot;x&quot;: 0,
+              &quot;z&quot;: 4.15
+            },
+            {
+              &quot;x&quot;: -1.8,
+              &quot;z&quot;: 3.45
+            }
+          ],
+          &quot;destination&quot;: {
+            &quot;x&quot;: -1.8,
+            &quot;z&quot;: 3.45
+          },
+          &quot;adjustedDestination&quot;: false,
+          &quot;nodesExpanded&quot;: 47
+        },
+        {
+          &quot;status&quot;: &quot;ok&quot;,
+          &quot;reason&quot;: null,
+          &quot;path&quot;: [
+            {
+              &quot;x&quot;: 0,
+              &quot;z&quot;: 4.15
+            },
+            {
+              &quot;x&quot;: -0.25,
+              &quot;z&quot;: 1.8
+            }
+          ],
+          &quot;destination&quot;: {
+            &quot;x&quot;: -0.25,
+            &quot;z&quot;: 1.8
+          },
+          &quot;adjustedDestination&quot;: false,
+          &quot;nodesExpanded&quot;: 60
+        },
+        {
+          &quot;status&quot;: &quot;unreachable&quot;,
+          &quot;reason&quot;: &quot;no_route&quot;,
+          &quot;path&quot;: [],
+          &quot;destination&quot;: null,
+          &quot;nodesExpanded&quot;: 829
+        }
+      ],
+      &quot;research&quot;: [
+        {
+          &quot;status&quot;: &quot;ok&quot;,
+          &quot;reason&quot;: null,
+          &quot;path&quot;: [
+            {
+              &quot;x&quot;: 0,
+              &quot;z&quot;: 4.15
+            },
+            {
+              &quot;x&quot;: -0.64,
+              &quot;z&quot;: 0
+            },
+            {
+              &quot;x&quot;: -1.9,
+              &quot;z&quot;: -0.15000000000000013
+            }
+          ],
+          &quot;destination&quot;: {
+            &quot;x&quot;: -1.9,
+            &quot;z&quot;: -0.15000000000000013
+          },
+          &quot;adjustedDestination&quot;: false,
+          &quot;nodesExpanded&quot;: 218
+        },
+        {
+          &quot;status&quot;: &quot;ok&quot;,
+          &quot;reason&quot;: null,
+          &quot;path&quot;: [
+            {
+              &quot;x&quot;: 0,
+              &quot;z&quot;: 4.15
+            },
+            {
+              &quot;x&quot;: -0.34999999999999987,
+              &quot;z&quot;: -1.05
+            }
+          ],
+          &quot;destination&quot;: {
+            &quot;x&quot;: -0.34999999999999987,
+            &quot;z&quot;: -1.05
+          },
+          &quot;adjustedDestination&quot;: false,
+          &quot;nodesExpanded&quot;: 194
+        },
+        {
+          &quot;status&quot;: &quot;ok&quot;,
+          &quot;reason&quot;: null,
+          &quot;path&quot;: [
+            {
+              &quot;x&quot;: 0,
+              &quot;z&quot;: 4.15
+            },
+            {
+              &quot;x&quot;: -0.64,
+              &quot;z&quot;: 0
+            },
+            {
+              &quot;x&quot;: -3.2,
+              &quot;z&quot;: -0.64
+            },
+            {
+              &quot;x&quot;: -3.45,
+              &quot;z&quot;: -1.05
+            }
+          ],
+          &quot;destination&quot;: {
+            &quot;x&quot;: -3.45,
+            &quot;z&quot;: -1.05
+          },
+          &quot;adjustedDestination&quot;: false,
+          &quot;nodesExpanded&quot;: 344
+        }
+      ],
+      &quot;overlook&quot;: [
+        {
+          &quot;status&quot;: &quot;ok&quot;,
+          &quot;reason&quot;: null,
+          &quot;path&quot;: [
+            {
+              &quot;x&quot;: 0,
+              &quot;z&quot;: 4.15
+            },
+            {
+              &quot;x&quot;: 7.55,
+              &quot;z&quot;: 1.9
+            }
+          ],
+          &quot;destination&quot;: {
+            &quot;x&quot;: 7.55,
+            &quot;z&quot;: 1.9
+          },
+          &quot;adjustedDestination&quot;: false,
+          &quot;nodesExpanded&quot;: 424
+        },
+        {
+          &quot;status&quot;: &quot;ok&quot;,
+          &quot;reason&quot;: null,
+          &quot;path&quot;: [
+            {
+              &quot;x&quot;: 0,
+              &quot;z&quot;: 4.15
+            },
+            {
+              &quot;x&quot;: 6.05,
+              &quot;z&quot;: 2.7
+            }
+          ],
+          &quot;destination&quot;: {
+            &quot;x&quot;: 6.05,
+            &quot;z&quot;: 2.7
+          },
+          &quot;adjustedDestination&quot;: false,
+          &quot;nodesExpanded&quot;: 304
+        },
+        {
+          &quot;status&quot;: &quot;ok&quot;,
+          &quot;reason&quot;: null,
+          &quot;path&quot;: [
+            {
+              &quot;x&quot;: 0,
+              &quot;z&quot;: 4.15
+            },
+            {
+              &quot;x&quot;: 7.36,
+              &quot;z&quot;: 2.24
+            },
+            {
+              &quot;x&quot;: 8.96,
+              &quot;z&quot;: 2.56
+            },
+            {
+              &quot;x&quot;: 9,
+              &quot;z&quot;: 2.7
+            }
+          ],
+          &quot;destination&quot;: {
+            &quot;x&quot;: 9,
+            &quot;z&quot;: 2.7
+          },
+          &quot;adjustedDestination&quot;: false,
+          &quot;nodesExpanded&quot;: 522
+        }
+      ]
+    }
+  },
+  &quot;world_tick_modified&quot;: false,
+  &quot;business_state_modified&quot;: false,
+  &quot;productionExecution&quot;: false,
+  &quot;guestToolExecutorExecuted&quot;: false,
+  &quot;realCtpInputChainExecuted&quot;: false,
+  &quot;passed&quot;: 8,
+  &quot;total&quot;: 8,
+  &quot;public_redaction&quot;: {
+    &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
+    &quot;public_copy&quot;: true,
+    &quot;internal_report_sha256&quot;: &quot;c22ee81fb4acb0c3b42868bbc3c94e071225feea889a423f0b0758b91c75240c&quot;,
+    &quot;redacted_field_count&quot;: 0,
+    &quot;redacted_fields&quot;: [],
+    &quot;registered_source_ranges_scanned&quot;: 56,
+    &quot;sensitive_text_findings&quot;: 0,
+    &quot;conclusions_and_source_bindings_preserved&quot;: true
+  }
+}
+</pre></main></body></html>

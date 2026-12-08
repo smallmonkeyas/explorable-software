@@ -15,10 +15,10 @@ export const AURORA_MAX_RESEARCH_RECORDS = 8;
 export const AURORA_MAX_EVENTS = 64;
 
 const ACTIVITIES = Object.freeze([
-  {id: 'reading', label: '读《河谷植物志》', x: -1.9, z: -1.6, durationTicks: 120},
-  {id: 'tending', label: '照料她培育的蕨类', x: 2.1, z: -1.6, durationTicks: 100},
+  {id: 'reading', label: '读《河谷植物志》', x: -1.9, z: -0.55, durationTicks: 120},
+  {id: 'tending', label: '照料她培育的蕨类', x: 2.1, z: -0.55, durationTicks: 100},
   {id: 'walking', label: '沿窗散步并整理野外笔记', x: 2.8, z: 2.2, durationTicks: 80},
-  {id: 'tea', label: '给自己泡一壶茶', x: -1.8, z: 1.8, durationTicks: 100}
+  {id: 'tea', label: '给自己泡一壶茶', x: -1.8, z: 3.65, durationTicks: 100}
 ]);
 
 function copy(value) {
@@ -69,6 +69,8 @@ export function createAuroraState() {
       teaCount: 0,
       plantCareCount: 0,
       restCount: 0,
+      gardenVisits: 0,
+      breezeMoments: 0,
       light: 'warm'
     },
     invitation: {
@@ -152,6 +154,10 @@ export function advanceAuroraState(state, tick) {
     npc.activityIndex = (npc.activityIndex + 1) % ACTIVITIES.length;
     npc.activityElapsedTicks = 0;
     const next = ACTIVITIES[npc.activityIndex];
+    // Publish the whole activity identity atomically. A renderer must never see
+    // the next index with the previous activity's clothing for one world tick.
+    npc.activityId = next.id;
+    npc.activityLabel = next.label;
     if (completed.id === 'tending') {
       state.ownGoal.careSessions += 1;
       state.ownGoal.progress = Math.min(1, state.ownGoal.progress + 0.02);
@@ -185,7 +191,7 @@ export function advanceAuroraState(state, tick) {
 export function submitAuroraAction(state, tick, action = {}) {
   const type = action.type;
   const operationId = validIdentity(action.operationId) ? action.operationId : null;
-  const supported = ['talk', 'accept_invitation', 'decline_invitation', 'drink_tea', 'care_plant', 'set_light', 'rest', 'listen_research'];
+  const supported = ['talk', 'accept_invitation', 'decline_invitation', 'drink_tea', 'care_plant', 'set_light', 'rest', 'observe_garden', 'enjoy_breeze', 'listen_research'];
   if (!supported.includes(type)) return {accepted: false, reason: 'unknown_action'};
   if (type === 'talk' && tick < state.npc.quietUntilTick) {
     state.npc.dialogue = '我想先把这一页读完。茶给你留着，晚些时候再来，好吗？';
@@ -238,6 +244,17 @@ export function submitAuroraAction(state, tick, action = {}) {
     state.life.restCount += 1;
     state.npc.dialogue = '嗯，我在这儿。你不必一直有所产出。';
     addMemory(state, tick, `rest-${tick}`, '你在居所里休息了一会儿，没有接受任何任务。');
+  } else if (type === 'observe_garden') {
+    state.life.gardenVisits += 1;
+    const blossom = ['锈金色的花', '淡粉色的花', '刚展开的奶油色花苞'][(state.life.gardenVisits - 1) % 3];
+    state.npc.dialogue = `你也看见那朵${blossom}了吗？我昨天路过时它还没有开。`;
+    addMemory(state, tick, `garden-${tick}`, `你在小花园发现了${blossom}，没有急着把它变成资源。`);
+    details = {...details, observation: blossom, harvested: false};
+  } else if (type === 'enjoy_breeze') {
+    state.life.breezeMoments += 1;
+    state.npc.dialogue = '晚风从平台那边过来了。坐一会儿吧，今天不需要再证明什么。';
+    addMemory(state, tick, `breeze-${tick}`, '你在晚风长椅上听了一会儿树叶声。');
+    details = {...details, timedTaskStarted: false};
   } else if (type === 'listen_research') {
     state.research.heard = true;
     state.npc.dialogue = '如果你愿意，我想请你看看：野外笔记迟迟不回终态时，换新请求重放会不会把同一页归档两次？不愿意也没关系。';
@@ -266,7 +283,16 @@ export function runAuroraResearch(state, tick, options = {}) {
     experiment,
     researchEventId: null
   };
-  state.research.records = [...state.research.records, record].slice(-AURORA_MAX_RESEARCH_RECORDS);
+  const records = [...state.research.records, record];
+  while (records.length > AURORA_MAX_RESEARCH_RECORDS) {
+    const removable = records.findIndex(item =>
+      item.experiment.experimentId !== state.creation.sourceExperimentId &&
+      item.experiment.experimentId !== experimentId
+    );
+    if (removable < 0) break;
+    records.splice(removable, 1);
+  }
+  state.research.records = records;
   state.research.selectedExperimentId = experimentId;
   const event = appendEvent(state, tick, 'aurora_research_execution_recorded', options.operationId || null, {
     experimentId,
@@ -375,7 +401,7 @@ export function restoreAuroraState(saved) {
     draftCount: safeInteger(saved.ownGoal?.draftCount, fresh.ownGoal.draftCount),
     careSessions: safeInteger(saved.ownGoal?.careSessions)
   };
-  for (const key of ['teaCount', 'plantCareCount', 'restCount']) fresh.life[key] = safeInteger(saved.life?.[key]);
+  for (const key of ['teaCount', 'plantCareCount', 'restCount', 'gardenVisits', 'breezeMoments']) fresh.life[key] = safeInteger(saved.life?.[key]);
   fresh.life.light = ['warm', 'bright', 'dim'].includes(saved.life?.light) ? saved.life.light : 'warm';
   const invitationStatus = ['not_offered', 'offered', 'accepted', 'declined'].includes(saved.invitation?.status) ? saved.invitation.status : 'not_offered';
   fresh.invitation = {
@@ -397,7 +423,7 @@ export function restoreAuroraState(saved) {
   };
   const source = restoredResearch.records.find(record => record.experiment.experimentId === saved.creation?.sourceExperimentId);
   const creationValid = saved.creation?.installed === true && source &&
-    source.experiment.comparison.naiveReplaySafetyClaimFalsified && restoredResearch.selected === source.experiment.experimentId;
+    source.experiment.comparison.naiveReplaySafetyClaimFalsified;
   if (saved.creation?.installed === true && !creationValid) warnings.push('discarded_unbound_watchful_archiver');
   fresh.creation = {
     ...fresh.creation,

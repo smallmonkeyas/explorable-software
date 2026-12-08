@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/aurora_navigation.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/aurora_navigation.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>export const AURORA_NAV_BOUNDS = Object.freeze({minX: -5.15, maxX: 9.3, minZ: -4.05, maxZ: 4.95});
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
+function insideObstacle(point, obstacle, padding) {
+  if (obstacle.type === &#x27;circle&#x27;) return Math.hypot(point.x - obstacle.x, point.z - obstacle.z) &lt; obstacle.radius + padding;
+  return Math.abs(point.x - obstacle.x) &lt; obstacle.halfX + padding &amp;&amp; Math.abs(point.z - obstacle.z) &lt; obstacle.halfZ + padding;
+}
+
+/**
+ * Small, deterministic grid navigator for the Aurora room. It owns presentation
+ * movement only: no world tick, business state or engineering clock is changed.
+ */
+export function createAuroraNavigator({
+  bounds = AURORA_NAV_BOUNDS,
+  obstacles = [],
+  cellSize = 0.32,
+  actorRadius = 0.24
+} = {}) {
+  if (!(cellSize &gt; 0) || !(actorRadius &gt;= 0)) throw new RangeError(&#x27;invalid Aurora navigation dimensions&#x27;);
+
+  function isWalkable(point, padding = actorRadius) {
+    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.z)) return false;
+    if (point.x &lt; bounds.minX + padding || point.x &gt; bounds.maxX - padding ||
+      point.z &lt; bounds.minZ + padding || point.z &gt; bounds.maxZ - padding) return false;
+    return !obstacles.some(obstacle =&gt; insideObstacle(point, obstacle, padding));
+  }
+
+  function toCell(point) {
+    return {x: Math.round(point.x / cellSize), z: Math.round(point.z / cellSize)};
+  }
+
+  function toPoint(cell) {
+    return {x: cell.x * cellSize, z: cell.z * cellSize};
+  }
+
+  function cellKey(cell) {
+    return `${cell.x},${cell.z}`;
+  }
+
+  function nearestWalkableCell(point, maximumRing = 12) {
+    const center = toCell(point);
+    for (let ring = 0; ring &lt;= maximumRing; ring += 1) {
+      const candidates = [];
+      for (let dx = -ring; dx &lt;= ring; dx += 1) {
+        for (let dz = -ring; dz &lt;= ring; dz += 1) {
+          if (ring &gt; 0 &amp;&amp; Math.max(Math.abs(dx), Math.abs(dz)) !== ring) continue;
+          const cell = {x: center.x + dx, z: center.z + dz};
+          const world = toPoint(cell);
+          if (isWalkable(world)) candidates.push({cell, world});
+        }
+      }
+      candidates.sort((a, b) =&gt; distance(a.world, point) - distance(b.world, point) || cellKey(a.cell).localeCompare(cellKey(b.cell)));
+      if (candidates.length) return candidates[0];
+    }
+    return null;
+  }
+
+  function lineWalkable(from, to) {
+    const length = distance(from, to);
+    const steps = Math.max(1, Math.ceil(length / (cellSize * 0.28)));
+    for (let index = 0; index &lt;= steps; index += 1) {
+      const ratio = index / steps;
+      if (!isWalkable({x: from.x + (to.x - from.x) * ratio, z: from.z + (to.z - from.z) * ratio})) return false;
+    }
+    return true;
+  }
+
+  function smoothPath(points) {
+    if (points.length &lt;= 2) return points;
+    const result = [points[0]];
+    let anchor = 0;
+    while (anchor &lt; points.length - 1) {
+      let next = points.length - 1;
+      while (next &gt; anchor + 1 &amp;&amp; !lineWalkable(points[anchor], points[next])) next -= 1;
+      result.push(points[next]);
+      anchor = next;
+    }
+    return result;
+  }
+
+  function plan(start, requestedGoal, {adjustGoal = false} = {}) {
+    if (!isWalkable(requestedGoal, 0)) {
+      if (!adjustGoal) return {status: &#x27;unreachable&#x27;, reason: &#x27;destination_blocked&#x27;, path: [], destination: null, nodesExpanded: 0};
+    }
+    const origin = nearestWalkableCell(start, 4);
+    const goal = isWalkable(requestedGoal) ? {cell: toCell(requestedGoal), world: {x: requestedGoal.x, z: requestedGoal.z}} : nearestWalkableCell(requestedGoal);
+    if (!origin || !goal || !isWalkable(goal.world)) return {status: &#x27;unreachable&#x27;, reason: &#x27;destination_blocked&#x27;, path: [], destination: null, nodesExpanded: 0};
+
+    const startCell = origin.cell;
+    const goalCell = toCell(goal.world);
+    const goalWorld = isWalkable(goal.world) &amp;&amp; distance(toPoint(goalCell), goal.world) &lt; cellSize * 0.75 ? goal.world : toPoint(goalCell);
+    const startKey = cellKey(startCell);
+    const goalKey = cellKey(goalCell);
+    const open = [{cell: startCell, key: startKey, g: 0, f: distance(toPoint(startCell), goalWorld)}];
+    const best = new Map([[startKey, open[0]]]);
+    const closed = new Set();
+    const parents = new Map();
+    const directions = [
+      [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+      [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]
+    ];
+    let found = null;
+    let nodesExpanded = 0;
+    while (open.length &amp;&amp; nodesExpanded &lt; 5000) {
+      open.sort((a, b) =&gt; a.f - b.f || a.g - b.g || a.key.localeCompare(b.key));
+      const current = open.shift();
+      if (closed.has(current.key)) continue;
+      if (current.key === goalKey) {found = current; break;}
+      closed.add(current.key);
+      nodesExpanded += 1;
+      for (const [dx, dz, cost] of directions) {
+        const cell = {x: current.cell.x + dx, z: current.cell.z + dz};
+        const key = cellKey(cell);
+        if (closed.has(key)) continue;
+        const world = toPoint(cell);
+        if (!isWalkable(world)) continue;
+        if (dx &amp;&amp; dz) {
+          if (!isWalkable(toPoint({x: current.cell.x + dx, z: current.cell.z})) ||
+            !isWalkable(toPoint({x: current.cell.x, z: current.cell.z + dz}))) continue;
+        }
+        const g = current.g + cost;
+        const previous = best.get(key);
+        if (previous &amp;&amp; previous.g &lt;= g) continue;
+        const entry = {cell, key, g, f: g + distance(world, goalWorld)};
+        best.set(key, entry);
+        parents.set(key, current.key);
+        open.push(entry);
+      }
+    }
+    if (!found) return {status: &#x27;unreachable&#x27;, reason: &#x27;no_route&#x27;, path: [], destination: null, nodesExpanded};
+
+    const cells = [];
+    let cursor = found.key;
+    while (cursor) {
+      const entry = best.get(cursor);
+      if (!entry) break;
+      cells.push(toPoint(entry.cell));
+      cursor = parents.get(cursor);
+    }
+    cells.reverse();
+    const actualStart = isWalkable(start) ? {x: start.x, z: start.z} : origin.world;
+    const raw = [actualStart, ...cells.slice(1), goalWorld];
+    const deduplicated = raw.filter((point, index) =&gt; index === 0 || distance(point, raw[index - 1]) &gt; 0.025);
+    const path = smoothPath(deduplicated);
+    return {
+      status: &#x27;ok&#x27;,
+      reason: null,
+      path,
+      destination: path.at(-1),
+      adjustedDestination: distance(goalWorld, requestedGoal) &gt; 0.05,
+      nodesExpanded
+    };
+  }
+
+  return {isWalkable, lineWalkable, plan, bounds, obstacles, cellSize, actorRadius};
+}
+</pre></main></body></html>

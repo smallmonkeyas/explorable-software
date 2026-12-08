@@ -8,6 +8,7 @@ import {createSoftwareWorldUi} from './software_world_ui.js';
 import {createSourceNavigator} from './source_ui.js';
 import {createAuroraUi} from './aurora_ui.js';
 import {createAuroraScene, AURORA_TRANSPORT_POSITION} from './aurora_scene.js';
+import {createAuroraNavigator} from './aurora_navigation.js';
 
 const requestedExperience = new URLSearchParams(location.search).get('experience');
 let businessExperience = ['g04', 'rover', 'aurora'].includes(requestedExperience) ? requestedExperience : 'rover';
@@ -389,6 +390,7 @@ function updateRoverWorld(rover) {
 }
 let deliveredFrameTexture = null;
 const auroraWorld = createAuroraScene({scene, material, part, label, ring});
+const auroraNavigator = createAuroraNavigator({obstacles: auroraWorld.obstacles});
 
 function updateBusinessWorld(business) {
   if (!business) return;
@@ -433,7 +435,11 @@ function applyWorldMode(mode) {
   }
   const presentationKey = `${mode}:${businessExperience}`;
   if (presentedWorldMode !== presentationKey) {
-    if (!aurora) auroraUi.close();
+    if (!aurora) {
+      auroraUi.close();
+      cancelAuroraNavigation({silent: true});
+      if (view === 'third') view = 'first';
+    }
     if (rover) {
       ui.closePanels();
       businessUi.hide();
@@ -450,7 +456,8 @@ function applyWorldMode(mode) {
       closeProjectAtlas();
       if (softwareWorldUi.isOpen()) softwareWorldUi.close();
       ui.closePanels();
-      auroraUi.open();
+      if (view === 'first') view = 'third';
+      syncCameraControls();
     } else {
       roverUi.leave('technical_view');
       roverUi.hide();
@@ -491,7 +498,18 @@ function setBusinessExperience(value) {
 const player = new THREE.Vector3(0, 1.7, 6);
 let latestState = null;
 let playerInitialized = false;
-let yaw = 0, pitch = -0.08, view = 'first';
+let yaw = 0, pitch = -0.08, view = businessExperience === 'aurora' ? 'third' : 'first';
+let auroraOrbitYaw = 0;
+let auroraOrbitPitch = 0.52;
+let auroraCameraDistance = 8.4;
+let auroraCameraReady = false;
+const auroraMove = {
+  status: 'idle', targetKey: null, intent: null, path: [], pathIndex: 0,
+  destination: null, targetAnchor: null, lastReplanAt: 0, requestId: 0,
+  failureReason: null, replans: 0
+};
+const auroraMoveEvents = [];
+const auroraGestureMetrics = {taps: 0, drags: 0, pinches: 0, cancels: 0, lastGesture: null, lastPinchRatio: 1};
 let followingCompanion = false;
 let dataFollowId = null;
 let inspectionCargoId = null;
@@ -679,6 +697,7 @@ worker.onmessage = event => {
     if (roverUi.isDriving()) keys.clear();
     if (!playerInitialized) {
       player.set(latestState.player.x, latestState.player.y, latestState.player.z);
+      if (isAuroraHome() && !auroraNavigator.isWalkable({x: player.x, z: player.z})) player.set(0, 1.7, 4.15);
       playerInitialized = true;
       window.__gameReady = true;
     }
@@ -900,6 +919,162 @@ function sendAuroraAction(action, value = null) {
     operation_id: `aurora-action-${crypto.randomUUID()}`
   });
 }
+function isAuroraHome() {
+  return businessExperience === 'aurora' && latestState?.mode === 'business';
+}
+function recordAuroraMove(type, details = {}) {
+  auroraMoveEvents.push({type, requestId: auroraMove.requestId, targetKey: auroraMove.targetKey, ...details});
+  if (auroraMoveEvents.length > 80) auroraMoveEvents.shift();
+}
+function auroraRouteLength(path) {
+  let length = 0;
+  for (let index = 1; index < path.length; index += 1) {
+    length += Math.hypot(path[index].x - path[index - 1].x, path[index].z - path[index - 1].z);
+  }
+  return length;
+}
+function cancelAuroraNavigation({silent = false} = {}) {
+  const wasMoving = auroraMove.status === 'moving';
+  auroraMove.requestId += 1;
+  auroraMove.status = 'idle';
+  auroraMove.targetKey = null;
+  auroraMove.intent = null;
+  auroraMove.path = [];
+  auroraMove.pathIndex = 0;
+  auroraMove.destination = null;
+  auroraMove.targetAnchor = null;
+  auroraMove.failureReason = null;
+  auroraWorld.setNavigationFeedback(null, []);
+  auroraUi.setNavigationStatus({status: 'idle'});
+  if (wasMoving) {
+    recordAuroraMove('cancelled');
+    if (!silent) ui.notify('已停下。点击另一个地点可以继续探索。', 'interaction');
+  }
+}
+function completeAuroraRoute() {
+  const targetKey = auroraMove.targetKey;
+  const intent = auroraMove.intent;
+  const target = resolveInteraction(targetKey);
+  if (target?.dynamic && Math.hypot(player.x - target.position.x, player.z - target.position.z) > target.range) {
+    // A resident keeps living while the player walks. Reaching a stale approach
+    // point is not an arrival and must not suppress the actual interaction.
+    startAuroraRoute(null, targetKey, intent, {silent: true, replan: true});
+    return;
+  }
+  auroraMove.status = 'arrived';
+  auroraMove.path = [];
+  auroraMove.pathIndex = 0;
+  auroraWorld.setNavigationFeedback(null, []);
+  auroraUi.setNavigationStatus({
+    status: 'arrived',
+    title: target ? `已到达 · ${target.name}` : '已到达目的地',
+    detail: target ? target.action : '可以继续点击地面或人物'
+  });
+  recordAuroraMove('arrived', {destination: auroraMove.destination ? {...auroraMove.destination} : null});
+  if (targetKey) {
+    interactionPulseUntil = performance.now() + 240;
+    ui.pulseInteraction(targetKey);
+    scheduleInteractionTone(true);
+    activateInteraction(targetKey, intent);
+  }
+  auroraMove.targetKey = null;
+  auroraMove.intent = null;
+  auroraMove.targetAnchor = null;
+}
+function startAuroraRoute(point, targetKey = null, intent = null, {silent = false, replan = false} = {}) {
+  if (!isAuroraHome() || !playerInitialized) return false;
+  const target = resolveInteraction(targetKey);
+  if (targetKey && !target) return false;
+  auroraUi.hideWelcome();
+  if (target) {
+    const currentDistance = Math.hypot(player.x - target.position.x, player.z - target.position.z);
+    if (currentDistance <= Math.min(target.range, 1.15)) {
+      cancelAuroraNavigation({silent: true});
+      auroraMove.targetKey = targetKey;
+      auroraMove.intent = intent;
+      auroraMove.destination = {x: player.x, z: player.z};
+      completeAuroraRoute();
+      return true;
+    }
+  }
+  let selected = null;
+  if (target) {
+    const offsets = target.approachOffsets?.length ? target.approachOffsets : [[0, target.range * 0.7]];
+    for (const [offsetX, offsetZ] of offsets) {
+      const candidate = {x: target.position.x + offsetX, z: target.position.z + offsetZ};
+      const result = auroraNavigator.plan({x: player.x, z: player.z}, candidate);
+      if (result.status !== 'ok') continue;
+      const length = auroraRouteLength(result.path);
+      if (!selected || length < selected.length) selected = {...result, length};
+    }
+  } else {
+    const result = auroraNavigator.plan({x: player.x, z: player.z}, point);
+    if (result.status === 'ok') selected = {...result, length: auroraRouteLength(result.path)};
+  }
+  const replacing = auroraMove.status === 'moving';
+  auroraMove.requestId += 1;
+  auroraMove.status = selected ? 'moving' : 'unreachable';
+  auroraMove.targetKey = selected ? targetKey : null;
+  auroraMove.intent = selected ? intent : null;
+  auroraMove.path = selected ? selected.path.map(item => ({x: item.x, z: item.z})) : [];
+  auroraMove.pathIndex = auroraMove.path.length > 1 ? 1 : 0;
+  auroraMove.destination = selected ? {...selected.destination} : null;
+  auroraMove.targetAnchor = selected && target?.dynamic ? {x: target.position.x, z: target.position.z} : null;
+  auroraMove.failureReason = selected ? null : 'no_walkable_approach';
+  if (replan) auroraMove.replans += 1;
+  if (!selected) {
+    auroraWorld.setNavigationFeedback(null, []);
+    auroraUi.setNavigationStatus({
+      status: 'unreachable',
+      title: target ? `暂时走不到${target.name}` : '那里无法到达',
+      detail: '家具或栏杆挡住了所有可行走接近点，请换一个目标'
+    });
+    recordAuroraMove('unreachable', {reason: auroraMove.failureReason});
+    if (!silent) ui.notify(target ? `没有找到通往${target.name}的可行走路径。` : '这个地点被家具或边界挡住了。', 'error');
+    return false;
+  }
+  auroraWorld.setNavigationFeedback(auroraMove.destination, auroraMove.path);
+  auroraUi.setNavigationStatus({
+    status: 'moving',
+    title: target ? `走向${target.name}` : '正在走过去',
+    detail: target ? `到达后：${target.action}` : '点击新地点可替换目标 · 右键或 Escape 取消'
+  });
+  if (replacing && !replan) recordAuroraMove('target_replaced');
+  recordAuroraMove(replan ? 'replanned' : 'route_started', {pathPoints: auroraMove.path.length, routeLength: selected.length});
+  // Route progress is a hint, not a completed interaction. Its lower priority
+  // lets the actual arrival feedback (for example, collected materials) replace it.
+  if (!silent && target) ui.notify(`走向${target.name}，到达后${target.action}。`, 'hint');
+  return true;
+}
+function advanceAuroraNavigation(dt, now) {
+  if (!isAuroraHome()) return;
+  if (auroraMove.status === 'moving' && auroraMove.targetKey && auroraMove.targetAnchor) {
+    const target = resolveInteraction(auroraMove.targetKey);
+    if (target && Math.hypot(target.position.x - auroraMove.targetAnchor.x, target.position.z - auroraMove.targetAnchor.z) > 0.85 && now - auroraMove.lastReplanAt > 450) {
+      auroraMove.lastReplanAt = now;
+      startAuroraRoute(null, auroraMove.targetKey, auroraMove.intent, {silent: true, replan: true});
+    }
+  }
+  if (auroraMove.status !== 'moving') return;
+  let remaining = dt * 2.8;
+  while (remaining > 0 && auroraMove.pathIndex < auroraMove.path.length) {
+    const waypoint = auroraMove.path[auroraMove.pathIndex];
+    const dx = waypoint.x - player.x;
+    const dz = waypoint.z - player.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance <= remaining + 0.015) {
+      player.x = waypoint.x;
+      player.z = waypoint.z;
+      auroraMove.pathIndex += 1;
+      remaining = Math.max(0, remaining - distance);
+    } else {
+      player.x += dx / distance * remaining;
+      player.z += dz / distance * remaining;
+      remaining = 0;
+    }
+  }
+  if (auroraMove.pathIndex >= auroraMove.path.length) completeAuroraRoute();
+}
 const auroraUi = createAuroraUi({
   onAction: sendAuroraAction,
   onResearch(hypothesis) {
@@ -918,8 +1093,14 @@ const auroraUi = createAuroraUi({
     sourceNavigator.open(knowledgeId);
   },
   onCollect() {
-    worker.postMessage({type: 'player_moved', position: player.toArray()});
-    worker.postMessage({type: 'collect_remote'});
+    startAuroraRoute(null, 'aurora_remote');
+  },
+  onNavigate(target, intent = null) {
+    startAuroraRoute(null, target, intent);
+  },
+  onCancelMove() {
+    auroraGestureMetrics.cancels += 1;
+    cancelAuroraNavigation();
   },
   onClose() {keys.clear();}
 });
@@ -932,7 +1113,7 @@ if (ui.elements['return-business']) {
 }
 ui.elements['open-business'].onclick = () => {
   if (businessExperience === 'rover') roverUi.show();
-  else if (businessExperience === 'aurora') auroraUi.open();
+  else if (businessExperience === 'aurora') auroraUi.open('moment');
   else businessUi.show();
 };
 
@@ -959,12 +1140,25 @@ function stopCompanionFollow() {
   worker.postMessage({type: 'companion_follow', value: false});
 }
 function syncCameraControls() {
-  ui.elements.view.textContent = view === 'first' ? 'V 俯视' : 'V 第一人称';
+  const aurora = isAuroraHome();
+  ui.elements.view.textContent = aurora ? 'V 重置镜头' : view === 'first' ? 'V 俯视' : 'V 第一人称';
+  ui.elements.interact.innerHTML = aurora ? '<kbd>E</kbd> 走近互动' : '<kbd>E</kbd> 交互';
+  ui.elements['open-business'].textContent = aurora ? '居所手册' : businessExperience === 'rover' ? '云电脑终端' : '业务面板';
   ui.elements.follow.textContent = followingCompanion ? 'F 取消陪同' : 'F 伙伴跟随';
   ui.elements['data-follow'].textContent = dataFollowId ? 'G 停止跟随' : 'G 跟随货物';
   ui.setViewMode(view);
 }
 function toggleView() {
+  if (isAuroraHome()) {
+    auroraOrbitYaw = 0;
+    auroraOrbitPitch = 0.52;
+    auroraCameraDistance = 8.4;
+    auroraCameraReady = false;
+    view = 'third';
+    ui.notify('镜头已回到旅行者身后。拖拽可环绕，滚轮或双指可缩放。', 'hint');
+    syncCameraControls();
+    return;
+  }
   view = view === 'first' ? 'overhead' : 'first';
   dataFollowId = null;
   inspectionCargoId = null;
@@ -1168,7 +1362,7 @@ function followCapturedCargo() {
   }
   syncCameraControls();
 }
-function activateInteraction(target) {
+function activateInteraction(target, intent = null) {
   const interaction = resolveInteraction(target);
   if (!interaction) return false;
   const distance = Math.hypot(player.x - interaction.position.x, player.z - interaction.position.z);
@@ -1177,6 +1371,7 @@ function activateInteraction(target) {
     return false;
   }
   if (target === 'remote' || target === 'aurora_remote') worker.postMessage({type: 'player_moved', position: player.toArray()});
+  if (target?.startsWith('aurora_') && target !== 'aurora_remote') worker.postMessage({type: 'player_moved', position: player.toArray()});
   if (target?.startsWith('cargo:')) captureCargo(target.slice(6));
   else if (target === 'device') ui.openPanel('device-panel');
   else if (target === 'remote' || target === 'aurora_remote') worker.postMessage({type: 'collect_remote'});
@@ -1189,7 +1384,13 @@ function activateInteraction(target) {
   else if (target === 'aurora_tea') sendAuroraAction('drink_tea');
   else if (target === 'aurora_plant') sendAuroraAction('care_plant');
   else if (target === 'aurora_rest') sendAuroraAction('rest');
-  else if (target === 'aurora_talk') sendAuroraAction('talk');
+  else if (target === 'aurora_garden') sendAuroraAction('observe_garden');
+  else if (target === 'aurora_overlook') sendAuroraAction('enjoy_breeze');
+  else if (target === 'aurora_talk') {
+    const action = ['accept_invitation', 'decline_invitation', 'listen_research'].includes(intent) ? intent : 'talk';
+    sendAuroraAction(action);
+    auroraUi.open(action === 'listen_research' ? 'research' : 'moment', true);
+  }
   else if (target === 'aurora_light') {
     const current = latestState?.aurora.life.light || 'warm';
     sendAuroraAction('set_light', {warm: 'bright', bright: 'dim', dim: 'warm'}[current]);
@@ -1202,6 +1403,17 @@ function interact() {
   const feedbackStarted = performance.now();
   ui.pulseInteraction(null);
   if (document.activeElement?.matches('input, textarea, select')) return;
+  if (isAuroraHome()) {
+    const nearby = Object.entries(auroraWorld.interactions)
+      .map(([key, target]) => ({key, target, distance: Math.hypot(player.x - target.position.x, player.z - target.position.z)}))
+      .filter(item => item.distance <= 2.2)
+      .sort((a, b) => a.distance - b.distance)[0]?.key;
+    const target = pointerInteractionTarget || nearby;
+    if (target) startAuroraRoute(null, target);
+    else ui.notify('点击地面移动；点击林澜或设施会自动走近。也可靠近后按 E。', 'hint');
+    metrics.last_interaction_complete_ms = performance.now() - feedbackStarted;
+    return;
+  }
   const usePointer = view === 'overhead' && !dataFollowId && !inspectionCargoId && !followingCompanion;
   const target = usePointer ? pointerInteractionTarget : nearestInteraction();
   interactionPulseUntil = performance.now() + 240;
@@ -1475,6 +1687,10 @@ addEventListener('keydown', event => {
   if (roverUi.isDriving() || softwareWorldUi.isOpen() || projectAtlasUi?.isOpen()) return;
   if (event.code === 'Escape') {
     const sourceWasOpen = sourceNavigator.isOpen();
+    if (isAuroraHome()) {
+      auroraGestureMetrics.cancels += 1;
+      cancelAuroraNavigation({silent: sourceWasOpen});
+    }
     closeProjectAtlas();
     sourceNavigator.close();
     ui.closePanels();
@@ -1511,7 +1727,99 @@ addEventListener('keyup', event => keys.delete(event.code));
 addEventListener('blur', () => keys.clear());
 document.addEventListener('visibilitychange', () => {if (document.hidden) keys.clear();});
 canvas.addEventListener('pointerdown', primeAudio, {once: true});
+const auroraPointers = new Map();
+let auroraPinch = null;
+function auroraPointerDistance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+function pickAuroraGround(event) {
+  const rect = canvas.getBoundingClientRect();
+  const mouse = new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
+  raycaster.setFromCamera(mouse, camera);
+  const point = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), point)
+    ? {x: point.x, z: point.z} : null;
+}
+function handleAuroraTap(event) {
+  auroraGestureMetrics.taps += 1;
+  auroraGestureMetrics.lastGesture = 'tap';
+  const picked = pickSceneInteraction(event);
+  if (picked.key?.startsWith('aurora_')) {
+    pointerInteractionTarget = picked.key;
+    startAuroraRoute(null, picked.key);
+    return;
+  }
+  const ground = pickAuroraGround(event);
+  if (ground) {
+    pointerInteractionTarget = null;
+    startAuroraRoute(ground);
+  }
+}
+canvas.addEventListener('pointerdown', event => {
+  if (!isAuroraHome()) return;
+  if (event.button === 2) {
+    event.preventDefault();
+    auroraGestureMetrics.cancels += 1;
+    cancelAuroraNavigation();
+    return;
+  }
+  if (event.button !== 0) return;
+  event.preventDefault();
+  canvas.focus({preventScroll: true});
+  try {canvas.setPointerCapture(event.pointerId);} catch { /* Synthetic test pointers may not support capture. */ }
+  auroraPointers.set(event.pointerId, {
+    x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY,
+    startedAt: performance.now(), moved: false, pinched: false, pointerType: event.pointerType
+  });
+  if (auroraPointers.size === 2) {
+    const [first, second] = [...auroraPointers.values()];
+    for (const pointer of auroraPointers.values()) {pointer.pinched = true; pointer.moved = true;}
+    auroraPinch = {
+      startDistance: Math.max(1, auroraPointerDistance(first, second)),
+      startCameraDistance: auroraCameraDistance
+    };
+    auroraGestureMetrics.pinches += 1;
+    auroraGestureMetrics.lastGesture = 'pinch_start';
+  }
+});
 canvas.addEventListener('pointermove', event => {
+  if (isAuroraHome()) {
+    const pointer = auroraPointers.get(event.pointerId);
+    if (!pointer) {
+      if (event.pointerType === 'mouse' && event.buttons === 0) {
+        const picked = pickSceneInteraction(event);
+        pointerInteractionTarget = picked.key?.startsWith('aurora_') ? picked.key : null;
+        canvas.style.cursor = pointerInteractionTarget ? 'pointer' : 'grab';
+      }
+      return;
+    }
+    event.preventDefault();
+    const dx = event.clientX - pointer.x;
+    const dy = event.clientY - pointer.y;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    if (auroraPointers.size >= 2 && auroraPinch) {
+      const [first, second] = [...auroraPointers.values()];
+      const distance = Math.max(1, auroraPointerDistance(first, second));
+      const ratio = distance / auroraPinch.startDistance;
+      auroraCameraDistance = THREE.MathUtils.clamp(auroraPinch.startCameraDistance / ratio, 4.2, 12.5);
+      auroraGestureMetrics.lastPinchRatio = ratio;
+      auroraGestureMetrics.lastGesture = 'pinch';
+      return;
+    }
+    if (pointer.pinched) return;
+    if (!pointer.moved && Math.hypot(pointer.x - pointer.startX, pointer.y - pointer.startY) > 6) {
+      pointer.moved = true;
+      auroraGestureMetrics.drags += 1;
+      auroraGestureMetrics.lastGesture = 'drag';
+    }
+    if (pointer.moved) {
+      auroraOrbitYaw -= dx * 0.005;
+      auroraOrbitPitch = THREE.MathUtils.clamp(auroraOrbitPitch + dy * 0.003, 0.22, 1.05);
+      auroraCameraReady = true;
+    }
+    return;
+  }
   if (event.buttons === 1) {
     yaw -= event.movementX * 0.004;
     pitch = THREE.MathUtils.clamp(pitch - event.movementY * 0.003, -1.15, 1.15);
@@ -1524,7 +1832,34 @@ canvas.addEventListener('pointermove', event => {
   }
   pointerInteractionTarget = pickSceneInteraction(event).key || null;
 });
-canvas.addEventListener('pointerleave', () => {pointerInteractionTarget = null;});
+function finishAuroraPointer(event, cancelled = false) {
+  const pointer = auroraPointers.get(event.pointerId);
+  if (!pointer) return;
+  const canTap = !cancelled && auroraPointers.size === 1 && !pointer.moved && !pointer.pinched && performance.now() - pointer.startedAt < 700;
+  auroraPointers.delete(event.pointerId);
+  try {canvas.releasePointerCapture(event.pointerId);} catch { /* Capture is optional. */ }
+  if (auroraPointers.size < 2) auroraPinch = null;
+  if (canTap) handleAuroraTap(event);
+}
+canvas.addEventListener('pointerup', event => finishAuroraPointer(event));
+canvas.addEventListener('pointercancel', event => finishAuroraPointer(event, true));
+canvas.addEventListener('pointerleave', () => {
+  if (!auroraPointers.size) {
+    pointerInteractionTarget = null;
+    canvas.style.cursor = 'grab';
+  }
+});
+canvas.addEventListener('wheel', event => {
+  if (!isAuroraHome()) return;
+  event.preventDefault();
+  auroraCameraDistance = THREE.MathUtils.clamp(auroraCameraDistance + event.deltaY * 0.008, 4.2, 12.5);
+  auroraGestureMetrics.lastGesture = 'wheel';
+}, {passive: false});
+canvas.addEventListener('contextmenu', event => {
+  if (!isAuroraHome()) return;
+  event.preventDefault();
+  cancelAuroraNavigation();
+});
 const raycaster = new THREE.Raycaster();
 const targetOutline = new THREE.BoxHelper(device, 0x79f5c2);
 targetOutline.visible = false;
@@ -1560,6 +1895,10 @@ function pickSceneInteraction(event) {
   return {};
 }
 canvas.addEventListener('dblclick', event => {
+  if (isAuroraHome()) {
+    event.preventDefault();
+    return;
+  }
   const picked = pickSceneInteraction(event);
   if (picked.knowledgeId) {
     ui.openKnowledgeEntry(picked.knowledgeId);
@@ -1624,8 +1963,13 @@ function frame(now) {
   const deltaMs = Math.min(now - previous, 100);
   previous = now;
   const dt = deltaMs / 1000;
-  const forward = new THREE.Vector3(Math.sin(yaw), 0, -Math.cos(yaw));
-  const right = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
+  const auroraHome = isAuroraHome();
+  const forward = auroraHome
+    ? new THREE.Vector3(-Math.sin(auroraOrbitYaw), 0, -Math.cos(auroraOrbitYaw))
+    : new THREE.Vector3(Math.sin(yaw), 0, -Math.cos(yaw));
+  const right = auroraHome
+    ? new THREE.Vector3(Math.cos(auroraOrbitYaw), 0, -Math.sin(auroraOrbitYaw))
+    : new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
   const movement = new THREE.Vector3();
   if (!roverUi.isDriving() && !projectAtlasUi?.isOpen()) {
     if (keys.has('KeyW')) movement.add(forward);
@@ -1633,14 +1977,29 @@ function frame(now) {
     if (keys.has('KeyD')) movement.add(right);
     if (keys.has('KeyA')) movement.sub(right);
     if (movement.lengthSq()) {
-      player.addScaledVector(movement.normalize(), dt * 3.2);
+      const step = dt * (auroraHome ? 2.5 : 3.2);
+      movement.normalize();
+      if (auroraHome) {
+        cancelAuroraNavigation({silent: true});
+        const nextX = player.x + movement.x * step;
+        const nextZ = player.z + movement.z * step;
+        if (auroraNavigator.isWalkable({x: nextX, z: player.z})) player.x = nextX;
+        if (auroraNavigator.isWalkable({x: player.x, z: nextZ})) player.z = nextZ;
+      } else {
+        player.addScaledVector(movement, step);
+      }
       focusUntil = 0;
     }
   } else {
     keys.clear();
   }
-  player.x = THREE.MathUtils.clamp(player.x, -11, 11);
-  player.z = THREE.MathUtils.clamp(player.z, -9, 9);
+  if (auroraHome) {
+    advanceAuroraNavigation(dt, now);
+    auroraWorld.updatePlayer(player, auroraMove.status === 'moving', now);
+  } else {
+    player.x = THREE.MathUtils.clamp(player.x, -11, 11);
+    player.z = THREE.MathUtils.clamp(player.z, -9, 9);
+  }
 
   for (const [requestId, group] of protocolMeshes) {
     const live = group.userData.live;
@@ -1728,7 +2087,17 @@ function frame(now) {
   });
   syncCameraControls();
 
-  if (dataFollowId && protocolMeshes.has(dataFollowId)) {
+  if (auroraHome) {
+    const horizontal = Math.cos(auroraOrbitPitch) * auroraCameraDistance;
+    const desiredCamera = new THREE.Vector3(
+      player.x + Math.sin(auroraOrbitYaw) * horizontal,
+      1.05 + Math.sin(auroraOrbitPitch) * auroraCameraDistance,
+      player.z + Math.cos(auroraOrbitYaw) * horizontal
+    );
+    camera.position.lerp(desiredCamera, auroraCameraReady ? 1 - Math.exp(-dt * 9) : 1);
+    camera.lookAt(player.x, 1.05, player.z);
+    auroraCameraReady = true;
+  } else if (dataFollowId && protocolMeshes.has(dataFollowId)) {
     const target = protocolMeshes.get(dataFollowId).position;
     camera.position.set(target.x + 2.4, target.y + 1.6, target.z + 3.1);
     camera.lookAt(target);
@@ -1761,7 +2130,9 @@ function frame(now) {
     worldLabel.userData.viewScale = factor;
   }
   const near = nearestInteraction();
-  const presentedKey = view === 'overhead' && !dataFollowId && !inspectionCargoId && !followingCompanion ? pointerInteractionTarget : near;
+  const presentedKey = auroraHome
+    ? pointerInteractionTarget
+    : view === 'overhead' && !dataFollowId && !inspectionCargoId && !followingCompanion ? pointerInteractionTarget : near;
   interactionTarget = near;
   const target = resolveInteraction(presentedKey);
   ui.setInteraction(target, busy);
@@ -1806,6 +2177,10 @@ window.__gameTest = {
   getNpcTransform: () => ({position: npc.position.toArray(), yaw: npc.rotation.y, behavior: npc.userData.behavior}),
   getView: () => view,
   getLook: () => ({yaw, pitch}),
+  getCameraState: () => ({
+    position: camera.position.toArray(), view,
+    orbitYaw: auroraOrbitYaw, orbitPitch: auroraOrbitPitch, distance: auroraCameraDistance
+  }),
   getNearest: nearestInteraction,
   getProtocolObjectCount: () => protocolMeshes.size,
   getProtocolResponseCount: () => protocolResponses.size,
@@ -1837,6 +2212,23 @@ window.__gameTest = {
     const position = target.position.clone().project(camera);
     return {x: (position.x + 1) * innerWidth / 2, y: (1 - position.y) * innerHeight / 2};
   },
+  getAuroraGroundScreenPosition: point => {
+    const position = new THREE.Vector3(point.x, 0, point.z).project(camera);
+    return {x: (position.x + 1) * innerWidth / 2, y: (1 - position.y) * innerHeight / 2};
+  },
+  getAuroraNavigation: () => ({
+    status: auroraMove.status,
+    targetKey: auroraMove.targetKey,
+    intent: auroraMove.intent,
+    destination: auroraMove.destination ? {...auroraMove.destination} : null,
+    path: auroraMove.path.map(item => ({...item})),
+    pathIndex: auroraMove.pathIndex,
+    failureReason: auroraMove.failureReason,
+    replans: auroraMove.replans,
+    events: auroraMoveEvents.map(item => ({...item})),
+    gestures: {...auroraGestureMetrics},
+    activePointers: auroraPointers.size
+  }),
   getPointerInteraction: () => pointerInteractionTarget,
   getWorldLabelMetrics: () => worldLabels.map(item => ({text: item.userData.labelText, base_scale: item.userData.baseScale, view_scale: item.userData.viewScale || 1, visible: worldVisible(item)})),
   getCargoPresentation: requestId => {

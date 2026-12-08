@@ -23,8 +23,10 @@
     "test:g05c:atlas": "node tools/test_g05c_atlas_browser.mjs",
     "test:g05c:atlas-public": "node tools/test_g05c_atlas_browser.mjs --public",
     "test:aurora:model": "node tools/test_aurora_model.mjs",
+    "test:aurora:navigation": "node tools/test_aurora_navigation.mjs",
     "test:aurora:world": "node tools/test_aurora_world.mjs",
     "test:aurora:browser": "node tools/test_aurora_browser.mjs",
+    "test:aurora:mobile": "node tools/test_aurora_mobile.mjs",
     "capture:public": "node tools/capture_public_review.mjs",
     "start": "python backend/server.py"
   },

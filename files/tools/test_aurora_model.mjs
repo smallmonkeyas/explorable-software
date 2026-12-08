@@ -15,6 +15,7 @@ import {
   AURORA_MAX_RESEARCH_RECORDS,
   advanceAuroraState,
   createAuroraState,
+  getAuroraActivities,
   installWatchfulArchiver,
   isAuroraProductionHeld,
   restoreAuroraState,
@@ -102,10 +103,16 @@ check('AURORA-MODEL-002', 'experiment is deterministic and every causal parent p
   assert.throws(() => normalizeGuestToolParameters({originalEffectTick: 2}), /timeline/);
 });
 
-check('AURORA-MODEL-003', 'Lin Lan follows her own schedule and produces her own field notes', () => {
+check('AURORA-MODEL-003', 'Lin Lan follows her own schedule and publishes each activity identity atomically', () => {
   const state = createAuroraState();
+  const activities = getAuroraActivities();
   const drafts = state.ownGoal.draftCount;
-  for (let tick = 1; tick <= 500; tick += 1) advanceAuroraState(state, tick);
+  for (let tick = 1; tick <= 500; tick += 1) {
+    advanceAuroraState(state, tick);
+    const activity = activities[state.npc.activityIndex];
+    assert.equal(state.npc.activityId, activity.id, `activity id drifted at tick ${tick}`);
+    assert.equal(state.npc.activityLabel, activity.label, `activity label drifted at tick ${tick}`);
+  }
   assert.ok(state.ownGoal.draftCount > drafts);
   assert.ok(state.ownGoal.careSessions > 0);
   assert.ok(state.events.some(event => event.type === 'linlan_field_note_drafted' && event.owner === 'linlan' && event.playerAssigned === false));
@@ -126,19 +133,32 @@ check('AURORA-MODEL-004', 'an autonomous invitation can be declined and quiet bo
   assert.ok(state.events.some(event => event.type === 'linlan_boundary_asserted' && event.playerPunished === false));
 });
 
-check('AURORA-MODEL-005', 'life activities have independent value and do not require research', () => {
+check('AURORA-MODEL-005', 'life activities have independent value and survive restore without requiring research', () => {
   const state = createAuroraState();
   assert.equal(submitAuroraAction(state, 1, {type: 'drink_tea'}).accepted, true);
   assert.equal(submitAuroraAction(state, 2, {type: 'care_plant'}).accepted, true);
   assert.equal(submitAuroraAction(state, 3, {type: 'set_light', value: 'dim'}).accepted, true);
   assert.equal(submitAuroraAction(state, 4, {type: 'rest'}).accepted, true);
+  const garden = submitAuroraAction(state, 5, {type: 'observe_garden'});
+  const breeze = submitAuroraAction(state, 6, {type: 'enjoy_breeze'});
+  assert.equal(garden.accepted, true);
+  assert.equal(breeze.accepted, true);
   assert.equal(state.life.teaCount, 1);
   assert.equal(state.life.plantCareCount, 1);
   assert.equal(state.life.restCount, 1);
+  assert.equal(state.life.gardenVisits, 1);
+  assert.equal(state.life.breezeMoments, 1);
   assert.equal(state.life.light, 'dim');
+  assert.equal(state.events.find(event => event.event_id === garden.eventId).harvested, false);
+  assert.equal(state.events.find(event => event.event_id === breeze.eventId).timedTaskStarted, false);
   assert.equal(state.research.heard, false);
   assert.equal(state.creation.installed, false);
-  assert.throws(() => runAuroraResearch(state, 5, {}), /not chosen/);
+  const restored = restoreAuroraState(structuredClone(state));
+  assert.equal(restored.life.gardenVisits, 1);
+  assert.equal(restored.life.breezeMoments, 1);
+  assert.equal(restored.sharedMemories.length, state.sharedMemories.length);
+  assert.equal(restored.research.heard, false);
+  assert.throws(() => runAuroraResearch(state, 7, {}), /not chosen/);
 });
 
 check('AURORA-MODEL-006', 'voluntary research creates one archived page and a real game policy exactly once', () => {
@@ -159,27 +179,43 @@ check('AURORA-MODEL-006', 'voluntary research creates one archived page and a re
   report.created_page = state.journalPages[0];
 });
 
-check('AURORA-MODEL-007', 'research history is bounded and restore rejects tampering or forged creation', () => {
+check('AURORA-MODEL-007', 'bounded history preserves the creation source across later selections and restore rejects source tampering', () => {
   const state = createAuroraState();
   submitAuroraAction(state, 1, {type: 'listen_research'});
+  runAuroraResearch(state, 2, {experimentId: 'archive-study-source'});
+  assert.equal(installWatchfulArchiver(state, 3, 'install-archiver-restore').accepted, true);
   for (let index = 0; index < AURORA_MAX_RESEARCH_RECORDS + 1; index += 1) {
-    runAuroraResearch(state, index + 2, {experimentId: `archive-study-${String(index).padStart(3, '0')}`});
+    runAuroraResearch(state, index + 4, {experimentId: `archive-study-later-${String(index).padStart(3, '0')}`});
   }
   assert.equal(state.research.records.length, AURORA_MAX_RESEARCH_RECORDS);
-  installWatchfulArchiver(state, 20, 'install-archiver-restore');
+  assert.notEqual(state.research.selectedExperimentId, state.creation.sourceExperimentId);
+  assert.ok(state.research.records.some(record => record.experiment.experimentId === 'archive-study-source'));
   const restored = restoreAuroraState(structuredClone(state));
   assert.equal(restored.creation.installed, true);
+  assert.equal(restored.creation.sourceExperimentId, 'archive-study-source');
+  assert.equal(restored.research.selectedExperimentId, state.research.selectedExperimentId);
   assert.equal(restored.journalPages.length, 1);
   assert.equal(restored.research.records.length, AURORA_MAX_RESEARCH_RECORDS);
   assert.equal(restored.personalCoverage.state, 'not_assessed_by_player');
+  assert.deepEqual(restored.recoveryWarnings, []);
+
   const tampered = structuredClone(state);
-  const selected = tampered.research.records.find(record => record.experiment.experimentId === tampered.research.selectedExperimentId);
-  selected.experiment.worlds.B.metrics.appendSideEffects = 2;
+  const source = tampered.research.records.find(record => record.experiment.experimentId === tampered.creation.sourceExperimentId);
+  source.experiment.worlds.B.metrics.appendSideEffects = 2;
   const recovered = restoreAuroraState(tampered);
   assert.equal(recovered.creation.installed, false);
   assert.equal(recovered.journalPages.length, 0);
-  assert.ok(recovered.recoveryWarnings.some(item => item.startsWith('discarded_invalid_research:')));
+  assert.ok(recovered.recoveryWarnings.some(item => item.startsWith('discarded_invalid_research:archive-study-source')));
   assert.ok(recovered.recoveryWarnings.includes('discarded_unbound_watchful_archiver'));
+
+  const forged = createAuroraState();
+  forged.research.heard = true;
+  forged.creation.installed = true;
+  forged.creation.sourceExperimentId = 'archive-study-missing';
+  const rejected = restoreAuroraState(forged);
+  assert.equal(rejected.creation.installed, false);
+  assert.equal(rejected.journalPages.length, 0);
+  assert.ok(rejected.recoveryWarnings.includes('discarded_unbound_watchful_archiver'));
 });
 
 check('AURORA-MODEL-008', 'accepted invitation creates a shared memory but does not make the NPC player-owned', () => {

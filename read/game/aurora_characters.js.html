@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/aurora_characters.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/aurora_characters.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>export const PLAYER_APPEARANCE = Object.freeze({
+  characterId: &#x27;player&#x27;,
+  outfitId: &#x27;visiting_researcher&#x27;,
+  outfitLabel: &#x27;到访研究者&#x27;,
+  assetId: &#x27;player-traveler-v1-original-fictional-adult&#x27;,
+  url: new URL(&#x27;../assets/aurora/player-traveler.png&#x27;, import.meta.url).href
+});
+
+export const LINLAN_WARDROBE_PLAN = Object.freeze([
+  &#x27;new_chinese_life&#x27;,
+  &#x27;research_work&#x27;,
+  &#x27;professional_secretary&#x27;,
+  &#x27;adult_collegiate_casual&#x27;,
+  &#x27;black_evening_dress&#x27;,
+  &#x27;white_ceremony_and_event&#x27;
+]);
+
+export const LINLAN_OUTFITS = Object.freeze({
+  new_chinese_life: Object.freeze({
+    id: &#x27;new_chinese_life&#x27;,
+    label: &#x27;新中式生活装&#x27;,
+    assetId: &#x27;linlan-life-v1-original-fictional-adult&#x27;,
+    url: new URL(&#x27;../assets/aurora/linlan-life.png&#x27;, import.meta.url).href
+  }),
+  research_work: Object.freeze({
+    id: &#x27;research_work&#x27;,
+    label: &#x27;科研工作装&#x27;,
+    assetId: &#x27;linlan-research-v1-original-fictional-adult&#x27;,
+    url: new URL(&#x27;../assets/aurora/linlan-research.png&#x27;, import.meta.url).href
+  })
+});
+
+// Appearance consumes the autonomous activity; it never owns or changes the
+// activity state. New wardrobe assets can be added without touching the model.
+const ACTIVITY_OUTFITS = Object.freeze({
+  reading: &#x27;new_chinese_life&#x27;,
+  tending: &#x27;new_chinese_life&#x27;,
+  walking: &#x27;research_work&#x27;,
+  tea: &#x27;new_chinese_life&#x27;
+});
+
+export function resolveLinlanAppearance(activityId) {
+  const outfitId = ACTIVITY_OUTFITS[activityId] || &#x27;new_chinese_life&#x27;;
+  const outfit = LINLAN_OUTFITS[outfitId];
+  return {
+    characterId: &#x27;linlan&#x27;,
+    outfitId,
+    outfitLabel: outfit.label,
+    assetId: outfit.assetId,
+    url: outfit.url,
+    expressionAsset: &#x27;gentle_default&#x27;
+  };
+}
+</pre></main></body></html>

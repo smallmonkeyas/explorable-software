@@ -1,6 +1,6 @@
 ﻿{
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g06a-20261206T025305974Z-f6fb43dbf3",
+  "release_id": "g06a-20261208T100945747Z-29219ddbcc",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
@@ -239,7 +239,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
+            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
             "symbols": [
               "onInput",
               "operationId"
@@ -417,7 +417,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
+            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
             "symbols": [
               "onFramePresented",
               "rover_presented"
@@ -489,7 +489,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
+            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
             "symbols": [
               "updateRoverWorld",
               "presented_findings"
@@ -739,7 +739,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
+            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
             "symbols": [
               "getInputResearchState"
             ]
@@ -896,7 +896,7 @@
           },
           {
             "path": "game/aurora_ui.js",
-            "sha256": "091c04dd03c224a96aa6bba06902a4e15122cd5aff8ce204e0e9e3d76bc07dc3",
+            "sha256": "127eb4f63a7f0a9df0d7f718b579b477b8657a5ba905cc7e7f4bb18d374e5466",
             "symbols": [
               "createAuroraUi",
               "GUEST_TOOL_KNOWLEDGE_ID",
@@ -905,7 +905,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "ba0bd20666117a4483497ea469a14e66fb1e166302887c19eb2518500c900197",
+            "sha256": "1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec",
             "symbols": [
               "createAuroraUi",
               "onResearch",

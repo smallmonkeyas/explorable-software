@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>reports/aurora/mobile.json · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>reports/aurora/mobile.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>{
+  &quot;schema_version&quot;: &quot;ctp_world.aurora-mobile-simulation.v1&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-08T01:25:46.587Z&quot;,
+  &quot;result&quot;: &quot;passed&quot;,
+  &quot;execution_class&quot;: &quot;mobile_browser_simulation_not_real_device&quot;,
+  &quot;git_commit&quot;: &quot;f6fb43dbf39be12d7aeeae7e1378b6cb931abc93&quot;,
+  &quot;git_worktree_dirty&quot;: true,
+  &quot;source_files&quot;: [
+    {
+      &quot;path&quot;: &quot;game/main.js&quot;,
+      &quot;sha256&quot;: &quot;1695a286932a716c41d26237cc770e80db54649905342ea45f5e797e4b418eec&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_ui.js&quot;,
+      &quot;sha256&quot;: &quot;127eb4f63a7f0a9df0d7f718b579b477b8657a5ba905cc7e7f4bb18d374e5466&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_scene.js&quot;,
+      &quot;sha256&quot;: &quot;7333faa4cb49936803d8c140f549a2b1ce23bf301f29e7027ef7d54a6a2da088&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_model.js&quot;,
+      &quot;sha256&quot;: &quot;3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_characters.js&quot;,
+      &quot;sha256&quot;: &quot;a1cd4fb79c36c479f8b413a20faf51ae94ca7302283c9067c6f6214ed815f3d7&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/aurora_navigation.js&quot;,
+      &quot;sha256&quot;: &quot;2064ab9b589cb2a1dd970a06075933b78bb33c8a4f85325a0b4d2eb360eeb033&quot;
+    },
+    {
+      &quot;path&quot;: &quot;game/world_worker.js&quot;,
+      &quot;sha256&quot;: &quot;6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f&quot;
+    },
+    {
+      &quot;path&quot;: &quot;tools/test_aurora_mobile.mjs&quot;,
+      &quot;sha256&quot;: &quot;80d57d1e21fd16e1396c4b61aa7879b4f752070e74c1ee2815fe76de96140d9a&quot;
+    }
+  ],
+  &quot;runtime_assets&quot;: [
+    {
+      &quot;path&quot;: &quot;assets/aurora/linlan-life.png&quot;,
+      &quot;sha256&quot;: &quot;da5e185538b2b60934cb590f7aca2b4c9ed9777f2f10c86af558e0daaf0251cc&quot;,
+      &quot;bytes&quot;: 1175445
+    },
+    {
+      &quot;path&quot;: &quot;assets/aurora/linlan-research.png&quot;,
+      &quot;sha256&quot;: &quot;ef9cbf3fa17bc384b7afc3cb6d5a3d432e07f6f12b3895d07e3cd6edb1743565&quot;,
+      &quot;bytes&quot;: 899840
+    },
+    {
+      &quot;path&quot;: &quot;assets/aurora/player-traveler.png&quot;,
+      &quot;sha256&quot;: &quot;5f7480e5b0a894dd84c780af6dcc832261db87d7c4db68bc75312728cbcf9884&quot;,
+      &quot;bytes&quot;: 1038102
+    }
+  ],
+  &quot;viewport&quot;: {
+    &quot;width&quot;: 390,
+    &quot;height&quot;: 844,
+    &quot;deviceScaleFactor&quot;: 2,
+    &quot;isMobile&quot;: true,
+    &quot;hasTouch&quot;: true
+  },
+  &quot;checks&quot;: [
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-001&quot;,
+      &quot;name&quot;: &quot;mobile opens the original life-outfit character, formal player art and a non-blocking touch-first welcome&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;visible&quot;: true,
+        &quot;npcPosition&quot;: [
+          -1.9,
+          0,
+          -0.55
+        ],
+        &quot;playerPosition&quot;: [
+          0,
+          0,
+          4.15
+        ],
+        &quot;characterArt&quot;: &quot;original_2d_billboards_and_dialogue_portrait&quot;,
+        &quot;characterOutfit&quot;: &quot;new_chinese_life&quot;,
+        &quot;characterAssetId&quot;: &quot;linlan-life-v1-original-fictional-adult&quot;,
+        &quot;playerCharacterId&quot;: &quot;player&quot;,
+        &quot;playerOutfitId&quot;: &quot;visiting_researcher&quot;,
+        &quot;playerAssetId&quot;: &quot;player-traveler-v1-original-fictional-adult&quot;,
+        &quot;playerAssetLoaded&quot;: true,
+        &quot;playerAssetLoadError&quot;: false,
+        &quot;playerImageSize&quot;: [
+          524,
+          1492
+        ],
+        &quot;playerWorldSize&quot;: [
+          0.7164611260053619,
+          2.04
+        ],
+        &quot;playerFootClearance&quot;: 0.019499067909775958,
+        &quot;waterRippleCount&quot;: 3,
+        &quot;lifeOutfitVisible&quot;: true,
+        &quot;researchOutfitVisible&quot;: false,
+        &quot;navigationMarkerVisible&quot;: false,
+        &quot;navigationPathPoints&quot;: 0,
+        &quot;archiverVisible&quot;: false,
+        &quot;archivedPageVisible&quot;: false,
+        &quot;transportStockVisible&quot;: 0,
+        &quot;transportVehicleVisible&quot;: false,
+        &quot;productionHolding&quot;: false,
+        &quot;ui&quot;: {
+          &quot;open&quot;: false,
+          &quot;activeTab&quot;: &quot;moment&quot;,
+          &quot;welcomeVisible&quot;: true,
+          &quot;encounter&quot;: false,
+          &quot;portraitExpression&quot;: &quot;neutral&quot;,
+          &quot;portraitOutfit&quot;: &quot;new_chinese_life&quot;,
+          &quot;portraitAsset&quot;: &quot;http://127.0.0.1:5173/assets/aurora/linlan-life.png&quot;,
+          &quot;navigationVisible&quot;: false,
+          &quot;navigation&quot;: {
+            &quot;status&quot;: &quot;idle&quot;,
+            &quot;title&quot;: &quot;&quot;,
+            &quot;detail&quot;: &quot;&quot;
+          },
+          &quot;selectedExperimentId&quot;: null,
+          &quot;renderedEvents&quot;: 0,
+          &quot;renderedPages&quot;: 0
+        },
+        &quot;transport_position&quot;: {
+          &quot;x&quot;: 4,
+          &quot;z&quot;: 0
+        },
+        &quot;experience&quot;: &quot;aurora&quot;,
+        &quot;mode&quot;: &quot;business&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-002&quot;,
+      &quot;name&quot;: &quot;touching welcome UI does not move the world player&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;taps&quot;: 0,
+        &quot;drags&quot;: 0,
+        &quot;pinches&quot;: 0,
+        &quot;cancels&quot;: 0,
+        &quot;lastGesture&quot;: null,
+        &quot;lastPinchRatio&quot;: 1
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-003&quot;,
+      &quot;name&quot;: &quot;one-finger ground tap follows a real path and reaches the destination&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;ground&quot;: {
+          &quot;point&quot;: {
+            &quot;x&quot;: 1.2,
+            &quot;z&quot;: 3.6
+          },
+          &quot;screen&quot;: {
+            &quot;x&quot;: 284.6679344230137,
+            &quot;y&quot;: 469.6679269751157
+          }
+        },
+        &quot;navigation&quot;: {
+          &quot;status&quot;: &quot;arrived&quot;,
+          &quot;targetKey&quot;: null,
+          &quot;intent&quot;: null,
+          &quot;destination&quot;: {
+            &quot;x&quot;: 1.2000000209469004,
+            &quot;z&quot;: 3.6000002710662145
+          },
+          &quot;path&quot;: [],
+          &quot;pathIndex&quot;: 0,
+          &quot;failureReason&quot;: null,
+          &quot;replans&quot;: 0,
+          &quot;events&quot;: [
+            {
+              &quot;type&quot;: &quot;route_started&quot;,
+              &quot;requestId&quot;: 1,
+              &quot;targetKey&quot;: null,
+              &quot;pathPoints&quot;: 2,
+              &quot;routeLength&quot;: 1.3200377843455087
+            },
+            {
+              &quot;type&quot;: &quot;arrived&quot;,
+              &quot;requestId&quot;: 1,
+              &quot;targetKey&quot;: null,
+              &quot;destination&quot;: {
+                &quot;x&quot;: 1.2000000209469004,
+                &quot;z&quot;: 3.6000002710662145
+              }
+            }
+          ],
+          &quot;gestures&quot;: {
+            &quot;taps&quot;: 1,
+            &quot;drags&quot;: 0,
+            &quot;pinches&quot;: 0,
+            &quot;cancels&quot;: 0,
+            &quot;lastGesture&quot;: &quot;tap&quot;,
+            &quot;lastPinchRatio&quot;: 1
+          },
+          &quot;activePointers&quot;: 0
+        },
+        &quot;player&quot;: [
+          1.2000000209469004,
+          1.7,
+          3.6000002710662145
+        ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-004&quot;,
+      &quot;name&quot;: &quot;one-finger swipe orbits without emitting a tap or moving the player&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;before&quot;: {
+          &quot;position&quot;: [
+            1.199927579923816,
+            5.223793157887389,
+            10.889714582477112
+          ],
+          &quot;view&quot;: &quot;third&quot;,
+          &quot;orbitYaw&quot;: 0,
+          &quot;orbitPitch&quot;: 0.52,
+          &quot;distance&quot;: 8.4
+        },
+        &quot;after&quot;: {
+          &quot;position&quot;: [
+            -1.93978358879168,
+            6.305010862470685,
+            9.35194048978051
+          ],
+          &quot;view&quot;: &quot;third&quot;,
+          &quot;orbitYaw&quot;: -0.5,
+          &quot;orbitPitch&quot;: 0.6759999999999997,
+          &quot;distance&quot;: 8.4
+        },
+        &quot;gestures&quot;: {
+          &quot;taps&quot;: 1,
+          &quot;drags&quot;: 1,
+          &quot;pinches&quot;: 0,
+          &quot;cancels&quot;: 0,
+          &quot;lastGesture&quot;: &quot;drag&quot;,
+          &quot;lastPinchRatio&quot;: 1
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-005&quot;,
+      &quot;name&quot;: &quot;two-finger pinch zooms without a false tap or player movement&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;before&quot;: {
+          &quot;position&quot;: [
+            -1.9407028991856512,
+            6.30537085461012,
+            9.351192286826521
+          ],
+          &quot;view&quot;: &quot;third&quot;,
+          &quot;orbitYaw&quot;: -0.5,
+          &quot;orbitPitch&quot;: 0.6759999999999997,
+          &quot;distance&quot;: 8.4
+        },
+        &quot;after&quot;: {
+          &quot;position&quot;: [
+            -0.3707893731395869,
+            3.6778913777732125,
+            6.475310970338343
+          ],
+          &quot;view&quot;: &quot;third&quot;,
+          &quot;orbitYaw&quot;: -0.5,
+          &quot;orbitPitch&quot;: 0.6759999999999997,
+          &quot;distance&quot;: 4.2
+        },
+        &quot;gestures&quot;: {
+          &quot;taps&quot;: 1,
+          &quot;drags&quot;: 1,
+          &quot;pinches&quot;: 1,
+          &quot;cancels&quot;: 0,
+          &quot;lastGesture&quot;: &quot;pinch&quot;,
+          &quot;lastPinchRatio&quot;: 2.3333333333333335
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-006&quot;,
+      &quot;name&quot;: &quot;touch approach opens the high-resolution close-up after arrival&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;visible&quot;: true,
+        &quot;npcPosition&quot;: [
+          2.3278989099488254,
+          0,
+          1.1181016686327314
+        ],
+        &quot;playerPosition&quot;: [
+          2.0619358466982924,
+          0,
+          1.758602982016926
+        ],
+        &quot;characterArt&quot;: &quot;original_2d_billboards_and_dialogue_portrait&quot;,
+        &quot;characterOutfit&quot;: &quot;research_work&quot;,
+        &quot;characterAssetId&quot;: &quot;linlan-research-v1-original-fictional-adult&quot;,
+        &quot;playerCharacterId&quot;: &quot;player&quot;,
+        &quot;playerOutfitId&quot;: &quot;visiting_researcher&quot;,
+        &quot;playerAssetId&quot;: &quot;player-traveler-v1-original-fictional-adult&quot;,
+        &quot;playerAssetLoaded&quot;: true,
+        &quot;playerAssetLoadError&quot;: false,
+        &quot;playerImageSize&quot;: [
+          524,
+          1492
+        ],
+        &quot;playerWorldSize&quot;: [
+          0.7164611260053619,
+          2.04
+        ],
+        &quot;playerFootClearance&quot;: 0.030938981675355137,
+        &quot;waterRippleCount&quot;: 3,
+        &quot;lifeOutfitVisible&quot;: false,
+        &quot;researchOutfitVisible&quot;: true,
+        &quot;navigationMarkerVisible&quot;: false,
+        &quot;navigationPathPoints&quot;: 0,
+        &quot;archiverVisible&quot;: false,
+        &quot;archivedPageVisible&quot;: false,
+        &quot;transportStockVisible&quot;: 4,
+        &quot;transportVehicleVisible&quot;: true,
+        &quot;productionHolding&quot;: false,
+        &quot;ui&quot;: {
+          &quot;open&quot;: true,
+          &quot;activeTab&quot;: &quot;moment&quot;,
+          &quot;welcomeVisible&quot;: false,
+          &quot;encounter&quot;: true,
+          &quot;portraitExpression&quot;: &quot;warm&quot;,
+          &quot;portraitOutfit&quot;: &quot;research_work&quot;,
+          &quot;portraitAsset&quot;: &quot;http://127.0.0.1:5173/assets/aurora/linlan-research.png&quot;,
+          &quot;navigationVisible&quot;: true,
+          &quot;navigation&quot;: {
+            &quot;status&quot;: &quot;arrived&quot;,
+            &quot;title&quot;: &quot;已到达 · 林澜&quot;,
+            &quot;detail&quot;: &quot;和她聊聊&quot;
+          },
+          &quot;selectedExperimentId&quot;: null,
+          &quot;renderedEvents&quot;: 0,
+          &quot;renderedPages&quot;: 0
+        },
+        &quot;transport_position&quot;: {
+          &quot;x&quot;: 4,
+          &quot;z&quot;: 0
+        },
+        &quot;experience&quot;: &quot;aurora&quot;,
+        &quot;mode&quot;: &quot;business&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-007&quot;,
+      &quot;name&quot;: &quot;landscape keeps the close-up and canvas inside the viewport without horizontal overflow&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;horizontalOverflow&quot;: false,
+        &quot;panelInside&quot;: true,
+        &quot;portraitInsidePanel&quot;: true,
+        &quot;closeInsidePanel&quot;: true,
+        &quot;navigationOverlapsPanel&quot;: false,
+        &quot;boxes&quot;: {
+          &quot;panel&quot;: {
+            &quot;left&quot;: 218,
+            &quot;top&quot;: 64,
+            &quot;right&quot;: 828,
+            &quot;bottom&quot;: 314
+          },
+          &quot;portrait&quot;: {
+            &quot;left&quot;: 248,
+            &quot;top&quot;: 167,
+            &quot;right&quot;: 336,
+            &quot;bottom&quot;: 307
+          },
+          &quot;close&quot;: {
+            &quot;left&quot;: 781,
+            &quot;top&quot;: 78,
+            &quot;right&quot;: 811,
+            &quot;bottom&quot;: 108
+          },
+          &quot;navigation&quot;: {
+            &quot;left&quot;: 16,
+            &quot;top&quot;: 275,
+            &quot;right&quot;: 196,
+            &quot;bottom&quot;: 322
+          }
+        },
+        &quot;canvas&quot;: {
+          &quot;width&quot;: 1266,
+          &quot;height&quot;: 585
+        },
+        &quot;viewport&quot;: {
+          &quot;width&quot;: 844,
+          &quot;height&quot;: 390
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-008&quot;,
+      &quot;name&quot;: &quot;small portrait viewport remains operable without horizontal overflow&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;horizontalOverflow&quot;: false,
+        &quot;panelInside&quot;: true,
+        &quot;portraitInsidePanel&quot;: true,
+        &quot;closeInsidePanel&quot;: true,
+        &quot;navigationOverlapsPanel&quot;: false,
+        &quot;boxes&quot;: {
+          &quot;panel&quot;: {
+            &quot;left&quot;: 10,
+            &quot;top&quot;: 80,
+            &quot;right&quot;: 310,
+            &quot;bottom&quot;: 428
+          },
+          &quot;portrait&quot;: {
+            &quot;left&quot;: 36,
+            &quot;top&quot;: 183,
+            &quot;right&quot;: 124,
+            &quot;bottom&quot;: 323
+          },
+          &quot;close&quot;: {
+            &quot;left&quot;: 265,
+            &quot;top&quot;: 94,
+            &quot;right&quot;: 295,
+            &quot;bottom&quot;: 124
+          },
+          &quot;navigation&quot;: {
+            &quot;left&quot;: 12,
+            &quot;top&quot;: 443,
+            &quot;right&quot;: 300,
+            &quot;bottom&quot;: 494
+          }
+        },
+        &quot;canvas&quot;: {
+          &quot;width&quot;: 480,
+          &quot;height&quot;: 852
+        },
+        &quot;viewport&quot;: {
+          &quot;width&quot;: 320,
+          &quot;height&quot;: 568
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-009&quot;,
+      &quot;name&quot;: &quot;both contextual outfits and the formal player asset load once while mobile rendering continues to present frames&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: {
+        &quot;assets&quot;: [
+          {
+            &quot;name&quot;: &quot;http://127.0.0.1:5173/assets/aurora/linlan-research.png&quot;,
+            &quot;encodedBodySize&quot;: 899840,
+            &quot;decodedBodySize&quot;: 899840,
+            &quot;duration_ms&quot;: 20.5
+          },
+          {
+            &quot;name&quot;: &quot;http://127.0.0.1:5173/assets/aurora/linlan-life.png&quot;,
+            &quot;encodedBodySize&quot;: 1175445,
+            &quot;decodedBodySize&quot;: 1175445,
+            &quot;duration_ms&quot;: 24.799999997019768
+          },
+          {
+            &quot;name&quot;: &quot;http://127.0.0.1:5173/assets/aurora/player-traveler.png&quot;,
+            &quot;encodedBodySize&quot;: 1038102,
+            &quot;decodedBodySize&quot;: 1038102,
+            &quot;duration_ms&quot;: 23.200000002980232
+          }
+        ],
+        &quot;performance&quot;: {
+          &quot;rendered_frames&quot;: 208,
+          &quot;world_ticks&quot;: 359,
+          &quot;average_frame_ms&quot;: 76.80221153843289,
+          &quot;webgl_renderer&quot;: &quot;ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)&quot;,
+          &quot;last_interaction_feedback_ms&quot;: null,
+          &quot;request_attempts&quot;: 0,
+          &quot;recovered_responses&quot;: 0,
+          &quot;quality&quot;: &quot;balanced&quot;,
+          &quot;pixel_ratio&quot;: 1.5,
+          &quot;drawing_buffer&quot;: {
+            &quot;width&quot;: 480,
+            &quot;height&quot;: 852
+          },
+          &quot;last_aurora_operation_id&quot;: &quot;aurora-action-d5d99650-0773-473b-8a31-8b4138d52df5&quot;
+        },
+        &quot;realPhoneExecuted&quot;: false
+      }
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MOBILE-010&quot;,
+      &quot;name&quot;: &quot;mobile simulation completed without JavaScript or unexpected HTTP errors&quot;,
+      &quot;passed&quot;: true,
+      &quot;details&quot;: []
+    }
+  ],
+  &quot;scenario_errors&quot;: [],
+  &quot;console_errors&quot;: [],
+  &quot;expected_local_health_failures&quot;: [],
+  &quot;screenshots&quot;: {
+    &quot;aurora-mobile-entry&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-mobile-entry.png&quot;,
+      &quot;sha256&quot;: &quot;848bb0f9eb720b97c98a52c8a6c1cebb4c151d19e69b35b466a2f9cd407881ca&quot;,
+      &quot;bytes&quot;: 618696
+    },
+    &quot;aurora-mobile-arrived&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-mobile-arrived.png&quot;,
+      &quot;sha256&quot;: &quot;e24f82f4fceec038872a6e8303becd2e4f838bf425d09fdb4243b255d3497622&quot;,
+      &quot;bytes&quot;: 491125
+    },
+    &quot;aurora-mobile-encounter&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-mobile-encounter.png&quot;,
+      &quot;sha256&quot;: &quot;a3c712872910e07e1dd15347d57a9603b2c837596aed343731f932bc834db2fa&quot;,
+      &quot;bytes&quot;: 665527
+    },
+    &quot;aurora-mobile-landscape&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-mobile-landscape.png&quot;,
+      &quot;sha256&quot;: &quot;ed5c0e7257fa5378e368c429684a0cda278a4d326047b4a6b48fe9d3fe19fa67&quot;,
+      &quot;bytes&quot;: 763992
+    },
+    &quot;aurora-mobile-small&quot;: {
+      &quot;path&quot;: &quot;reports/aurora/aurora-mobile-small.png&quot;,
+      &quot;sha256&quot;: &quot;da4e5fab81982dd8d089b2b79a22c37a9e6bcb4120148369ad0c3009bc933b86&quot;,
+      &quot;bytes&quot;: 461678
+    }
+  },
+  &quot;asset_requests&quot;: [
+    {
+      &quot;name&quot;: &quot;http://127.0.0.1:5173/assets/aurora/linlan-research.png&quot;,
+      &quot;encodedBodySize&quot;: 899840,
+      &quot;decodedBodySize&quot;: 899840,
+      &quot;duration_ms&quot;: 20.5
+    },
+    {
+      &quot;name&quot;: &quot;http://127.0.0.1:5173/assets/aurora/linlan-life.png&quot;,
+      &quot;encodedBodySize&quot;: 1175445,
+      &quot;decodedBodySize&quot;: 1175445,
+      &quot;duration_ms&quot;: 24.799999997019768
+    },
+    {
+      &quot;name&quot;: &quot;http://127.0.0.1:5173/assets/aurora/player-traveler.png&quot;,
+      &quot;encodedBodySize&quot;: 1038102,
+      &quot;decodedBodySize&quot;: 1038102,
+      &quot;duration_ms&quot;: 23.200000002980232
+    }
+  ],
+  &quot;performance&quot;: {
+    &quot;rendered_frames&quot;: 208,
+    &quot;world_ticks&quot;: 359,
+    &quot;average_frame_ms&quot;: 76.80221153843289,
+    &quot;webgl_renderer&quot;: &quot;ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)&quot;,
+    &quot;last_interaction_feedback_ms&quot;: null,
+    &quot;request_attempts&quot;: 0,
+    &quot;recovered_responses&quot;: 0,
+    &quot;quality&quot;: &quot;balanced&quot;,
+    &quot;pixel_ratio&quot;: 1.5,
+    &quot;drawing_buffer&quot;: {
+      &quot;width&quot;: 480,
+      &quot;height&quot;: 852
+    },
+    &quot;last_aurora_operation_id&quot;: &quot;aurora-action-d5d99650-0773-473b-8a31-8b4138d52df5&quot;
+  },
+  &quot;failure_diagnostics&quot;: null,
+  &quot;productionExecution&quot;: false,
+  &quot;guestToolExecutorExecuted&quot;: false,
+  &quot;realCtpInputChainExecuted&quot;: false,
+  &quot;real_phone_executed&quot;: false,
+  &quot;human_playtest&quot;: &quot;not_performed_touch_simulation_cannot_judge_character_appeal_or_comfort&quot;,
+  &quot;passed&quot;: 10,
+  &quot;total&quot;: 10,
+  &quot;public_redaction&quot;: {
+    &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
+    &quot;public_copy&quot;: true,
+    &quot;internal_report_sha256&quot;: &quot;d32ead8b752db244b08a7c7da5cf2d273c20d6bb752feea0095176fd69ab927f&quot;,
+    &quot;redacted_field_count&quot;: 0,
+    &quot;redacted_fields&quot;: [],
+    &quot;registered_source_ranges_scanned&quot;: 56,
+    &quot;sensitive_text_findings&quot;: 0,
+    &quot;conclusions_and_source_bindings_preserved&quot;: true
+  }
+}
+</pre></main></body></html>
