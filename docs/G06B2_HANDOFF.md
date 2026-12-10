@@ -1,10 +1,14 @@
 ---
 title: "CTP World G0.6-B2 最小双纵切片交接文档"
 created_at: "2026-12-09T09:06:00+08:00"
-updated_at: "2026-12-10T15:44:32+08:00"
+updated_at: "2026-12-10T17:24:11+08:00"
 timezone: "Asia/Shanghai (UTC+08:00)"
-status: "release_authorized_pending_publication"
-source_commit: "9ef235e252e00966c222aac332a03ffa66b2ef1d"
+status: "published_http_verified"
+source_commit: "4870b04466a069b8664ab8faf471c5b332ad55a0"
+release_tag: "g0.6-b2.1"
+release_id: "g06b2-20261210T080433743Z-4870b04466"
+gh_pages_commit: "6aedb43bfd3803400fd05d2134044d4f593f106b"
+http_verification: "passed 51/51"
 base_release_id: "g06b11-20261208T210517015Z-9ef235e252"
 local_validation_snapshot_id: "local-g06b2-final-20261210T051310Z"
 ---
@@ -12,8 +16,8 @@ local_validation_snapshot_id: "local-g06b2-final-20261210T051310Z"
 # CTP World G0.6-B2 最小双纵切片交接文档
 
 - **交接范围**：V2.0 产品宪章纳入后的“人物与生活 + Guest Tool 调度创造”最小双纵切片。
-- **当前状态**：本地模型、浏览器、历史回归、录像播放、`npm run build` 与完整白名单评审快照门禁已实际通过；真人产品体验、真实 C++ CTP、生产 Guest Tool Executor、真实手机和公开发布仍未验收。
-- **工作区**：仍然是包含大量未提交源码、测试、文档与证据改动的 dirty 工作树。不得回滚、清理或把这些改动统称为某一单独会话的成果。
+- **当前状态**：本地模型、浏览器、历史回归、录像播放、构建与完整白名单门禁已实际通过；源码、注释标签和正式 Pages 快照已推送，当前发布 HTTP 验收 **51/51 通过**。真人产品体验、真实 C++ CTP、生产 Guest Tool Executor 和真实手机仍未验收。
+- **工作区**：正式发布源版本为 `4870b04466a069b8664ab8faf471c5b332ad55a0`，标签 `g0.6-b2.1` 继续指向该源版本；本交接文档以单独的发布后提交记录。大量未跟踪失败诊断仍保留，工作树保持 dirty，不得回滚或清理。
 - **授权边界**：用户已于 2026-12-10 明确授权本次先创建标签，再推送源码与标签并发布到 GitHub Pages。正式发布身份必须由发布器实际生成；本授权不包含强制推送、改写历史或其他额外发布。
 
 > 后续会话先阅读本文、`docs/PRODUCT_CHARTER.md`、`docs/AURORA_VERTICAL_SLICE.md` 和磁盘上的最新正式报告。历史交接、后台通知、已登记 PASS 数或测试数量都不是永久产品裁决，必须重新核对当前源码、环境、正式 JSON 与真实消费者。
@@ -23,20 +27,35 @@ local_validation_snapshot_id: "local-g06b2-final-20261210T051310Z"
 ```text
 源码根 / Git 根：D:/prj/explorable-software
 中央治理根：D:/prj/item/ontology/ctp-engineering
-当前 HEAD：9ef235e252e00966c222aac332a03ffa66b2ef1d
-工作树：dirty，保留全部既有改动
+正式发布源码提交：4870b04466a069b8664ab8faf471c5b332ad55a0
+正式注释标签：g0.6-b2.1
+当前公开 gh-pages：6aedb43bfd3803400fd05d2134044d4f593f106b
+工作树：dirty，正式源码与证据已提交，未跟踪失败诊断继续保留
 ```
 
-当前公开正式版本仍是此前的 **G0.6-B1.1**，不是 B2：
+当前公开正式版本是 **G0.6-B2 / 标签 G0.6-B2.1**：
 
 ```text
-source_commit=9ef235e252e00966c222aac332a03ffa66b2ef1d
-release_id=g06b11-20261208T210517015Z-9ef235e252
-gh-pages=86468ded893009b7219e5b9f4db8c2f1aec9796a
-source_snapshot_sha256=ce42b5c72a3a27a0ac397f8d653cd876673fe298e0e4834b97c9518240b7d71b
+source_commit=4870b04466a069b8664ab8faf471c5b332ad55a0
+release_tag=g0.6-b2.1
+release_id=g06b2-20261210T080433743Z-4870b04466
+gh-pages=6aedb43bfd3803400fd05d2134044d4f593f106b
+gh_pages_parent=86468ded893009b7219e5b9f4db8c2f1aec9796a
+gh_pages_tree=2f25e3568f0335e3d43309687f2254160e4e5873
+source_snapshot_sha256=ae5e642a7ee0b4f8629c0cb3cadfe0ca64c470c2033d83146afe1414cb37c60b
+http_verification=passed 51/51
 ```
 
-既有线上入口仍指向 B1.1，不能用该链接验收本地 B2 新能力：
+本次发布前的线上基线仍是历史 B1.1，可用于追踪追加关系，不再代表当前站点：
+
+```text
+previous_source_commit=9ef235e252e00966c222aac332a03ffa66b2ef1d
+previous_release_id=g06b11-20261208T210517015Z-9ef235e252
+previous_gh_pages=86468ded893009b7219e5b9f4db8c2f1aec9796a
+previous_source_snapshot_sha256=ce42b5c72a3a27a0ac397f8d653cd876673fe298e0e4834b97c9518240b7d71b
+```
+
+当前线上入口已经由 HTTP 验收绑定到上述 B2 `release_id`：
 
 ```text
 https://smallmonkeyas.github.io/explorable-software/play/?experience=aurora&public=1
@@ -173,6 +192,13 @@ runtime/g06b2-dist-before-safe-delete-timeout-20261210T050603Z
 
 随后在全新 `dist` 上重跑同一 `npm run build`，完整通过。没有绕过安全删除保护、静态扫描或白名单校验。
 
+### 5.7 正式发布上传失败、非强制追加与验收收尾
+
+- 源码提交 `4870b04466a069b8664ab8faf471c5b332ad55a0` 和注释标签 `g0.6-b2.1` 已先创建标签，再一起推送。GitHub 对两个 50 MB 以上 WebM 只给出建议性警告，没有拒绝推送，也未改写历史或改用 LFS。
+- 原发布器两次均在 `Uploaded blobs 40/384` 后收到 `401 Bad credentials`，没有创建新的 `gh-pages` 提交。停止重复逐 blob 上传后，正式发布快照由同一白名单构建器生成，唯一 `release_id` 为 `g06b2-20261210T080433743Z-4870b04466`。
+- Git 传输随后多次遇到本地代理 `CONNECT tunnel failed, response 502`，直连也不可达；只读 API 仍可访问。最终没有重试原逐文件方式，而是用一次嵌套树请求引用远程已有的 217 个 blob，仅写入 167 个 UTF-8 文本 blob（10,062,598 字节）。返回树 `2f25e3568f0335e3d43309687f2254160e4e5873` 与本地完整快照树完全一致后，才创建提交 `6aedb43bfd3803400fd05d2134044d4f593f106b`，父提交为 `86468ded893009b7219e5b9f4db8c2f1aec9796a`，再以 `force=false` 更新 `gh-pages`。Pages 配置保持 `gh-pages /`。
+- 第一次全量 HTTP 验收无输出运行超过 22 分钟后停止；磁盘上原有 51/51 报告属于 B1.1，未用于本次结论。第二次请求级日志验收走完全部检查并进入清理，但主机安全策略阻止一次清理 406 个文件，进程在写本轮报告前退出。第三次保持全部线上检查不变，只把临时快照清理改为不执行并保留目录，最终生成当前 release 的正式 **51/51 通过**报告。大媒体逐字节下载是验收耗时主要原因；没有删除断言、跳过文件或用固定提交 API 代替 Pages HTTP 验收。
+
 ## 6. 当前正式验证结果
 
 | 验证项 | 当前实际结果 | 正式证据与限制 |
@@ -190,7 +216,9 @@ runtime/g06b2-dist-before-safe-delete-timeout-20261210T050603Z
 | 输入研究录像播放 | **2/2，通过** | `reports/g0.5b2/input_research_video_playback.json` |
 | Atlas 公开录像播放 | **1/1，通过** | `reports/g0.5c/atlas_video_playback.json` |
 | 本地完整构建 | **通过** | `npm run build`；Vite 38 modules transformed；大 chunk 仅警告 |
-| 完整白名单快照 | **通过** | 133 个公开载荷文件、33 份公开证据；未部署或发布 |
+| 本地完整白名单快照 | **通过** | 133 个公开载荷文件、33 份公开证据；这是本地 review-only 快照，不是正式发布 |
+| 正式公开快照逐字节验收 | **384/384，通过** | 当前 `release_id` 下全部 Pages 文件与发布快照一致；白名单载荷仍为 133 个 |
+| 正式 Pages HTTP 验收 | **51/51，通过** | `tools/ctp-github-pages-http-verification.json`；无失败项，含公开证据脱敏、游戏子路径和安全 404 |
 
 本地 Aurora 报告已核对：
 
@@ -280,7 +308,27 @@ review_zip=null
 game_public_dir=null
 ```
 
-该快照是本地白名单评审文件快照，不含游戏输出目录或 ZIP，不是正式发布 ID，也没有部署。8877 上的公开浏览器证据来自独立的 `runtime/g06b2-public-static` 静态环境；不要把它与上述 review-only 快照或线上 B1.1 混为一谈。
+该快照是本地白名单评审文件快照，不含游戏输出目录或 ZIP，不是正式发布 ID。8877 上的公开浏览器证据来自独立的 `runtime/g06b2-public-static` 静态环境；不要把它与上述 review-only 快照或正式 Pages 发布混为一谈。
+
+正式 Pages 发布身份如下：
+
+```text
+release_id=g06b2-20261210T080433743Z-4870b04466
+published_at=2026-12-10T08:04:33.743Z
+git_commit=4870b04466a069b8664ab8faf471c5b332ad55a0
+release_tag=g0.6-b2.1
+gh_pages_commit=6aedb43bfd3803400fd05d2134044d4f593f106b
+gh_pages_parent=86468ded893009b7219e5b9f4db8c2f1aec9796a
+gh_pages_tree=2f25e3568f0335e3d43309687f2254160e4e5873
+source_snapshot_sha256=ae5e642a7ee0b4f8629c0cb3cadfe0ca64c470c2033d83146afe1414cb37c60b
+payload_files=133
+pages_files=384
+size_bytes=115370137
+public_dir=runtime/g06b2-pages-release-20261210T080344Z/public
+http_verification=passed 51/51
+```
+
+构建时的 `git_worktree_dirty=true` 来自保留的未跟踪失败诊断；正式源码、证据和发布前文档均已进入上述源提交。为遵守主机安全清理限制并保留本轮核验现场，正式发布临时目录没有在验收后删除。
 
 ## 9. 五类验收状态必须分开
 
@@ -290,11 +338,11 @@ game_public_dir=null
 | 软件机制真实性 | JavaScript 模型和浏览器因果链已验证；生产 Guest Tool Executor、真实 C++ `CToolScheduler`、V01–V14 与专项工程验收未执行 |
 | 现实研发价值 | 已形成精确副作用、资源持有和停止确认的可证伪测试建议；尚未经真实 C++ 组件或生产环境裁决 |
 | 工程质量 | 当前列明的模型、浏览器、G0.5、Python、构建和白名单门禁通过；工作树仍 dirty，局部自动化不等于所有平台或所有偶发路径均已覆盖 |
-| 安全发布 | 本地静态脱敏、网络零请求与白名单扫描通过；用户已授权本次正式发布，实际线上结果必须以发布器及 HTTP 验收报告为准，不预写成功 |
+| 安全发布 | 正式 `release_id` 已非强制追加到 `gh-pages`，当前 HTTP 验收 **51/51 通过**；384 个公开文件逐字节一致、33 份公开证据递归脱敏无错误，安全 404 项通过。普通发布不改写历史，旧固定提交仍可访问；临时发布快照按主机安全策略保留 |
 
 ## 10. 当前服务与后续建议
 
-本次核查时存在以下本地服务，但后台 ID 不是永久事实，续接时须重新检查：
+本地验证时曾存在以下服务，但后台 ID 和监听状态不是永久事实，续接时须重新检查：
 
 ```text
 5173：Vite 开发服务
@@ -304,11 +352,11 @@ game_public_dir=null
 
 建议后续顺序：
 
-1. 若继续工程工作，先核查 Git diff、正式报告和当前源码绑定，保护全部未提交改动，不重复启动冲突服务。
+1. 若继续工程工作，先核查 Git 状态、正式报告和当前源码绑定，保护未跟踪失败诊断，不重复启动冲突服务，不把发布成功当作永久回归结论。
 2. 若要验收产品价值，安排真人试玩，单独记录人物魅力、生活价值、玩家自发愿望与回访意愿；不得让 AI 代填个人认知账本。
 3. 若要验证真实 Guest Tool 机制，在明确授权和正确 C++ 工作区中执行真实组件、停止确认、精确副作用及 V01–V14/专项测试；本工作区当前布局不具备声称完成这些工作的条件。
 4. 若需要真实手机验收，使用实际设备；浏览器触摸模拟不能替代。
-5. 若用户明确授权发布，再按发布交接约定生成新的唯一正式 `release_id`，同时交付源码提交、完整 release ID、gh-pages 提交、公开地址和按提交固定的证据 URL；不得把本文的 `local-g06b2-final-*` 当成正式发布。
+5. 向外部评审交接时使用本次完整 `release_id` 或 `gh-pages` 提交及第 12 节固定地址；浮动 Pages 地址适合试玩，不应单独充当不可变证据。若后续内容变化，必须另生成新发布身份，不能复用本次 ID。
 
 ## 11. 新会话建议开场
 
@@ -316,10 +364,48 @@ game_public_dir=null
 请阅读 docs/G06B2_HANDOFF.md、docs/PRODUCT_CHARTER.md、
 docs/AURORA_VERTICAL_SLICE.md 和磁盘上的最新正式报告。
 
-G0.6-B2 当前本地 Aurora 37/37、正确 8877 公开静态 38/38、
-G0.5 33/33、Python 62/62、npm run build 和完整白名单快照已通过。
-这些只是本地仿真与工程门禁结果；真人、真实 C++ CTP、生产 Guest Tool Executor、
-真实手机和公开发布仍未验收。请保护 dirty 工作区，不回滚历史改动，
+G0.6-B2 已以源码提交 4870b04466a069b8664ab8faf471c5b332ad55a0、
+标签 g0.6-b2.1、release_id g06b2-20261210T080433743Z-4870b04466、
+gh-pages 提交 6aedb43bfd3803400fd05d2134044d4f593f106b 正式发布，
+当前线上 HTTP 验收 51/51 通过，384 个公开文件逐字节一致。
+
+本地 Aurora 37/37、正确 8877 公开静态 38/38、G0.5 33/33、Python 62/62、
+构建和完整白名单门禁已通过。这些结果不替代真人、真实 C++ CTP、
+生产 Guest Tool Executor 和真实手机验收。请保护 dirty 工作区和未跟踪诊断，
 不扩大为大型版本或新的启动兼容性专项，不用写状态或降低断言制造通过。
-未经明确授权不要提交、推送、打标签、部署或发布。
+后续未经明确授权不要提交、推送、打标签、部署或发布。
 ```
+
+## 12. 正式发布与固定证据入口
+
+公开入口：
+
+```text
+游戏：https://smallmonkeyas.github.io/explorable-software/play/
+Aurora：https://smallmonkeyas.github.io/explorable-software/play/?experience=aurora&public=1
+静态评审：https://smallmonkeyas.github.io/explorable-software/review/INDEX.html
+版本：https://smallmonkeyas.github.io/explorable-software/VERSION.txt
+清单：https://smallmonkeyas.github.io/explorable-software/manifest.json
+```
+
+按不可变 `gh-pages` 提交固定的 GitHub API：
+
+```text
+提交对象：
+https://api.github.com/repos/smallmonkeyas/explorable-software/git/commits/6aedb43bfd3803400fd05d2134044d4f593f106b
+
+VERSION.txt：
+https://api.github.com/repos/smallmonkeyas/explorable-software/contents/VERSION.txt?ref=6aedb43bfd3803400fd05d2134044d4f593f106b
+
+manifest.json：
+https://api.github.com/repos/smallmonkeyas/explorable-software/contents/manifest.json?ref=6aedb43bfd3803400fd05d2134044d4f593f106b
+```
+
+上述固定内容已独立下载并与发布快照比较，两个文件均逐字节匹配：
+
+```text
+VERSION.txt  sha256=13c89063db19129469a174f233f6642973f2151457f760545b0651e721adacf4
+manifest.json sha256=de44d6764c823dcab50fd74238a41298ec8e592e224efb1afd86bf38bde6f72c
+```
+
+当前正式 HTTP 报告为 `tools/ctp-github-pages-http-verification.json`：`release_id=g06b2-20261210T080433743Z-4870b04466`、`result=passed`、`check_count=51`、`passed_checks=51`、失败项为空。该报告和发布报告是本地临时产物，不进入公开白名单；公开评审以固定提交中的 `VERSION.txt`、`manifest.json` 和白名单证据为准。
