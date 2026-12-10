@@ -24,9 +24,9 @@ from public_evidence_sanitizer import PublicEvidenceError, inspect_public_json, 
 DEFAULT_FILE_BASE_URL = "https://smallmonkeyas.github.io/explorable-software"
 DEFAULT_GAME_BASE_URL = f"{DEFAULT_FILE_BASE_URL}/play"
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".js", ".mjs", ".css", ".html", ".py", ".yaml", ".yml", ".csv", ".xml"}
-PUBLIC_VERSION = "G0.6-B1.1"
+PUBLIC_VERSION = "G0.6-B2"
 PACKAGE_VERSION = "0.6.0"
-RELEASE_PREFIX = "g06b11"
+RELEASE_PREFIX = "g06b2"
 BASELINE_RELEASE_ID = "g05ca-20261203T150428938Z-605fd887ca"
 BASELINE_SOURCE_COMMIT = "605fd887caa68ec5b390855c5bf17df6eaf38090"
 BASELINE_SOURCE_SNAPSHOT_SHA256 = "d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676"
@@ -48,6 +48,7 @@ CORE_FILES = [
     "game/aurora_scene.js",
     "game/aurora_ui.js",
     "game/guest_tool_model.js",
+    "game/guest_tool_scheduler.js",
     "game/business_ui.js",
     "game/business_model.js",
     "game/rover_model.js",
@@ -89,6 +90,7 @@ CORE_FILES = [
     "tools/test_g05b2_input_research_browser.mjs",
     "tools/test_g05c_atlas_browser.mjs",
     "tools/test_aurora_model.mjs",
+    "tools/test_guest_tool_scheduler.mjs",
     "tools/test_aurora_startup.mjs",
     "tools/test_aurora_world.mjs",
     "tools/test_aurora_browser.mjs",
@@ -140,6 +142,7 @@ EVIDENCE_FILES = [
     "reports/g0.5c/atlas-small-public.png",
     "reports/g0.5c/atlas-browser-public.webm",
     "reports/aurora/model.json",
+    "reports/aurora/scheduler.json",
     "reports/aurora/startup.json",
     "reports/aurora/startup-webgl-disabled.png",
     "reports/aurora/startup-worker-error.png",
@@ -181,6 +184,7 @@ SOURCE_BOUND_EVIDENCE_FILES = [
     "reports/g0.5c/atlas_browser_public.json",
     "reports/g0.5c/atlas_video_playback.json",
     "reports/aurora/model.json",
+    "reports/aurora/scheduler.json",
     "reports/aurora/startup.json",
     "reports/aurora/navigation.json",
     "reports/aurora/world.json",
@@ -227,6 +231,7 @@ EVIDENCE_METHODS = {
     "reports/g0.5c/atlas-small-public.png": "visually_inspected_public_atlas_700x640_layout_screenshot",
     "reports/g0.5c/atlas-browser-public.webm": "public_static_atlas_browser_recording_decoded_and_played_to_ended",
     "reports/aurora/model.json": "deterministic_aurora_life_npc_research_creation_restore_and_public_identity_boundary_regression",
+    "reports/aurora/scheduler.json": "deterministic_guest_tool_scheduler_dedup_resource_capacity_cancellation_restore_and_terminal_identity_regression",
     "reports/aurora/startup.json": "real_edge_webgl_worker_resource_fault_matrix_with_save_and_input_guards",
     "reports/aurora/startup-webgl-disabled.png": "real_edge_webgl_disabled_startup_failure_screenshot",
     "reports/aurora/startup-worker-error.png": "real_edge_injected_worker_startup_failure_screenshot",
@@ -285,7 +290,7 @@ def exclusion_reason(path: str) -> str:
     if path.startswith("baseline/"):
         return "本机构建基线（含本机工具链路径），不公开"
     if path.startswith("reports/") and not path.startswith(("reports/g0.5/", "reports/g0.5c/", "reports/aurora/")):
-        return "历史阶段证据，超出当前 G0.6-A 公开评审范围"
+        return "历史阶段证据，超出当前 G0.6-B2 公开评审范围"
     if path.startswith(("reports/g0.5/", "reports/g0.5c/", "reports/aurora/")):
         return "内部证据、诊断媒体或未脱敏内容，不公开"
     if path in {"package-lock.json", "requirements.txt", "AGENTS.md", ".gitignore"}:
@@ -325,15 +330,28 @@ def check_public_text(path: str, data: bytes) -> None:
 
 def sanitize_charter(data: bytes) -> bytes:
     text = data.decode("utf-8").replace("\r\n", "\n")
-    replacement = (
+    legacy_replacement = (
         "### 6.2 公开版资料边界\n\n"
         "本公开副本移除了内部仓库绝对路径、内部源码文件登记和原生协议源文件清单。"
         "完整资料边界只在授权开发环境中维护；公开评审仅使用本快照 manifest.json 列出的白名单文件。\n\n"
     )
-    rendered, count = re.subn(r"^### 6\.2 当前指定资料边界\n.*?(?=^### 6\.3 )", replacement, text, flags=re.DOTALL | re.MULTILINE)
-    if count != 1:
+    legacy_rendered, legacy_count = re.subn(
+        r"^### 6\.2 当前指定资料边界\n.*?(?=^### 6\.3 )",
+        legacy_replacement,
+        text,
+        flags=re.DOTALL | re.MULTILINE,
+    )
+    current_rendered, current_count = re.subn(
+        r"^当前指定的本地资料范围如下（路径是既有用户指定配置，本文不声称已访问当前磁盘内容）：\n.*?(?=^公开内容须采用授权白名单及最小必要信息。)",
+        "本公开副本移除了内部仓库绝对路径和本地资料清单。"
+        "完整资料边界只在授权开发环境中维护；公开评审仅使用本快照 manifest.json 列出的白名单文件。"
+        "不得把不同源码版本拼接为未经证实的生产端到端链路。\n\n",
+        text,
+        flags=re.DOTALL | re.MULTILINE,
+    )
+    if legacy_count + current_count != 1:
         raise ValueError("PRODUCT_CHARTER public boundary section was not found exactly once")
-    return rendered.encode("utf-8")
+    return (legacy_rendered if legacy_count else current_rendered).encode("utf-8")
 
 
 def sanitize_aurora_design(data: bytes) -> bytes:
@@ -722,6 +740,7 @@ def main() -> None:
         "public static Atlas browser path": ROOT / "reports/g0.5c/atlas_browser_public.json",
         "Atlas video playback": ROOT / "reports/g0.5c/atlas_video_playback.json",
         "Aurora model": ROOT / "reports/aurora/model.json",
+        "Guest Tool scheduler model": ROOT / "reports/aurora/scheduler.json",
         "Aurora startup fault matrix": ROOT / "reports/aurora/startup.json",
         "Aurora navigation": ROOT / "reports/aurora/navigation.json",
         "Aurora shared Worker": ROOT / "reports/aurora/world.json",
@@ -753,13 +772,14 @@ def main() -> None:
         "reports/g0.5b2/input_research_browser_public.json": 22,
         "reports/g0.5c/atlas_browser.json": 16,
         "reports/g0.5c/atlas_browser_public.json": 16,
-        "reports/aurora/model.json": 8,
+        "reports/aurora/model.json": 14,
+        "reports/aurora/scheduler.json": 10,
         "reports/aurora/startup.json": 42,
         "reports/aurora/navigation.json": 9,
-        "reports/aurora/world.json": 15,
+        "reports/aurora/world.json": 17,
         "reports/aurora/mobile.json": 10,
-        "reports/aurora/browser.json": 28,
-        "reports/aurora/browser_public.json": 29,
+        "reports/aurora/browser.json": 37,
+        "reports/aurora/browser_public.json": 38,
     }
     for path, expected in expected_check_counts.items():
         passed, total = report_summary(read_json(ROOT / path))
@@ -856,12 +876,13 @@ def main() -> None:
     ):
         raise ValueError("Atlas public video must exactly match and actually decode to ended")
     aurora_model = read_json(ROOT / "reports/aurora/model.json")
+    aurora_scheduler = read_json(ROOT / "reports/aurora/scheduler.json")
     aurora_navigation = read_json(ROOT / "reports/aurora/navigation.json")
     aurora_worker = read_json(ROOT / "reports/aurora/world.json")
     aurora_mobile = read_json(ROOT / "reports/aurora/mobile.json")
     aurora_local = read_json(ROOT / "reports/aurora/browser.json")
     aurora_public = read_json(ROOT / "reports/aurora/browser_public.json")
-    for document in (aurora_model, aurora_navigation, aurora_worker, aurora_mobile, aurora_local, aurora_public):
+    for document in (aurora_model, aurora_scheduler, aurora_navigation, aurora_worker, aurora_mobile, aurora_local, aurora_public):
         if (
             document.get("productionExecution") is not False
             or document.get("guestToolExecutorExecuted") is not False
@@ -900,8 +921,8 @@ def main() -> None:
         ):
             raise ValueError(f"Aurora video must exactly match and actually decode to ended: {expected_path}")
     python_regression = read_json(ROOT / "reports/g0.5b1/python_regression.json")
-    if python_regression.get("tests_run") != 61 or python_regression.get("discovered_tests") != 61:
-        raise ValueError("Complete Python regression must contain exactly the reviewed 61 tests")
+    if python_regression.get("tests_run") != 62 or python_regression.get("discovered_tests") != 62:
+        raise ValueError("Complete Python regression must contain exactly the reviewed 62 tests")
     ide = read_json(ROOT / "reports/g0.5b1/ide_navigation.json")
     if not ide.get("window_title_matched_registered_source_basename") or not ide.get("protocol_invocation_completed_without_os_error"):
         raise ValueError("IDE evidence does not verify a real file open")
@@ -1018,6 +1039,7 @@ def main() -> None:
         ("本地 Project Atlas 完整路径", "reports/g0.5c/atlas_browser.json"),
         ("公开静态 Project Atlas 完整路径", "reports/g0.5c/atlas_browser_public.json"),
         ("Aurora 纯模型", "reports/aurora/model.json"),
+        ("Guest Tool 调度器模型", "reports/aurora/scheduler.json"),
         ("Aurora 原生模块 Worker 契约", "reports/aurora/world.json"),
         ("本地 Aurora 完整纵切片", "reports/aurora/browser.json"),
         ("公开静态 Aurora 完整纵切片", "reports/aurora/browser_public.json"),
@@ -1232,6 +1254,7 @@ def main() -> None:
         "g05c_public_atlas_browser_checks": f"{report_summary(atlas_public)[0]}/{report_summary(atlas_public)[1]}",
         "g05c_atlas_videos_played_to_ended": f"{atlas_playback_passed}/{len(atlas_videos)}",
         "aurora_model_checks": f"{report_summary(aurora_model)[0]}/{report_summary(aurora_model)[1]}",
+        "guest_tool_scheduler_checks": f"{report_summary(aurora_scheduler)[0]}/{report_summary(aurora_scheduler)[1]}",
         "aurora_navigation_checks": f"{report_summary(aurora_navigation)[0]}/{report_summary(aurora_navigation)[1]}",
         "aurora_worker_checks": f"{report_summary(aurora_worker)[0]}/{report_summary(aurora_worker)[1]}",
         "aurora_mobile_simulation_checks": f"{report_summary(aurora_mobile)[0]}/{report_summary(aurora_mobile)[1]}",

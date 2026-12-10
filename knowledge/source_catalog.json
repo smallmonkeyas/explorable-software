@@ -335,7 +335,7 @@
         "binding_id": "g05b-rover-session-v1",
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["createRoverState", "connectRover", "advanceRover"]},
-          {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["rover_connect", "connectRover"]}
+          {"path": "game/world_worker.js", "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f", "symbols": ["rover_connect", "connectRover"]}
         ]
       },
       "source_evidence": {
@@ -391,8 +391,8 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["submitRoverInput", "input_gestures"]},
           {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["createRoverUi", "sendKey", "retryReleasedInputs"]},
-          {"path": "game/main.js", "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85", "symbols": ["onInput", "operationId"]},
-          {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["rover_input", "submitRoverInput", "operation_capacity_full"]}
+          {"path": "game/main.js", "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c", "symbols": ["onInput", "operationId"]},
+          {"path": "game/world_worker.js", "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f", "symbols": ["rover_input", "submitRoverInput", "operation_capacity_full"]}
         ]
       },
       "source_evidence": {
@@ -486,7 +486,7 @@
         "binding_id": "g05b-rover-input-queue-v1",
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["ROVER_LIMITS", "submitRoverInput", "input_message_enqueued"]},
-          {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["queueFull", "operationFull", "retryReason"]}
+          {"path": "game/world_worker.js", "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f", "symbols": ["queueFull", "operationFull", "retryReason"]}
         ]
       },
       "source_evidence": {
@@ -569,7 +569,7 @@
         "files": [
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["guest_input_consumed", "guest_application_changed", "control_operations"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "render"]},
-          {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["advanceRover", "createRoverFrameRenderer"]}
+          {"path": "game/world_worker.js", "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f", "symbols": ["advanceRover", "createRoverFrameRenderer"]}
         ]
       },
       "source_evidence": {
@@ -653,8 +653,8 @@
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["display_frame_produced", "display_frame_delivered", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "transferToImageBitmap"]},
           {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["presentFrame", "syncPresentation", "getBoundingClientRect"]},
-          {"path": "game/main.js", "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85", "symbols": ["onFramePresented", "rover_presented"]},
-          {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["rover_presented", "presentRoverFrame"]}
+          {"path": "game/main.js", "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c", "symbols": ["onFramePresented", "rover_presented"]},
+          {"path": "game/world_worker.js", "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f", "symbols": ["rover_presented", "presentRoverFrame"]}
         ]
       },
       "source_evidence": {
@@ -712,8 +712,8 @@
           {"path": "game/rover_model.js", "sha256": "681e80b7e5df8f82b94ac5472542aabbf1fdada476a1cfcddaacc315d2093091", "symbols": ["business_goal_achieved", "presented_findings", "presentRoverFrame"]},
           {"path": "game/rover_frame_renderer.js", "sha256": "7cf6030390a679b5103809fff98224ed8f1e4723702c90f20de7b5ead4f9806c", "symbols": ["createRoverFrameRenderer", "ROVER_SITES"]},
           {"path": "game/rover_ui.js", "sha256": "ae851ceab46fa02c83166710a2aaaae05074608d37aac38e3d410580e4f9fc7a", "symbols": ["updateFindings", "presented_findings"]},
-          {"path": "game/main.js", "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85", "symbols": ["updateRoverWorld", "presented_findings"]},
-          {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["rover_companion", "presented_findings"]}
+          {"path": "game/main.js", "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c", "symbols": ["updateRoverWorld", "presented_findings"]},
+          {"path": "game/world_worker.js", "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f", "symbols": ["rover_companion", "presented_findings"]}
         ]
       },
       "source_evidence": {
@@ -1002,7 +1002,7 @@
           {"path": "game/input_research_model.js", "sha256": "ec80fd6f489f1d03cca6aa4a5e36e412cb08f3387fdcba4c39dedad7e864d54a", "symbols": ["normalizeInputResearchParameters", "createInputResearchInitialState", "buildInputResearchSequence", "runInputResearchExperiment", "x11Executed"]},
           {"path": "game/input_research_store.js", "sha256": "f0145845cdb7cfd6b328edf66bb3e264b4c2f70311f05a0a79cf0280702fafc8", "symbols": ["listCompletedWGestures", "createInputResearchRecord", "appendInputResearchExecution", "readInputResearchBook", "personalCoverage"]},
           {"path": "game/input_research_ui.js", "sha256": "ab74a6b20ddd16a7c4f5db72fe8aec46e52c678f31f50fc31ec787786fde9f45", "symbols": ["createInputResearchUi", "runInputResearchExperiment", "discuss", "reload", "getDebugState"]},
-          {"path": "game/main.js", "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85", "symbols": ["getInputResearchState"]}
+          {"path": "game/main.js", "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c", "symbols": ["getInputResearchState"]}
         ]
       },
       "source_evidence": {
@@ -1209,20 +1209,21 @@
       "experience": "aurora",
       "status": "current",
       "title": "守候归档器：迟到应答、原请求身份与一次性入架",
-      "business_summary": "玩家自愿听取林澜的归档问题后，在同一合成初始状态和虚拟时间线上比较新请求 ID 重放与原身份查询。只有实际观察到朴素重放反例，才能安装守候归档器并生成唯一植物志页面；该创造不修改现实工程。",
+      "business_summary": "玩家自愿听取林澜的归档问题后，在同一合成初始状态和虚拟时间线上比较新请求 ID 重放与原身份查询。只有实际观察到朴素重放反例，才能安装守候归档器；安装只提交有界书桌任务，不立即生成页面。同请求协助去重，运行取消必须等待停止确认，冲突任务只能在资源释放后启动；只有来源匹配的任务完成事件才能生成唯一植物志页面，后续自主草稿继续复用同一调度能力。该创造不修改现实工程。",
       "model_evidence": {
         "evidence_class": "simulation_model",
-        "summary": "双策略事件、UNKNOWN、原身份查询、副作用计数和反例结论均来自当前 JavaScript 合成模型；V4.0 五份指定文档已完整静态审阅，但 Guest Tool Executor、生产 CTP、V01–V14 和专项工程验收均未执行。",
-        "implementation": "game/guest_tool_model.js#runGuestToolResearchExperiment; game/aurora_model.js#runAuroraResearch/installWatchfulArchiver; game/world_worker.js#aurora_research/aurora_install"
+        "summary": "双策略事件、UNKNOWN、原身份查询、副作用计数、任务调度、取消停止确认和完成入架均来自当前 JavaScript 合成模型；V4.0 五份指定文档已完整静态审阅，但 Guest Tool Executor、生产 CTP、V01–V14 和专项工程验收均未执行。",
+        "implementation": "game/guest_tool_model.js#runGuestToolResearchExperiment; game/guest_tool_scheduler.js#submitGuestToolTask/requestGuestToolCancellation/advanceGuestToolScheduler; game/aurora_model.js#runAuroraResearch/installWatchfulArchiver/submitAuroraAction/advanceScheduler; game/world_worker.js#aurora_research/aurora_install/aurora_action"
       },
       "model_binding": {
-        "binding_id": "aurora-guest-archive-v2",
+        "binding_id": "aurora-guest-archive-v3",
         "files": [
           {"path": "game/guest_tool_model.js", "sha256": "7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174", "symbols": ["GUEST_TOOL_KNOWLEDGE_ID", "runGuestToolResearchExperiment", "validateGuestToolExperiment", "v4DocumentReview"]},
-          {"path": "game/aurora_model.js", "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a", "symbols": ["createAuroraState", "runAuroraResearch", "installWatchfulArchiver", "restoreAuroraState"]},
-          {"path": "game/aurora_ui.js", "sha256": "127eb4f63a7f0a9df0d7f718b579b477b8657a5ba905cc7e7f4bb18d374e5466", "symbols": ["createAuroraUi", "GUEST_TOOL_KNOWLEDGE_ID", "aurora-source"]},
-          {"path": "game/main.js", "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85", "symbols": ["createAuroraUi", "onResearch", "onOpenSource"]},
-          {"path": "game/world_worker.js", "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f", "symbols": ["aurora_research", "aurora_install", "advanceAuroraState", "collect_remote"]}
+          {"path": "game/guest_tool_scheduler.js", "sha256": "1044687b8b19680ee3ae874196cb097c3a5811ad2c8332d8431c6da3464cef2a", "symbols": ["submitGuestToolTask", "requestGuestToolCancellation", "advanceGuestToolScheduler", "receiveGuestToolLateCompletion", "restoreGuestToolSchedulerState"]},
+          {"path": "game/aurora_model.js", "sha256": "ecd8f1d3c661b72aec8875722017c028ca8726f991d2a5dbc966eed7fe124f7a", "symbols": ["createAuroraState", "runAuroraResearch", "installWatchfulArchiver", "submitAuroraAction", "advanceScheduler", "restoreAuroraState"]},
+          {"path": "game/aurora_ui.js", "sha256": "f3cd93848f01890532bc124108db88bc73615484d81b78a94e277685de986ce1", "symbols": ["createAuroraUi", "GUEST_TOOL_KNOWLEDGE_ID", "aurora-source"]},
+          {"path": "game/main.js", "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c", "symbols": ["createAuroraUi", "onResearch", "onOpenSource"]},
+          {"path": "game/world_worker.js", "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f", "symbols": ["aurora_research", "aurora_install", "aurora_action", "advanceAuroraState", "collect_remote"]}
         ]
       },
       "document_review": {
@@ -1244,7 +1245,7 @@
       },
       "source_evidence": {
         "evidence_class": "static_source_inspection",
-        "summary": "登记的当前 JavaScript 片段只支持静态核对模型版本、文档审阅状态、事件流比较和创造门禁；V4.0 原文及具体文档身份仅以非 Git 文档快照保留在内部登记，运行时与公开投影不携带这些身份，也不把文档或模型执行冒充真实 C++ 组件验收。"
+        "summary": "登记的当前 JavaScript 片段只支持静态核对模型版本、文档审阅状态、事件流比较、创造门禁、任务调度与取消/完成语义；V4.0 原文及具体文档身份仅以非 Git 文档快照保留在内部登记，运行时与公开投影不携带这些身份，也不把文档、调度模型或模型执行冒充真实 C++ 组件验收。"
       },
       "unknowns": [
         "真实 SDK、AG、Guest Tool Module、user_session、支持平台和受控迟到副作用仍未联调；模型只能否定本场景下的朴素重放安全主张。",
@@ -1257,7 +1258,7 @@
           "repository": "explorable_software",
           "repo_root": "D:/prj/explorable-software",
           "branch": "main",
-          "commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
+          "commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
           "relative_path": "game/guest_tool_model.js",
           "sha256": "7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174",
           "symbol": "runGuestToolResearchExperiment",
@@ -1270,13 +1271,39 @@
           "repository": "explorable_software",
           "repo_root": "D:/prj/explorable-software",
           "branch": "main",
-          "commit": "605fd887caa68ec5b390855c5bf17df6eaf38090",
+          "commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
           "relative_path": "game/aurora_model.js",
-          "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a",
+          "sha256": "ecd8f1d3c661b72aec8875722017c028ca8726f991d2a5dbc966eed7fe124f7a",
           "symbol": "installWatchfulArchiver",
-          "start_line": 308,
-          "end_line": 336,
-          "summary": "静态可见安装必须引用有效研究和实际反例，只生成一个绑定来源的页面，并明确不修改现实源码；库存保持规则不是现实工程副作用。研究记录有界保留会优先保护创造来源和本次新记录；恢复创造只要求来源实验仍存在、完整有效且反例成立，不再要求它仍是当前选中的研究。上述规则已覆盖超过历史上限、切换选择、来源篡改与伪造创造的模型回归。"
+          "start_line": 671,
+          "end_line": 702,
+          "summary": "静态可见安装必须引用有效研究和实际反例，只提交既有草稿并返回 page: null，不借安装标志直接生成页面；任务来源绑定当前研究，且不修改现实源码。库存保持规则不是现实工程副作用。研究记录有界保留会优先保护创造来源和本次新记录；恢复创造只要求来源实验仍存在、完整有效且反例成立，不再要求它仍是当前选中的研究。"
+        },
+        {
+          "source_id": "AURORA-S-SCHEDULER-CANCEL-001",
+          "repository": "explorable_software",
+          "repo_root": "D:/prj/explorable-software",
+          "branch": "main",
+          "commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
+          "relative_path": "game/guest_tool_scheduler.js",
+          "sha256": "1044687b8b19680ee3ae874196cb097c3a5811ad2c8332d8431c6da3464cef2a",
+          "symbol": "requestGuestToolCancellation",
+          "start_line": 206,
+          "end_line": 238,
+          "summary": "静态可见排队任务可立即取消并释放资源；运行任务先进入 cancel_requested，记录停止确认 tick，在确认前继续占用资源。该 JavaScript 调度器是确定性 simulation_model，不是生产 Guest Tool Executor。"
+        },
+        {
+          "source_id": "AURORA-S-SCHEDULER-ADVANCE-001",
+          "repository": "explorable_software",
+          "repo_root": "D:/prj/explorable-software",
+          "branch": "main",
+          "commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
+          "relative_path": "game/guest_tool_scheduler.js",
+          "sha256": "1044687b8b19680ee3ae874196cb097c3a5811ad2c8332d8431c6da3464cef2a",
+          "symbol": "advanceGuestToolScheduler",
+          "start_line": 240,
+          "end_line": 294,
+          "summary": "静态可见停止确认与完成事件先于新调度处理；运行及等待停止确认的任务继续计入容量，同资源冲突任务不得提前启动。该 JavaScript 调度器是确定性 simulation_model，不是生产 Guest Tool Executor。"
         }
       ]
     }

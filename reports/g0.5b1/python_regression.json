@@ -1,13 +1,13 @@
 {
   "schema_version": "ctp_world.g05b1-python-regression.v1",
-  "generated_at": "2026-12-08T18:30:08.413Z",
+  "generated_at": "2026-12-10T05:01:02.491Z",
   "result": "passed",
   "execution_class": "local_test_regression",
   "command": "python tools/test_python_regression.py",
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "git_worktree_dirty": true,
-  "tests_run": 61,
-  "discovered_tests": 61,
+  "tests_run": 62,
+  "discovered_tests": 62,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
@@ -45,6 +45,7 @@
     "test_protocol_service.RealProtocolServiceTests.test_real_boundaries_generate_distinct_protocol_objects",
     "test_public_review.PublicReviewEncodingTests.test_actual_bundle_scan_rejects_an_internal_source_identity",
     "test_public_review.PublicReviewEncodingTests.test_browser_experiment_archive_matches_the_internal_allowlisted_projection",
+    "test_public_review.PublicReviewEncodingTests.test_charter_sanitizer_supports_current_and_legacy_boundaries",
     "test_public_review.PublicReviewEncodingTests.test_every_hash_bound_public_report_is_in_the_build_gate",
     "test_public_review.PublicReviewEncodingTests.test_every_public_evidence_json_has_a_safe_verified_public_copy",
     "test_public_review.PublicReviewEncodingTests.test_html_reader_declares_utf8_and_escapes_source_text",
@@ -53,7 +54,7 @@
     "test_public_review.PublicReviewEncodingTests.test_public_change_index_compares_sanitized_core_files_to_sanitized_baseline",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_is_release_bound_and_withholds_source_locations",
     "test_public_review.PublicReviewEncodingTests.test_public_coverage_refuses_stale_model_bindings",
-    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g06b11",
+    "test_public_review.PublicReviewEncodingTests.test_public_release_metadata_and_whitelist_are_g06b2",
     "test_public_review.PublicReviewEncodingTests.test_reader_navigation_targets_the_project_at_any_directory_depth",
     "test_public_review.PublicReviewEncodingTests.test_recursive_redaction_preserves_raw_evidence_conclusions_and_bindings",
     "test_public_review.PublicReviewEncodingTests.test_review_zip_contains_only_review_play_and_verified_manifest",
@@ -109,7 +110,7 @@
     },
     {
       "path": "tests/test_public_review.py",
-      "sha256": "9f3c797feb53f79afd1b8d9a9239c7ec0761c9139d20dc64f71710d7e6400988"
+      "sha256": "00b770164ecf5a02b62fa4bd8f2df7ef4b71c5d82c88ccc9f7810c51df78e0a2"
     },
     {
       "path": "tests/test_source_service.py",
@@ -121,7 +122,7 @@
     },
     {
       "path": "tools/build_public_review.py",
-      "sha256": "91f99a8e5864a8f873cbdba8b5b4dc23fab5dfc3d11d6c8f7081bbaab6803092"
+      "sha256": "b8d14a3891bbd967ef6776f39135cab1753c364df52808b542e218c8b3d549b9"
     },
     {
       "path": "tools/public_evidence_sanitizer.py",

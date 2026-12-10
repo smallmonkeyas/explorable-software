@@ -1,14 +1,14 @@
 {
   "schema_version": "ctp_world.g05b1-browser-path.v1",
-  "generated_at": "2026-12-08T18:28:26.049Z",
+  "generated_at": "2026-12-10T01:33:39.947Z",
   "result": "passed",
   "execution_class": "simulation_model_with_archived_real_component_comparison",
   "public_static": false,
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85"
+      "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c"
     },
     {
       "path": "game/rover_ui.js",
@@ -46,8 +46,8 @@
       "name": "actual W down enters the same operation with resolved message identity",
       "passed": true,
       "details": {
-        "downId": "rover-input-97927058-c926-4a94-bede-b7e9582bc1d1",
-        "actual": "rover-input-97927058-c926-4a94-bede-b7e9582bc1d1",
+        "downId": "rover-input-0869f22a-6f72-4848-b656-4ee257c0c86f",
+        "actual": "rover-input-0869f22a-6f72-4848-b656-4ee257c0c86f",
         "messageIntegrity": "resolved"
       }
     },
@@ -56,8 +56,8 @@
       "name": "same gesture retains its independent W up operation and message",
       "passed": true,
       "details": {
-        "upId": "rover-input-1eb08f9c-3907-4851-b82c-262b4ad92c84",
-        "counterpart": "rover-input-1eb08f9c-3907-4851-b82c-262b4ad92c84"
+        "upId": "rover-input-736ac97c-1ed7-4d42-bfe6-0b86d206cf2b",
+        "counterpart": "rover-input-736ac97c-1ed7-4d42-bfe6-0b86d206cf2b"
       }
     },
     {
@@ -65,8 +65,8 @@
       "name": "software exploration refreshes while the Rover world continues ticking",
       "passed": true,
       "details": {
-        "tickBefore": 249,
-        "tickAfter": 255
+        "tickBefore": 255,
+        "tickAfter": 263
       }
     },
     {
@@ -75,7 +75,7 @@
       "passed": true,
       "details": {
         "presentedBefore": 93,
-        "drawn": "rover-session-769164c1-c7c8-4784-9ce1-371ad953c817:frame:94",
+        "drawn": "rover-session-09e08733-c257-4c40-9d93-6e4a92d49e66:frame:94",
         "presented": null
       }
     },
@@ -144,8 +144,8 @@
     "GET /api/health",
     "GET /api/health",
     "GET /api/sources",
-    "GET /api/sources/content",
-    "GET /api/health"
+    "GET /api/health",
+    "GET /api/sources/content"
   ],
   "human_playtest": "not_performed_automation_cannot_judge_product_experience",
   "passed": 11,

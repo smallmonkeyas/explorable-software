@@ -1,21 +1,25 @@
 {
   "schema_version": "ctp_world.aurora-model.v1",
-  "generated_at": "2026-12-08T17:55:06.418Z",
+  "generated_at": "2026-12-09T15:56:36.482Z",
   "result": "passed",
   "execution_class": "simulation_model",
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "source_files": [
     {
       "path": "game/guest_tool_model.js",
       "sha256": "7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174"
     },
     {
+      "path": "game/guest_tool_scheduler.js",
+      "sha256": "1044687b8b19680ee3ae874196cb097c3a5811ad2c8332d8431c6da3464cef2a"
+    },
+    {
       "path": "game/aurora_model.js",
-      "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a"
+      "sha256": "ecd8f1d3c661b72aec8875722017c028ca8726f991d2a5dbc966eed7fe124f7a"
     },
     {
       "path": "tools/test_aurora_model.mjs",
-      "sha256": "14c69f85f7a2383f4381977b2de4d809e3a3e4d3185d25ff485101a823ef775c"
+      "sha256": "e0db925fee823262db7a3cdcaf5aacbe91a614d4559e3335784affcdec35fe0d"
     }
   ],
   "checks": [
@@ -31,7 +35,7 @@
     },
     {
       "id": "AURORA-MODEL-003",
-      "name": "Lin Lan follows her own schedule and publishes each activity identity atomically",
+      "name": "Lin Lan chooses activities from changing needs rather than a fixed round-robin",
       "passed": true
     },
     {
@@ -46,7 +50,7 @@
     },
     {
       "id": "AURORA-MODEL-006",
-      "name": "voluntary research creates one archived page and a real game policy exactly once",
+      "name": "installation submits work and only its completion event creates a bound journal page",
       "passed": true
     },
     {
@@ -56,7 +60,37 @@
     },
     {
       "id": "AURORA-MODEL-008",
-      "name": "accepted invitation creates a shared memory but does not make the NPC player-owned",
+      "name": "shared tea requires settling, player choice and together time before one cited memory",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-009",
+      "name": "player assistance reuses the draft request identity and adds no second task or page",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-010",
+      "name": "running cancellation survives restore, creates no page and waits for stop confirmation",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-011",
+      "name": "later autonomous drafts reuse the same installed scheduler and archive more than once",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-012",
+      "name": "journal review memory persists player choice and source-page citations across restore",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-013",
+      "name": "legacy immediate-page saves migrate without replaying the first archive task",
+      "passed": true
+    },
+    {
+      "id": "AURORA-MODEL-014",
+      "name": "stale explicit assistance never falls back to another running draft",
       "passed": true
     }
   ],
@@ -308,9 +342,64 @@
     "title": "溪边蕨类观察 · 第一篇",
     "semanticKey": "linlan.field-notes.001",
     "content": "清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。",
-    "sourceExperimentId": "archive-study-001",
-    "archivedTick": 3
+    "sourceExperimentId": "archive-study-b2",
+    "sourceDraftId": "linlan-field-note-001",
+    "sourceRequestId": "archive-linlan-field-note-001",
+    "sourceSchedulerEventId": "scheduler-event-00003",
+    "archivedTick": 16
   },
-  "passed": 8,
-  "total": 8
+  "shared_memory": {
+    "id": "shared-invitation-journal_review-16-linlan-field-guide-001",
+    "tick": 40,
+    "text": "你和林澜并肩翻完《溪边蕨类观察 · 第一篇》；没有急着讨论，安静也成为了这次经历的一部分。",
+    "activityId": "invitation-journal_review-16-linlan-field-guide-001",
+    "choice": "quiet_company",
+    "sourcePageIds": [
+      "linlan-field-guide-001"
+    ],
+    "sourceEventIds": [
+      "aurora-event-00007",
+      "aurora-event-00008",
+      "aurora-event-00010"
+    ]
+  },
+  "stale_assistance": {
+    "observedTick": 484,
+    "result": {
+      "accepted": false,
+      "reason": "unknown_archive_draft"
+    },
+    "thirdTask": {
+      "requestId": "archive-linlan-field-note-003",
+      "kind": "archive_botanical_note",
+      "resourceId": "linlan_archive_desk",
+      "origin": "linlan",
+      "playerAssisted": false,
+      "durationTicks": 12,
+      "payload": {
+        "note": {
+          "content": "林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。",
+          "draftedTick": 483,
+          "noteId": "linlan-field-note-003",
+          "semanticKey": "linlan.field-notes.003",
+          "sourceEventId": "aurora-event-00016",
+          "sourceExperimentId": "archive-study-b2",
+          "title": "溪谷野外观察 · 第003篇"
+        }
+      },
+      "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":483,\"noteId\":\"linlan-field-note-003\",\"semanticKey\":\"linlan.field-notes.003\",\"sourceEventId\":\"aurora-event-00016\",\"sourceExperimentId\":\"archive-study-b2\",\"title\":\"溪谷野外观察 · 第003篇\"}}",
+      "status": "running",
+      "createdTick": 483,
+      "startedTick": 484,
+      "completeTick": 496,
+      "cancelRequestedTick": null,
+      "cancelAckTick": null,
+      "terminalTick": null,
+      "result": null,
+      "submittedEventId": "scheduler-event-00007",
+      "terminalEventId": null
+    }
+  },
+  "passed": 14,
+  "total": 14
 }

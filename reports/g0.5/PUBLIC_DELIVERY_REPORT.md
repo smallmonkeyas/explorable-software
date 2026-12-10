@@ -1,17 +1,19 @@
-# CTP World G0.6-A Project Aurora 公开交付摘要
+# CTP World G0.6-B2 Project Aurora 公开交付摘要
 
 > 文档性质：面向公开评审的脱敏摘要，不是内部完整交付报告的镜像。  
 > 发布 ID：`{{RELEASE_ID}}`  
-> 版本：G0.6-A / `0.6.0`
+> 版本：G0.6-B2 / `0.6.0`
 > 发布时间：`{{PUBLISHED_AT}}`  
 > Git commit：`{{GIT_COMMIT}}`（dirty={{GIT_DIRTY}}）  
 > 源码快照 SHA-256：`{{SOURCE_SNAPSHOT_SHA256}}`
 
 ## 1. 当前结论
 
-G0.6-A 将产品重点从继续扩张技术研究工具纠正为可生活、可相处、可自愿研究与创造的数字世界。默认《雾溪谷远程勘察》保留；通过 `?experience=aurora` 可进入林间居所，直接喝茶、照料植物、调亮灯光和休息，与拥有自主日程、植物志目标、主动邀请和独处边界的 32 岁成年系统研究员林澜相处。玩家可自愿研究归档问题，并根据实际合成模型反例创造“守候归档器”，让植物志进入居所书架并改变生产保持规则。
+G0.6-B2 在既有生活与研究基础上交付“人物与生活 + Guest Tool 调度创造”最小双纵切片。默认《雾溪谷远程勘察》保留；通过 `?experience=aurora` 可进入林间居所，与拥有自主需要、植物志目标、主动邀请和独处边界的 32 岁成年系统研究员林澜相处。邀请经过安顿、玩家选择与共同相处才完成；完成时才写入一次引用活动、选择、页面与因果事件的共同记忆，拒绝和独处不受惩罚。
 
-当前状态是 **Aurora 最小可操作纵切片、V4.0 静态审阅结论和自动化证据可供评审**。Aurora 复用同一个 Worker、世界 tick、运输状态、因果事件、Source Navigator 和存档，不建立第二个持续世界。公开版只提供脱敏 DTO 与知识说明，不包含 V4.0 原始材料及文档身份哈希，也不能调用内部源码或真实组件接口。真实 Guest Tool Executor、生产 CTP、V01–V14、专项工程验收与真人产品试玩均未执行；不宣称居所归属感、人物魅力、好玩或长期回访意愿已经通过。G0.2/G0.3 的真人否决继续有效。
+玩家可自愿研究归档问题并创造“守候归档器”。安装只提交模型任务，不直接发页面；调度器处理请求去重、书桌资源互斥、容量、排队/运行取消、停止确认与终态去重，只有对应完成事件才把有来源引用的植物志入架。协助复用原请求身份，后续自主草稿继续复用同一能力，既有生产保持、运输与回收仍由同一 Worker 推进。
+
+当前状态是 **Aurora 最小双纵切片、V4.0 静态审阅结论和自动化证据可供评审**。公开版只提供脱敏 DTO 与知识说明，不包含 V4.0 原始材料及文档身份哈希，也不能调用内部源码或真实组件接口。真实 Guest Tool Executor、生产 C++ CTP、V01–V14、专项工程验收与真人产品试玩均未执行；移动端仅为浏览器触摸模拟。不宣称居所归属感、人物魅力、好玩或长期回访意愿已经通过，既往真人否决继续有效。
 
 ## 2. 当前自动化与真实组件结果
 
@@ -21,13 +23,15 @@ G0.6-A 将产品重点从继续扩张技术研究工具纠正为可生活、可�
 
 历史基础回归同时保留并按当前源码绑定复验：Rover 纯模型 {{ROVER_RESULT}}，{{ROVER_PASSED}}/{{ROVER_TOTAL}}；G0.5a 世界与录像验收 {{WORLD_RESULT}}，{{WORLD_PASSED}}/{{WORLD_TOTAL}}；公开专用采集 {{PUBLIC_CAPTURE_RESULT}}。manifest 绑定各报告当前文件字节和各自生成时间，不把历史生成现场改写成干净提交或真人验收。
 
+本轮收尾已实际重跑 G0.5 33/33、Python 62/62，并重新验证输入研究录像 2/2 与 Atlas 公开录像 1/1 播放至结束。`npm run build` 完整通过，Vite 转换 38 个模块；完整白名单门禁通过，包含 133 个公开载荷文件与 33 份公开证据。这些是本地工程和脱敏门禁结果，不表示已经部署、发布或通过线上及真人验收。
+
 本地 VS Code 实测结果为 `{{IDE_RESULT}}`：登记文件已打开，协议调用由系统接受，起始行已作为 `--goto` 参数传入；安全策略阻止桌面辅助功能读取，因此不声称光标行已视觉确认。
 
 ## 3. 玩家与评审入口
 
 - Aurora 产品与纵切片说明：`docs/AURORA_VERTICAL_SLICE.md`（公开副本只保留 V4.0 审阅摘要）。
-- Aurora 生活、NPC、研究与创造：`game/aurora_model.js`、`game/aurora_scene.js`、`game/aurora_ui.js`、`game/guest_tool_model.js`。
-- Aurora 三层验证：`tools/test_aurora_model.mjs`、`tools/test_aurora_world.mjs`、`tools/test_aurora_browser.mjs`；公开截图为 `reports/aurora/aurora-*-public.png`，公开录像为 `reports/aurora/browser-public.webm`。
+- Aurora 生活、NPC、研究、调度与创造：`game/aurora_model.js`、`game/aurora_scene.js`、`game/aurora_ui.js`、`game/guest_tool_model.js`、`game/guest_tool_scheduler.js`。
+- Aurora 验证：`tools/test_guest_tool_scheduler.mjs`、`tools/test_aurora_model.mjs`、`tools/test_aurora_world.mjs`、`tools/test_aurora_browser.mjs`；公开截图为 `reports/aurora/aurora-*-public.png`，公开录像为 `reports/aurora/browser-public.webm`。
 - 同次操作探索模型：`game/software_world_model.js`。
 - 软件内部探索界面：`game/software_world_ui.js`。
 - Rover 操作选择与入口：`game/rover_ui.js`、`game/main.js`。
@@ -46,7 +50,8 @@ G0.6-A 将产品重点从继续扩张技术研究工具纠正为可生活、可�
 
 ## 4. 真实性与未知边界
 
-- Aurora 的居所、林澜、归档研究与植物志创造属于可执行游戏和合成模型。林澜的自主行为来自显式规则与状态机，不是现实人物或生产智能体；自动化不判断玩家是否产生归属感、喜爱角色或愿意长期回访。
+- Aurora 的居所、林澜、归档研究、调度器与植物志创造属于可执行游戏和合成模型。林澜的自主行为来自显式规则与状态机，不是现实人物或生产智能体；自动化不判断玩家是否产生归属感、喜爱角色或愿意长期回访。
+- 调度器的请求去重、资源互斥、停止确认与恢复只在 JavaScript 模型中执行，没有验证真实 C++ `CToolScheduler`、生产线程/进程树、120 秒缓存或真实连接隔离。
 - 归档实验在同一合成初始状态和虚拟时间线上比较朴素新 ID 重放与原身份查询，副作用计数来自实际模型事件流。它只反驳当前场景下的朴素安全主张，不证明 V4.0 设计正确，也不代表真实 Guest Tool Executor、生产 CTP、V01–V14 或专项工程验收已经执行。
 - V4.0 五份核心文档仅完成静态审阅，V05-A 精确副作用链仍是工程反馈。公开运行数据只保留审阅状态、文档数量、身份隐藏标志和 `engineeringAcceptanceExecuted=false`；原始材料及 ZIP/文档路径、SHA-256 不进入公开快照。
 - Rover、Session、Input、Display 和探索成果属于 `simulation_model`；640×360 图像不是 H.264、生产 CTP 视频或现实车辆控制。
