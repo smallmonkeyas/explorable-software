@@ -28,6 +28,21 @@ const savedFixture = JSON.stringify({
 });
 const hash = value =&gt; createHash(&#x27;sha256&#x27;).update(value).digest(&#x27;hex&#x27;);
 const workspacePath = path =&gt; relative(root, path).replace(/\\/g, &#x27;/&#x27;);
+function reportValue(value) {
+  if (Array.isArray(value)) return value.map(reportValue);
+  if (value &amp;&amp; typeof value === &#x27;object&#x27;) {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) =&gt; [key, reportValue(child)]));
+  }
+  if (typeof value !== &#x27;string&#x27;) return value;
+  try {
+    const url = new URL(value);
+    const workspacePrefix = `/@fs/${root.replace(/\\/g, &#x27;/&#x27;)}/`;
+    if (url.pathname.toLowerCase().startsWith(workspacePrefix.toLowerCase())) {
+      return url.pathname.slice(workspacePrefix.length) + url.search + url.hash;
+    }
+  } catch { /* Not an absolute URL; preserve the original evidence value. */ }
+  return value;
+}
 const startupControlIds = [&#x27;quality&#x27;, &#x27;return-business&#x27;, &#x27;open-business&#x27;, &#x27;view&#x27;, &#x27;follow&#x27;, &#x27;data-follow&#x27;, &#x27;interact&#x27;, &#x27;map&#x27;, &#x27;history&#x27;, &#x27;pause&#x27;, &#x27;save&#x27;];
 const sourceFiles = [
   &#x27;game/main.js&#x27;, &#x27;game/ui.js&#x27;, &#x27;game/aurora_ui.js&#x27;, &#x27;game/aurora_scene.js&#x27;,
@@ -266,7 +281,7 @@ if (disabledScenario) {
   report.screenshot = disabledScenario.screenshot;
 }
 const reportPath = resolve(output, diagnostic ? &#x27;baseline.json&#x27; : &#x27;startup.json&#x27;);
-writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+writeFileSync(reportPath, `${JSON.stringify(reportValue(report), null, 2)}\n`);
 console.log(JSON.stringify({result: report.result, report: workspacePath(reportPath), scenarios: report.scenarios.map(item =&gt; ({name: item.name, result: item.result, error: item.error?.message})), checks: report.checks}, null, 2));
 if (!diagnostic &amp;&amp; report.result !== &#x27;passed&#x27;) process.exitCode = 1;
 </pre></main></body></html>

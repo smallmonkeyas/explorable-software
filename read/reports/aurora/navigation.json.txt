@@ -1,9 +1,9 @@
 ﻿{
   "schema_version": "ctp_world.aurora-navigation.v1",
-  "generated_at": "2026-12-08T17:55:10.960Z",
+  "generated_at": "2026-12-09T16:51:31.706Z",
   "result": "passed",
   "execution_class": "deterministic_presentation_pathfinding_model",
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "git_worktree_dirty": true,
   "source_files": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "path": "game/aurora_model.js",
-      "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a"
+      "sha256": "ecd8f1d3c661b72aec8875722017c028ca8726f991d2a5dbc966eed7fe124f7a"
     },
     {
       "path": "tools/test_aurora_navigation.mjs",
@@ -46,28 +46,32 @@
             "label": "读《河谷植物志》",
             "x": -1.9,
             "z": -0.55,
-            "durationTicks": 120
+            "durationTicks": 120,
+            "need": "solitude"
           },
           {
             "id": "tending",
             "label": "照料她培育的蕨类",
             "x": 2.1,
             "z": -0.55,
-            "durationTicks": 100
+            "durationTicks": 100,
+            "need": "plantCare"
           },
           {
             "id": "walking",
             "label": "沿窗散步并整理野外笔记",
             "x": 2.8,
             "z": 2.2,
-            "durationTicks": 80
+            "durationTicks": 80,
+            "need": "inspiration"
           },
           {
             "id": "tea",
             "label": "给自己泡一壶茶",
             "x": -1.8,
             "z": 3.65,
-            "durationTicks": 100
+            "durationTicks": 100,
+            "need": "rest"
           }
         ]
       }
@@ -476,10 +480,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "4937c0be9a9b3d1d89bb1a9e241eb80819137e84eb7afbece6ca763144ab49f1",
+    "internal_report_sha256": "0427e78d9b8c2b79fdd9bef2178afca052436fc24a4ff3560ce52fd4d02cfd0f",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 56,
+    "registered_source_ranges_scanned": 58,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

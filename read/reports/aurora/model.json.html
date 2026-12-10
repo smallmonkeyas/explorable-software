@@ -7,22 +7,26 @@
 <main><h1>reports/aurora/model.json</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre>{
   &quot;schema_version&quot;: &quot;ctp_world.aurora-model.v1&quot;,
-  &quot;generated_at&quot;: &quot;2026-12-08T17:55:06.418Z&quot;,
+  &quot;generated_at&quot;: &quot;2026-12-09T15:56:36.482Z&quot;,
   &quot;result&quot;: &quot;passed&quot;,
   &quot;execution_class&quot;: &quot;simulation_model&quot;,
-  &quot;git_commit&quot;: &quot;0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34&quot;,
+  &quot;git_commit&quot;: &quot;9ef235e252e00966c222aac332a03ffa66b2ef1d&quot;,
   &quot;source_files&quot;: [
     {
       &quot;path&quot;: &quot;game/guest_tool_model.js&quot;,
       &quot;sha256&quot;: &quot;7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174&quot;
     },
     {
+      &quot;path&quot;: &quot;game/guest_tool_scheduler.js&quot;,
+      &quot;sha256&quot;: &quot;1044687b8b19680ee3ae874196cb097c3a5811ad2c8332d8431c6da3464cef2a&quot;
+    },
+    {
       &quot;path&quot;: &quot;game/aurora_model.js&quot;,
-      &quot;sha256&quot;: &quot;3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a&quot;
+      &quot;sha256&quot;: &quot;ecd8f1d3c661b72aec8875722017c028ca8726f991d2a5dbc966eed7fe124f7a&quot;
     },
     {
       &quot;path&quot;: &quot;tools/test_aurora_model.mjs&quot;,
-      &quot;sha256&quot;: &quot;14c69f85f7a2383f4381977b2de4d809e3a3e4d3185d25ff485101a823ef775c&quot;
+      &quot;sha256&quot;: &quot;e0db925fee823262db7a3cdcaf5aacbe91a614d4559e3335784affcdec35fe0d&quot;
     }
   ],
   &quot;checks&quot;: [
@@ -38,7 +42,7 @@
     },
     {
       &quot;id&quot;: &quot;AURORA-MODEL-003&quot;,
-      &quot;name&quot;: &quot;Lin Lan follows her own schedule and publishes each activity identity atomically&quot;,
+      &quot;name&quot;: &quot;Lin Lan chooses activities from changing needs rather than a fixed round-robin&quot;,
       &quot;passed&quot;: true
     },
     {
@@ -53,7 +57,7 @@
     },
     {
       &quot;id&quot;: &quot;AURORA-MODEL-006&quot;,
-      &quot;name&quot;: &quot;voluntary research creates one archived page and a real game policy exactly once&quot;,
+      &quot;name&quot;: &quot;installation submits work and only its completion event creates a bound journal page&quot;,
       &quot;passed&quot;: true
     },
     {
@@ -63,7 +67,37 @@
     },
     {
       &quot;id&quot;: &quot;AURORA-MODEL-008&quot;,
-      &quot;name&quot;: &quot;accepted invitation creates a shared memory but does not make the NPC player-owned&quot;,
+      &quot;name&quot;: &quot;shared tea requires settling, player choice and together time before one cited memory&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-009&quot;,
+      &quot;name&quot;: &quot;player assistance reuses the draft request identity and adds no second task or page&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-010&quot;,
+      &quot;name&quot;: &quot;running cancellation survives restore, creates no page and waits for stop confirmation&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-011&quot;,
+      &quot;name&quot;: &quot;later autonomous drafts reuse the same installed scheduler and archive more than once&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-012&quot;,
+      &quot;name&quot;: &quot;journal review memory persists player choice and source-page citations across restore&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-013&quot;,
+      &quot;name&quot;: &quot;legacy immediate-page saves migrate without replaying the first archive task&quot;,
+      &quot;passed&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;AURORA-MODEL-014&quot;,
+      &quot;name&quot;: &quot;stale explicit assistance never falls back to another running draft&quot;,
       &quot;passed&quot;: true
     }
   ],
@@ -315,23 +349,82 @@
     &quot;title&quot;: &quot;溪边蕨类观察 · 第一篇&quot;,
     &quot;semanticKey&quot;: &quot;linlan.field-notes.001&quot;,
     &quot;content&quot;: &quot;[公开副本已隐藏内部敏感内容]&quot;,
-    &quot;sourceExperimentId&quot;: &quot;archive-study-001&quot;,
-    &quot;archivedTick&quot;: 3
+    &quot;sourceExperimentId&quot;: &quot;archive-study-b2&quot;,
+    &quot;sourceDraftId&quot;: &quot;linlan-field-note-001&quot;,
+    &quot;sourceRequestId&quot;: &quot;archive-linlan-field-note-001&quot;,
+    &quot;sourceSchedulerEventId&quot;: &quot;scheduler-event-00003&quot;,
+    &quot;archivedTick&quot;: 16
   },
-  &quot;passed&quot;: 8,
-  &quot;total&quot;: 8,
+  &quot;shared_memory&quot;: {
+    &quot;id&quot;: &quot;shared-invitation-journal_review-16-linlan-field-guide-001&quot;,
+    &quot;tick&quot;: 40,
+    &quot;text&quot;: &quot;你和林澜并肩翻完《溪边蕨类观察 · 第一篇》；没有急着讨论，安静也成为了这次经历的一部分。&quot;,
+    &quot;activityId&quot;: &quot;invitation-journal_review-16-linlan-field-guide-001&quot;,
+    &quot;choice&quot;: &quot;quiet_company&quot;,
+    &quot;sourcePageIds&quot;: [
+      &quot;linlan-field-guide-001&quot;
+    ],
+    &quot;sourceEventIds&quot;: [
+      &quot;aurora-event-00007&quot;,
+      &quot;aurora-event-00008&quot;,
+      &quot;aurora-event-00010&quot;
+    ]
+  },
+  &quot;stale_assistance&quot;: {
+    &quot;observedTick&quot;: 484,
+    &quot;result&quot;: {
+      &quot;accepted&quot;: false,
+      &quot;reason&quot;: &quot;unknown_archive_draft&quot;
+    },
+    &quot;thirdTask&quot;: {
+      &quot;requestId&quot;: &quot;archive-linlan-field-note-003&quot;,
+      &quot;kind&quot;: &quot;archive_botanical_note&quot;,
+      &quot;resourceId&quot;: &quot;linlan_archive_desk&quot;,
+      &quot;origin&quot;: &quot;linlan&quot;,
+      &quot;playerAssisted&quot;: false,
+      &quot;durationTicks&quot;: 12,
+      &quot;payload&quot;: {
+        &quot;note&quot;: {
+          &quot;content&quot;: &quot;[公开副本已隐藏内部敏感内容]&quot;,
+          &quot;draftedTick&quot;: 483,
+          &quot;noteId&quot;: &quot;linlan-field-note-003&quot;,
+          &quot;semanticKey&quot;: &quot;linlan.field-notes.003&quot;,
+          &quot;sourceEventId&quot;: &quot;aurora-event-00016&quot;,
+          &quot;sourceExperimentId&quot;: &quot;archive-study-b2&quot;,
+          &quot;title&quot;: &quot;溪谷野外观察 · 第003篇&quot;
+        }
+      },
+      &quot;payloadJson&quot;: &quot;{\&quot;note\&quot;:{\&quot;content\&quot;:\&quot;林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\&quot;,\&quot;draftedTick\&quot;:483,\&quot;noteId\&quot;:\&quot;linlan-field-note-003\&quot;,\&quot;semanticKey\&quot;:\&quot;linlan.field-notes.003\&quot;,\&quot;sourceEventId\&quot;:\&quot;aurora-event-00016\&quot;,\&quot;sourceExperimentId\&quot;:\&quot;archive-study-b2\&quot;,\&quot;title\&quot;:\&quot;溪谷野外观察 · 第003篇\&quot;}}&quot;,
+      &quot;status&quot;: &quot;running&quot;,
+      &quot;createdTick&quot;: 483,
+      &quot;startedTick&quot;: 484,
+      &quot;completeTick&quot;: 496,
+      &quot;cancelRequestedTick&quot;: null,
+      &quot;cancelAckTick&quot;: null,
+      &quot;terminalTick&quot;: null,
+      &quot;result&quot;: null,
+      &quot;submittedEventId&quot;: &quot;scheduler-event-00007&quot;,
+      &quot;terminalEventId&quot;: null
+    }
+  },
+  &quot;passed&quot;: 14,
+  &quot;total&quot;: 14,
   &quot;public_redaction&quot;: {
     &quot;schema_version&quot;: &quot;ctp_world.public-evidence-redaction.v1&quot;,
     &quot;public_copy&quot;: true,
-    &quot;internal_report_sha256&quot;: &quot;1a32ba2069298c5710296233070057b8b6d9dc62597a3681efa80a88da6fb9e5&quot;,
-    &quot;redacted_field_count&quot;: 1,
+    &quot;internal_report_sha256&quot;: &quot;984e5cfef7c9833d67a86f4e11401baa5a11ad6a518ebded018249a8aa46de2e&quot;,
+    &quot;redacted_field_count&quot;: 2,
     &quot;redacted_fields&quot;: [
       {
         &quot;path&quot;: &quot;created_page.content&quot;,
         &quot;rule&quot;: &quot;unreviewed_raw_content&quot;
+      },
+      {
+        &quot;path&quot;: &quot;stale_assistance.thirdTask.payload.note.content&quot;,
+        &quot;rule&quot;: &quot;unreviewed_raw_content&quot;
       }
     ],
-    &quot;registered_source_ranges_scanned&quot;: 56,
+    &quot;registered_source_ranges_scanned&quot;: 58,
     &quot;sensitive_text_findings&quot;: 0,
     &quot;conclusions_and_source_bindings_preserved&quot;: true
   }

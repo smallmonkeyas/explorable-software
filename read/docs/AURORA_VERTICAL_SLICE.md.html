@@ -7,7 +7,7 @@
 <main><h1>docs/AURORA_VERTICAL_SLICE.md</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
 <pre># Project Aurora：产品纠偏与最小纵切片
 
-**状态：首个可操作原型已实现，模型、共享 Worker 与浏览器纵切片自动化已通过；真人产品验证仍未执行**
+**状态：G0.6-B2“人物与生活 + Guest Tool 调度创造”最小双纵切片已实现；工程结果以本轮最新报告为准，真人产品验证仍未执行**
 **目标入口：`?experience=aurora`；默认 Rover、Atlas 与历史体验保留**
 
 &gt; V4.0 正式设计、接口、测试、实施计划和 QA 已完整审阅。`v4Reviewed=true` 仅记录文档审阅范围，不代表 V4.0 设计正确、真实 Guest Tool Executor 已执行或工程验收已通过。正式测试文档仍明确标记 V01–V14 与专项测试“未执行”。本轮模型只检验一个朴素重放反例，不证明 V4.0 或真实 CTP 已正确实现。
@@ -27,7 +27,7 @@
 | 玩家愿望自然产生创造 | 玩家可先生活；自愿倾听林澜“野外笔记迟到应答可能重复归档”的烦恼后，研究并创造“守候归档器” | 不强制教程，不以答题解锁生活能力 |
 | 真实工程研究问题 | 在相同合成初始状态和虚拟时间线下，对比“超时后换新请求 ID 重放”与“保留原请求身份、先查询并允许结果未知” | 不调用生产 CTP，不执行外部进程，不宣称 V4.0 已验证 |
 | 复用既有跨领域设施 | 同一个 Worker 和 tick；既有运输状态；有界因果事件；同一 Source Navigator 与知识登记；同一存档 | 不建第二套 NPC 世界、私有研究平台或同名源码窗口 |
-| 创造产生真实游戏效果 | 居所书架出现林澜的首篇归档植物志；库存达到 4 时保持生产进度，运输与回收继续；库存下降后生产恢复 | 不用“研究 +1”冒充创造，不修改真实参考源码 |
+| 创造产生真实游戏效果 | 守候归档器通过同书桌任务队列处理草稿；只有对应完成事件生成有来源引用的植物志页面，后续自主草稿继续复用；库存达到 4 时保持生产进度，运输与回收继续，库存下降后恢复 | 不在安装时直接发页面，不用“研究 +1”冒充创造，不修改真实参考源码 |
 
 ## 3. 关键取舍与替代方案
 
@@ -55,7 +55,8 @@
 ## 4. 状态与证据契约
 
 - Aurora 由 `game/aurora_model.js` 持有生活、人物、研究记录和创造状态；`game/world_worker.js` 仍是唯一调度所有者。
-- Guest Tool 研究由 `game/guest_tool_model.js` 执行；双策略使用同一初始状态、参数和虚拟 tick 阶段，结论从实际事件流和副作用计数计算。
+- Guest Tool 研究由 `game/guest_tool_model.js` 执行；双策略使用同一初始状态、参数和虚拟 tick 阶段，结论从实际事件流和副作用计数计算。`game/guest_tool_scheduler.js` 负责请求去重、资源互斥、容量、排队/运行取消、停止确认、恢复和终态去重；Aurora 只消费正常任务事件。
+- 共同活动按 `offered → settling → awaiting_choice → together → completed` 推进。接受邀请不等于完成；只有玩家作出相处选择并完成活动后，才写入一次引用活动、选择、页面及因果事件的共同记忆。
 - 每次研究绑定问题 ID、模型/规则版本、参数、初始状态和当次假设；最多保留 8 次执行。恢复时丢弃脱绑或不合法记录，个人认知保持 `not_assessed_by_player`。
 - 所有模型结果显式标记 `productionExecution=false`、`guestToolExecutorExecuted=false`、`realCtpInputChainExecuted=false`。`v4Reviewed=true` 仅表示指定哈希的五份 V4.0 文档已完整静态审阅；`v4DocumentReview.engineeringAcceptanceExecuted=false` 继续阻止把文档审阅解释为工程验收。
 - Source Navigator 使用正式 `knowledge/source_catalog.json` 登记；公开静态版本继续脱敏并隐藏内部源码内容。
@@ -63,9 +64,9 @@
 
 ## 5. 验证分层
 
-1. **纯模型**：确定性、事件因果、迟到应答、重复副作用、NPC 自主活动与边界、记录上限、恢复过滤和创造效果条件。
-2. **共享世界**：Aurora 打开研究/源码时 tick 不停；归档器保持生产进度时，在途运输和回收仍运行；库存下降后恢复生产。
-3. **真实浏览器操作**：生活互动、主动邀请及拒绝、自然研究入口、双策略结果、源码导航、安装创造、可见书架成果、存档恢复和默认 Rover 返回。
+1. **纯模型与调度器**：确定性、事件因果、迟到应答、重复副作用、NPC 自主需要与边界、共同活动阶段、请求去重、资源互斥、取消确认、记录上限、恢复过滤和创造效果条件。
+2. **共享世界**：Aurora 打开研究/源码时 tick 不停；正常任务事件驱动入架；归档器保持生产进度时，在途运输和回收仍运行；库存下降后恢复生产。
+3. **真实浏览器操作**：生活互动、自主邀请、安顿与玩家选择、安静相处、持久共同记忆、运行取消、协助去重、完成入架、后续自主复用、源码导航和默认 Rover 返回。
 4. **既有回归与构建**：Rover/研究模型、现有浏览器路径、Python 套件、开发与公开静态构建。
 5. **真人产品验证（本轮仍空缺）**：是否愿意主动生活、是否喜欢林澜、是否产生自己的愿望和再次进入意愿，必须由真人试玩回答；自动化通过不等于好玩。
 
@@ -73,18 +74,21 @@
 
 | 验证层 | 实际结果 | 入口与证据 |
 |---|---:|---|
-| 纯模型 | 8/8 | `npm run test:aurora:model`；`reports/aurora/model.json` |
-| 原生模块 Worker 契约 | 12/12 | `npm run test:aurora:world`；`reports/aurora/world.json` |
-| 真实浏览器纵切片 | 19/19 | `npm run test:aurora:browser`；`reports/aurora/browser.json` |
-| 公开静态浏览器纵切片 | 20/20 | `PUBLIC_STATIC=1 npm run test:aurora:browser -- --public`；`reports/aurora/browser_public.json` |
+| Aurora 纯模型 | 14/14 | `npm run test:aurora:model`；`reports/aurora/model.json` |
+| Guest Tool 调度器纯模型 | 10/10 | `node tools/test_guest_tool_scheduler.mjs`；`reports/aurora/scheduler.json` |
+| 启动故障矩阵 | 42/42 | `npm run test:aurora:startup`；`reports/aurora/startup.json` |
+| 原生模块 Worker 契约 | 17/17 | `npm run test:aurora:world`；`reports/aurora/world.json` |
+| 移动端浏览器触摸模拟 | 10/10 | `npm run test:aurora:mobile`；`reports/aurora/mobile.json`；不是实际手机 |
+| 真实浏览器纵切片 | 37/37 | `npm run test:aurora:browser`；`reports/aurora/browser.json` |
+| 公开静态浏览器纵切片 | 38/38 | `GAME_URL=&quot;http://127.0.0.1:8877/explorable-software/play&quot; PUBLIC_STATIC=1 npm run test:aurora:browser -- --public`；`reports/aurora/browser_public.json` |
 
-浏览器链实际覆盖生活、邀请因果与独处边界、研究记录和 V4.0 未验收提示、Source Navigator 及焦点恢复、创造与三维书架、生产保持与在途运输、真实键盘接近和回收、刷新恢复、技术视图持续 tick、快捷键以及默认 Rover 回归。公开模式额外断言内部 API、源码正文和真实组件请求均为零。报告绑定当前源码与测试文件 SHA-256；本地 `browser.webm` 与公开 `browser-public.webm` 均已由浏览器实际解码并播放至 `ended`，公开录像另经逐秒抽帧复核。这些证据仅属于 `simulation_model` / 浏览器集成，不是生产 CTP、Guest Tool Executor 或真人体验证据。
+浏览器链实际覆盖生活、自主需要、邀请安顿与独处边界、聊天/安静相处选择、带来源引用的共同记忆、研究记录和 V4.0 未验收提示、Source Navigator 及焦点恢复、运行取消与停止确认、协助去重、完成入架、后续自主复用、生产保持与在途运输、真实键盘接近和回收、刷新恢复、技术视图持续 tick、快捷键以及默认 Rover 回归。公开模式额外断言内部 API、源码正文和真实组件请求均为零。报告绑定当前源码与测试文件 SHA-256；本地 `browser.webm` 与公开 `browser-public.webm` 均已由浏览器实际解码并播放至 `ended`。这些证据仅属于 `simulation_model` / 浏览器集成，不是生产 CTP、Guest Tool Executor、真实手机或真人体验证据。
 
 ### 5.1 既有回归、构建与公开边界复验
 
 | 验证项 | 本轮实际结果 | 主要证据 |
 |---|---:|---|
-| Python 单元与本地组件服务测试 | 61 项通过 | `npm run test:unit` |
+| Python 单元与本地组件服务测试 | 62 项通过 | `python tools/test_python_regression.py`；`reports/g0.5b1/python_regression.json` |
 | G0.2 世界验收 | 49/49 | `reports/g0.2/world_acceptance.json` |
 | G0.3 世界与录像 | 41/41，录像已播放至结束 | `reports/g0.3/world_acceptance.json` |
 | G0.3 技术故障与保留回归 | 67/67 | `reports/g0.3/technical-regression/technical_regression.json` |
@@ -95,13 +99,14 @@
 | Input Research 模型 / 存储 / 浏览器 | 12/12；10/10；21/21 | `reports/g0.5b2/` |
 | 空间协议纯模型 / 浏览器 | 11/11；41/41 | `reports/g0.5b2/` |
 | Project Atlas 浏览器 | 16/16 | `reports/g0.5c/atlas_browser.json` |
-| 最终本地构建 | 通过，Vite 转换 36 个模块 | `npm run build` |
+| 独立公开静态构建 | 通过，Vite 转换 38 个模块；大 chunk 警告不判失败 | `runtime/g06b2-public-static/explorable-software/play/` |
+| 最终本地与完整白名单构建 | 通过；Vite 转换 38 个模块；白名单快照 133 个公开载荷文件、33 份公开证据 | `npm run build`；`python tools/build_public_review.py --output-dir &lt;空目录&gt;`；大 chunk 警告不判失败，均未部署或发布 |
 
 G0.2/G0.3 的修改是让历史测试显式进入当前技术实验入口，并采用现行运输回收、设施基座、货物面板和知识入口契约；这些是面向既有场景的测试适配，不计为 Aurora 新功能通过数。G0.5b 曾在真实 Worker 场景前取得 29 项 PASS，但因 `/game/aurora_model.js` 未被测试显式源码路由覆盖而返回 404，整份报告仍正确判为失败。补齐 `aurora_model.js` 及其 `guest_tool_model.js` 传递依赖和证据哈希后，单独场景 3/3、完整风险回归 32/32；未修改 Rover 产品逻辑，也未用强制点击或删除断言绕过失败。
 
-本轮重新采集的 Input Research、空间协议和 Atlas 录像均须再次由浏览器实际解码并播放至 `ended=true`；当前文件 SHA-256、时长与解码帧数以各自正式播放报告为准。空间协议测试中的 stale 409 与 Atlas 首次投影 503 都是有意注入且单独记账的故障，不被写成无错误生产运行。
+本轮重新采集的 Input Research 与 Atlas 录像已再次由浏览器实际解码并播放至 `ended=true`：输入研究本地/公开为 2/2（31.92 秒、798 帧；25.36 秒、634 帧），Atlas 公开为 1/1（10.76 秒、269 帧）。`reports/g0.5b2/input_research_video_playback.json` 与 `reports/g0.5c/atlas_video_playback.json` 已绑定当前文件 SHA-256，公开输入研究的运行时与交付 WebM 副本也已核对为同一哈希。联系表只做抽样目检，不证明每个瞬态帧都无敏感内容。空间协议测试中的 stale 409 与 Atlas 首次投影 503 都是有意注入且单独记账的故障，不被写成无错误生产运行。
 
-最终 `dist/public-sources.json` 的 `release_id=local-static`，共 19 条公开知识记录。按精确字段检查不包含内部源码记录、仓库/提交字段或 V4.0 文档审阅身份；对登记目录派生的 74 项内部源码与文档身份进行核对均无泄漏，Aurora 公开条目存在。该结论仅属于本地静态构建与脱敏复核，不是发布或线上验收。
+独立 B2 静态产物的 `public-sources.json` 使用 `release_id=local-g06b2-validation`，共 19 条公开知识记录。按精确字段检查不包含内部源码记录、仓库/提交字段或 V4.0 文档审阅身份；实际浏览器 bundle 还按登记目录派生的内部源码与文档身份扫描。Aurora 公开条目存在。该结论仅属于本地静态构建与脱敏复核，不是发布或线上验收。
 
 ## 6. V4.0 跨文档审阅的公开摘要
 
@@ -111,5 +116,45 @@ Aurora 仅以同一合成初始状态和虚拟时间线否定本场景下的朴�
 
 ## 7. 本轮边界
 
-参考 CTP、VDI、GTK、Ontology 与 V3.8/V4.0 原文保持只读。G0.6-A 的提交、标签与公开发布已获得用户明确授权；公开快照继续排除原始 V4.0 材料及其文档身份哈希。具体源码提交、release ID 与线上验收结果以 `VERSION.txt`、`manifest.json` 和当次发布记录为准，本文不预先虚构这些身份。真实工程验收与真人产品验证仍是独立未决项，不因原型、模型测试或公开发布完成而自动关闭。
+参考 CTP、VDI、GTK、Ontology 与 V3.8/V4.0 原文保持只读。G0.6-A 的提交、标签与公开发布是已授权历史事实；B2 本轮没有获得新的提交、推送、打标签、部署或发布授权。公开快照继续排除原始 V4.0 材料及其文档身份哈希。具体源码提交、release ID 与线上验收结果以 `VERSION.txt`、`manifest.json` 和当次发布记录为准，本文不预先虚构这些身份。真实工程验收与真人产品验证仍是独立未决项，不因原型、模型测试或公开发布完成而自动关闭。
+
+## 8. V2.0 纳入与 G0.6-B2 防偏航检查
+
+产品负责人已于 2026-12-09 明确确认《CTP World 基本原则与产品宪章 V2.0》生效。它保留 V1.0 的 PC-01～PC-15 并补充 PC-16～PC-23；旧版由 Git 保留，不并列维护第二份最高层原则。既有阶段设计和决策继续按其适用版本追溯，技术事实仍由实际代码和证据裁决。
+
+| 检查项 | 当前事实与偏航风险 | B2 的最小纠正及验收边界 |
+|---|---|---|
+| PC-16 人物魅力与生活价值 | B1/B1.1 只有规则、画面和自动化改善，真人体验否决没有被消除；继续加角色、地图或贴图不能证明价值 | 只围绕林澜和林间居所验证一个自主需求、共同活动与持久经历纵切片；真人感受单独验收 |
+| PC-18/19 真实创造与现实反哺 | 守候归档器已改变游戏业务，但仍是特定合成模型，不能证明完整 Guest Tool Executor 或现实设计正确 | 从 V4.0 与真实源码选择一个最小调度问题，让正常业务实际调用新能力，并输出可证伪的工程发现、反例或测试建议 |
+| PC-20 运行与观察分离 | B1.1 在 Renderer 失败后仍直接抛出，Worker 尚未创建；`worker-never-constructed` 是该故障场景的当前预期，不是解耦完成 | 登记为架构债务，只验证最小无渲染世界启动；不建设第二套游戏，不让兼容性专项继续挤占产品主线 |
+| PC-05/17 自然操作与按需深入 | 技术面板和验收证据可能再次成为默认体验 | 保留点击/触摸移动、自动接近和取消；生活交互无需先读技术面板，工程细节自愿下钻 |
+| PC-21 成果和经历持久 | 新共同经历、任务身份和创造能力若只存在 UI，会破坏连续性与因果 | 新状态进入同一 Worker 存档和恢复过滤；保存失败、旧记录与不兼容状态显式处理 |
+| PC-22/23 独立验收与自主决策 | 技术全绿容易被误写为产品通过；机械执行评审建议可能扩大无价值功能 | 分别报告真人、机制、现实研发、工程与安全状态；具体方案可依据源码和最小实验调整，但不得削弱核心原则 |
+
+B2 交付时同步 `REVIEW.md`、公开交付摘要和交接文档；不为此单独启动发布。B2 不预先承诺大型重构、完整生产 Guest Tool Executor、真实手机或真人产品体验通过。
+
+## 9. G0.6-B2 最小双纵切片决策（当前实现与验收）
+
+### 9.1 实际基线与选择
+
+- `world_worker.js` 的 `advance()` 每个 50 ms tick 调用 `advanceAuroraState()`；玩家操作经 `aurora_action`，研究、安装、保存与恢复也都经过同一 Worker。新能力不另建实验世界。
+- 原人物活动的下一项由 `(activityIndex + 1) % ACTIVITIES.length` 决定；接受邀请立即增加喝茶次数并写记忆；`walking` 只增加草稿数。它们不足以证明自主需要、共同相处或持续创造。
+- 原 `guest_tool_model.js` 只有双策略合成归档实验。V4.0 第 6 章和测试 V04–V06 要求的调度器、资源互斥、独立取消与停止确认没有现成游戏实现；参考 `CVdAgentModule` 只证明既有主通道/VDAgent 收发与分发边界，不含可直接复用的 `CToolScheduler`。
+- **采用**：一个“未整理草稿 → 同书桌任务队列 → 新植物志页面 → 邀请共同翻看 → 玩家选择相处方式 → 持久记忆引用”的闭环。**不采用**：新增独立调度演示页、扩大角色/地图、实现生产 File/Browser/Process，或把 WebGL 启动债务再次扩大为兼容性专项。
+
+### 9.2 最小契约
+
+| 契约 | 实现与可证伪检查 |
+|---|---|
+| 自主需要 | 林澜持有有界未整理草稿及阅读、养护、散步、休息需要；下一活动由需要和待整理压力选择，不再机械取模。研究仍须玩家自愿倾听，人物目标不能由玩家代为宣告完成。 |
+| 创造被持续调用 | 守候归档器安装后不直接把后续草稿变成计数；它提交 `archive_botanical_note` 模型任务，完成事件由 Aurora 正常消费并生成有来源绑定的新页面。后续草稿继续复用同一能力。 |
+| 请求身份 | 同一请求 ID、同一工具和同一负载合并，不新增任务；同 ID 异参拒绝且不改变原任务。玩家协助同一篇笔记复用原任务身份，不制造第二次业务副作用。 |
+| 资源与取消 | 同一 `linlan_archive_desk` 同时最多一个运行或停止中任务；排队取消可直接结束，运行取消先进入 `cancel_requested`，确认前继续占资源；后续冲突任务的 `startedTick` 不得早于停止确认 tick。 |
+| 终态与结果 | 成功/取消只提交一次；取消后的迟到完成只记录并清理，不翻写终态，不重复生成页面。本模型不宣称覆盖生产线程、进程树、120 秒缓存或真实连接隔离。 |
+| 共同活动 | 玩家经既有自动接近接受邀请后，活动经历安顿、选择、相处、完成；可选择聊新页面或安静相处，完成时才写一次有引用的共同记忆。拒绝和独处不受惩罚。 |
+| 连续性 | 草稿、任务、取消期限、共同活动与记忆均随 `aurora` 状态保存和恢复；无效创造来源、任务或页面不得伪造成功。旧版 Aurora 存档按显式迁移规则处理。 |
+
+### 9.3 工程反哺假设
+
+针对 V06 增加一个可判失败断言：**冲突后续任务的启动时间必须不早于前任务停止确认时间，且旧完成事件不能使后续任务提前启动或改写已提交终态。** 这比只检查 `CANCELLED` 文案多验证了资源所有权。它仅是确定性 JavaScript 模型的设计验证；真实 C++ 调度器、目标平台构建、V01–V14 与专项工程验收仍未执行。
 </pre></main></body></html>

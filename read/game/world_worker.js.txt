@@ -118,9 +118,15 @@ function advance() {
     advanceBusiness(state.business, state.tick, emitBusinessEvent);
     advanceRover(state.rover, state.tick, emitRoverEvent, renderRoverFrame);
     const previousInvitation = state.aurora.invitation.status;
+    const previousPageCount = state.aurora.journalPages.length;
     advanceAuroraState(state.aurora, state.tick);
+    if (state.experience === "aurora" && state.aurora.journalPages.length > previousPageCount) {
+      notice("一篇草稿收到完成应答，新的植物志页面已经入架。林澜想邀请你一起翻看。", "build");
+    }
     if (state.experience === "aurora" && previousInvitation !== "offered" && state.aurora.invitation.status === "offered") {
-      notice("林澜邀请你喝茶。接受或拒绝都可以，世界不会因此停住。", "interaction");
+      notice(state.aurora.invitation.kind === "journal_review"
+        ? "林澜邀请你一起翻看新页面。接受或拒绝都可以，世界不会因此停住。"
+        : "林澜邀请你喝茶。接受或拒绝都可以，世界不会因此停住。", "interaction");
     }
     const resources = state.resources;
     const remote = state.remote;
@@ -298,7 +304,7 @@ onmessage = event => {
     state.remote.production_holding = isAuroraProductionHeld(state.aurora, state.remote);
     postMessage({type: "aurora_install_result", operation_id: operationId, ...result});
     if (result.accepted) {
-      notice("守候归档器已接入居所与既有运输：首篇植物志入架；库存达到阈值时保持生产进度，在途运输与回收继续。", "build");
+      notice("守候归档器已接入居所与既有运输：草稿任务已提交，页面要等待完成事件；库存达到阈值时保持生产进度。", "build");
       emit();
     }
   }

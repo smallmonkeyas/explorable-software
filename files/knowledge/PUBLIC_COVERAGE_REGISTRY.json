@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.public-coverage-registry.v1",
-  "release_id": "g06b11-20261208T210517015Z-9ef235e252",
+  "release_id": "g06b2-20261210T080433743Z-4870b04466",
   "records": [
     {
       "knowledge_id": "G04-K-SESSION-001",
@@ -184,7 +184,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
+            "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f",
             "symbols": [
               "rover_connect",
               "connectRover"
@@ -239,7 +239,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
+            "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c",
             "symbols": [
               "onInput",
               "operationId"
@@ -247,7 +247,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
+            "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f",
             "symbols": [
               "rover_input",
               "submitRoverInput",
@@ -295,7 +295,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
+            "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f",
             "symbols": [
               "queueFull",
               "operationFull",
@@ -352,7 +352,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
+            "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f",
             "symbols": [
               "advanceRover",
               "createRoverFrameRenderer"
@@ -417,7 +417,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
+            "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c",
             "symbols": [
               "onFramePresented",
               "rover_presented"
@@ -425,7 +425,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
+            "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f",
             "symbols": [
               "rover_presented",
               "presentRoverFrame"
@@ -489,7 +489,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
+            "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c",
             "symbols": [
               "updateRoverWorld",
               "presented_findings"
@@ -497,7 +497,7 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
+            "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f",
             "symbols": [
               "rover_companion",
               "presented_findings"
@@ -739,7 +739,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
+            "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c",
             "symbols": [
               "getInputResearchState"
             ]
@@ -863,16 +863,16 @@
     {
       "knowledge_id": "AURORA-K-GUEST-ARCHIVE-001",
       "title": "守候归档器：迟到应答、原请求身份与一次性入架",
-      "business_summary": "玩家自愿听取林澜的归档问题后，在同一合成初始状态和虚拟时间线上比较新请求 ID 重放与原身份查询。只有实际观察到朴素重放反例，才能安装守候归档器并生成唯一植物志页面；该创造不修改现实工程。",
+      "business_summary": "玩家自愿听取林澜的归档问题后，在同一合成初始状态和虚拟时间线上比较新请求 ID 重放与原身份查询。只有实际观察到朴素重放反例，才能安装守候归档器；安装只提交有界书桌任务，不立即生成页面。同请求协助去重，运行取消必须等待停止确认，冲突任务只能在资源释放后启动；只有来源匹配的任务完成事件才能生成唯一植物志页面，后续自主草稿继续复用同一调度能力。该创造不修改现实工程。",
       "experience": "aurora",
       "status": "current",
       "model_evidence": {
         "evidence_class": "simulation_model",
-        "summary": "双策略事件、UNKNOWN、原身份查询、副作用计数和反例结论均来自当前 JavaScript 合成模型；V4.0 五份指定文档已完整静态审阅，但 Guest Tool Executor、生产 CTP、V01–V14 和专项工程验收均未执行。",
-        "implementation": "[内部源码路径已隐藏]#runGuestToolResearchExperiment; [内部源码路径已隐藏]#runAuroraResearch/installWatchfulArchiver; game/world_worker.js#aurora_research/aurora_install"
+        "summary": "双策略事件、UNKNOWN、原身份查询、副作用计数、任务调度、取消停止确认和完成入架均来自当前 JavaScript 合成模型；V4.0 五份指定文档已完整静态审阅，但 Guest Tool Executor、生产 CTP、V01–V14 和专项工程验收均未执行。",
+        "implementation": "[内部源码路径已隐藏]#runGuestToolResearchExperiment; [内部源码路径已隐藏]#submitGuestToolTask/requestGuestToolCancellation/advanceGuestToolScheduler; [内部源码路径已隐藏]#runAuroraResearch/installWatchfulArchiver/submitAuroraAction/advanceScheduler; game/world_worker.js#aurora_research/aurora_install/aurora_action"
       },
       "model_binding": {
-        "binding_id": "aurora-guest-archive-v2",
+        "binding_id": "aurora-guest-archive-v3",
         "files": [
           {
             "path": "[内部源码路径已隐藏]",
@@ -888,15 +888,28 @@
             "path": "[内部源码路径已隐藏]",
             "sha256": "[内部文件哈希已隐藏]",
             "symbols": [
+              "submitGuestToolTask",
+              "requestGuestToolCancellation",
+              "advanceGuestToolScheduler",
+              "receiveGuestToolLateCompletion",
+              "restoreGuestToolSchedulerState"
+            ]
+          },
+          {
+            "path": "[内部源码路径已隐藏]",
+            "sha256": "[内部文件哈希已隐藏]",
+            "symbols": [
               "createAuroraState",
               "runAuroraResearch",
               "installWatchfulArchiver",
+              "submitAuroraAction",
+              "advanceScheduler",
               "restoreAuroraState"
             ]
           },
           {
             "path": "game/aurora_ui.js",
-            "sha256": "127eb4f63a7f0a9df0d7f718b579b477b8657a5ba905cc7e7f4bb18d374e5466",
+            "sha256": "f3cd93848f01890532bc124108db88bc73615484d81b78a94e277685de986ce1",
             "symbols": [
               "createAuroraUi",
               "GUEST_TOOL_KNOWLEDGE_ID",
@@ -905,7 +918,7 @@
           },
           {
             "path": "game/main.js",
-            "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85",
+            "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c",
             "symbols": [
               "createAuroraUi",
               "onResearch",
@@ -914,10 +927,11 @@
           },
           {
             "path": "game/world_worker.js",
-            "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f",
+            "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f",
             "symbols": [
               "aurora_research",
               "aurora_install",
+              "aurora_action",
               "advanceAuroraState",
               "collect_remote"
             ]
@@ -933,7 +947,7 @@
         "建议的 V05-A 精确副作用验收链只是工程反馈，尚未合入正式 V4.0，也未获得真实组件验证授权。",
         "居所归属感、林澜的人物魅力和玩家长期进入意愿不能由本知识条目或自动化测试代评。"
       ],
-      "source_records_withheld": 2,
+      "source_records_withheld": 4,
       "personal_coverage": {
         "state": "not_assessed_by_player",
         "ai_may_not_set": true

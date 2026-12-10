@@ -16,6 +16,7 @@ const sourcePaths = [
   'game/aurora_navigation.js',
   'game/aurora_model.js',
   'game/guest_tool_model.js',
+  'game/guest_tool_scheduler.js',
   'game/business_model.js',
   'game/rover_model.js',
   'game/rover_frame_renderer.js',
@@ -259,11 +260,34 @@ try {
       // Install only when the naturally running transport has both stock and an
       // in-flight shipment. No test-only state mutation or Worker backdoor used.
       const readyToInstall = await waitFor(message => message.type === 'snapshot' &&
-        message.state.remote.stock >= 4 && message.state.remote.in_transit > 0, 'stock plus in-flight shipment');
+        message.state.remote.stock >= 4 && message.state.remote.in_transit > 0 &&
+        message.state.remote.transport_progress_s <= message.state.remote.travel_time_s - 1.2 && message.state.aurora.ownGoal.drafts.length >= 2,
+      'stock, in-flight shipment and multiple natural drafts');
       worker.postMessage({type: 'aurora_install', operation_id: 'worker-install-valid-001'});
       const installResult = await waitFor(message => message.type === 'aurora_install_result' && message.operation_id === 'worker-install-valid-001', 'install archiver');
       const installed = await waitFor(message => message.type === 'snapshot' && message.state.aurora.creation.installed &&
-        message.state.aurora.journalPages.length === 1 && message.state.remote.production_holding, 'installed and held');
+        message.state.aurora.journalPages.length === 0 && message.state.aurora.scheduler.tasks.length >= 2 && message.state.remote.production_holding,
+      'installed with queued work and no immediate page');
+      const firstRequestId = 'archive-linlan-field-note-001';
+      const secondRequestId = 'archive-linlan-field-note-002';
+      await waitFor(message => message.type === 'snapshot' && message.state.aurora.scheduler.tasks.find(task => task.requestId === firstRequestId)?.status === 'running',
+        'first draft running');
+      const cancelRequested = await action('cancel_archive', 'worker-cancel-running-001', firstRequestId);
+      const cancellationPending = await waitFor(message => message.type === 'snapshot' &&
+        message.state.aurora.scheduler.tasks.find(task => task.requestId === firstRequestId)?.status === 'cancel_requested' &&
+        message.state.aurora.scheduler.tasks.find(task => task.requestId === secondRequestId)?.status === 'queued',
+      'cancellation retains desk before acknowledgement');
+      const cancellationConfirmed = await waitFor(message => {
+        if (message.type !== 'snapshot') return false;
+        const first = message.state.aurora.scheduler.tasks.find(task => task.requestId === firstRequestId);
+        const second = message.state.aurora.scheduler.tasks.find(task => task.requestId === secondRequestId);
+        return first?.status === 'cancelled' && second?.status === 'running' && second.startedTick >= first.terminalTick;
+      }, 'stop acknowledgement releases desk before following task starts');
+      const assisted = await action('assist_archiving', 'worker-assist-second-001', 'linlan-field-note-002');
+      const archived = await waitFor(message => message.type === 'snapshot' &&
+        message.state.aurora.journalPages.some(page => page.sourceRequestId === secondRequestId) &&
+        message.state.aurora.invitation.status === 'offered' && message.state.aurora.invitation.kind === 'journal_review',
+      'completed second draft creates page and review invitation');
       worker.postMessage({type: 'aurora_install', operation_id: 'worker-install-repeat-001'});
       const repeatedInstall = await waitFor(message => message.type === 'aurora_install_result' && message.operation_id === 'worker-install-repeat-001', 'repeat install');
 
@@ -274,8 +298,24 @@ try {
         message.state.aurora.creation.installed && message.state.aurora.research.selectedExperimentId === 'archive-study-worker-001' &&
         message.state.aurora.journalPages.length === 1, 'restored creation');
       syncPlayer(navigator.isWalkable(restored.state.player) ? restored.state.player : {x: 0, z: 4.15});
+      const reviewNavigation = await navigate('aurora_talk');
+      const reviewAccepted = await action('accept_invitation', 'worker-accept-review-001');
+      const reviewSettling = await waitFor(message => message.type === 'snapshot' && message.state.aurora.invitation.status === 'settling' &&
+        message.state.aurora.sharedMemories.every(memory => memory.activityId !== message.state.aurora.invitation.id), 'review settling without memory');
+      const reviewReady = await waitFor(message => message.type === 'snapshot' && message.state.aurora.invitation.status === 'awaiting_choice', 'review choice ready');
+      const reviewChoice = await action('choose_shared_activity', 'worker-choose-review-quiet-001', 'quiet_company');
+      const reviewTogether = await waitFor(message => message.type === 'snapshot' && message.state.aurora.invitation.status === 'together' &&
+        message.state.aurora.sharedMemories.every(memory => memory.activityId !== message.state.aurora.invitation.id), 'review together without early memory');
+      const shared = await waitFor(message => message.type === 'snapshot' && message.state.aurora.invitation.status === 'completed' &&
+        message.state.aurora.sharedMemories.some(memory => memory.activityId === message.state.aurora.invitation.id &&
+          memory.choice === 'quiet_company' && memory.sourcePageIds.includes(message.state.aurora.invitation.sourcePageId)), 'completed cited shared memory');
+      worker.postMessage({type: 'init', saved: savedMessage.state, experience: 'aurora'});
+      const heldFixture = await waitFor(message => message.type === 'snapshot' && message.state.experience === 'aurora' &&
+        message.state.remote.production_holding && message.state.remote.in_transit > 0, 'public restore of held transport fixture');
+      syncPlayer(navigator.isWalkable(heldFixture.state.player) ? heldFixture.state.player : {x: 0, z: 4.15});
       const heldBefore = await waitFor(message => message.type === 'snapshot' && message.state.remote.production_holding &&
-        message.state.remote.in_transit > 0 && message.state.tick > restored.state.tick, 'held with active transport');
+        message.state.remote.in_transit > 0 && message.state.remote.transport_progress_s <= message.state.remote.travel_time_s - 0.3 &&
+        message.state.tick > restored.state.tick, 'held with active transport and observation margin');
       const heldLater = await waitFor(message => message.type === 'snapshot' && message.state.remote.production_holding &&
         message.state.remote.in_transit === heldBefore.state.remote.in_transit &&
         message.state.remote.transport_progress_s > heldBefore.state.remote.transport_progress_s &&
@@ -338,9 +378,21 @@ try {
         readyToInstall: readyToInstall.state,
         installResult,
         installed: installed.state,
+        cancelRequested,
+        cancellationPending: cancellationPending.state,
+        cancellationConfirmed: cancellationConfirmed.state,
+        assisted,
+        archived: archived.state,
         repeatedInstall,
         saved: savedMessage.state,
         restored: restored.state,
+        reviewNavigation,
+        reviewAccepted,
+        reviewSettling: reviewSettling.state,
+        reviewReady: reviewReady.state,
+        reviewChoice,
+        reviewTogether: reviewTogether.state,
+        shared: shared.state,
         heldBefore: heldBefore.state,
         heldLater: heldLater.state,
         farNotice,
@@ -398,12 +450,29 @@ try {
     o.record.experiment.worlds.A.metrics.appendSideEffects === 2 && o.record.experiment.worlds.B.metrics.appendSideEffects === 1 &&
     o.record.experiment.worlds.B.metrics.unknownOutcomes === 1 && o.record.experiment.comparison.naiveReplaySafetyClaimFalsified === true &&
     o.record.experiment.guestToolExecutorExecuted === false && o.record.experiment.v4DocumentReview.engineeringAcceptanceExecuted === false);
-  check('AURORA-WORLD-005', 'creation changes game state exactly once and adds one journal page', o.installResult.accepted && o.installed.aurora.journalPages.length === 1 &&
+  check('AURORA-WORLD-005', 'creation submits bounded real model work without an installation-flag page', o.installResult.accepted && o.installResult.page === null &&
+    o.installed.aurora.journalPages.length === 0 && o.installed.aurora.scheduler.tasks.length >= 2 &&
     o.installed.aurora.creation.sourceExperimentId === 'archive-study-worker-001' && o.repeatedInstall.accepted === false &&
     o.repeatedInstall.reason === 'already_installed');
-  check('AURORA-WORLD-006', 'save/init restores bound research, creation and journal page', o.restored.aurora.research.records.length === o.saved.aurora.research.records.length &&
+  check('AURORA-WORLD-006', 'save/init restores bound research, creation, scheduler and completion-created journal page', o.restored.aurora.research.records.length === o.saved.aurora.research.records.length &&
     o.restored.aurora.creation.sourceExperimentId === o.saved.aurora.creation.sourceExperimentId &&
-    o.restored.aurora.journalPages[0]?.pageId === 'linlan-field-guide-001' && o.restored.aurora.recoveryWarnings.length === 0);
+    o.restored.aurora.journalPages[0]?.pageId === o.archived.aurora.journalPages[0]?.pageId &&
+    o.restored.aurora.journalPages[0]?.sourceRequestId === 'archive-linlan-field-note-002' &&
+    o.restored.aurora.scheduler.schemaVersion === o.saved.aurora.scheduler.schemaVersion && o.restored.aurora.recoveryWarnings.length === 0);
+  check('AURORA-WORLD-016', 'running cancellation retains the desk until confirmation and following work cannot start early', o.cancelRequested.accepted &&
+    o.cancellationPending.aurora.scheduler.tasks.find(task => task.requestId === 'archive-linlan-field-note-001')?.status === 'cancel_requested' &&
+    o.cancellationPending.aurora.scheduler.tasks.find(task => task.requestId === 'archive-linlan-field-note-002')?.status === 'queued' &&
+    o.cancellationConfirmed.aurora.scheduler.tasks.find(task => task.requestId === 'archive-linlan-field-note-002')?.startedTick >=
+      o.cancellationConfirmed.aurora.scheduler.tasks.find(task => task.requestId === 'archive-linlan-field-note-001')?.terminalTick &&
+    !o.cancellationConfirmed.aurora.journalPages.some(page => page.sourceRequestId === 'archive-linlan-field-note-001'));
+  check('AURORA-WORLD-017', 'assistance deduplicates work and journal review completes one cited shared memory', o.assisted.accepted && o.assisted.deduplicated &&
+    o.assisted.newTaskCreated === false && o.archived.aurora.journalPages.some(page => page.sourceRequestId === 'archive-linlan-field-note-002') &&
+    o.reviewSettling.aurora.sharedMemories.every(memory => memory.activityId !== o.reviewSettling.aurora.invitation.id) &&
+    o.reviewTogether.aurora.sharedMemories.every(memory => memory.activityId !== o.reviewTogether.aurora.invitation.id) && o.reviewChoice.accepted &&
+    o.shared.aurora.invitation.status === 'completed' && o.shared.aurora.sharedMemories.some(memory =>
+      memory.activityId === o.shared.aurora.invitation.id && memory.choice === 'quiet_company' &&
+      memory.sourcePageIds.includes(o.shared.aurora.invitation.sourcePageId) && memory.sourceEventIds.includes(o.reviewAccepted.eventId) &&
+      memory.sourceEventIds.includes(o.reviewChoice.eventId)));
   check('AURORA-WORLD-007', 'stock threshold freezes producer progress while in-flight transport advances', o.heldBefore.remote.stock >= 4 &&
     o.heldLater.remote.stock === o.heldBefore.remote.stock && o.heldLater.remote.in_transit === o.heldBefore.remote.in_transit &&
     o.heldLater.remote.producer_progress_s === o.heldBefore.remote.producer_progress_s &&

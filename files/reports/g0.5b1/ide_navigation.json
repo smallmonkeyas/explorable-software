@@ -26,7 +26,7 @@
     "internal_report_sha256": "4bb74ae362bf0339a4f5a1274f95340cbaa796678cb4c25ea1b03963a38e9b1b",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 56,
+    "registered_source_ranges_scanned": 58,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

@@ -125,9 +125,15 @@ function advance() {
     advanceBusiness(state.business, state.tick, emitBusinessEvent);
     advanceRover(state.rover, state.tick, emitRoverEvent, renderRoverFrame);
     const previousInvitation = state.aurora.invitation.status;
+    const previousPageCount = state.aurora.journalPages.length;
     advanceAuroraState(state.aurora, state.tick);
+    if (state.experience === &quot;aurora&quot; &amp;&amp; state.aurora.journalPages.length &gt; previousPageCount) {
+      notice(&quot;一篇草稿收到完成应答，新的植物志页面已经入架。林澜想邀请你一起翻看。&quot;, &quot;build&quot;);
+    }
     if (state.experience === &quot;aurora&quot; &amp;&amp; previousInvitation !== &quot;offered&quot; &amp;&amp; state.aurora.invitation.status === &quot;offered&quot;) {
-      notice(&quot;林澜邀请你喝茶。接受或拒绝都可以，世界不会因此停住。&quot;, &quot;interaction&quot;);
+      notice(state.aurora.invitation.kind === &quot;journal_review&quot;
+        ? &quot;林澜邀请你一起翻看新页面。接受或拒绝都可以，世界不会因此停住。&quot;
+        : &quot;林澜邀请你喝茶。接受或拒绝都可以，世界不会因此停住。&quot;, &quot;interaction&quot;);
     }
     const resources = state.resources;
     const remote = state.remote;
@@ -305,7 +311,7 @@ onmessage = event =&gt; {
     state.remote.production_holding = isAuroraProductionHeld(state.aurora, state.remote);
     postMessage({type: &quot;aurora_install_result&quot;, operation_id: operationId, ...result});
     if (result.accepted) {
-      notice(&quot;守候归档器已接入居所与既有运输：首篇植物志入架；库存达到阈值时保持生产进度，在途运输与回收继续。&quot;, &quot;build&quot;);
+      notice(&quot;守候归档器已接入居所与既有运输：草稿任务已提交，页面要等待完成事件；库存达到阈值时保持生产进度。&quot;, &quot;build&quot;);
       emit();
     }
   }

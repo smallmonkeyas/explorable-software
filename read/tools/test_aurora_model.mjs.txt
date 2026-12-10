@@ -12,7 +12,10 @@ import {
   validateGuestToolExperiment
 } from '../game/guest_tool_model.js';
 import {
+  AURORA_MAX_DRAFTS,
   AURORA_MAX_RESEARCH_RECORDS,
+  AURORA_SHARED_SETTLE_TICKS,
+  AURORA_SHARED_TOGETHER_TICKS,
   advanceAuroraState,
   createAuroraState,
   getAuroraActivities,
@@ -22,11 +25,12 @@ import {
   runAuroraResearch,
   submitAuroraAction
 } from '../game/aurora_model.js';
+import {getGuestToolTask} from '../game/guest_tool_scheduler.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(root, 'reports/aurora');
 mkdirSync(output, {recursive: true});
-const sourcePaths = ['game/guest_tool_model.js', 'game/aurora_model.js', 'tools/test_aurora_model.mjs'];
+const sourcePaths = ['game/guest_tool_model.js', 'game/guest_tool_scheduler.js', 'game/aurora_model.js', 'tools/test_aurora_model.mjs'];
 const report = {
   schema_version: 'ctp_world.aurora-model.v1',
   generated_at: new Date().toISOString(),
@@ -50,6 +54,19 @@ function check(id, name, callback) {
     report.checks.push({id, name, passed: false, error: String(error.stack || error)});
     console.error(`FAIL ${id} ${name}`, error);
   }
+}
+
+function createInstalledState() {
+  const state = createAuroraState();
+  submitAuroraAction(state, 1, {type: 'listen_research', operationId: 'listen-archive-b2'});
+  runAuroraResearch(state, 2, {experimentId: 'archive-study-b2', hypothesis: 'A new identity may duplicate the note.'});
+  const installed = installWatchfulArchiver(state, 3, 'install-archiver-b2');
+  assert.equal(installed.accepted, true);
+  return {state, installed};
+}
+
+function advanceThrough(state, firstTick, lastTick) {
+  for (let tick = firstTick; tick <= lastTick; tick += 1) advanceAuroraState(state, tick);
 }
 
 check('AURORA-MODEL-001', 'same synthetic timeline falsifies naive new-ID replay without executing Guest Tools', () => {
@@ -103,7 +120,7 @@ check('AURORA-MODEL-002', 'experiment is deterministic and every causal parent p
   assert.throws(() => normalizeGuestToolParameters({originalEffectTick: 2}), /timeline/);
 });
 
-check('AURORA-MODEL-003', 'Lin Lan follows her own schedule and publishes each activity identity atomically', () => {
+check('AURORA-MODEL-003', 'Lin Lan chooses activities from changing needs rather than a fixed round-robin', () => {
   const state = createAuroraState();
   const activities = getAuroraActivities();
   const drafts = state.ownGoal.draftCount;
@@ -116,7 +133,12 @@ check('AURORA-MODEL-003', 'Lin Lan follows her own schedule and publishes each a
   assert.ok(state.ownGoal.draftCount > drafts);
   assert.ok(state.ownGoal.careSessions > 0);
   assert.ok(state.events.some(event => event.type === 'linlan_field_note_drafted' && event.owner === 'linlan' && event.playerAssigned === false));
-  assert.ok(state.events.some(event => event.type === 'linlan_activity_changed' && event.autonomous === true));
+  const changes = state.events.filter(event => event.type === 'linlan_activity_changed' && event.autonomous === true);
+  assert.ok(changes.length > 0);
+  assert.ok(changes.every(event => typeof event.selectedNeed === 'string' && event.needScores));
+  assert.ok(changes.some(event => event.to !== activities[(activities.findIndex(activity => activity.id === event.from) + 1) % activities.length].id));
+  assert.ok(state.ownGoal.drafts.length <= AURORA_MAX_DRAFTS);
+  assert.equal(state.ownGoal.draftCount, state.ownGoal.drafts.length);
   assert.equal(state.ownGoal.playerMayCompleteForHer, false);
 });
 
@@ -161,17 +183,27 @@ check('AURORA-MODEL-005', 'life activities have independent value and survive re
   assert.throws(() => runAuroraResearch(state, 7, {}), /not chosen/);
 });
 
-check('AURORA-MODEL-006', 'voluntary research creates one archived page and a real game policy exactly once', () => {
-  const state = createAuroraState();
-  assert.equal(submitAuroraAction(state, 1, {type: 'listen_research', operationId: 'listen-archive-001'}).accepted, true);
-  const record = runAuroraResearch(state, 2, {experimentId: 'archive-study-001', hypothesis: 'A new UUID can append twice.'});
-  assert.equal(record.experiment.comparison.naiveReplaySafetyClaimFalsified, true);
-  const installed = installWatchfulArchiver(state, 3, 'install-archiver-001');
-  assert.equal(installed.accepted, true);
+check('AURORA-MODEL-006', 'installation submits work and only its completion event creates a bound journal page', () => {
+  const {state, installed} = createInstalledState();
   assert.equal(state.creation.installed, true);
+  assert.equal(state.journalPages.length, 0);
+  assert.equal(installed.page, null);
+  assert.equal(installed.requestId, 'archive-linlan-field-note-001');
+  assert.equal(getGuestToolTask(state.scheduler, installed.requestId).status, 'queued');
+  advanceThrough(state, 4, 15);
+  assert.equal(state.journalPages.length, 0);
+  assert.equal(getGuestToolTask(state.scheduler, installed.requestId).status, 'running');
+  advanceAuroraState(state, 16);
+  assert.equal(getGuestToolTask(state.scheduler, installed.requestId).status, 'succeeded');
   assert.equal(state.journalPages.length, 1);
-  assert.equal(state.creation.sourceExperimentId, 'archive-study-001');
-  assert.equal(installWatchfulArchiver(state, 4, 'install-archiver-002').reason, 'already_installed');
+  assert.equal(state.ownGoal.draftCount, 0);
+  assert.equal(state.journalPages[0].sourceRequestId, installed.requestId);
+  assert.equal(state.journalPages[0].sourceDraftId, 'linlan-field-note-001');
+  assert.ok(state.journalPages[0].sourceSchedulerEventId);
+  assert.equal(state.creation.sourceExperimentId, 'archive-study-b2');
+  assert.equal(state.invitation.kind, 'journal_review');
+  assert.equal(state.invitation.status, 'offered');
+  assert.equal(installWatchfulArchiver(state, 17, 'install-archiver-repeat').reason, 'already_installed');
   assert.equal(state.journalPages.length, 1);
   assert.equal(isAuroraProductionHeld(state, {stock: 3}), false);
   assert.equal(isAuroraProductionHeld(state, {stock: 4}), true);
@@ -184,8 +216,10 @@ check('AURORA-MODEL-007', 'bounded history preserves the creation source across 
   submitAuroraAction(state, 1, {type: 'listen_research'});
   runAuroraResearch(state, 2, {experimentId: 'archive-study-source'});
   assert.equal(installWatchfulArchiver(state, 3, 'install-archiver-restore').accepted, true);
+  advanceThrough(state, 4, 16);
+  assert.equal(state.journalPages.length, 1);
   for (let index = 0; index < AURORA_MAX_RESEARCH_RECORDS + 1; index += 1) {
-    runAuroraResearch(state, index + 4, {experimentId: `archive-study-later-${String(index).padStart(3, '0')}`});
+    runAuroraResearch(state, index + 17, {experimentId: `archive-study-later-${String(index).padStart(3, '0')}`});
   }
   assert.equal(state.research.records.length, AURORA_MAX_RESEARCH_RECORDS);
   assert.notEqual(state.research.selectedExperimentId, state.creation.sourceExperimentId);
@@ -218,18 +252,191 @@ check('AURORA-MODEL-007', 'bounded history preserves the creation source across 
   assert.ok(rejected.recoveryWarnings.includes('discarded_unbound_watchful_archiver'));
 });
 
-check('AURORA-MODEL-008', 'accepted invitation creates a shared memory but does not make the NPC player-owned', () => {
+check('AURORA-MODEL-008', 'shared tea requires settling, player choice and together time before one cited memory', () => {
   const state = createAuroraState();
-  for (let tick = 1; tick <= 30; tick += 1) advanceAuroraState(state, tick);
+  advanceThrough(state, 1, 30);
   const accepted = submitAuroraAction(state, 30, {type: 'accept_invitation', operationId: 'accept-invite-001'});
   assert.equal(accepted.accepted, true);
-  assert.equal(state.invitation.status, 'accepted');
+  assert.equal(state.invitation.status, 'settling');
+  assert.equal(state.life.teaCount, 0);
+  assert.equal(state.sharedMemories.length, 0);
+  advanceThrough(state, 31, 30 + AURORA_SHARED_SETTLE_TICKS);
+  assert.equal(state.invitation.status, 'awaiting_choice');
+  const choice = submitAuroraAction(state, 34, {type: 'choose_shared_activity', value: 'chat', operationId: 'choose-tea-chat-001'});
+  assert.equal(choice.accepted, true);
+  assert.equal(state.invitation.status, 'together');
+  assert.equal(state.sharedMemories.length, 0);
+  advanceThrough(state, 35, 34 + AURORA_SHARED_TOGETHER_TICKS - 1);
+  assert.equal(state.sharedMemories.length, 0);
+  advanceAuroraState(state, 34 + AURORA_SHARED_TOGETHER_TICKS);
+  assert.equal(state.invitation.status, 'completed');
   assert.equal(state.life.teaCount, 1);
   assert.equal(state.sharedMemories.length, 1);
+  const memory = state.sharedMemories[0];
+  assert.equal(memory.activityId, state.invitation.id);
+  assert.equal(memory.choice, 'chat');
+  assert.deepEqual(memory.sourceEventIds, [state.invitation.offeredEventId, accepted.eventId, choice.eventId]);
   const invitation = state.events.find(event => event.type === 'linlan_tea_invited');
   const response = state.events.find(event => event.event_id === accepted.eventId);
   assert.deepEqual(response.causal_event_ids, [invitation.event_id]);
+  advanceAuroraState(state, 55);
+  assert.equal(state.sharedMemories.length, 1);
   assert.equal(state.ownGoal.playerMayCompleteForHer, false);
+});
+
+check('AURORA-MODEL-009', 'player assistance reuses the draft request identity and adds no second task or page', () => {
+  const {state, installed} = createInstalledState();
+  const assisted = submitAuroraAction(state, 4, {type: 'assist_archiving', value: 'linlan-field-note-001', operationId: 'assist-draft-001'});
+  assert.equal(assisted.accepted, true);
+  assert.equal(assisted.deduplicated, true);
+  assert.equal(assisted.newTaskCreated, false);
+  assert.equal(state.scheduler.tasks.length, 1);
+  assert.equal(getGuestToolTask(state.scheduler, installed.requestId).playerAssisted, true);
+  advanceThrough(state, 4, 16);
+  assert.equal(state.scheduler.tasks.length, 1);
+  assert.equal(state.journalPages.length, 1);
+  assert.equal(state.journalPages[0].sourceRequestId, installed.requestId);
+  assert.equal(state.events.find(event => event.type === 'aurora_botanical_page_archived').playerAssisted, true);
+});
+
+check('AURORA-MODEL-010', 'running cancellation survives restore, creates no page and waits for stop confirmation', () => {
+  const {state, installed} = createInstalledState();
+  advanceAuroraState(state, 4);
+  const cancelled = submitAuroraAction(state, 5, {type: 'cancel_archive', value: installed.requestId, operationId: 'cancel-draft-001'});
+  assert.equal(cancelled.accepted, true);
+  assert.equal(cancelled.taskStatus, 'cancel_requested');
+  assert.equal(cancelled.resourceReleased, false);
+  const restored = restoreAuroraState(structuredClone(state));
+  assert.deepEqual(restored.recoveryWarnings, []);
+  advanceAuroraState(restored, 6);
+  assert.equal(getGuestToolTask(restored.scheduler, installed.requestId).status, 'cancel_requested');
+  assert.equal(restored.ownGoal.drafts[0].status, 'cancel_requested');
+  assert.equal(restored.journalPages.length, 0);
+  advanceAuroraState(restored, 7);
+  assert.equal(getGuestToolTask(restored.scheduler, installed.requestId).status, 'cancelled');
+  assert.equal(restored.ownGoal.drafts[0].status, 'cancelled');
+  assert.equal(restored.journalPages.length, 0);
+  assert.equal(restored.creation.pendingReviewPageIds.length, 0);
+  assert.ok(restored.events.some(event => event.type === 'aurora_archive_cancel_confirmed' && event.pageCreated === false));
+});
+
+check('AURORA-MODEL-011', 'later autonomous drafts reuse the same installed scheduler and archive more than once', () => {
+  const {state} = createInstalledState();
+  advanceThrough(state, 4, 16);
+  submitAuroraAction(state, 16, {type: 'decline_invitation', operationId: 'decline-first-review'});
+  advanceThrough(state, 17, 500);
+  assert.ok(state.ownGoal.nextDraftSequence > 2);
+  assert.ok(state.scheduler.tasks.length >= 2);
+  assert.ok(state.journalPages.length >= 2);
+  assert.equal(new Set(state.scheduler.tasks.map(task => task.requestId)).size, state.scheduler.tasks.length);
+  assert.ok(state.scheduler.tasks.every(task => task.resourceId === 'linlan_archive_desk'));
+  assert.ok(state.ownGoal.drafts.length <= AURORA_MAX_DRAFTS);
+  const runningByResource = state.scheduler.tasks.filter(task => ['running', 'cancel_requested'].includes(task.status));
+  assert.ok(runningByResource.length <= 1);
+});
+
+check('AURORA-MODEL-012', 'journal review memory persists player choice and source-page citations across restore', () => {
+  const {state} = createInstalledState();
+  advanceThrough(state, 4, 16);
+  const page = state.journalPages[0];
+  const accepted = submitAuroraAction(state, 16, {type: 'accept_invitation', operationId: 'accept-journal-review'});
+  advanceThrough(state, 17, 20);
+  const choice = submitAuroraAction(state, 20, {type: 'choose_shared_activity', value: 'quiet_company', operationId: 'choose-quiet-review'});
+  const restored = restoreAuroraState(structuredClone(state));
+  assert.deepEqual(restored.recoveryWarnings, []);
+  assert.equal(restored.invitation.status, 'together');
+  advanceThrough(restored, 21, 39);
+  assert.equal(restored.sharedMemories.length, 0);
+  advanceAuroraState(restored, 40);
+  assert.equal(restored.invitation.status, 'completed');
+  assert.equal(restored.sharedMemories.length, 1);
+  const memory = restored.sharedMemories[0];
+  assert.equal(memory.choice, 'quiet_company');
+  assert.equal(memory.activityId, restored.invitation.id);
+  assert.deepEqual(memory.sourcePageIds, [page.pageId]);
+  assert.deepEqual(memory.sourceEventIds, [restored.invitation.offeredEventId, accepted.eventId, choice.eventId]);
+  advanceAuroraState(restored, 41);
+  assert.equal(restored.sharedMemories.length, 1);
+  report.shared_memory = memory;
+});
+
+check('AURORA-MODEL-013', 'legacy immediate-page saves migrate without replaying the first archive task', () => {
+  const {state} = createInstalledState();
+  advanceThrough(state, 4, 16);
+  const legacy = structuredClone(state);
+  delete legacy.ownGoal.drafts;
+  delete legacy.ownGoal.nextDraftSequence;
+  delete legacy.scheduler;
+  delete legacy.creation.pendingReviewPageIds;
+  legacy.invitation = {status: 'accepted', offeredTick: 30, responseTick: 30, offeredEventId: null, nextOfferTick: 30};
+  for (const page of legacy.journalPages) {
+    delete page.sourceDraftId;
+    delete page.sourceRequestId;
+    delete page.sourceSchedulerEventId;
+  }
+  const restored = restoreAuroraState(legacy);
+  assert.equal(restored.creation.installed, true);
+  assert.equal(restored.journalPages.length, 1);
+  assert.equal(restored.ownGoal.drafts.length, 0);
+  assert.equal(restored.scheduler.tasks.length, 0);
+  assert.equal(restored.invitation.status, 'completed');
+  advanceAuroraState(restored, 17);
+  assert.equal(restored.journalPages.length, 1);
+  assert.equal(restored.scheduler.tasks.length, 0);
+});
+
+check('AURORA-MODEL-014', 'stale explicit assistance never falls back to another running draft', () => {
+  const {state} = createInstalledState();
+  const secondRequestId = 'archive-linlan-field-note-002';
+  const thirdRequestId = 'archive-linlan-field-note-003';
+  let observedTick = 3;
+  for (let tick = 4; tick <= 600; tick += 1) {
+    advanceAuroraState(state, tick);
+    observedTick = tick;
+    if (getGuestToolTask(state.scheduler, secondRequestId)?.status === 'succeeded' &&
+      getGuestToolTask(state.scheduler, thirdRequestId)?.status === 'running') break;
+  }
+  assert.equal(getGuestToolTask(state.scheduler, secondRequestId)?.status, 'succeeded');
+  assert.equal(getGuestToolTask(state.scheduler, thirdRequestId)?.status, 'running');
+  assert.equal(state.ownGoal.drafts.some(draft => draft.noteId === 'linlan-field-note-002'), false);
+  assert.equal(state.ownGoal.drafts.find(draft => draft.noteId === 'linlan-field-note-003')?.playerAssisted, false);
+  const before = {
+    tasks: structuredClone(state.scheduler.tasks),
+    drafts: structuredClone(state.ownGoal.drafts),
+    pages: structuredClone(state.journalPages),
+    events: structuredClone(state.events),
+    dialogue: state.npc.dialogue
+  };
+  const stale = submitAuroraAction(state, observedTick, {
+    type: 'assist_archiving',
+    value: 'linlan-field-note-002',
+    operationId: 'stale-assist-draft-002'
+  });
+  report.stale_assistance = {
+    observedTick,
+    result: stale,
+    thirdTask: structuredClone(getGuestToolTask(state.scheduler, thirdRequestId))
+  };
+  assert.deepEqual({
+    accepted: stale.accepted,
+    reason: stale.reason,
+    thirdPlayerAssisted: getGuestToolTask(state.scheduler, thirdRequestId)?.playerAssisted,
+    thirdRequestId: stale.requestId || null,
+    thirdNoteId: stale.noteId || null
+  }, {
+    accepted: false,
+    reason: 'unknown_archive_draft',
+    thirdPlayerAssisted: false,
+    thirdRequestId: null,
+    thirdNoteId: null
+  });
+  assert.deepEqual({
+    tasks: state.scheduler.tasks,
+    drafts: state.ownGoal.drafts,
+    pages: state.journalPages,
+    events: state.events,
+    dialogue: state.npc.dialogue
+  }, before);
 });
 
 report.passed = report.checks.filter(item => item.passed).length;

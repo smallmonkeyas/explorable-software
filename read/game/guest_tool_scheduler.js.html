@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>game/guest_tool_scheduler.js · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>game/guest_tool_scheduler.js</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>export const GUEST_TOOL_SCHEDULER_SCHEMA = &#x27;ctp_world.guest-tool-scheduler.v1&#x27;;
+export const GUEST_TOOL_SCHEDULER_LIMITS = Object.freeze({
+  tickMs: 50,
+  maxRunning: 2,
+  maxActive: 4,
+  maxTasks: 32,
+  maxEvents: 64,
+  maxRetiredRequests: 32,
+  terminalRetentionTicks: 2400,
+  cancelAckDelayTicks: 2
+});
+
+const TERMINAL_STATUSES = new Set([&#x27;succeeded&#x27;, &#x27;cancelled&#x27;]);
+const ACTIVE_STATUSES = new Set([&#x27;queued&#x27;, &#x27;running&#x27;, &#x27;cancel_requested&#x27;]);
+
+function copy(value) {
+  return structuredClone(value);
+}
+
+function validIdentity(value, maximum = 128) {
+  return typeof value === &#x27;string&#x27; &amp;&amp; new RegExp(`^[A-Za-z0-9._:-]{3,${maximum}}$`).test(value);
+}
+
+function requireTick(tick) {
+  if (!Number.isSafeInteger(tick) || tick &lt; 0) throw new RangeError(&#x27;scheduler tick must be a non-negative integer&#x27;);
+}
+
+function safeTick(value, fallback = null) {
+  return value === null || (Number.isSafeInteger(value) &amp;&amp; value &gt;= 0) ? value : fallback;
+}
+
+function canonicalize(value, depth = 0) {
+  if (depth &gt; 6) throw new TypeError(&#x27;payload nesting is too deep&#x27;);
+  if (value === null || typeof value === &#x27;boolean&#x27; || typeof value === &#x27;string&#x27;) return value;
+  if (typeof value === &#x27;number&#x27;) {
+    if (!Number.isFinite(value)) throw new TypeError(&#x27;payload numbers must be finite&#x27;);
+    return value;
+  }
+  if (Array.isArray(value)) {
+    if (value.length &gt; 32) throw new TypeError(&#x27;payload arrays are bounded&#x27;);
+    return value.map(item =&gt; canonicalize(item, depth + 1));
+  }
+  if (!value || typeof value !== &#x27;object&#x27; || Object.getPrototypeOf(value) !== Object.prototype) {
+    throw new TypeError(&#x27;payload must contain plain JSON values&#x27;);
+  }
+  const keys = Object.keys(value).sort();
+  if (keys.length &gt; 32) throw new TypeError(&#x27;payload objects are bounded&#x27;);
+  return Object.fromEntries(keys.map(key =&gt; [key, canonicalize(value[key], depth + 1)]));
+}
+
+function normalizePayload(payload) {
+  const normalized = canonicalize(payload ?? {});
+  const payloadJson = JSON.stringify(normalized);
+  if (payloadJson.length &gt; 2000) throw new TypeError(&#x27;payload exceeds the model budget&#x27;);
+  return {payload: normalized, payloadJson};
+}
+
+function normalizeRequest(request = {}) {
+  if (!validIdentity(request.requestId)) throw new TypeError(&#x27;requestId must be a stable identity&#x27;);
+  if (!validIdentity(request.kind || &#x27;archive_botanical_note&#x27;, 64)) throw new TypeError(&#x27;invalid task kind&#x27;);
+  if (!validIdentity(request.resourceId || &#x27;linlan_archive_desk&#x27;, 64)) throw new TypeError(&#x27;invalid resource identity&#x27;);
+  const durationTicks = request.durationTicks ?? 12;
+  if (!Number.isSafeInteger(durationTicks) || durationTicks &lt; 1 || durationTicks &gt; 240) {
+    throw new RangeError(&#x27;durationTicks must be an integer in [1, 240]&#x27;);
+  }
+  const {payload, payloadJson} = normalizePayload(request.payload);
+  return {
+    requestId: request.requestId,
+    kind: request.kind || &#x27;archive_botanical_note&#x27;,
+    resourceId: request.resourceId || &#x27;linlan_archive_desk&#x27;,
+    origin: request.origin === &#x27;player&#x27; ? &#x27;player&#x27; : &#x27;linlan&#x27;,
+    durationTicks,
+    payload,
+    payloadJson
+  };
+}
+
+function appendEvent(state, tick, type, details = {}, causalEventIds = []) {
+  const event = {
+    eventId: `scheduler-event-${String(state.nextEventSequence).padStart(5, &#x27;0&#x27;)}`,
+    sequence: state.nextEventSequence,
+    tick,
+    type,
+    evidenceClass: &#x27;simulation_model&#x27;,
+    causalEventIds: causalEventIds.filter(id =&gt; validIdentity(id)),
+    ...copy(details)
+  };
+  state.nextEventSequence += 1;
+  state.events.push(event);
+  state.events = state.events.slice(-GUEST_TOOL_SCHEDULER_LIMITS.maxEvents);
+  return event;
+}
+
+function findTask(state, requestId) {
+  return state.tasks.find(task =&gt; task.requestId === requestId) || null;
+}
+
+function result(task) {
+  return task ? copy(task) : null;
+}
+
+function pruneTerminal(state, tick) {
+  const retained = [];
+  for (const task of state.tasks) {
+    const expired = TERMINAL_STATUSES.has(task.status) &amp;&amp; tick - task.terminalTick &gt; GUEST_TOOL_SCHEDULER_LIMITS.terminalRetentionTicks;
+    if (!expired) {
+      retained.push(task);
+      continue;
+    }
+    state.retiredRequests.push({
+      requestId: task.requestId,
+      payloadJson: task.payloadJson,
+      status: task.status,
+      retiredTick: tick
+    });
+  }
+  state.tasks = retained;
+  state.retiredRequests = state.retiredRequests.slice(-GUEST_TOOL_SCHEDULER_LIMITS.maxRetiredRequests);
+}
+
+export function createGuestToolSchedulerState() {
+  return {
+    schemaVersion: GUEST_TOOL_SCHEDULER_SCHEMA,
+    executionClass: &#x27;deterministic_guest_tool_scheduler_model&#x27;,
+    productionExecution: false,
+    guestToolExecutorExecuted: false,
+    realCtpInputChainExecuted: false,
+    tasks: [],
+    retiredRequests: [],
+    events: [],
+    nextEventSequence: 1,
+    recoveryWarnings: []
+  };
+}
+
+export function getGuestToolTask(state, requestId) {
+  return result(findTask(state, requestId));
+}
+
+export function submitGuestToolTask(state, tick, request = {}) {
+  requireTick(tick);
+  let normalized;
+  try {
+    normalized = normalizeRequest(request);
+  } catch {
+    return {accepted: false, deduplicated: false, reason: &#x27;invalid_request&#x27;, task: null};
+  }
+  pruneTerminal(state, tick);
+  const existing = findTask(state, normalized.requestId);
+  if (existing) {
+    if (existing.kind !== normalized.kind || existing.resourceId !== normalized.resourceId || existing.payloadJson !== normalized.payloadJson) {
+      return {accepted: false, deduplicated: false, reason: &#x27;request_identity_conflict&#x27;, task: result(existing)};
+    }
+    const newlyAssisted = ACTIVE_STATUSES.has(existing.status) &amp;&amp; normalized.origin === &#x27;player&#x27; &amp;&amp; !existing.playerAssisted;
+    if (newlyAssisted) existing.playerAssisted = true;
+    const event = appendEvent(state, tick, &#x27;request_deduplicated&#x27;, {
+      requestId: existing.requestId,
+      status: existing.status,
+      playerAssistanceRecorded: newlyAssisted,
+      newTaskCreated: false
+    }, [existing.submittedEventId]);
+    return {accepted: true, deduplicated: true, reason: null, task: result(existing), eventId: event.eventId};
+  }
+  if (state.retiredRequests.some(item =&gt; item.requestId === normalized.requestId)) {
+    return {accepted: false, deduplicated: false, reason: &#x27;request_identity_expired&#x27;, task: null};
+  }
+  const activeCount = state.tasks.filter(task =&gt; ACTIVE_STATUSES.has(task.status)).length;
+  if (activeCount &gt;= GUEST_TOOL_SCHEDULER_LIMITS.maxActive) {
+    return {accepted: false, deduplicated: false, reason: &#x27;queue_full&#x27;, task: null};
+  }
+  if (state.tasks.length &gt;= GUEST_TOOL_SCHEDULER_LIMITS.maxTasks) {
+    return {accepted: false, deduplicated: false, reason: &#x27;task_history_full&#x27;, task: null};
+  }
+  const task = {
+    requestId: normalized.requestId,
+    kind: normalized.kind,
+    resourceId: normalized.resourceId,
+    origin: normalized.origin,
+    playerAssisted: normalized.origin === &#x27;player&#x27;,
+    durationTicks: normalized.durationTicks,
+    payload: normalized.payload,
+    payloadJson: normalized.payloadJson,
+    status: &#x27;queued&#x27;,
+    createdTick: tick,
+    startedTick: null,
+    completeTick: null,
+    cancelRequestedTick: null,
+    cancelAckTick: null,
+    terminalTick: null,
+    result: null,
+    submittedEventId: null,
+    terminalEventId: null
+  };
+  const event = appendEvent(state, tick, &#x27;task_submitted&#x27;, {
+    requestId: task.requestId,
+    kind: task.kind,
+    resourceId: task.resourceId,
+    origin: task.origin,
+    durationTicks: task.durationTicks
+  });
+  task.submittedEventId = event.eventId;
+  state.tasks.push(task);
+  return {accepted: true, deduplicated: false, reason: null, task: result(task), eventId: event.eventId};
+}
+
+export function requestGuestToolCancellation(state, tick, requestId) {
+  requireTick(tick);
+  const task = findTask(state, requestId);
+  if (!task) return {accepted: false, deduplicated: false, reason: &#x27;unknown_request&#x27;, task: null};
+  if (TERMINAL_STATUSES.has(task.status)) {
+    return {accepted: false, deduplicated: false, reason: &#x27;already_terminal&#x27;, task: result(task)};
+  }
+  if (task.status === &#x27;cancel_requested&#x27;) {
+    return {accepted: true, deduplicated: true, reason: null, task: result(task)};
+  }
+  if (task.status === &#x27;queued&#x27;) {
+    task.status = &#x27;cancelled&#x27;;
+    task.cancelRequestedTick = tick;
+    task.cancelAckTick = tick;
+    task.terminalTick = tick;
+    const event = appendEvent(state, tick, &#x27;task_cancelled&#x27;, {
+      requestId,
+      confirmation: &#x27;not_started&#x27;,
+      resourceReleased: true
+    }, [task.submittedEventId]);
+    task.terminalEventId = event.eventId;
+    return {accepted: true, deduplicated: false, reason: null, task: result(task), eventId: event.eventId};
+  }
+  task.status = &#x27;cancel_requested&#x27;;
+  task.cancelRequestedTick = tick;
+  task.cancelAckTick = tick + GUEST_TOOL_SCHEDULER_LIMITS.cancelAckDelayTicks;
+  const event = appendEvent(state, tick, &#x27;task_cancel_requested&#x27;, {
+    requestId,
+    cancelAckTick: task.cancelAckTick,
+    resourceReleased: false
+  }, [task.submittedEventId]);
+  return {accepted: true, deduplicated: false, reason: null, task: result(task), eventId: event.eventId};
+}
+
+export function advanceGuestToolScheduler(state, tick) {
+  requireTick(tick);
+  const firstSequence = state.nextEventSequence;
+  pruneTerminal(state, tick);
+
+  // Completion and cancellation evidence are handled before new dispatch. A
+  // cancellation request is not stop evidence and continues to own its resource.
+  for (const task of state.tasks) {
+    if (task.status === &#x27;cancel_requested&#x27; &amp;&amp; tick &gt;= task.cancelAckTick) {
+      task.status = &#x27;cancelled&#x27;;
+      task.terminalTick = tick;
+      task.result = null;
+      const event = appendEvent(state, tick, &#x27;task_cancelled&#x27;, {
+        requestId: task.requestId,
+        confirmation: &#x27;executor_stop_acknowledged&#x27;,
+        resourceReleased: true
+      }, [task.submittedEventId]);
+      task.terminalEventId = event.eventId;
+    } else if (task.status === &#x27;running&#x27; &amp;&amp; tick &gt;= task.completeTick) {
+      task.status = &#x27;succeeded&#x27;;
+      task.terminalTick = tick;
+      task.result = {output: copy(task.payload)};
+      const event = appendEvent(state, tick, &#x27;task_succeeded&#x27;, {
+        requestId: task.requestId,
+        kind: task.kind,
+        resourceId: task.resourceId,
+        origin: task.origin,
+        playerAssisted: task.playerAssisted,
+        result: copy(task.result),
+        resourceReleased: true
+      }, [task.submittedEventId]);
+      task.terminalEventId = event.eventId;
+    }
+  }
+
+  const runningCount = () =&gt; state.tasks.filter(task =&gt; [&#x27;running&#x27;, &#x27;cancel_requested&#x27;].includes(task.status)).length;
+  const candidates = state.tasks.filter(task =&gt; task.status === &#x27;queued&#x27;)
+    .sort((left, right) =&gt; left.createdTick - right.createdTick || left.requestId.localeCompare(right.requestId));
+  for (const task of candidates) {
+    if (runningCount() &gt;= GUEST_TOOL_SCHEDULER_LIMITS.maxRunning) break;
+    const conflict = state.tasks.some(other =&gt; other.requestId !== task.requestId &amp;&amp; other.resourceId === task.resourceId &amp;&amp;
+      [&#x27;running&#x27;, &#x27;cancel_requested&#x27;].includes(other.status));
+    if (conflict) continue;
+    task.status = &#x27;running&#x27;;
+    task.startedTick = tick;
+    task.completeTick = tick + task.durationTicks;
+    appendEvent(state, tick, &#x27;task_started&#x27;, {
+      requestId: task.requestId,
+      resourceId: task.resourceId,
+      completeTick: task.completeTick,
+      resourceAcquired: true
+    }, [task.submittedEventId]);
+  }
+  return state.events.filter(event =&gt; event.sequence &gt;= firstSequence).map(copy);
+}
+
+export function receiveGuestToolLateCompletion(state, tick, requestId, completion = {}) {
+  requireTick(tick);
+  const task = findTask(state, requestId);
+  if (!task || !TERMINAL_STATUSES.has(task.status)) {
+    return {accepted: false, reason: &#x27;terminal_not_submitted&#x27;, task: result(task)};
+  }
+  const before = JSON.stringify(task);
+  const event = appendEvent(state, tick, &#x27;late_completion_ignored&#x27;, {
+    requestId,
+    terminalStatus: task.status,
+    receivedStatus: typeof completion.status === &#x27;string&#x27; ? completion.status.slice(0, 32) : &#x27;unknown&#x27;,
+    terminalUnchanged: true,
+    resourceReleasedAgain: false
+  }, [task.terminalEventId || task.submittedEventId]);
+  if (JSON.stringify(task) !== before) throw new Error(&#x27;late completion mutated a terminal task&#x27;);
+  return {accepted: false, reason: &#x27;terminal_immutable&#x27;, task: result(task), eventId: event.eventId};
+}
+
+function restoreTask(saved) {
+  const normalized = normalizeRequest(saved);
+  if (![&#x27;queued&#x27;, &#x27;running&#x27;, &#x27;cancel_requested&#x27;, &#x27;succeeded&#x27;, &#x27;cancelled&#x27;].includes(saved.status)) throw new TypeError(&#x27;invalid task status&#x27;);
+  const task = {
+    requestId: normalized.requestId,
+    kind: normalized.kind,
+    resourceId: normalized.resourceId,
+    origin: normalized.origin,
+    playerAssisted: saved.playerAssisted === true || normalized.origin === &#x27;player&#x27;,
+    durationTicks: normalized.durationTicks,
+    payload: normalized.payload,
+    payloadJson: normalized.payloadJson,
+    status: saved.status,
+    createdTick: safeTick(saved.createdTick),
+    startedTick: safeTick(saved.startedTick),
+    completeTick: safeTick(saved.completeTick),
+    cancelRequestedTick: safeTick(saved.cancelRequestedTick),
+    cancelAckTick: safeTick(saved.cancelAckTick),
+    terminalTick: safeTick(saved.terminalTick),
+    result: null,
+    submittedEventId: validIdentity(saved.submittedEventId) ? saved.submittedEventId : null,
+    terminalEventId: validIdentity(saved.terminalEventId) ? saved.terminalEventId : null
+  };
+  if (task.createdTick === null) throw new TypeError(&#x27;missing createdTick&#x27;);
+  if ([&#x27;running&#x27;, &#x27;cancel_requested&#x27;].includes(task.status) &amp;&amp;
+    (task.startedTick === null || task.completeTick === null || task.completeTick &lt; task.startedTick)) throw new TypeError(&#x27;invalid running timing&#x27;);
+  if (task.status === &#x27;cancel_requested&#x27; &amp;&amp;
+    (task.cancelRequestedTick === null || task.cancelAckTick === null || task.cancelAckTick &lt; task.cancelRequestedTick)) throw new TypeError(&#x27;invalid cancellation timing&#x27;);
+  if (TERMINAL_STATUSES.has(task.status)) {
+    if (task.terminalTick === null) throw new TypeError(&#x27;terminal task has no terminalTick&#x27;);
+    if (task.status === &#x27;cancelled&#x27; &amp;&amp; saved.result !== null) throw new TypeError(&#x27;cancelled task cannot have a success result&#x27;);
+    if (task.status === &#x27;succeeded&#x27;) {
+      const output = canonicalize(saved.result?.output);
+      if (JSON.stringify(output) !== task.payloadJson) throw new TypeError(&#x27;success result does not match the immutable payload&#x27;);
+      task.result = {output};
+    }
+  } else if (saved.result !== null) throw new TypeError(&#x27;active task cannot have a terminal result&#x27;);
+  return task;
+}
+
+export function restoreGuestToolSchedulerState(saved) {
+  const fresh = createGuestToolSchedulerState();
+  if (!saved || saved.schemaVersion !== GUEST_TOOL_SCHEDULER_SCHEMA) {
+    fresh.recoveryWarnings = saved ? [&#x27;unsupported_scheduler_save&#x27;] : [];
+    return fresh;
+  }
+  const warnings = [];
+  const identities = new Set();
+  for (const savedTask of (Array.isArray(saved.tasks) ? saved.tasks : []).slice(-GUEST_TOOL_SCHEDULER_LIMITS.maxTasks)) {
+    try {
+      if (identities.has(savedTask?.requestId)) throw new TypeError(&#x27;duplicate request identity&#x27;);
+      const task = restoreTask(savedTask);
+      identities.add(task.requestId);
+      fresh.tasks.push(task);
+    } catch {
+      warnings.push(`discarded_invalid_task:${typeof savedTask?.requestId === &#x27;string&#x27; ? savedTask.requestId.slice(0, 128) : &#x27;unknown&#x27;}`);
+    }
+  }
+  fresh.retiredRequests = (Array.isArray(saved.retiredRequests) ? saved.retiredRequests : []).filter(item =&gt;
+    validIdentity(item?.requestId) &amp;&amp; typeof item.payloadJson === &#x27;string&#x27; &amp;&amp; TERMINAL_STATUSES.has(item.status) &amp;&amp; Number.isSafeInteger(item.retiredTick)
+  ).slice(-GUEST_TOOL_SCHEDULER_LIMITS.maxRetiredRequests).map(item =&gt; ({
+    requestId: item.requestId,
+    payloadJson: item.payloadJson,
+    status: item.status,
+    retiredTick: item.retiredTick
+  }));
+  let previousSequence = 0;
+  const restoredEvents = [];
+  for (const event of (Array.isArray(saved.events) ? saved.events : []).slice(-GUEST_TOOL_SCHEDULER_LIMITS.maxEvents)) {
+    const expectedId = Number.isSafeInteger(event?.sequence) &amp;&amp; event.sequence &gt; 0
+      ? `scheduler-event-${String(event.sequence).padStart(5, &#x27;0&#x27;)}` : null;
+    if (!validIdentity(event?.eventId) || event.eventId !== expectedId || event.sequence &lt;= previousSequence ||
+      !Number.isSafeInteger(event.tick) || event.tick &lt; 0 || typeof event.type !== &#x27;string&#x27; || event.evidenceClass !== &#x27;simulation_model&#x27;) {
+      warnings.push(&#x27;discarded_invalid_or_nonmonotonic_event_tail&#x27;);
+      break;
+    }
+    restoredEvents.push(copy(event));
+    previousSequence = event.sequence;
+  }
+  fresh.events = restoredEvents;
+  fresh.nextEventSequence = Math.max(1, Number.isSafeInteger(saved.nextEventSequence) ? saved.nextEventSequence : 1, previousSequence + 1);
+  fresh.recoveryWarnings = warnings.slice(0, 16);
+  return fresh;
+}
+</pre></main></body></html>

@@ -1,14 +1,14 @@
 {
   "schema_version": "ctp_world.g05b-browser-risks.v1",
-  "generated_at": "2026-12-08T18:28:25.067Z",
+  "generated_at": "2026-12-10T01:33:38.568Z",
   "result": "passed",
   "execution_class": "simulation_model",
   "requested_baseline_head": "e75e0b17586ae6c391df00d09941ffb17f308443",
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85"
+      "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c"
     },
     {
       "path": "game/rover_ui.js",
@@ -16,7 +16,7 @@
     },
     {
       "path": "game/world_worker.js",
-      "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f"
+      "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f"
     },
     {
       "path": "game/rover_model.js",
@@ -24,7 +24,7 @@
     },
     {
       "path": "game/aurora_model.js",
-      "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a"
+      "sha256": "ecd8f1d3c661b72aec8875722017c028ca8726f991d2a5dbc966eed7fe124f7a"
     },
     {
       "path": "game/guest_tool_model.js",
@@ -106,10 +106,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "41b60bbeaf3c32d400fcc3fdb29fa9cfc3af9b8f0ec7697a289e857abddfa6c7",
+    "internal_report_sha256": "d356425890275ea43721e66f378bb7fa0b64f7add6ede4e4bb93b625e6edfd23",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 56,
+    "registered_source_ranges_scanned": 58,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

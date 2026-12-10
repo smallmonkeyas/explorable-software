@@ -1,0 +1,130 @@
+{
+  "schema_version": "ctp_world.guest-tool-scheduler-model.v1",
+  "generated_at": "2026-12-09T15:56:34.661Z",
+  "result": "passed",
+  "execution_class": "simulation_model",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
+  "source_files": [
+    {
+      "path": "game/guest_tool_scheduler.js",
+      "sha256": "1044687b8b19680ee3ae874196cb097c3a5811ad2c8332d8431c6da3464cef2a"
+    },
+    {
+      "path": "tools/test_guest_tool_scheduler.mjs",
+      "sha256": "5d15ba586e1ed8d65486f40bbb5ec13522f3497b94d86d65eb2301225ccab499"
+    }
+  ],
+  "checks": [
+    {
+      "id": "SCHED-001",
+      "name": "same request identity merges canonical payloads and rejects conflicting work",
+      "passed": true
+    },
+    {
+      "id": "SCHED-002",
+      "name": "independent resources run in parallel while one resource remains mutually exclusive",
+      "passed": true
+    },
+    {
+      "id": "SCHED-003",
+      "name": "active capacity and global running capacity are bounded without creating rejected work",
+      "passed": true
+    },
+    {
+      "id": "SCHED-004",
+      "name": "a queued task can be cancelled immediately without acquiring a resource",
+      "passed": true
+    },
+    {
+      "id": "SCHED-005",
+      "name": "running cancellation retains its resource until stop evidence and ignores late completion",
+      "passed": true
+    },
+    {
+      "id": "SCHED-006",
+      "name": "success is committed once and repeated advancement cannot duplicate its result event",
+      "passed": true
+    },
+    {
+      "id": "SCHED-007",
+      "name": "save restore preserves pending cancellation and rejects forged success bindings",
+      "passed": true
+    },
+    {
+      "id": "SCHED-008",
+      "name": "event identities remain monotonic beyond five digits and after restore",
+      "passed": true
+    },
+    {
+      "id": "SCHED-009",
+      "name": "invalid payloads and ticks cannot create scheduler accounting",
+      "passed": true
+    },
+    {
+      "id": "SCHED-010",
+      "name": "terminal deduplication does not rewrite assistance metadata after completion",
+      "passed": true
+    }
+  ],
+  "productionExecution": false,
+  "guestToolExecutorExecuted": false,
+  "realCtpInputChainExecuted": false,
+  "engineeringAcceptanceExecuted": false,
+  "human_playtest": "not_performed",
+  "cancellation_trace": [
+    {
+      "sequence": 1,
+      "tick": 0,
+      "type": "task_submitted",
+      "requestId": "archive-running-001"
+    },
+    {
+      "sequence": 2,
+      "tick": 1,
+      "type": "task_submitted",
+      "requestId": "archive-following-001"
+    },
+    {
+      "sequence": 3,
+      "tick": 1,
+      "type": "task_started",
+      "requestId": "archive-running-001"
+    },
+    {
+      "sequence": 4,
+      "tick": 2,
+      "type": "task_cancel_requested",
+      "requestId": "archive-running-001"
+    },
+    {
+      "sequence": 5,
+      "tick": 4,
+      "type": "task_cancelled",
+      "requestId": "archive-running-001"
+    },
+    {
+      "sequence": 6,
+      "tick": 4,
+      "type": "task_started",
+      "requestId": "archive-following-001"
+    },
+    {
+      "sequence": 7,
+      "tick": 5,
+      "type": "late_completion_ignored",
+      "requestId": "archive-running-001"
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "public_redaction": {
+    "schema_version": "ctp_world.public-evidence-redaction.v1",
+    "public_copy": true,
+    "internal_report_sha256": "59a86ec1c584c1eca3d8ee9604270a2e47d154f4d9f00a4d19de761db27a521f",
+    "redacted_field_count": 0,
+    "redacted_fields": [],
+    "registered_source_ranges_scanned": 58,
+    "sensitive_text_findings": 0,
+    "conclusions_and_source_bindings_preserved": true
+  }
+}

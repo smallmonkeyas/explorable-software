@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tools/test_guest_tool_scheduler.mjs · CTP World</title>
+<style>body{margin:0;background:#f7f8fa;color:#18202b;font:14px/1.65 system-ui,sans-serif}nav{position:sticky;top:0;padding:12px 20px;background:#fff;border-bottom:1px solid #d9dee7}nav a{color:#175da0}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:18px;overflow-wrap:anywhere}p{color:#536174}pre{margin:0;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee7;border-radius:8px;font:13px/1.6 ui-monospace,Consolas,monospace}</style>
+</head><body><nav><a href="https://smallmonkeyas.github.io/explorable-software/index.html">← 返回 CTP World 文件目录</a></nav>
+<main><h1>tools/test_guest_tool_scheduler.mjs</h1><p>UTF-8 只读文本；原始字节请使用文件目录中的“下载原文件”。</p>
+<pre>import assert from &#x27;node:assert/strict&#x27;;
+import {createHash} from &#x27;node:crypto&#x27;;
+import {execFileSync} from &#x27;node:child_process&#x27;;
+import {mkdirSync, readFileSync, writeFileSync} from &#x27;node:fs&#x27;;
+import {dirname, resolve} from &#x27;node:path&#x27;;
+import {fileURLToPath} from &#x27;node:url&#x27;;
+import {
+  GUEST_TOOL_SCHEDULER_LIMITS,
+  advanceGuestToolScheduler,
+  createGuestToolSchedulerState,
+  getGuestToolTask,
+  receiveGuestToolLateCompletion,
+  requestGuestToolCancellation,
+  restoreGuestToolSchedulerState,
+  submitGuestToolTask
+} from &#x27;../game/guest_tool_scheduler.js&#x27;;
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), &#x27;..&#x27;);
+const output = resolve(root, &#x27;reports/aurora&#x27;);
+mkdirSync(output, {recursive: true});
+const sourcePaths = [&#x27;game/guest_tool_scheduler.js&#x27;, &#x27;tools/test_guest_tool_scheduler.mjs&#x27;];
+const report = {
+  schema_version: &#x27;ctp_world.guest-tool-scheduler-model.v1&#x27;,
+  generated_at: new Date().toISOString(),
+  result: &#x27;failed&#x27;,
+  execution_class: &#x27;simulation_model&#x27;,
+  git_commit: execFileSync(&#x27;git&#x27;, [&#x27;rev-parse&#x27;, &#x27;HEAD&#x27;], {cwd: root, encoding: &#x27;utf8&#x27;}).trim(),
+  source_files: sourcePaths.map(path =&gt; ({path, sha256: createHash(&#x27;sha256&#x27;).update(readFileSync(resolve(root, path))).digest(&#x27;hex&#x27;)})),
+  checks: [],
+  productionExecution: false,
+  guestToolExecutorExecuted: false,
+  realCtpInputChainExecuted: false,
+  engineeringAcceptanceExecuted: false,
+  human_playtest: &#x27;not_performed&#x27;
+};
+
+function check(id, name, callback) {
+  try {
+    callback();
+    report.checks.push({id, name, passed: true});
+    console.log(`PASS ${id} ${name}`);
+  } catch (error) {
+    report.checks.push({id, name, passed: false, error: String(error.stack || error)});
+    console.error(`FAIL ${id} ${name}`, error);
+  }
+}
+
+function request(id, resourceId = &#x27;linlan_archive_desk&#x27;, payload = {noteId: `note-${id}`}, extra = {}) {
+  return {requestId: id, resourceId, payload, durationTicks: 4, ...extra};
+}
+
+check(&#x27;SCHED-001&#x27;, &#x27;same request identity merges canonical payloads and rejects conflicting work&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  const first = submitGuestToolTask(state, 0, request(&#x27;archive-note-001&#x27;, &#x27;linlan_archive_desk&#x27;, {noteId: &#x27;fern-001&#x27;, sequence: 1}));
+  const merged = submitGuestToolTask(state, 1, request(&#x27;archive-note-001&#x27;, &#x27;linlan_archive_desk&#x27;, {sequence: 1, noteId: &#x27;fern-001&#x27;}, {origin: &#x27;player&#x27;}));
+  assert.equal(first.accepted, true);
+  assert.equal(merged.accepted, true);
+  assert.equal(merged.deduplicated, true);
+  assert.equal(merged.task.playerAssisted, true);
+  assert.equal(state.tasks.length, 1);
+  assert.equal(state.events.filter(event =&gt; event.type === &#x27;task_submitted&#x27;).length, 1);
+  const beforeConflict = JSON.stringify(merged.task);
+  const conflict = submitGuestToolTask(state, 2, request(&#x27;archive-note-001&#x27;, &#x27;linlan_archive_desk&#x27;, {noteId: &#x27;fern-002&#x27;}));
+  assert.equal(conflict.accepted, false);
+  assert.equal(conflict.reason, &#x27;request_identity_conflict&#x27;);
+  assert.equal(JSON.stringify(conflict.task), beforeConflict);
+  assert.equal(state.tasks.length, 1);
+});
+
+check(&#x27;SCHED-002&#x27;, &#x27;independent resources run in parallel while one resource remains mutually exclusive&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  submitGuestToolTask(state, 0, request(&#x27;archive-note-001&#x27;, &#x27;linlan_archive_desk&#x27;));
+  submitGuestToolTask(state, 0, request(&#x27;archive-note-002&#x27;, &#x27;linlan_archive_desk&#x27;));
+  submitGuestToolTask(state, 0, request(&#x27;archive-note-003&#x27;, &#x27;greenhouse_note_desk&#x27;));
+  advanceGuestToolScheduler(state, 0);
+  assert.equal(getGuestToolTask(state, &#x27;archive-note-001&#x27;).status, &#x27;running&#x27;);
+  assert.equal(getGuestToolTask(state, &#x27;archive-note-002&#x27;).status, &#x27;queued&#x27;);
+  assert.equal(getGuestToolTask(state, &#x27;archive-note-003&#x27;).status, &#x27;running&#x27;);
+  for (let tick = 1; tick &lt;= 3; tick += 1) advanceGuestToolScheduler(state, tick);
+  assert.equal(getGuestToolTask(state, &#x27;archive-note-002&#x27;).status, &#x27;queued&#x27;);
+  const events = advanceGuestToolScheduler(state, 4);
+  assert.equal(getGuestToolTask(state, &#x27;archive-note-001&#x27;).status, &#x27;succeeded&#x27;);
+  assert.equal(getGuestToolTask(state, &#x27;archive-note-002&#x27;).startedTick, 4);
+  assert.ok(events.some(event =&gt; event.type === &#x27;task_succeeded&#x27; &amp;&amp; event.requestId === &#x27;archive-note-001&#x27;));
+  assert.ok(events.some(event =&gt; event.type === &#x27;task_started&#x27; &amp;&amp; event.requestId === &#x27;archive-note-002&#x27;));
+});
+
+check(&#x27;SCHED-003&#x27;, &#x27;active capacity and global running capacity are bounded without creating rejected work&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  for (let index = 0; index &lt; GUEST_TOOL_SCHEDULER_LIMITS.maxActive; index += 1) {
+    assert.equal(submitGuestToolTask(state, 0, request(`archive-capacity-${index}`, `desk-${index}`)).accepted, true);
+  }
+  const before = JSON.stringify(state.tasks);
+  const rejected = submitGuestToolTask(state, 0, request(&#x27;archive-capacity-overflow&#x27;, &#x27;desk-overflow&#x27;));
+  assert.equal(rejected.accepted, false);
+  assert.equal(rejected.reason, &#x27;queue_full&#x27;);
+  assert.equal(JSON.stringify(state.tasks), before);
+  advanceGuestToolScheduler(state, 0);
+  assert.equal(state.tasks.filter(task =&gt; task.status === &#x27;running&#x27;).length, GUEST_TOOL_SCHEDULER_LIMITS.maxRunning);
+});
+
+check(&#x27;SCHED-004&#x27;, &#x27;a queued task can be cancelled immediately without acquiring a resource&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  submitGuestToolTask(state, 0, request(&#x27;archive-running-001&#x27;));
+  submitGuestToolTask(state, 1, request(&#x27;archive-queued-001&#x27;));
+  advanceGuestToolScheduler(state, 1);
+  const cancelled = requestGuestToolCancellation(state, 2, &#x27;archive-queued-001&#x27;);
+  assert.equal(cancelled.accepted, true);
+  assert.equal(cancelled.task.status, &#x27;cancelled&#x27;);
+  assert.equal(cancelled.task.startedTick, null);
+  assert.equal(cancelled.task.cancelAckTick, 2);
+  assert.equal(state.events.find(event =&gt; event.eventId === cancelled.eventId).confirmation, &#x27;not_started&#x27;);
+  advanceGuestToolScheduler(state, 3);
+  assert.equal(getGuestToolTask(state, &#x27;archive-queued-001&#x27;).status, &#x27;cancelled&#x27;);
+});
+
+check(&#x27;SCHED-005&#x27;, &#x27;running cancellation retains its resource until stop evidence and ignores late completion&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  submitGuestToolTask(state, 0, request(&#x27;archive-running-001&#x27;, &#x27;linlan_archive_desk&#x27;, {noteId: &#x27;fern-001&#x27;}, {durationTicks: 10}));
+  submitGuestToolTask(state, 1, request(&#x27;archive-following-001&#x27;, &#x27;linlan_archive_desk&#x27;, {noteId: &#x27;fern-002&#x27;}, {durationTicks: 6}));
+  advanceGuestToolScheduler(state, 1);
+  const requested = requestGuestToolCancellation(state, 2, &#x27;archive-running-001&#x27;);
+  assert.equal(requested.task.status, &#x27;cancel_requested&#x27;);
+  assert.equal(requested.task.cancelAckTick, 2 + GUEST_TOOL_SCHEDULER_LIMITS.cancelAckDelayTicks);
+  assert.equal(requestGuestToolCancellation(state, 2, &#x27;archive-running-001&#x27;).deduplicated, true);
+  advanceGuestToolScheduler(state, 3);
+  assert.equal(getGuestToolTask(state, &#x27;archive-running-001&#x27;).status, &#x27;cancel_requested&#x27;);
+  assert.equal(getGuestToolTask(state, &#x27;archive-following-001&#x27;).status, &#x27;queued&#x27;);
+  const stopped = advanceGuestToolScheduler(state, 4);
+  const cancelled = getGuestToolTask(state, &#x27;archive-running-001&#x27;);
+  const following = getGuestToolTask(state, &#x27;archive-following-001&#x27;);
+  assert.equal(cancelled.status, &#x27;cancelled&#x27;);
+  assert.equal(cancelled.terminalTick, 4);
+  assert.equal(following.startedTick, 4);
+  assert.ok(following.startedTick &gt;= cancelled.terminalTick);
+  assert.ok(stopped.some(event =&gt; event.type === &#x27;task_cancelled&#x27; &amp;&amp; event.confirmation === &#x27;executor_stop_acknowledged&#x27;));
+  const terminalBefore = JSON.stringify(cancelled);
+  const followingBefore = JSON.stringify(following);
+  const late = receiveGuestToolLateCompletion(state, 5, &#x27;archive-running-001&#x27;, {status: &#x27;succeeded&#x27;, result: {output: &#x27;duplicate&#x27;}});
+  assert.equal(late.accepted, false);
+  assert.equal(late.reason, &#x27;terminal_immutable&#x27;);
+  assert.equal(JSON.stringify(getGuestToolTask(state, &#x27;archive-running-001&#x27;)), terminalBefore);
+  assert.equal(JSON.stringify(getGuestToolTask(state, &#x27;archive-following-001&#x27;)), followingBefore);
+  assert.equal(state.events.at(-1).type, &#x27;late_completion_ignored&#x27;);
+  assert.equal(state.events.at(-1).resourceReleasedAgain, false);
+  report.cancellation_trace = state.events.map(event =&gt; ({sequence: event.sequence, tick: event.tick, type: event.type, requestId: event.requestId}));
+});
+
+check(&#x27;SCHED-006&#x27;, &#x27;success is committed once and repeated advancement cannot duplicate its result event&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  submitGuestToolTask(state, 0, request(&#x27;archive-note-success&#x27;));
+  advanceGuestToolScheduler(state, 0);
+  const events = advanceGuestToolScheduler(state, 4);
+  assert.equal(events.filter(event =&gt; event.type === &#x27;task_succeeded&#x27;).length, 1);
+  const task = getGuestToolTask(state, &#x27;archive-note-success&#x27;);
+  const before = JSON.stringify(task);
+  assert.equal(advanceGuestToolScheduler(state, 5).length, 0);
+  assert.equal(state.events.filter(event =&gt; event.type === &#x27;task_succeeded&#x27;).length, 1);
+  assert.equal(JSON.stringify(getGuestToolTask(state, &#x27;archive-note-success&#x27;)), before);
+});
+
+check(&#x27;SCHED-007&#x27;, &#x27;save restore preserves pending cancellation and rejects forged success bindings&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  submitGuestToolTask(state, 0, request(&#x27;archive-running-restore&#x27;, &#x27;linlan_archive_desk&#x27;, {noteId: &#x27;fern-restore&#x27;}, {durationTicks: 10}));
+  submitGuestToolTask(state, 1, request(&#x27;archive-following-restore&#x27;, &#x27;linlan_archive_desk&#x27;, {noteId: &#x27;fern-following&#x27;}));
+  advanceGuestToolScheduler(state, 1);
+  requestGuestToolCancellation(state, 2, &#x27;archive-running-restore&#x27;);
+  const restored = restoreGuestToolSchedulerState(structuredClone(state));
+  assert.deepEqual(restored.recoveryWarnings, []);
+  advanceGuestToolScheduler(restored, 3);
+  assert.equal(getGuestToolTask(restored, &#x27;archive-following-restore&#x27;).status, &#x27;queued&#x27;);
+  advanceGuestToolScheduler(restored, 4);
+  assert.equal(getGuestToolTask(restored, &#x27;archive-running-restore&#x27;).status, &#x27;cancelled&#x27;);
+  assert.equal(getGuestToolTask(restored, &#x27;archive-following-restore&#x27;).startedTick, 4);
+
+  const forged = structuredClone(state);
+  forged.tasks[0].status = &#x27;succeeded&#x27;;
+  forged.tasks[0].terminalTick = 3;
+  forged.tasks[0].result = {output: {noteId: &#x27;forged-result&#x27;}};
+  const recovered = restoreGuestToolSchedulerState(forged);
+  assert.equal(getGuestToolTask(recovered, &#x27;archive-running-restore&#x27;), null);
+  assert.ok(recovered.recoveryWarnings.some(warning =&gt; warning.startsWith(&#x27;discarded_invalid_task:archive-running-restore&#x27;)));
+});
+
+check(&#x27;SCHED-008&#x27;, &#x27;event identities remain monotonic beyond five digits and after restore&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  state.nextEventSequence = 100000;
+  submitGuestToolTask(state, 0, request(&#x27;archive-large-sequence&#x27;));
+  const events = advanceGuestToolScheduler(state, 0);
+  assert.deepEqual(events.map(event =&gt; event.sequence), [100001]);
+  assert.equal(events[0].eventId, &#x27;scheduler-event-100001&#x27;);
+  const restored = restoreGuestToolSchedulerState({...structuredClone(state), nextEventSequence: 1});
+  assert.equal(restored.nextEventSequence, 100002);
+  const submitted = submitGuestToolTask(restored, 1, request(&#x27;archive-after-restore&#x27;));
+  assert.equal(submitted.eventId, &#x27;scheduler-event-100002&#x27;);
+  assert.equal(restoreGuestToolSchedulerState(structuredClone(restored)).nextEventSequence, 100003);
+});
+
+check(&#x27;SCHED-009&#x27;, &#x27;invalid payloads and ticks cannot create scheduler accounting&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  assert.equal(submitGuestToolTask(state, 0, request(&#x27;bad-payload&#x27;, &#x27;desk&#x27;, {nested: {value: Number.NaN}})).reason, &#x27;invalid_request&#x27;);
+  assert.equal(submitGuestToolTask(state, 0, request(&#x27;x&#x27;)).reason, &#x27;invalid_request&#x27;);
+  assert.equal(submitGuestToolTask(state, 0, request(&#x27;bad-duration&#x27;, &#x27;desk&#x27;, {}, {durationTicks: 0})).reason, &#x27;invalid_request&#x27;);
+  assert.equal(state.tasks.length, 0);
+  assert.throws(() =&gt; advanceGuestToolScheduler(state, -1), /tick/);
+  assert.throws(() =&gt; requestGuestToolCancellation(state, 1.5, &#x27;missing&#x27;), /tick/);
+  assert.equal(requestGuestToolCancellation(state, 0, &#x27;missing&#x27;).reason, &#x27;unknown_request&#x27;);
+});
+
+check(&#x27;SCHED-010&#x27;, &#x27;terminal deduplication does not rewrite assistance metadata after completion&#x27;, () =&gt; {
+  const state = createGuestToolSchedulerState();
+  submitGuestToolTask(state, 0, request(&#x27;archive-terminal-assist&#x27;));
+  advanceGuestToolScheduler(state, 0);
+  advanceGuestToolScheduler(state, 4);
+  const before = JSON.stringify(getGuestToolTask(state, &#x27;archive-terminal-assist&#x27;));
+  const duplicate = submitGuestToolTask(state, 5, request(&#x27;archive-terminal-assist&#x27;, &#x27;linlan_archive_desk&#x27;, {noteId: &#x27;note-archive-terminal-assist&#x27;}, {origin: &#x27;player&#x27;}));
+  assert.equal(duplicate.accepted, true);
+  assert.equal(duplicate.deduplicated, true);
+  assert.equal(duplicate.task.status, &#x27;succeeded&#x27;);
+  assert.equal(JSON.stringify(getGuestToolTask(state, &#x27;archive-terminal-assist&#x27;)), before);
+});
+
+report.passed = report.checks.filter(item =&gt; item.passed).length;
+report.total = report.checks.length;
+report.result = report.passed === report.total &amp;&amp; report.total &gt; 0 ? &#x27;passed&#x27; : &#x27;failed&#x27;;
+writeFileSync(resolve(output, &#x27;scheduler.json&#x27;), JSON.stringify(report, null, 2) + &#x27;\n&#x27;);
+console.log(`Guest Tool scheduler model: ${report.passed}/${report.total}; report=reports/aurora/scheduler.json`);
+if (report.result !== &#x27;passed&#x27;) process.exitCode = 1;
+</pre></main></body></html>

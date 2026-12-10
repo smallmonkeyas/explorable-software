@@ -41,8 +41,10 @@ export function createAuroraUi({
       </div>
       <p class="aurora-own-goal" id="aurora-own-goal"></p>
       <div id="aurora-invitation" class="aurora-invitation" hidden>
-        <b>林澜邀请你喝杯茶</b><p>可以接受，也可以拒绝。她的日程和你的自由都不受影响。</p>
-        <div class="actions"><button class="primary" id="aurora-accept">走到她身边，一起坐坐</button><button id="aurora-decline">走过去告诉她，这次先不了</button></div>
+        <b id="aurora-invitation-title">林澜邀请你喝杯茶</b><p id="aurora-invitation-copy">可以接受，也可以拒绝。她的日程和你的自由都不受影响。</p>
+        <div class="actions" id="aurora-invitation-response"><button class="primary" id="aurora-accept">走到她身边，一起坐坐</button><button id="aurora-decline">走过去告诉她，这次先不了</button></div>
+        <div class="actions" id="aurora-shared-choices" hidden><button class="primary" id="aurora-choose-page">聊聊这页新记录</button><button class="primary" id="aurora-choose-chat">随意聊一会儿</button><button id="aurora-choose-quiet">安静相处</button></div>
+        <p id="aurora-shared-progress" class="aurora-shared-progress" hidden></p>
       </div>
       <div class="aurora-life-grid">
         <button id="aurora-tea"><b>喝一杯茶</b><small>走到茶桌旁，不需要先完成任务</small></button>
@@ -70,13 +72,14 @@ export function createAuroraUi({
           </div>
           <p class="aurora-finding" id="aurora-finding"></p>
           <details class="aurora-events"><summary>查看两条实际合成事件流</summary><div id="aurora-event-streams"></div></details>
-          <section class="aurora-create"><span class="eyebrow">CREATE IN THE SAME WORLD</span><h3>守候归档器</h3><p>保留原请求身份，先查询，再决定是否继续等待。创造后：首篇植物志入架；既有运输库存达到 4 时保持生产进度，在途运输与回收仍继续。</p><button class="primary" id="aurora-install">创造并接入世界</button><small>只改变游戏业务状态，不修改现实工程。</small></section>
+          <section class="aurora-create"><span class="eyebrow">CREATE IN THE SAME WORLD</span><h3>守候归档器</h3><p>保留原请求身份，先查询，再决定是否继续等待。创造后：草稿进入同一书桌的真实模型任务队列，只有完成事件才能生成植物志页面；既有运输库存达到 4 时保持生产进度。</p><button class="primary" id="aurora-install">创造并接入世界</button><small>只改变游戏业务状态，不修改现实工程。</small></section>
         </div>
         <p class="hint" id="aurora-record-count"></p>
       </div>
     </section>
     <section id="aurora-view-shelf" class="aurora-view" data-view="shelf" hidden>
       <div class="aurora-shelf-goal"><h3>林澜自己的植物志</h3><p id="aurora-shelf-progress"></p><small>玩家可以帮助，但不能替她宣称完成。</small></div>
+      <section class="aurora-drafts"><h3>草稿与书桌任务</h3><p>协助会复用原请求身份；取消等待期间，书桌仍被原任务占用。</p><div id="aurora-drafts"></div></section>
       <div id="aurora-pages" class="aurora-pages"></div>
       <section class="aurora-transport"><h3>同一世界的运输业务</h3><p id="aurora-transport-state"></p><button id="aurora-collect">走到运输台并回收一次库存</button><small>到达后才会回收；守候归档器随后允许生产恢复。</small></section>
     </section>
@@ -110,6 +113,7 @@ export function createAuroraUi({
   let latestState = null;
   let resultSignature = '';
   let pageSignature = '';
+  let draftSignature = '';
   let navigationState = {status: 'idle', title: '', detail: ''};
   const tabs = [...root.querySelectorAll('[data-tab]')];
 
@@ -174,8 +178,8 @@ export function createAuroraUi({
     }
     if (!state?.aurora) return;
     const aurora = state.aurora;
-    const warmExpression = aurora.invitation.status === 'offered' || aurora.invitation.status === 'accepted' ||
-      /真好|谢谢|它真的|松木香/.test(aurora.npc.dialogue);
+    const invitationVisible = ['offered', 'settling', 'awaiting_choice', 'together'].includes(aurora.invitation.status);
+    const warmExpression = invitationVisible || /真好|谢谢|它真的|松木香|一起度过/.test(aurora.npc.dialogue);
     const appearance = resolveLinlanAppearance(aurora.npc.activityId);
     if (byId('aurora-portrait').getAttribute('src') !== appearance.url) byId('aurora-portrait').src = appearance.url;
     if (byId('aurora-welcome-portrait').getAttribute('src') !== appearance.url) byId('aurora-welcome-portrait').src = appearance.url;
@@ -188,8 +192,24 @@ export function createAuroraUi({
     byId('aurora-dialogue').textContent = aurora.npc.dialogue;
     byId('aurora-welcome-dialogue').textContent = aurora.npc.dialogue;
     byId('aurora-own-goal').textContent = `她自己的目标：${aurora.ownGoal.title} · 草稿 ${aurora.ownGoal.draftCount} 篇 · 自主养护 ${aurora.ownGoal.careSessions} 次`;
-    byId('aurora-invitation').hidden = aurora.invitation.status !== 'offered';
+    const journalInvitation = aurora.invitation.kind === 'journal_review';
+    byId('aurora-invitation').hidden = !invitationVisible;
+    byId('aurora-invitation-title').textContent = journalInvitation ? '林澜邀请你一起翻看新页面' : '林澜邀请你喝杯茶';
+    byId('aurora-invitation-copy').textContent = journalInvitation
+      ? '先走到她身边。接受后会安顿下来，再由你选择讨论页面或安静相处。'
+      : '可以接受，也可以拒绝。接受后先安顿，再决定聊天还是安静待着。';
+    byId('aurora-accept').textContent = journalInvitation ? '走到书架边，一起翻看' : '走到她身边，一起坐坐';
+    byId('aurora-invitation-response').hidden = aurora.invitation.status !== 'offered';
+    byId('aurora-shared-choices').hidden = aurora.invitation.status !== 'awaiting_choice';
+    byId('aurora-choose-page').hidden = !journalInvitation;
+    byId('aurora-choose-chat').hidden = journalInvitation;
+    const progressVisible = ['settling', 'together'].includes(aurora.invitation.status);
+    byId('aurora-shared-progress').hidden = !progressVisible;
+    byId('aurora-shared-progress').textContent = aurora.invitation.status === 'settling'
+      ? `正在安顿 · 还需 ${Math.max(0, aurora.invitation.readyTick - state.tick)} 个世界 tick；尚未写入共同记忆`
+      : `正在相处 · 选择 ${aurora.invitation.choice} · 还需 ${Math.max(0, aurora.invitation.completeTick - state.tick)} 个世界 tick`;
     byId('aurora-welcome-invitation').hidden = aurora.invitation.status !== 'offered';
+    byId('aurora-welcome-invitation').textContent = journalInvitation ? '新植物志页面入架了 · 走过去一起翻看' : '林澜刚温好茶了 · 走过去回应她';
     byId('aurora-light').querySelector('b').textContent = {warm: '调成明亮灯光', bright: '调成柔和暗光', dim: '调成温暖灯光'}[aurora.life.light];
     byId('aurora-research-locked').hidden = aurora.research.heard;
     byId('aurora-research-content').hidden = !aurora.research.heard;
@@ -216,6 +236,41 @@ export function createAuroraUi({
       byId('aurora-install').textContent = aurora.creation.installed ? '守候归档器已接入世界' : '创造并接入世界';
     }
     byId('aurora-shelf-progress').textContent = `进度 ${(aurora.ownGoal.progress * 100).toFixed(1)}% · ${aurora.ownGoal.draftCount} 篇草稿；这些活动由林澜自己的日程推进。`;
+    const nextDraftSignature = JSON.stringify({installed: aurora.creation.installed, drafts: aurora.ownGoal.drafts});
+    if (nextDraftSignature !== draftSignature) {
+      draftSignature = nextDraftSignature;
+      const drafts = byId('aurora-drafts');
+      drafts.replaceChildren();
+      if (!aurora.ownGoal.drafts.length) {
+        drafts.append(element('div', 'aurora-empty', '当前没有等待整理的草稿。林澜会按自己的需要继续生活和记录。'));
+      }
+      const statusLabels = {
+        unsubmitted: '尚未提交归档', queued: '排队等待书桌', running: '书桌执行中',
+        cancel_requested: '已请求取消 · 等待停止确认 · 仍占用书桌', cancelled: '已确认取消 · 未生成页面'
+      };
+      for (const draft of aurora.ownGoal.drafts) {
+        const article = element('article', 'aurora-draft');
+        article.dataset.noteId = draft.noteId;
+        article.dataset.status = draft.status;
+        article.append(element('span', 'eyebrow', draft.status.toUpperCase()), element('h4', '', draft.title),
+          element('p', '', statusLabels[draft.status] || draft.status),
+          element('small', '', `${draft.noteId}${draft.requestId ? ` · ${draft.requestId}` : ''}${draft.playerAssisted ? ' · 玩家已协助' : ''}`));
+        if (aurora.creation.installed && !['cancel_requested', 'cancelled'].includes(draft.status)) {
+          const actions = element('div', 'actions');
+          const assist = element('button', 'primary', '走到她身边，协助这篇归档');
+          assist.dataset.assistNote = draft.noteId;
+          assist.onclick = () => onNavigate('aurora_talk', 'assist_archiving', draft.noteId);
+          const cancel = element('button', '', '请求取消这次归档');
+          cancel.dataset.cancelRequest = draft.requestId;
+          cancel.onclick = () => onNavigate('aurora_talk', 'cancel_archive', draft.requestId);
+          actions.append(assist, cancel);
+          article.append(actions);
+        } else if (draft.status === 'cancel_requested') {
+          article.append(element('small', 'aurora-cancel-pending', '停止证据尚未到达，不能启动同书桌的冲突任务。'));
+        }
+        drafts.append(article);
+      }
+    }
     const nextPageSignature = JSON.stringify(aurora.journalPages.map(page => page.pageId));
     if (nextPageSignature !== pageSignature) {
       pageSignature = nextPageSignature;
@@ -227,7 +282,8 @@ export function createAuroraUi({
         for (const page of aurora.journalPages) {
           const article = element('article', 'aurora-page');
           article.dataset.pageId = page.pageId;
-          article.append(element('span', 'eyebrow', 'ARCHIVED · ONE OBSERVED APPEND'), element('h3', '', page.title), element('p', '', page.content), element('small', '', `来源执行 ${page.sourceExperimentId} · tick ${page.archivedTick}`));
+          article.append(element('span', 'eyebrow', 'ARCHIVED · COMPLETION EVENT CONSUMED'), element('h3', '', page.title), element('p', '', page.content),
+            element('small', '', `来源执行 ${page.sourceExperimentId} · 草稿 ${page.sourceDraftId || 'legacy'} · 请求 ${page.sourceRequestId || 'legacy'} · 完成事件 ${page.sourceSchedulerEventId || 'legacy'} · tick ${page.archivedTick}`));
           pages.append(article);
         }
       }
@@ -236,7 +292,13 @@ export function createAuroraUi({
     byId('aurora-transport-state').textContent = `库存 ${state.remote.stock}/${state.remote.stock_capacity} · 队列 ${state.remote.queue} · 在途 ${state.remote.in_transit} · ${holding ? '守候归档器正在保持生产进度' : '生产按既有规则运行'}`;
     byId('aurora-transport-state').dataset.holding = String(holding);
     byId('aurora-collect').disabled = state.remote.stock <= 0;
-    const memories = aurora.sharedMemories.slice(-3).reverse().map(memory => memory.text);
+    const memories = aurora.sharedMemories.slice(-3).reverse().map(memory => {
+      const citations = [];
+      if (memory.activityId) citations.push(`活动 ${memory.activityId}`);
+      if (memory.choice) citations.push(`选择 ${memory.choice}`);
+      if (memory.sourcePageIds?.length) citations.push(`页面 ${memory.sourcePageIds.join(', ')}`);
+      return `${memory.text}${citations.length ? `\n[${citations.join(' · ')}]` : ''}`;
+    });
     byId('aurora-memories').textContent = memories.length ? memories.join('\n') : '你们还没有共同经历。安静待着也算一种开始。';
   }
 
@@ -249,6 +311,9 @@ export function createAuroraUi({
   for (const button of tabs) button.onclick = () => showTab(button.dataset.tab);
   byId('aurora-accept').onclick = () => onNavigate('aurora_talk', 'accept_invitation');
   byId('aurora-decline').onclick = () => onNavigate('aurora_talk', 'decline_invitation');
+  byId('aurora-choose-page').onclick = () => onNavigate('aurora_talk', 'choose_shared_activity', 'discuss_page');
+  byId('aurora-choose-chat').onclick = () => onNavigate('aurora_talk', 'choose_shared_activity', 'chat');
+  byId('aurora-choose-quiet').onclick = () => onNavigate('aurora_talk', 'choose_shared_activity', 'quiet_company');
   byId('aurora-tea').onclick = () => onNavigate('aurora_tea');
   byId('aurora-plant').onclick = () => onNavigate('aurora_plant');
   byId('aurora-light').onclick = () => onNavigate('aurora_light');
@@ -286,7 +351,12 @@ export function createAuroraUi({
       navigation: {...navigationState},
       selectedExperimentId: latestState?.aurora.research.selectedExperimentId || null,
       renderedEvents: byId('aurora-event-streams').querySelectorAll('li').length,
-      renderedPages: byId('aurora-pages').querySelectorAll('[data-page-id]').length
+      renderedPages: byId('aurora-pages').querySelectorAll('[data-page-id]').length,
+      renderedDrafts: byId('aurora-drafts').querySelectorAll('[data-note-id]').length,
+      invitationStatus: latestState?.aurora.invitation.status || null,
+      invitationChoice: latestState?.aurora.invitation.choice || null,
+      sharedChoicesVisible: !byId('aurora-shared-choices').hidden,
+      taskStatuses: latestState?.aurora.scheduler.tasks.map(task => ({requestId: task.requestId, status: task.status})) || []
     })
   };
 }

@@ -1,19 +1,19 @@
 {
   "schema_version": "ctp_world.aurora-browser.v1",
-  "generated_at": "2026-12-08T18:06:39.616Z",
+  "generated_at": "2026-12-10T04:18:19.157Z",
   "result": "passed",
   "execution_class": "browser_simulation_model",
   "public_static": false,
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "git_worktree_dirty": true,
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85"
+      "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c"
     },
     {
       "path": "game/aurora_ui.js",
-      "sha256": "127eb4f63a7f0a9df0d7f718b579b477b8657a5ba905cc7e7f4bb18d374e5466"
+      "sha256": "f3cd93848f01890532bc124108db88bc73615484d81b78a94e277685de986ce1"
     },
     {
       "path": "game/aurora_scene.js",
@@ -21,7 +21,7 @@
     },
     {
       "path": "game/aurora_model.js",
-      "sha256": "3a55b74b4806e41cf964e906043baa7cd7e4729a2d41f2cf32a41a4b6bda0b4a"
+      "sha256": "ecd8f1d3c661b72aec8875722017c028ca8726f991d2a5dbc966eed7fe124f7a"
     },
     {
       "path": "game/aurora_characters.js",
@@ -36,8 +36,12 @@
       "sha256": "7119d072e8f8c65215de0ac2d159d3981e52488f060e774761dcc90a4dc85174"
     },
     {
+      "path": "game/guest_tool_scheduler.js",
+      "sha256": "1044687b8b19680ee3ae874196cb097c3a5811ad2c8332d8431c6da3464cef2a"
+    },
+    {
       "path": "game/world_worker.js",
-      "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f"
+      "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f"
     },
     {
       "path": "game/source_ui.js",
@@ -45,7 +49,7 @@
     },
     {
       "path": "tools/test_aurora_browser.mjs",
-      "sha256": "17798f3e4895bad8196a0e84995ca5dc624cd47552609e3cc979091adc5b6fc4"
+      "sha256": "8e268c4d0b3de80e02c73db73121828be53f7d4db3e58d657cc5fd9c6409091b"
     }
   ],
   "runtime_assets": [
@@ -99,7 +103,7 @@
           0.7164611260053619,
           2.04
         ],
-        "playerFootClearance": 0.01931946496306436,
+        "playerFootClearance": 0.019752879744547425,
         "waterRippleCount": 3,
         "lifeOutfitVisible": true,
         "researchOutfitVisible": false,
@@ -117,7 +121,7 @@
           "encounter": false,
           "portraitExpression": "warm",
           "portraitOutfit": "new_chinese_life",
-          "portraitAsset": "http://127.0.0.1:5173/assets/aurora/linlan-life.webp",
+          "portraitAsset": "assets/aurora/linlan-life.webp",
           "navigationVisible": false,
           "navigation": {
             "status": "idle",
@@ -126,7 +130,12 @@
           },
           "selectedExperimentId": null,
           "renderedEvents": 0,
-          "renderedPages": 0
+          "renderedPages": 0,
+          "renderedDrafts": 1,
+          "invitationStatus": "offered",
+          "invitationChoice": null,
+          "sharedChoicesVisible": false,
+          "taskStatuses": []
         },
         "transport_position": {
           "x": 4,
@@ -155,10 +164,10 @@
           0.7164611260053619,
           2.04
         ],
-        "footClearance": 0.01931946496306436,
+        "footClearance": 0.019752879744547425,
         "requests": [
           {
-            "name": "http://127.0.0.1:5173/assets/aurora/player-traveler.webp",
+            "name": "assets/aurora/player-traveler.webp",
             "encodedBodySize": 142880,
             "decodedBodySize": 142880
           }
@@ -223,6 +232,208 @@
       }
     },
     {
+      "id": "AURORA-BROWSER-B1-007",
+      "name": "approaching the autonomous moving Lin Lan replans instead of walking to a stale coordinate",
+      "passed": true,
+      "details": {
+        "before": 0,
+        "after": 1,
+        "events": [
+          {
+            "type": "route_started",
+            "requestId": 3,
+            "targetKey": "aurora_talk",
+            "pathPoints": 3,
+            "routeLength": 5.094274504151981
+          },
+          {
+            "type": "replanned",
+            "requestId": 4,
+            "targetKey": "aurora_talk",
+            "pathPoints": 3,
+            "routeLength": 2.863522445497452
+          },
+          {
+            "type": "arrived",
+            "requestId": 4,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 1.2810635229335148,
+              "z": 2.441608945160016
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "AURORA-BROWSER-B1-008",
+      "name": "autonomous field-note activity selects research clothing and arrival opens the same character in close-up",
+      "passed": true,
+      "details": {
+        "researchActivityView": {
+          "visible": true,
+          "npcPosition": [
+            0.694011881416954,
+            0,
+            1.0104481047752152
+          ],
+          "playerPosition": [
+            -3.8,
+            0,
+            4
+          ],
+          "characterArt": "original_2d_billboards_and_dialogue_portrait",
+          "characterOutfit": "research_work",
+          "characterAssetId": "linlan-research-v1-original-fictional-adult",
+          "playerCharacterId": "player",
+          "playerOutfitId": "visiting_researcher",
+          "playerAssetId": "player-traveler-v1-original-fictional-adult",
+          "playerAssetLoaded": true,
+          "playerAssetLoadError": false,
+          "playerImageSize": [
+            524,
+            1492
+          ],
+          "playerWorldSize": [
+            0.7164611260053619,
+            2.04
+          ],
+          "playerFootClearance": 0.028857536637474812,
+          "waterRippleCount": 3,
+          "lifeOutfitVisible": false,
+          "researchOutfitVisible": true,
+          "navigationMarkerVisible": false,
+          "navigationPathPoints": 0,
+          "archiverVisible": false,
+          "archivedPageVisible": false,
+          "transportStockVisible": 7,
+          "transportVehicleVisible": true,
+          "productionHolding": false,
+          "ui": {
+            "open": true,
+            "activeTab": "moment",
+            "welcomeVisible": false,
+            "encounter": false,
+            "portraitExpression": "warm",
+            "portraitOutfit": "research_work",
+            "portraitAsset": "assets/aurora/linlan-research.webp",
+            "navigationVisible": true,
+            "navigation": {
+              "status": "arrived",
+              "title": "已到达 · 窗边躺椅",
+              "detail": "休息一会儿"
+            },
+            "selectedExperimentId": null,
+            "renderedEvents": 0,
+            "renderedPages": 0,
+            "renderedDrafts": 2,
+            "invitationStatus": "offered",
+            "invitationChoice": null,
+            "sharedChoicesVisible": false,
+            "taskStatuses": []
+          },
+          "transport_position": {
+            "x": 4,
+            "z": 0
+          },
+          "experience": "aurora",
+          "mode": "business"
+        },
+        "encounterActivityId": "tea",
+        "encounterView": {
+          "visible": true,
+          "npcPosition": [
+            2.532953020613685,
+            0,
+            2.2841778521978613
+          ],
+          "playerPosition": [
+            1.2810635229335148,
+            0,
+            2.441608945160016
+          ],
+          "characterArt": "original_2d_billboards_and_dialogue_portrait",
+          "characterOutfit": "new_chinese_life",
+          "characterAssetId": "linlan-life-v1-original-fictional-adult",
+          "playerCharacterId": "player",
+          "playerOutfitId": "visiting_researcher",
+          "playerAssetId": "player-traveler-v1-original-fictional-adult",
+          "playerAssetLoaded": true,
+          "playerAssetLoadError": false,
+          "playerImageSize": [
+            524,
+            1492
+          ],
+          "playerWorldSize": [
+            0.7164611260053619,
+            2.04
+          ],
+          "playerFootClearance": 0.029797891686659916,
+          "waterRippleCount": 3,
+          "lifeOutfitVisible": true,
+          "researchOutfitVisible": false,
+          "navigationMarkerVisible": false,
+          "navigationPathPoints": 0,
+          "archiverVisible": false,
+          "archivedPageVisible": false,
+          "transportStockVisible": 8,
+          "transportVehicleVisible": false,
+          "productionHolding": false,
+          "ui": {
+            "open": true,
+            "activeTab": "moment",
+            "welcomeVisible": false,
+            "encounter": true,
+            "portraitExpression": "warm",
+            "portraitOutfit": "new_chinese_life",
+            "portraitAsset": "assets/aurora/linlan-life.webp",
+            "navigationVisible": true,
+            "navigation": {
+              "status": "arrived",
+              "title": "已到达 · 林澜",
+              "detail": "和她聊聊"
+            },
+            "selectedExperimentId": null,
+            "renderedEvents": 0,
+            "renderedPages": 0,
+            "renderedDrafts": 3,
+            "invitationStatus": "settling",
+            "invitationChoice": null,
+            "sharedChoicesVisible": false,
+            "taskStatuses": []
+          },
+          "transport_position": {
+            "x": 4,
+            "z": 0
+          },
+          "experience": "aurora",
+          "mode": "business"
+        },
+        "portraitVisible": true,
+        "portraitLoaded": true
+      }
+    },
+    {
+      "id": "AURORA-BROWSER-B2-001",
+      "name": "accepting an invitation only starts settling and cannot immediately create a shared memory or extra tea",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-B2-002",
+      "name": "the settled activity presents real player choices instead of completing on acceptance",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-B2-003",
+      "name": "choosing conversation starts time together without writing its memory early",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-004",
+      "name": "a chosen shared activity completes one cited memory and a quiet boundary is not punished",
+      "passed": true
+    },
+    {
       "id": "AURORA-BROWSER-B1-003",
       "name": "a second click replaces the active destination and Escape stops actual movement",
       "passed": true,
@@ -234,7 +445,7 @@
         "path": [],
         "pathIndex": 0,
         "failureReason": null,
-        "replans": 0,
+        "replans": 1,
         "events": [
           {
             "type": "route_started",
@@ -255,25 +466,89 @@
           {
             "type": "route_started",
             "requestId": 2,
-            "targetKey": null,
+            "targetKey": "aurora_rest",
             "pathPoints": 2,
-            "routeLength": 3.96988629240761
+            "routeLength": 6.802940877834189
           },
           {
-            "type": "target_replaced",
-            "requestId": 3,
-            "targetKey": null
+            "type": "arrived",
+            "requestId": 2,
+            "targetKey": "aurora_rest",
+            "destination": {
+              "x": -3.8,
+              "z": 4
+            }
           },
           {
             "type": "route_started",
             "requestId": 3,
+            "targetKey": "aurora_talk",
+            "pathPoints": 3,
+            "routeLength": 5.094274504151981
+          },
+          {
+            "type": "replanned",
+            "requestId": 4,
+            "targetKey": "aurora_talk",
+            "pathPoints": 3,
+            "routeLength": 2.863522445497452
+          },
+          {
+            "type": "arrived",
+            "requestId": 4,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 1.2810635229335148,
+              "z": 2.441608945160016
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 5,
+            "targetKey": "aurora_talk",
+            "pathPoints": 2,
+            "routeLength": 0.30980321996847754
+          },
+          {
+            "type": "arrived",
+            "requestId": 5,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 1.382953020613685,
+              "z": 2.7341778521978615
+            }
+          },
+          {
+            "type": "arrived",
+            "requestId": 6,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 1.382953020613685,
+              "z": 2.7341778521978615
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 7,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 3.4403128079550505
+            "routeLength": 4.754311330024554
+          },
+          {
+            "type": "target_replaced",
+            "requestId": 8,
+            "targetKey": null
+          },
+          {
+            "type": "route_started",
+            "requestId": 8,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 2.366790809510266
           },
           {
             "type": "cancelled",
-            "requestId": 4,
+            "requestId": 9,
             "targetKey": null
           }
         ],
@@ -313,7 +588,7 @@
         "path": [],
         "pathIndex": 0,
         "failureReason": "no_walkable_approach",
-        "replans": 0,
+        "replans": 1,
         "events": [
           {
             "type": "route_started",
@@ -334,42 +609,106 @@
           {
             "type": "route_started",
             "requestId": 2,
-            "targetKey": null,
+            "targetKey": "aurora_rest",
             "pathPoints": 2,
-            "routeLength": 3.96988629240761
+            "routeLength": 6.802940877834189
           },
           {
-            "type": "target_replaced",
-            "requestId": 3,
-            "targetKey": null
+            "type": "arrived",
+            "requestId": 2,
+            "targetKey": "aurora_rest",
+            "destination": {
+              "x": -3.8,
+              "z": 4
+            }
           },
           {
             "type": "route_started",
             "requestId": 3,
-            "targetKey": null,
-            "pathPoints": 2,
-            "routeLength": 3.4403128079550505
+            "targetKey": "aurora_talk",
+            "pathPoints": 3,
+            "routeLength": 5.094274504151981
           },
           {
-            "type": "cancelled",
+            "type": "replanned",
             "requestId": 4,
-            "targetKey": null
+            "targetKey": "aurora_talk",
+            "pathPoints": 3,
+            "routeLength": 2.863522445497452
+          },
+          {
+            "type": "arrived",
+            "requestId": 4,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 1.2810635229335148,
+              "z": 2.441608945160016
+            }
           },
           {
             "type": "route_started",
             "requestId": 5,
+            "targetKey": "aurora_talk",
+            "pathPoints": 2,
+            "routeLength": 0.30980321996847754
+          },
+          {
+            "type": "arrived",
+            "requestId": 5,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 1.382953020613685,
+              "z": 2.7341778521978615
+            }
+          },
+          {
+            "type": "arrived",
+            "requestId": 6,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 1.382953020613685,
+              "z": 2.7341778521978615
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 7,
             "targetKey": null,
             "pathPoints": 2,
-            "routeLength": 2.461055014880501
+            "routeLength": 4.754311330024554
+          },
+          {
+            "type": "target_replaced",
+            "requestId": 8,
+            "targetKey": null
+          },
+          {
+            "type": "route_started",
+            "requestId": 8,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 2.366790809510266
           },
           {
             "type": "cancelled",
-            "requestId": 6,
+            "requestId": 9,
+            "targetKey": null
+          },
+          {
+            "type": "route_started",
+            "requestId": 10,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 3.3626606051418984
+          },
+          {
+            "type": "cancelled",
+            "requestId": 11,
             "targetKey": null
           },
           {
             "type": "unreachable",
-            "requestId": 8,
+            "requestId": 13,
             "targetKey": null,
             "reason": "no_walkable_approach"
           }
@@ -392,9 +731,9 @@
       "details": {
         "before": {
           "position": [
-            4.778335611327446,
+            4.015477232853635,
             5.223793157887389,
-            10.803256158145933
+            10.272640579207822
           ],
           "view": "third",
           "orbitYaw": 0,
@@ -403,9 +742,9 @@
         },
         "afterDrag": {
           "position": [
-            1.3574627644649366,
+            0.5946043802168736,
             6.304157551812761,
-            9.103593607147657
+            8.572978026779968
           ],
           "view": "third",
           "orbitYaw": -0.5499999999999999,
@@ -414,9 +753,9 @@
         },
         "afterWheel": {
           "position": [
-            2.083579381188194,
+            1.320720996940131,
             5.185124485211884,
-            7.908841889540478
+            7.378226309172789
           ],
           "view": "third",
           "orbitYaw": -0.5499999999999999,
@@ -439,180 +778,6 @@
       "passed": true
     },
     {
-      "id": "AURORA-BROWSER-B1-007",
-      "name": "approaching the autonomous moving Lin Lan replans instead of walking to a stale coordinate",
-      "passed": true,
-      "details": {
-        "before": 0,
-        "after": 1,
-        "events": [
-          {
-            "type": "route_started",
-            "requestId": 15,
-            "targetKey": "aurora_talk",
-            "pathPoints": 3,
-            "routeLength": 6.0388833772426995
-          },
-          {
-            "type": "replanned",
-            "requestId": 16,
-            "targetKey": "aurora_talk",
-            "pathPoints": 3,
-            "routeLength": 3.177671182494363
-          },
-          {
-            "type": "arrived",
-            "requestId": 16,
-            "targetKey": "aurora_talk",
-            "destination": {
-              "x": 1.387869749357141,
-              "z": 2.049284842276788
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "AURORA-BROWSER-004",
-      "name": "autonomous invitation is acceptable and a quiet boundary is not punished",
-      "passed": true
-    },
-    {
-      "id": "AURORA-BROWSER-B1-008",
-      "name": "autonomous field-note activity selects research clothing and arrival opens the same character in close-up",
-      "passed": true,
-      "details": {
-        "researchActivityView": {
-          "visible": true,
-          "npcPosition": [
-            1.599999999999998,
-            0,
-            -0.55
-          ],
-          "playerPosition": [
-            -3.8,
-            0,
-            4
-          ],
-          "characterArt": "original_2d_billboards_and_dialogue_portrait",
-          "characterOutfit": "research_work",
-          "characterAssetId": "linlan-research-v1-original-fictional-adult",
-          "playerCharacterId": "player",
-          "playerOutfitId": "visiting_researcher",
-          "playerAssetId": "player-traveler-v1-original-fictional-adult",
-          "playerAssetLoaded": true,
-          "playerAssetLoadError": false,
-          "playerImageSize": [
-            524,
-            1492
-          ],
-          "playerWorldSize": [
-            0.7164611260053619,
-            2.04
-          ],
-          "playerFootClearance": 0.02397816748631132,
-          "waterRippleCount": 3,
-          "lifeOutfitVisible": false,
-          "researchOutfitVisible": true,
-          "navigationMarkerVisible": false,
-          "navigationPathPoints": 0,
-          "archiverVisible": false,
-          "archivedPageVisible": false,
-          "transportStockVisible": 8,
-          "transportVehicleVisible": false,
-          "productionHolding": false,
-          "ui": {
-            "open": true,
-            "activeTab": "moment",
-            "welcomeVisible": false,
-            "encounter": false,
-            "portraitExpression": "warm",
-            "portraitOutfit": "research_work",
-            "portraitAsset": "http://127.0.0.1:5173/assets/aurora/linlan-research.webp",
-            "navigationVisible": true,
-            "navigation": {
-              "status": "arrived",
-              "title": "已到达 · 窗边躺椅",
-              "detail": "休息一会儿"
-            },
-            "selectedExperimentId": null,
-            "renderedEvents": 0,
-            "renderedPages": 0
-          },
-          "transport_position": {
-            "x": 4,
-            "z": 0
-          },
-          "experience": "aurora",
-          "mode": "business"
-        },
-        "encounterView": {
-          "visible": true,
-          "npcPosition": [
-            2.271906686106608,
-            0,
-            0.989786155660983
-          ],
-          "playerPosition": [
-            2.1739202943827274,
-            0,
-            -0.4847659920395766
-          ],
-          "characterArt": "original_2d_billboards_and_dialogue_portrait",
-          "characterOutfit": "research_work",
-          "characterAssetId": "linlan-research-v1-original-fictional-adult",
-          "playerCharacterId": "player",
-          "playerOutfitId": "visiting_researcher",
-          "playerAssetId": "player-traveler-v1-original-fictional-adult",
-          "playerAssetLoaded": true,
-          "playerAssetLoadError": false,
-          "playerImageSize": [
-            524,
-            1492
-          ],
-          "playerWorldSize": [
-            0.7164611260053619,
-            2.04
-          ],
-          "playerFootClearance": 0.02883439958462808,
-          "waterRippleCount": 3,
-          "lifeOutfitVisible": false,
-          "researchOutfitVisible": true,
-          "navigationMarkerVisible": false,
-          "navigationPathPoints": 0,
-          "archiverVisible": false,
-          "archivedPageVisible": false,
-          "transportStockVisible": 8,
-          "transportVehicleVisible": false,
-          "productionHolding": false,
-          "ui": {
-            "open": true,
-            "activeTab": "moment",
-            "welcomeVisible": false,
-            "encounter": true,
-            "portraitExpression": "warm",
-            "portraitOutfit": "research_work",
-            "portraitAsset": "http://127.0.0.1:5173/assets/aurora/linlan-research.webp",
-            "navigationVisible": true,
-            "navigation": {
-              "status": "arrived",
-              "title": "已到达 · 林澜",
-              "detail": "和她聊聊"
-            },
-            "selectedExperimentId": null,
-            "renderedEvents": 0,
-            "renderedPages": 0
-          },
-          "transport_position": {
-            "x": 4,
-            "z": 0
-          },
-          "experience": "aurora",
-          "mode": "business"
-        }
-      }
-    },
-    {
       "id": "AURORA-BROWSER-005",
       "name": "research UI renders metrics and event streams from the actual Worker record",
       "passed": true
@@ -628,9 +793,9 @@
       "passed": true,
       "details": {
         "publicStatic": false,
-        "sourceStatus": "已登记 2 个源码位置；静态源码与业务模型证据已分开。",
+        "sourceStatus": "已登记 4 个源码位置；静态源码与业务模型证据已分开。",
         "sourceError": "false",
-        "sourceCount": 2
+        "sourceCount": 4
       }
     },
     {
@@ -645,7 +810,240 @@
     },
     {
       "id": "AURORA-BROWSER-010",
-      "name": "creation adds one page to both the panel and the Three.js shelf",
+      "name": "creation submits visible bounded work without using the installation flag to create a page",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-B2-004",
+      "name": "running cancellation is visibly pending and keeps the conflicting desk occupied",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-B2-005",
+      "name": "assistance reuses the request identity and following work starts only after stop confirmation",
+      "passed": true,
+      "details": {
+        "cancellationConfirmed": {
+          "tick": 2524,
+          "first": {
+            "requestId": "archive-linlan-field-note-001",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 0,
+                "noteId": "linlan-field-note-001",
+                "semanticKey": "linlan.field-notes.001",
+                "sourceEventId": null,
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪边蕨类观察 · 第一篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。\",\"draftedTick\":0,\"noteId\":\"linlan-field-note-001\",\"semanticKey\":\"linlan.field-notes.001\",\"sourceEventId\":null,\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪边蕨类观察 · 第一篇\"}}",
+            "status": "cancelled",
+            "createdTick": 2519,
+            "startedTick": 2520,
+            "completeTick": 2532,
+            "cancelRequestedTick": 2522,
+            "cancelAckTick": 2524,
+            "terminalTick": 2524,
+            "result": null,
+            "submittedEventId": "scheduler-event-00001",
+            "terminalEventId": "scheduler-event-00006"
+          },
+          "second": {
+            "requestId": "archive-linlan-field-note-002",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 200,
+                "noteId": "linlan-field-note-002",
+                "semanticKey": "linlan.field-notes.002",
+                "sourceEventId": "aurora-event-00003",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第002篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":200,\"noteId\":\"linlan-field-note-002\",\"semanticKey\":\"linlan.field-notes.002\",\"sourceEventId\":\"aurora-event-00003\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第002篇\"}}",
+            "status": "running",
+            "createdTick": 2519,
+            "startedTick": 2524,
+            "completeTick": 2536,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": null,
+            "result": null,
+            "submittedEventId": "scheduler-event-00002",
+            "terminalEventId": null
+          }
+        },
+        "executionTick": 2526,
+        "conditions": {
+          "arrived": true,
+          "routedWhenRequired": true,
+          "noUnreachable": true,
+          "sameWorkerTick": true,
+          "withinInteractionRange": true,
+          "runningAtExecution": true,
+          "originalRequestIdentity": true,
+          "playerDeduplicated": true,
+          "schedulerAssistanceRecorded": true,
+          "uniqueTask": true
+        }
+      }
+    },
+    {
+      "id": "AURORA-BROWSER-B2-006",
+      "name": "only the assisted task completion creates a cited page in the panel and Three.js shelf",
+      "passed": true,
+      "details": {
+        "tick": 2538,
+        "conditions": {
+          "sourceDraft": true,
+          "sourceRequest": true,
+          "sourceExperiment": true,
+          "sourceSchedulerEvent": true,
+          "shelfVisible": true,
+          "exactlyOneRenderedPage": true,
+          "citedPageVisible": true,
+          "completionEventCited": true
+        },
+        "page": {
+          "pageId": "linlan-field-guide-002",
+          "title": "溪谷野外观察 · 第002篇",
+          "semanticKey": "linlan.field-notes.002",
+          "content": "[公开副本已隐藏内部敏感内容]",
+          "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+          "sourceDraftId": "linlan-field-note-002",
+          "sourceRequestId": "archive-linlan-field-note-002",
+          "sourceSchedulerEventId": "scheduler-event-00009",
+          "archivedTick": 2536
+        },
+        "invitation": {
+          "id": "invitation-journal_review-2536-linlan-field-guide-002",
+          "kind": "journal_review",
+          "status": "offered",
+          "offeredTick": 2536,
+          "responseTick": null,
+          "readyTick": null,
+          "choiceTick": null,
+          "completeTick": null,
+          "choice": null,
+          "sourcePageId": "linlan-field-guide-002",
+          "sourceTaskId": "archive-linlan-field-note-002",
+          "offeredEventId": "aurora-event-00059",
+          "responseEventId": null,
+          "choiceEventId": null,
+          "memoryId": null,
+          "nextOfferTick": 30
+        },
+        "view": {
+          "visible": true,
+          "npcPosition": [
+            -0.12010470252167516,
+            0,
+            1.433349297552217
+          ],
+          "playerPosition": [
+            -0.64,
+            0,
+            1.6
+          ],
+          "characterArt": "original_2d_billboards_and_dialogue_portrait",
+          "characterOutfit": "new_chinese_life",
+          "characterAssetId": "linlan-life-v1-original-fictional-adult",
+          "playerCharacterId": "player",
+          "playerOutfitId": "visiting_researcher",
+          "playerAssetId": "player-traveler-v1-original-fictional-adult",
+          "playerAssetLoaded": true,
+          "playerAssetLoadError": false,
+          "playerImageSize": [
+            524,
+            1492
+          ],
+          "playerWorldSize": [
+            0.7164611260053619,
+            2.04
+          ],
+          "playerFootClearance": 0.020579316644433687,
+          "waterRippleCount": 3,
+          "lifeOutfitVisible": true,
+          "researchOutfitVisible": false,
+          "navigationMarkerVisible": false,
+          "navigationPathPoints": 0,
+          "archiverVisible": true,
+          "archivedPageVisible": true,
+          "transportStockVisible": 8,
+          "transportVehicleVisible": false,
+          "productionHolding": true,
+          "ui": {
+            "open": true,
+            "activeTab": "shelf",
+            "welcomeVisible": false,
+            "encounter": false,
+            "portraitExpression": "warm",
+            "portraitOutfit": "new_chinese_life",
+            "portraitAsset": "assets/aurora/linlan-life.webp",
+            "navigationVisible": true,
+            "navigation": {
+              "status": "arrived",
+              "title": "已到达 · 林澜",
+              "detail": "和她聊聊"
+            },
+            "selectedExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "renderedEvents": 16,
+            "renderedPages": 1,
+            "renderedDrafts": 2,
+            "invitationStatus": "offered",
+            "invitationChoice": null,
+            "sharedChoicesVisible": false,
+            "taskStatuses": [
+              {
+                "requestId": "archive-linlan-field-note-001",
+                "status": "cancelled"
+              },
+              {
+                "requestId": "archive-linlan-field-note-002",
+                "status": "succeeded"
+              },
+              {
+                "requestId": "archive-linlan-field-note-003",
+                "status": "running"
+              }
+            ]
+          },
+          "transport_position": {
+            "x": 4,
+            "z": 0
+          },
+          "experience": "aurora",
+          "mode": "business"
+        },
+        "pageText": "ARCHIVED · COMPLETION EVENT CONSUMED溪谷野外观察 · 第002篇林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。来源执行 archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be · 草稿 linlan-field-note-002 · 请求 archive-linlan-field-note-002 · 完成事件 scheduler-event-00009 · tick 2536"
+      }
+    },
+    {
+      "id": "AURORA-BROWSER-B2-007",
+      "name": "journal review also requires settling before a player choice",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-B2-008",
+      "name": "quiet company is an actual timed choice rather than an instant relationship reward",
+      "passed": true
+    },
+    {
+      "id": "AURORA-BROWSER-B2-009",
+      "name": "completed journal review persists one memory citing the activity, choice, page and causal events",
       "passed": true
     },
     {
@@ -656,12 +1054,12 @@
         "before": {
           "health": "MODEL_ONLY",
           "mode": "steady",
-          "queue": 3,
+          "queue": 2,
           "in_transit": 2,
-          "processed": 12,
+          "processed": 20,
           "stock": 4,
-          "producer_progress_s": 0.24999999999999895,
-          "transport_progress_s": 1.5000000000000007,
+          "producer_progress_s": 1.6000000000000003,
+          "transport_progress_s": 0.05,
           "travel_time_s": 2,
           "queue_capacity": 6,
           "stock_capacity": 8,
@@ -671,16 +1069,16 @@
           "real_shipments": 0
         },
         "observed": {
-          "tick": 1820,
+          "tick": 2806,
           "remote": {
             "health": "MODEL_ONLY",
             "mode": "steady",
-            "queue": 3,
+            "queue": 2,
             "in_transit": 2,
-            "processed": 12,
+            "processed": 20,
             "stock": 4,
-            "producer_progress_s": 0.24999999999999895,
-            "transport_progress_s": 1.6500000000000008,
+            "producer_progress_s": 1.6000000000000003,
+            "transport_progress_s": 0.2,
             "travel_time_s": 2,
             "queue_capacity": 6,
             "stock_capacity": 8,
@@ -708,12 +1106,12 @@
         "before": {
           "health": "MODEL_ONLY",
           "mode": "steady",
-          "queue": 1,
+          "queue": 0,
           "in_transit": 2,
-          "processed": 14,
+          "processed": 22,
           "stock": 6,
-          "producer_progress_s": 0.24999999999999895,
-          "transport_progress_s": 1.2500000000000004,
+          "producer_progress_s": 1.6000000000000003,
+          "transport_progress_s": 0.8000000000000002,
           "travel_time_s": 2,
           "queue_capacity": 6,
           "stock_capacity": 8,
@@ -726,11 +1124,11 @@
           "health": "MODEL_ONLY",
           "mode": "steady",
           "queue": 0,
-          "in_transit": 1,
-          "processed": 16,
+          "in_transit": 0,
+          "processed": 24,
           "stock": 0,
-          "producer_progress_s": 0.4999999999999989,
-          "transport_progress_s": 0.2,
+          "producer_progress_s": 1.9000000000000006,
+          "transport_progress_s": 0,
           "travel_time_s": 2,
           "queue_capacity": 6,
           "stock_capacity": 8,
@@ -739,7 +1137,7 @@
           "production_holding": false,
           "real_shipments": 0
         },
-        "heldProgress": 0.24999999999999895,
+        "heldProgress": 1.6000000000000003,
         "delivered": 8,
         "materialGain": 24,
         "notice": "居所运输台回收 8 单元库存，材料 +24；生产保持已解除。"
@@ -748,12 +1146,850 @@
     {
       "id": "AURORA-BROWSER-013",
       "name": "production resumes from the preserved progress after collection",
-      "passed": true
+      "passed": true,
+      "details": {
+        "collected": {
+          "tick": 2890,
+          "remote": {
+            "health": "MODEL_ONLY",
+            "mode": "steady",
+            "queue": 0,
+            "in_transit": 0,
+            "processed": 24,
+            "stock": 0,
+            "producer_progress_s": 1.9000000000000006,
+            "transport_progress_s": 0,
+            "travel_time_s": 2,
+            "queue_capacity": 6,
+            "stock_capacity": 8,
+            "vehicle_capacity": 2,
+            "blocked": "none",
+            "production_holding": false,
+            "real_shipments": 0
+          }
+        },
+        "resumed": {
+          "tick": 2941,
+          "remote": {
+            "health": "MODEL_ONLY",
+            "mode": "steady",
+            "queue": 0,
+            "in_transit": 0,
+            "processed": 25,
+            "stock": 1,
+            "producer_progress_s": 2.05,
+            "transport_progress_s": 0,
+            "travel_time_s": 2,
+            "queue_capacity": 6,
+            "stock_capacity": 8,
+            "vehicle_capacity": 2,
+            "blocked": "none",
+            "production_holding": false,
+            "real_shipments": 0
+          }
+        }
+      }
     },
     {
       "id": "AURORA-BROWSER-014",
-      "name": "reload restores research, creation and archived page while preserving the new non-blocking first screen",
-      "passed": true
+      "name": "reload exactly restores every saved page, research, scheduled work, cancelled draft and cited shared memory",
+      "passed": true,
+      "details": {
+        "manualSaveTick": 2974,
+        "beforeUnloadSaveTick": 2981,
+        "restoredTick": 3007,
+        "conditions": {
+          "experience": true,
+          "selectedExperiment": true,
+          "researchRecords": true,
+          "allSavedPagesPreserved": true,
+          "archivedPageIdentity": true,
+          "archivedCompletionEvent": true,
+          "cancelledTask": true,
+          "cancelledDraft": true,
+          "citedSharedMemory": true,
+          "noRecoveryWarnings": true,
+          "visible": true,
+          "archiverVisible": true,
+          "archivedPageVisible": true,
+          "panelClosed": true,
+          "welcomeVisible": true,
+          "allSavedPagesRendered": true
+        },
+        "beforeUnload": {
+          "journalPages": [
+            {
+              "pageId": "linlan-field-guide-002",
+              "title": "溪谷野外观察 · 第002篇",
+              "semanticKey": "linlan.field-notes.002",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceDraftId": "linlan-field-note-002",
+              "sourceRequestId": "archive-linlan-field-note-002",
+              "sourceSchedulerEventId": "scheduler-event-00009",
+              "archivedTick": 2536
+            },
+            {
+              "pageId": "linlan-field-guide-003",
+              "title": "溪谷野外观察 · 第003篇",
+              "semanticKey": "linlan.field-notes.003",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceDraftId": "linlan-field-note-003",
+              "sourceRequestId": "archive-linlan-field-note-003",
+              "sourceSchedulerEventId": "scheduler-event-00011",
+              "archivedTick": 2548
+            },
+            {
+              "pageId": "linlan-field-guide-004",
+              "title": "溪谷野外观察 · 第004篇",
+              "semanticKey": "linlan.field-notes.004",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceDraftId": "linlan-field-note-004",
+              "sourceRequestId": "archive-linlan-field-note-004",
+              "sourceSchedulerEventId": "scheduler-event-00014",
+              "archivedTick": 2722
+            },
+            {
+              "pageId": "linlan-field-guide-005",
+              "title": "溪谷野外观察 · 第005篇",
+              "semanticKey": "linlan.field-notes.005",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceDraftId": "linlan-field-note-005",
+              "sourceRequestId": "archive-linlan-field-note-005",
+              "sourceSchedulerEventId": "scheduler-event-00017",
+              "archivedTick": 2902
+            }
+          ],
+          "drafts": [
+            {
+              "noteId": "linlan-field-note-001",
+              "title": "溪边蕨类观察 · 第一篇",
+              "semanticKey": "linlan.field-notes.001",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceEventId": null,
+              "draftedTick": 0,
+              "requestId": "archive-linlan-field-note-001",
+              "status": "cancelled",
+              "playerAssisted": false
+            }
+          ],
+          "tasks": [
+            {
+              "requestId": "archive-linlan-field-note-001",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": false,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 0,
+                  "noteId": "linlan-field-note-001",
+                  "semanticKey": "linlan.field-notes.001",
+                  "sourceEventId": null,
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪边蕨类观察 · 第一篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。\",\"draftedTick\":0,\"noteId\":\"linlan-field-note-001\",\"semanticKey\":\"linlan.field-notes.001\",\"sourceEventId\":null,\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪边蕨类观察 · 第一篇\"}}",
+              "status": "cancelled",
+              "createdTick": 2519,
+              "startedTick": 2520,
+              "completeTick": 2532,
+              "cancelRequestedTick": 2522,
+              "cancelAckTick": 2524,
+              "terminalTick": 2524,
+              "result": null,
+              "submittedEventId": "scheduler-event-00001",
+              "terminalEventId": "scheduler-event-00006"
+            },
+            {
+              "requestId": "archive-linlan-field-note-002",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": true,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 200,
+                  "noteId": "linlan-field-note-002",
+                  "semanticKey": "linlan.field-notes.002",
+                  "sourceEventId": "aurora-event-00003",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第002篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":200,\"noteId\":\"linlan-field-note-002\",\"semanticKey\":\"linlan.field-notes.002\",\"sourceEventId\":\"aurora-event-00003\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第002篇\"}}",
+              "status": "succeeded",
+              "createdTick": 2519,
+              "startedTick": 2524,
+              "completeTick": 2536,
+              "cancelRequestedTick": null,
+              "cancelAckTick": null,
+              "terminalTick": 2536,
+              "result": {
+                "output": {
+                  "note": {
+                    "content": "[公开副本已隐藏内部敏感内容]",
+                    "draftedTick": 200,
+                    "noteId": "linlan-field-note-002",
+                    "semanticKey": "linlan.field-notes.002",
+                    "sourceEventId": "aurora-event-00003",
+                    "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                    "title": "溪谷野外观察 · 第002篇"
+                  }
+                }
+              },
+              "submittedEventId": "scheduler-event-00002",
+              "terminalEventId": "scheduler-event-00009"
+            },
+            {
+              "requestId": "archive-linlan-field-note-003",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": false,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 480,
+                  "noteId": "linlan-field-note-003",
+                  "semanticKey": "linlan.field-notes.003",
+                  "sourceEventId": "aurora-event-00008",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第003篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":480,\"noteId\":\"linlan-field-note-003\",\"semanticKey\":\"linlan.field-notes.003\",\"sourceEventId\":\"aurora-event-00008\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第003篇\"}}",
+              "status": "succeeded",
+              "createdTick": 2519,
+              "startedTick": 2536,
+              "completeTick": 2548,
+              "cancelRequestedTick": null,
+              "cancelAckTick": null,
+              "terminalTick": 2548,
+              "result": {
+                "output": {
+                  "note": {
+                    "content": "[公开副本已隐藏内部敏感内容]",
+                    "draftedTick": 480,
+                    "noteId": "linlan-field-note-003",
+                    "semanticKey": "linlan.field-notes.003",
+                    "sourceEventId": "aurora-event-00008",
+                    "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                    "title": "溪谷野外观察 · 第003篇"
+                  }
+                }
+              },
+              "submittedEventId": "scheduler-event-00003",
+              "terminalEventId": "scheduler-event-00011"
+            },
+            {
+              "requestId": "archive-linlan-field-note-004",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": false,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 2709,
+                  "noteId": "linlan-field-note-004",
+                  "semanticKey": "linlan.field-notes.004",
+                  "sourceEventId": "aurora-event-00067",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第004篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":2709,\"noteId\":\"linlan-field-note-004\",\"semanticKey\":\"linlan.field-notes.004\",\"sourceEventId\":\"aurora-event-00067\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第004篇\"}}",
+              "status": "succeeded",
+              "createdTick": 2709,
+              "startedTick": 2710,
+              "completeTick": 2722,
+              "cancelRequestedTick": null,
+              "cancelAckTick": null,
+              "terminalTick": 2722,
+              "result": {
+                "output": {
+                  "note": {
+                    "content": "[公开副本已隐藏内部敏感内容]",
+                    "draftedTick": 2709,
+                    "noteId": "linlan-field-note-004",
+                    "semanticKey": "linlan.field-notes.004",
+                    "sourceEventId": "aurora-event-00067",
+                    "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                    "title": "溪谷野外观察 · 第004篇"
+                  }
+                }
+              },
+              "submittedEventId": "scheduler-event-00012",
+              "terminalEventId": "scheduler-event-00014"
+            },
+            {
+              "requestId": "archive-linlan-field-note-005",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": false,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 2889,
+                  "noteId": "linlan-field-note-005",
+                  "semanticKey": "linlan.field-notes.005",
+                  "sourceEventId": "aurora-event-00073",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第005篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":2889,\"noteId\":\"linlan-field-note-005\",\"semanticKey\":\"linlan.field-notes.005\",\"sourceEventId\":\"aurora-event-00073\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第005篇\"}}",
+              "status": "succeeded",
+              "createdTick": 2889,
+              "startedTick": 2890,
+              "completeTick": 2902,
+              "cancelRequestedTick": null,
+              "cancelAckTick": null,
+              "terminalTick": 2902,
+              "result": {
+                "output": {
+                  "note": {
+                    "content": "[公开副本已隐藏内部敏感内容]",
+                    "draftedTick": 2889,
+                    "noteId": "linlan-field-note-005",
+                    "semanticKey": "linlan.field-notes.005",
+                    "sourceEventId": "aurora-event-00073",
+                    "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                    "title": "溪谷野外观察 · 第005篇"
+                  }
+                }
+              },
+              "submittedEventId": "scheduler-event-00015",
+              "terminalEventId": "scheduler-event-00017"
+            }
+          ],
+          "sharedMemories": [
+            {
+              "id": "rest-327",
+              "tick": 327,
+              "text": "你在居所里休息了一会儿，没有接受任何任务。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "shared-invitation-tea-30-tea",
+              "tick": 581,
+              "text": "林澜和你分享了带松木香的热茶，也聊起她为什么不再急着给每种植物固定位置。",
+              "activityId": "invitation-tea-30-tea",
+              "choice": "chat",
+              "sourcePageIds": [],
+              "sourceEventIds": [
+                "aurora-event-00001",
+                "aurora-event-00010",
+                "aurora-event-00012"
+              ]
+            },
+            {
+              "id": "quiet-tea-988",
+              "tick": 988,
+              "text": "你们在窗边安静喝了一次茶。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "plant-1043",
+              "tick": 1043,
+              "text": "你帮林澜照料了一株正在展开的蕨类。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "garden-1177",
+              "tick": 1177,
+              "text": "你在小花园发现了锈金色的花，没有急着把它变成资源。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "breeze-1252",
+              "tick": 1252,
+              "text": "你在晚风长椅上听了一会儿树叶声。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "shared-invitation-journal_review-2536-linlan-field-guide-002",
+              "tick": 2645,
+              "text": "你和林澜并肩翻完《溪谷野外观察 · 第002篇》；没有急着讨论，安静也成为了这次经历的一部分。",
+              "activityId": "invitation-journal_review-2536-linlan-field-guide-002",
+              "choice": "quiet_company",
+              "sourcePageIds": [
+                "linlan-field-guide-002"
+              ],
+              "sourceEventIds": [
+                "aurora-event-00059",
+                "aurora-event-00062",
+                "aurora-event-00064"
+              ]
+            }
+          ]
+        },
+        "restored": {
+          "selectedExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+          "researchRecordCount": 1,
+          "journalPages": [
+            {
+              "pageId": "linlan-field-guide-002",
+              "title": "溪谷野外观察 · 第002篇",
+              "semanticKey": "linlan.field-notes.002",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceDraftId": "linlan-field-note-002",
+              "sourceRequestId": "archive-linlan-field-note-002",
+              "sourceSchedulerEventId": "scheduler-event-00009",
+              "archivedTick": 2536
+            },
+            {
+              "pageId": "linlan-field-guide-003",
+              "title": "溪谷野外观察 · 第003篇",
+              "semanticKey": "linlan.field-notes.003",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceDraftId": "linlan-field-note-003",
+              "sourceRequestId": "archive-linlan-field-note-003",
+              "sourceSchedulerEventId": "scheduler-event-00011",
+              "archivedTick": 2548
+            },
+            {
+              "pageId": "linlan-field-guide-004",
+              "title": "溪谷野外观察 · 第004篇",
+              "semanticKey": "linlan.field-notes.004",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceDraftId": "linlan-field-note-004",
+              "sourceRequestId": "archive-linlan-field-note-004",
+              "sourceSchedulerEventId": "scheduler-event-00014",
+              "archivedTick": 2722
+            },
+            {
+              "pageId": "linlan-field-guide-005",
+              "title": "溪谷野外观察 · 第005篇",
+              "semanticKey": "linlan.field-notes.005",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceDraftId": "linlan-field-note-005",
+              "sourceRequestId": "archive-linlan-field-note-005",
+              "sourceSchedulerEventId": "scheduler-event-00017",
+              "archivedTick": 2902
+            }
+          ],
+          "drafts": [
+            {
+              "noteId": "linlan-field-note-001",
+              "title": "溪边蕨类观察 · 第一篇",
+              "semanticKey": "linlan.field-notes.001",
+              "content": "[公开副本已隐藏内部敏感内容]",
+              "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "sourceEventId": null,
+              "draftedTick": 0,
+              "requestId": "archive-linlan-field-note-001",
+              "status": "cancelled",
+              "playerAssisted": false
+            }
+          ],
+          "tasks": [
+            {
+              "requestId": "archive-linlan-field-note-001",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": false,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 0,
+                  "noteId": "linlan-field-note-001",
+                  "semanticKey": "linlan.field-notes.001",
+                  "sourceEventId": null,
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪边蕨类观察 · 第一篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。\",\"draftedTick\":0,\"noteId\":\"linlan-field-note-001\",\"semanticKey\":\"linlan.field-notes.001\",\"sourceEventId\":null,\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪边蕨类观察 · 第一篇\"}}",
+              "status": "cancelled",
+              "createdTick": 2519,
+              "startedTick": 2520,
+              "completeTick": 2532,
+              "cancelRequestedTick": 2522,
+              "cancelAckTick": 2524,
+              "terminalTick": 2524,
+              "result": null,
+              "submittedEventId": "scheduler-event-00001",
+              "terminalEventId": "scheduler-event-00006"
+            },
+            {
+              "requestId": "archive-linlan-field-note-002",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": true,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 200,
+                  "noteId": "linlan-field-note-002",
+                  "semanticKey": "linlan.field-notes.002",
+                  "sourceEventId": "aurora-event-00003",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第002篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":200,\"noteId\":\"linlan-field-note-002\",\"semanticKey\":\"linlan.field-notes.002\",\"sourceEventId\":\"aurora-event-00003\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第002篇\"}}",
+              "status": "succeeded",
+              "createdTick": 2519,
+              "startedTick": 2524,
+              "completeTick": 2536,
+              "cancelRequestedTick": null,
+              "cancelAckTick": null,
+              "terminalTick": 2536,
+              "result": {
+                "output": {
+                  "note": {
+                    "content": "[公开副本已隐藏内部敏感内容]",
+                    "draftedTick": 200,
+                    "noteId": "linlan-field-note-002",
+                    "semanticKey": "linlan.field-notes.002",
+                    "sourceEventId": "aurora-event-00003",
+                    "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                    "title": "溪谷野外观察 · 第002篇"
+                  }
+                }
+              },
+              "submittedEventId": "scheduler-event-00002",
+              "terminalEventId": "scheduler-event-00009"
+            },
+            {
+              "requestId": "archive-linlan-field-note-003",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": false,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 480,
+                  "noteId": "linlan-field-note-003",
+                  "semanticKey": "linlan.field-notes.003",
+                  "sourceEventId": "aurora-event-00008",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第003篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":480,\"noteId\":\"linlan-field-note-003\",\"semanticKey\":\"linlan.field-notes.003\",\"sourceEventId\":\"aurora-event-00008\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第003篇\"}}",
+              "status": "succeeded",
+              "createdTick": 2519,
+              "startedTick": 2536,
+              "completeTick": 2548,
+              "cancelRequestedTick": null,
+              "cancelAckTick": null,
+              "terminalTick": 2548,
+              "result": {
+                "output": {
+                  "note": {
+                    "content": "[公开副本已隐藏内部敏感内容]",
+                    "draftedTick": 480,
+                    "noteId": "linlan-field-note-003",
+                    "semanticKey": "linlan.field-notes.003",
+                    "sourceEventId": "aurora-event-00008",
+                    "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                    "title": "溪谷野外观察 · 第003篇"
+                  }
+                }
+              },
+              "submittedEventId": "scheduler-event-00003",
+              "terminalEventId": "scheduler-event-00011"
+            },
+            {
+              "requestId": "archive-linlan-field-note-004",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": false,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 2709,
+                  "noteId": "linlan-field-note-004",
+                  "semanticKey": "linlan.field-notes.004",
+                  "sourceEventId": "aurora-event-00067",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第004篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":2709,\"noteId\":\"linlan-field-note-004\",\"semanticKey\":\"linlan.field-notes.004\",\"sourceEventId\":\"aurora-event-00067\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第004篇\"}}",
+              "status": "succeeded",
+              "createdTick": 2709,
+              "startedTick": 2710,
+              "completeTick": 2722,
+              "cancelRequestedTick": null,
+              "cancelAckTick": null,
+              "terminalTick": 2722,
+              "result": {
+                "output": {
+                  "note": {
+                    "content": "[公开副本已隐藏内部敏感内容]",
+                    "draftedTick": 2709,
+                    "noteId": "linlan-field-note-004",
+                    "semanticKey": "linlan.field-notes.004",
+                    "sourceEventId": "aurora-event-00067",
+                    "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                    "title": "溪谷野外观察 · 第004篇"
+                  }
+                }
+              },
+              "submittedEventId": "scheduler-event-00012",
+              "terminalEventId": "scheduler-event-00014"
+            },
+            {
+              "requestId": "archive-linlan-field-note-005",
+              "kind": "archive_botanical_note",
+              "resourceId": "linlan_archive_desk",
+              "origin": "linlan",
+              "playerAssisted": false,
+              "durationTicks": 12,
+              "payload": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 2889,
+                  "noteId": "linlan-field-note-005",
+                  "semanticKey": "linlan.field-notes.005",
+                  "sourceEventId": "aurora-event-00073",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第005篇"
+                }
+              },
+              "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":2889,\"noteId\":\"linlan-field-note-005\",\"semanticKey\":\"linlan.field-notes.005\",\"sourceEventId\":\"aurora-event-00073\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第005篇\"}}",
+              "status": "succeeded",
+              "createdTick": 2889,
+              "startedTick": 2890,
+              "completeTick": 2902,
+              "cancelRequestedTick": null,
+              "cancelAckTick": null,
+              "terminalTick": 2902,
+              "result": {
+                "output": {
+                  "note": {
+                    "content": "[公开副本已隐藏内部敏感内容]",
+                    "draftedTick": 2889,
+                    "noteId": "linlan-field-note-005",
+                    "semanticKey": "linlan.field-notes.005",
+                    "sourceEventId": "aurora-event-00073",
+                    "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                    "title": "溪谷野外观察 · 第005篇"
+                  }
+                }
+              },
+              "submittedEventId": "scheduler-event-00015",
+              "terminalEventId": "scheduler-event-00017"
+            }
+          ],
+          "sharedMemories": [
+            {
+              "id": "rest-327",
+              "tick": 327,
+              "text": "你在居所里休息了一会儿，没有接受任何任务。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "shared-invitation-tea-30-tea",
+              "tick": 581,
+              "text": "林澜和你分享了带松木香的热茶，也聊起她为什么不再急着给每种植物固定位置。",
+              "activityId": "invitation-tea-30-tea",
+              "choice": "chat",
+              "sourcePageIds": [],
+              "sourceEventIds": [
+                "aurora-event-00001",
+                "aurora-event-00010",
+                "aurora-event-00012"
+              ]
+            },
+            {
+              "id": "quiet-tea-988",
+              "tick": 988,
+              "text": "你们在窗边安静喝了一次茶。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "plant-1043",
+              "tick": 1043,
+              "text": "你帮林澜照料了一株正在展开的蕨类。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "garden-1177",
+              "tick": 1177,
+              "text": "你在小花园发现了锈金色的花，没有急着把它变成资源。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "breeze-1252",
+              "tick": 1252,
+              "text": "你在晚风长椅上听了一会儿树叶声。",
+              "activityId": null,
+              "choice": null,
+              "sourcePageIds": [],
+              "sourceEventIds": []
+            },
+            {
+              "id": "shared-invitation-journal_review-2536-linlan-field-guide-002",
+              "tick": 2645,
+              "text": "你和林澜并肩翻完《溪谷野外观察 · 第002篇》；没有急着讨论，安静也成为了这次经历的一部分。",
+              "activityId": "invitation-journal_review-2536-linlan-field-guide-002",
+              "choice": "quiet_company",
+              "sourcePageIds": [
+                "linlan-field-guide-002"
+              ],
+              "sourceEventIds": [
+                "aurora-event-00059",
+                "aurora-event-00062",
+                "aurora-event-00064"
+              ]
+            }
+          ],
+          "recoveryWarnings": [],
+          "view": {
+            "visible": true,
+            "npcPosition": [
+              -1.1967451143118613,
+              0,
+              -0.03369304658049968
+            ],
+            "playerPosition": [
+              2.56,
+              0,
+              0
+            ],
+            "characterArt": "original_2d_billboards_and_dialogue_portrait",
+            "characterOutfit": "new_chinese_life",
+            "characterAssetId": "linlan-life-v1-original-fictional-adult",
+            "playerCharacterId": "player",
+            "playerOutfitId": "visiting_researcher",
+            "playerAssetId": "player-traveler-v1-original-fictional-adult",
+            "playerAssetLoaded": true,
+            "playerAssetLoadError": false,
+            "playerImageSize": [
+              524,
+              1492
+            ],
+            "playerWorldSize": [
+              0.7164611260053619,
+              2.04
+            ],
+            "playerFootClearance": 0.030808237922893777,
+            "waterRippleCount": 3,
+            "lifeOutfitVisible": true,
+            "researchOutfitVisible": false,
+            "navigationMarkerVisible": false,
+            "navigationPathPoints": 0,
+            "archiverVisible": true,
+            "archivedPageVisible": true,
+            "transportStockVisible": 2,
+            "transportVehicleVisible": true,
+            "productionHolding": false,
+            "ui": {
+              "open": false,
+              "activeTab": "moment",
+              "welcomeVisible": true,
+              "encounter": false,
+              "portraitExpression": "warm",
+              "portraitOutfit": "new_chinese_life",
+              "portraitAsset": "assets/aurora/linlan-life.webp",
+              "navigationVisible": false,
+              "navigation": {
+                "status": "idle",
+                "title": "",
+                "detail": ""
+              },
+              "selectedExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+              "renderedEvents": 16,
+              "renderedPages": 4,
+              "renderedDrafts": 1,
+              "invitationStatus": "offered",
+              "invitationChoice": null,
+              "sharedChoicesVisible": false,
+              "taskStatuses": [
+                {
+                  "requestId": "archive-linlan-field-note-001",
+                  "status": "cancelled"
+                },
+                {
+                  "requestId": "archive-linlan-field-note-002",
+                  "status": "succeeded"
+                },
+                {
+                  "requestId": "archive-linlan-field-note-003",
+                  "status": "succeeded"
+                },
+                {
+                  "requestId": "archive-linlan-field-note-004",
+                  "status": "succeeded"
+                },
+                {
+                  "requestId": "archive-linlan-field-note-005",
+                  "status": "succeeded"
+                }
+              ]
+            },
+            "transport_position": {
+              "x": 4,
+              "z": 0
+            },
+            "experience": "aurora",
+            "mode": "business"
+          },
+          "renderedPageIds": [
+            "linlan-field-guide-002",
+            "linlan-field-guide-003",
+            "linlan-field-guide-004",
+            "linlan-field-guide-005"
+          ]
+        }
+      }
     },
     {
       "id": "AURORA-BROWSER-015",
@@ -782,43 +2018,43 @@
       "passed": true,
       "details": {
         "browser_reached_ended": true,
-        "duration_s": 111.44,
-        "presented_frames": 2786,
-        "dropped_frames": 19,
+        "duration_s": 165.04,
+        "presented_frames": 4126,
+        "dropped_frames": 18,
         "media_error": null
       }
     }
   ],
   "observations": {
     "startup": {
-      "domContentLoadedMs": 637,
-      "gameReadyMs": 1587,
-      "playerAssetReadyMs": 2669,
+      "domContentLoadedMs": 647,
+      "gameReadyMs": 1662,
+      "playerAssetReadyMs": 2781,
       "timeoutMs": 30000,
       "resources": [
         {
-          "name": "http://127.0.0.1:5173/assets/aurora/linlan-life.webp",
-          "duration_ms": 7.700000002980232,
+          "name": "assets/aurora/linlan-life.webp",
+          "duration_ms": 9.600000023841858,
           "encodedBodySize": 143314,
           "decodedBodySize": 143314
         },
         {
-          "name": "http://127.0.0.1:5173/assets/aurora/linlan-research.webp",
-          "duration_ms": 7.200000002980232,
+          "name": "assets/aurora/linlan-research.webp",
+          "duration_ms": 9.299999982118607,
           "encodedBodySize": 102098,
           "decodedBodySize": 102098
         },
         {
-          "name": "http://127.0.0.1:5173/assets/aurora/player-traveler.webp",
-          "duration_ms": 8.399999998509884,
+          "name": "assets/aurora/player-traveler.webp",
+          "duration_ms": 9.599999994039536,
           "encodedBodySize": 142880,
           "decodedBodySize": 142880
         },
         {
-          "name": "http://127.0.0.1:5173/game/world_worker.js?worker_file&type=module",
-          "duration_ms": -503,
-          "encodedBodySize": 145093,
-          "decodedBodySize": 145093
+          "name": "game/world_worker.js?worker_file&type=module",
+          "duration_ms": -530.9000000059605,
+          "encodedBodySize": 147531,
+          "decodedBodySize": 147531
         }
       ]
     },
@@ -832,396 +2068,2877 @@
         0.7164611260053619,
         2.04
       ],
-      "footClearance": 0.01931946496306436,
+      "footClearance": 0.019752879744547425,
       "requests": [
         {
-          "name": "http://127.0.0.1:5173/assets/aurora/player-traveler.webp",
+          "name": "assets/aurora/player-traveler.webp",
           "encodedBodySize": 142880,
           "decodedBodySize": 142880
         }
       ]
     },
     "researchActivity": {
-      "tick": 1020,
-      "npc": {
-        "activityIndex": 2,
-        "activityElapsedTicks": 0,
-        "x": 1.599999999999998,
-        "z": -0.55,
-        "activityId": "walking",
-        "activityLabel": "沿窗散步并整理野外笔记",
-        "dialogue": "嗯，我在这儿。你不必一直有所产出。",
-        "quietUntilTick": 0
-      }
-    },
-    "fieldNoteGroundOcclusion": {
-      "point": {
-        "x": 1,
-        "z": -1.3
-      },
-      "screen": {
-        "x": 695.4414662784344,
-        "y": 402.3237947304794
-      },
-      "initialInteraction": "aurora_talk",
-      "finalInteraction": null,
-      "probes": 3,
-      "stableClearProbes": 2,
-      "waitedMs": 1779,
-      "recentProbes": [
-        {
-          "screen": {
-            "x": 695.441457840208,
-            "y": 402.3237993600757
-          },
-          "cameraPosition": [
-            1.3878694436145698,
-            5.223793157887389,
-            9.338966204522286
-          ],
-          "tick": 1155,
-          "interaction": "aurora_talk",
-          "stableClearProbes": 0
-        },
-        {
-          "screen": {
-            "x": 695.441466054003,
-            "y": 402.3237948536128
-          },
-          "cameraPosition": [
-            1.3878697410031158,
-            5.223793157887389,
-            9.33896595848067
-          ],
-          "tick": 1167,
-          "interaction": null,
-          "stableClearProbes": 1
-        },
-        {
-          "screen": {
-            "x": 695.4414662784344,
-            "y": 402.3237947304794
-          },
-          "cameraPosition": [
-            1.3878697491288778,
-            5.223793157887389,
-            9.3389659517579
-          ],
-          "tick": 1179,
-          "interaction": null,
-          "stableClearProbes": 2
-        }
-      ]
-    },
-    "fieldNoteClick": {
-      "point": {
-        "x": 1,
-        "z": -1.3
-      },
-      "screen": {
-        "x": 695.4414662784344,
-        "y": 402.3237947304794
-      },
-      "tick": 1191,
-      "player": [
-        1.355659137216597,
-        1.7,
-        1.771143733367063
-      ],
-      "npc": {
-        "activityIndex": 3,
-        "activityElapsedTicks": 91,
-        "x": -0.27549698995649413,
-        "z": 3.0989711007252554,
-        "activityId": "tea",
-        "activityLabel": "给自己泡一壶茶",
-        "dialogue": "我想先把这一页读完。茶给你留着，晚些时候再来，好吗？",
-        "quietUntilTick": 1157
-      },
-      "navigation": {
-        "status": "moving",
-        "targetKey": null,
-        "intent": null,
-        "destination": {
-          "x": 1.0000000125227895,
-          "z": -1.3000001152678777
-        },
-        "path": [
-          {
-            "x": 1.387869749357141,
-            "z": 2.049284842276788
-          },
-          {
-            "x": 1.0000000125227895,
-            "z": -1.3000001152678777
-          }
-        ],
-        "pathIndex": 1,
-        "failureReason": null,
-        "replans": 1,
-        "events": [
-          {
-            "type": "route_started",
-            "requestId": 1,
-            "targetKey": null,
-            "pathPoints": 2,
-            "routeLength": 3.0004169767220037
-          },
-          {
-            "type": "arrived",
-            "requestId": 1,
-            "targetKey": null,
-            "destination": {
-              "x": 3.000000341297944,
-              "z": 4.199999864138101
-            }
-          },
-          {
-            "type": "route_started",
-            "requestId": 2,
-            "targetKey": null,
-            "pathPoints": 2,
-            "routeLength": 3.96988629240761
-          },
-          {
-            "type": "target_replaced",
-            "requestId": 3,
-            "targetKey": null
-          },
-          {
-            "type": "route_started",
-            "requestId": 3,
-            "targetKey": null,
-            "pathPoints": 2,
-            "routeLength": 3.4403128079550505
-          },
-          {
-            "type": "cancelled",
-            "requestId": 4,
-            "targetKey": null
-          },
-          {
-            "type": "route_started",
-            "requestId": 5,
-            "targetKey": null,
-            "pathPoints": 2,
-            "routeLength": 2.461055014880501
-          },
-          {
-            "type": "cancelled",
-            "requestId": 6,
-            "targetKey": null
-          },
-          {
-            "type": "unreachable",
-            "requestId": 8,
-            "targetKey": null,
-            "reason": "no_walkable_approach"
-          },
-          {
-            "type": "route_started",
-            "requestId": 9,
-            "targetKey": "aurora_tea",
-            "pathPoints": 2,
-            "routeLength": 5.3122969178673936
-          },
-          {
-            "type": "arrived",
-            "requestId": 9,
-            "targetKey": "aurora_tea",
-            "destination": {
-              "x": -0.25,
-              "z": 1.8
-            }
-          },
-          {
-            "type": "route_started",
-            "requestId": 10,
-            "targetKey": "aurora_plant",
-            "pathPoints": 2,
-            "routeLength": 3.1851216617265976
-          },
-          {
-            "type": "arrived",
-            "requestId": 10,
-            "targetKey": "aurora_plant",
-            "destination": {
-              "x": 2.1,
-              "z": -0.3500000000000001
-            }
-          },
-          {
-            "type": "route_started",
-            "requestId": 11,
-            "targetKey": "aurora_light",
-            "pathPoints": 2,
-            "routeLength": 1.1715374513859984
-          },
-          {
-            "type": "arrived",
-            "requestId": 11,
-            "targetKey": "aurora_light",
-            "destination": {
-              "x": 1.2,
-              "z": 0.4
-            }
-          },
-          {
-            "type": "route_started",
-            "requestId": 12,
-            "targetKey": "aurora_garden",
-            "pathPoints": 3,
-            "routeLength": 5.0914980385737305
-          },
-          {
-            "type": "arrived",
-            "requestId": 12,
-            "targetKey": "aurora_garden",
-            "destination": {
-              "x": 5.75,
-              "z": -1.55
-            }
-          },
-          {
-            "type": "route_started",
-            "requestId": 13,
-            "targetKey": "aurora_overlook",
-            "pathPoints": 3,
-            "routeLength": 4.017417168821565
-          },
-          {
-            "type": "arrived",
-            "requestId": 13,
-            "targetKey": "aurora_overlook",
-            "destination": {
-              "x": 7.55,
-              "z": 1.9
-            }
-          },
-          {
-            "type": "route_started",
-            "requestId": 14,
-            "targetKey": "aurora_rest",
-            "pathPoints": 2,
-            "routeLength": 11.54263834658264
-          },
-          {
-            "type": "arrived",
-            "requestId": 14,
-            "targetKey": "aurora_rest",
-            "destination": {
-              "x": -3.8,
-              "z": 4
-            }
-          },
-          {
-            "type": "route_started",
-            "requestId": 15,
-            "targetKey": "aurora_talk",
-            "pathPoints": 3,
-            "routeLength": 6.0388833772426995
-          },
-          {
-            "type": "replanned",
-            "requestId": 16,
-            "targetKey": "aurora_talk",
-            "pathPoints": 3,
-            "routeLength": 3.177671182494363
-          },
-          {
-            "type": "arrived",
-            "requestId": 16,
-            "targetKey": "aurora_talk",
-            "destination": {
-              "x": 1.387869749357141,
-              "z": 2.049284842276788
-            }
-          },
-          {
-            "type": "arrived",
-            "requestId": 17,
-            "targetKey": "aurora_talk",
-            "destination": {
-              "x": 1.387869749357141,
-              "z": 2.049284842276788
-            }
-          },
-          {
-            "type": "route_started",
-            "requestId": 18,
-            "targetKey": null,
-            "pathPoints": 2,
-            "routeLength": 3.3716691207155725
-          }
-        ],
-        "gestures": {
-          "taps": 6,
-          "drags": 1,
-          "pinches": 0,
-          "cancels": 2,
-          "lastGesture": "tap",
-          "lastPinchRatio": 1
-        },
-        "activePointers": 0
-      },
-      "pointerInteraction": null,
-      "ui": {
-        "open": false,
-        "activeTab": "moment",
-        "welcomeVisible": false,
-        "encounter": true,
-        "portraitExpression": "warm",
-        "portraitOutfit": "new_chinese_life",
-        "portraitAsset": "http://127.0.0.1:5173/assets/aurora/linlan-life.webp",
-        "navigationVisible": true,
-        "navigation": {
-          "status": "moving",
-          "title": "正在走过去",
-          "detail": "点击新地点可替换目标 · 右键或 Escape 取消"
-        },
-        "selectedExperimentId": null,
-        "renderedEvents": 0,
-        "renderedPages": 0
-      }
-    },
-    "fieldNoteStand": {
-      "point": {
-        "x": 1,
-        "z": -1.3
-      },
-      "player": [
-        1.0000000125227895,
-        1.7,
-        -1.3000001152678777
-      ],
-      "walkable": true
-    },
-    "researchReapproach": {
-      "tick": 1421,
-      "player": [
-        1.0000000125227895,
-        1.7,
-        -1.3000001152678777
-      ],
+      "tick": 401,
       "npc": {
         "activityIndex": 2,
         "activityElapsedTicks": 1,
-        "x": 1.6139980559605525,
-        "z": -0.5179211217570628,
+        "x": 0.694011881416954,
+        "z": 1.0104481047752152,
         "activityId": "walking",
         "activityLabel": "沿窗散步并整理野外笔记",
-        "dialogue": "我想先把这一页读完。茶给你留着，晚些时候再来，好吗？",
-        "quietUntilTick": 1157
-      },
-      "distance": 0.9943043545294822
+        "dialogue": "嗯，我在这儿。你不必一直有所产出。",
+        "quietUntilTick": 0,
+        "needs": {
+          "rest": 14.079999999999496,
+          "plantCare": 0.05,
+          "inspiration": 12.060000000000011,
+          "solitude": 20.039999999999658,
+          "companionship": 48.030000000000456
+        }
+      }
     },
-    "researchEncounterArrival": {
-      "type": "arrived",
-      "requestId": 20,
-      "targetKey": "aurora_talk",
-      "destination": {
-        "x": 2.1739202943827274,
-        "z": -0.4847659920395766
+    "installApproaches": [
+      {
+        "tick": 1830,
+        "activityId": "tea",
+        "activityElapsedTicks": 97,
+        "distance": 1.4920758245510826,
+        "operation": "talk_arrival",
+        "talkOutcome": {
+          "event": {
+            "type": "arrived",
+            "requestId": 26,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 0.07819215509224042,
+              "z": 3.248450839661894
+            }
+          },
+          "navigation": {
+            "status": "arrived",
+            "targetKey": null,
+            "destination": {
+              "x": 0.07819215509224042,
+              "z": 3.248450839661894
+            },
+            "failureReason": null
+          }
+        }
+      },
+      {
+        "tick": 2164,
+        "activityId": "tea",
+        "activityElapsedTicks": 11,
+        "distance": 1.0041630256616145,
+        "inputOutcome": "npc_interaction_route_arrived",
+        "timing": {
+          "cameraStable": {
+            "tick": 1845,
+            "stableProbes": 2,
+            "waitedMs": 668,
+            "recentSamples": [
+              {
+                "tick": 1837,
+                "player": {
+                  "x": 0.07819215509224042,
+                  "z": 3.248450839661894
+                },
+                "cameraPosition": [
+                  0.07951657719812572,
+                  5.223793157887389,
+                  10.536568602693327
+                ]
+              },
+              {
+                "tick": 1840,
+                "player": {
+                  "x": 0.07819215509224042,
+                  "z": 3.248450839661894
+                },
+                "cameraPosition": [
+                  0.07873062493718314,
+                  5.223793157887389,
+                  10.537496339796832
+                ]
+              },
+              {
+                "tick": 1842,
+                "player": {
+                  "x": 0.07819215509224042,
+                  "z": 3.248450839661894
+                },
+                "cameraPosition": [
+                  0.07841108059387936,
+                  5.223793157887389,
+                  10.537873529555332
+                ]
+              },
+              {
+                "tick": 1845,
+                "player": {
+                  "x": 0.07819215509224042,
+                  "z": 3.248450839661894
+                },
+                "cameraPosition": [
+                  0.0782811635589503,
+                  5.223793157887389,
+                  10.538026883467104
+                ]
+              }
+            ]
+          },
+          "initialSetup": {
+            "tick": 1849,
+            "player": {
+              "x": 0.07819215509224042,
+              "z": 3.248450839661894
+            },
+            "npc": {
+              "x": -1.542159957063302,
+              "z": 2.7205785405394414
+            },
+            "distance": 1.7041684575028817
+          },
+          "setup": {
+            "tick": 2147,
+            "player": {
+              "x": -0.5116244505215941,
+              "z": 0.5331167730642776
+            },
+            "npc": {
+              "x": 0.6368334769448349,
+              "z": 0.7571321782289
+            },
+            "distance": 1.1701019241551376,
+            "npcMotion": {
+              "valid": true,
+              "observedTicks": 3,
+              "x": 0.026101316533327923,
+              "z": -0.023317831700804037,
+              "from": {
+                "tick": 2144,
+                "activityId": "tending",
+                "npc": {
+                  "x": 0.5585295273448512,
+                  "z": 0.8270856733313121
+                }
+              }
+            }
+          },
+          "searches": 47,
+          "candidate": {
+            "point": {
+              "x": 0.32,
+              "z": 0.96
+            },
+            "length": 0.9863248965861762,
+            "radius": 0.45,
+            "angleIndex": 8,
+            "path": [
+              {
+                "x": -0.5116244505215941,
+                "z": 0.5331167730642776
+              },
+              {
+                "x": 0,
+                "z": 0.96
+              },
+              {
+                "x": 0.32,
+                "z": 0.96
+              }
+            ],
+            "destinationDistance": 0.3762164340151876,
+            "arrivalRisk": 0.6227976581617316,
+            "prediction": {
+              "valid": true,
+              "estimatedInputTicks": 12,
+              "estimatedRouteTicks": 7.045177832758402,
+              "predictedNpc": {
+                "x": 1.1339376919911823,
+                "z": 0.31303992681275583
+              },
+              "predictedDistance": 1.0397364583116133
+            }
+          },
+          "selection": {
+            "index": 1,
+            "point": {
+              "x": 0.32,
+              "z": 0.96
+            },
+            "screen": {
+              "x": 792.8342362625167,
+              "y": 548.3811248529394
+            }
+          },
+          "rejected": [
+            {
+              "setupTick": 2100,
+              "candidate": {
+                "point": {
+                  "x": -0.20101967046897679,
+                  "z": 1.4641615385140885
+                },
+                "length": 0.9337804727456421,
+                "radius": 0.55,
+                "angleIndex": 14,
+                "path": [
+                  {
+                    "x": -0.64,
+                    "z": 0.64
+                  },
+                  {
+                    "x": -0.20101967046897679,
+                    "z": 1.4641615385140885
+                  }
+                ],
+                "destinationDistance": 0.55,
+                "arrivalRisk": 0.7834451181864106,
+                "prediction": {
+                  "valid": true,
+                  "estimatedInputTicks": 12,
+                  "estimatedRouteTicks": 6.66986051961173,
+                  "predictedNpc": {
+                    "x": -0.10262046106610995,
+                    "z": 1.4177296026928976
+                  },
+                  "predictedDistance": 0.10880408574687087
+                }
+              },
+              "selection": {
+                "index": 0,
+                "point": {
+                  "x": -0.20101967046897679,
+                  "z": 1.4641615385140885
+                },
+                "screen": {
+                  "x": 760.0613710814929,
+                  "y": 570.5289529715051
+                }
+              },
+              "clicked": {
+                "tick": 2106,
+                "activityId": "tending",
+                "activityElapsedTicks": 53,
+                "player": {
+                  "x": -0.5116244505215941,
+                  "z": 0.5331167730642776
+                },
+                "npc": {
+                  "x": -0.43332050092161034,
+                  "z": 1.7131632779618655
+                },
+                "distance": 1.1826416457422635,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.5116244505215941,
+                    "z": 0.5331167730642776
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 30,
+                    "targetKey": "aurora_talk",
+                    "pathPoints": 2,
+                    "routeLength": 0.1670458197743235
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 30,
+                    "targetKey": "aurora_talk",
+                    "destination": {
+                      "x": -0.5116244505215941,
+                      "z": 0.5331167730642776
+                    }
+                  }
+                }
+              },
+              "error": "ground candidate became an immediate NPC interaction at distance 1.1826416457422635"
+            },
+            {
+              "setupTick": 2114,
+              "candidate": {
+                "point": {
+                  "x": 0.16439876099761416,
+                  "z": 1.137711894702832
+                },
+                "length": 0.9069413672459111,
+                "radius": 0.55,
+                "angleIndex": 14,
+                "path": [
+                  {
+                    "x": -0.5116244505215941,
+                    "z": 0.5331167730642776
+                  },
+                  {
+                    "x": 0.16439876099761416,
+                    "z": 1.137711894702832
+                  }
+                ],
+                "destinationDistance": 0.55,
+                "arrivalRisk": 0.7767353418114779,
+                "prediction": {
+                  "valid": true,
+                  "estimatedInputTicks": 12,
+                  "estimatedRouteTicks": 6.47815262318508,
+                  "predictedNpc": {
+                    "x": 0.2577941419139108,
+                    "z": 1.095750171346233
+                  },
+                  "predictedDistance": 0.10238888320299179
+                }
+              },
+              "selection": {
+                "index": 0,
+                "point": {
+                  "x": 0.16439876099761416,
+                  "z": 1.137711894702832
+                },
+                "screen": {
+                  "x": 780.3011728579465,
+                  "y": 558.0155475574315
+                }
+              },
+              "clicked": {
+                "tick": 2119,
+                "activityId": "tending",
+                "activityElapsedTicks": 66,
+                "player": {
+                  "x": -0.5116244505215941,
+                  "z": 0.5331167730642776
+                },
+                "npc": {
+                  "x": -0.09400338598834722,
+                  "z": 1.410031465851413
+                },
+                "distance": 0.9712809747790999,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.5116244505215941,
+                    "z": 0.5331167730642776
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 30,
+                    "targetKey": "aurora_talk",
+                    "pathPoints": 2,
+                    "routeLength": 0.1670458197743235
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 31,
+                    "targetKey": "aurora_talk",
+                    "destination": {
+                      "x": -0.5116244505215941,
+                      "z": 0.5331167730642776
+                    }
+                  }
+                }
+              },
+              "error": "ground candidate became an immediate NPC interaction at distance 0.9712809747790999"
+            },
+            {
+              "setupTick": 2125,
+              "candidate": {
+                "point": {
+                  "x": 0.4515132428642215,
+                  "z": 0.8812157459939876
+                },
+                "length": 1.1246601092428619,
+                "radius": 0.55,
+                "angleIndex": 14,
+                "path": [
+                  {
+                    "x": -0.5116244505215941,
+                    "z": 0.5331167730642776
+                  },
+                  {
+                    "x": 0,
+                    "z": 0.96
+                  },
+                  {
+                    "x": 0.4515132428642215,
+                    "z": 0.8812157459939876
+                  }
+                ],
+                "destinationDistance": 0.55,
+                "arrivalRisk": 0.8311650273107155,
+                "prediction": {
+                  "valid": true,
+                  "estimatedInputTicks": 12,
+                  "estimatedRouteTicks": 8.033286494591872,
+                  "predictedNpc": {
+                    "x": 0.5854996652098066,
+                    "z": 0.8029916727517051
+                  },
+                  "predictedDistance": 0.1551494988956892
+                }
+              },
+              "selection": {
+                "index": 0,
+                "point": {
+                  "x": 0.4515132428642215,
+                  "z": 0.8812157459939876
+                },
+                "screen": {
+                  "x": 803.6828467223215,
+                  "y": 544.1982265790089
+                }
+              },
+              "clicked": {
+                "tick": 2130,
+                "activityId": "tending",
+                "activityElapsedTicks": 77,
+                "player": {
+                  "x": -0.5116244505215941,
+                  "z": 0.5331167730642776
+                },
+                "npc": {
+                  "x": 0.19311109587826011,
+                  "z": 1.1535353171425686
+                },
+                "distance": 0.9389203162120455,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.5116244505215941,
+                    "z": 0.5331167730642776
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 30,
+                    "targetKey": "aurora_talk",
+                    "pathPoints": 2,
+                    "routeLength": 0.1670458197743235
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 32,
+                    "targetKey": "aurora_talk",
+                    "destination": {
+                      "x": -0.5116244505215941,
+                      "z": 0.5331167730642776
+                    }
+                  }
+                }
+              },
+              "error": "ground candidate became an immediate NPC interaction at distance 0.9389203162120455"
+            },
+            {
+              "setupTick": 2136,
+              "candidate": {
+                "point": {
+                  "x": -0.06602679455185134,
+                  "z": 0.8414207823734541
+                },
+                "length": 0.5418566537026578,
+                "radius": 0.45,
+                "angleIndex": 9,
+                "path": [
+                  {
+                    "x": -0.5116244505215941,
+                    "z": 0.5331167730642776
+                  },
+                  {
+                    "x": -0.06602679455185134,
+                    "z": 0.8414207823734541
+                  }
+                ],
+                "destinationDistance": 0.44999999999999996,
+                "arrivalRisk": 0.5854641634256644,
+                "prediction": {
+                  "valid": true,
+                  "estimatedInputTicks": 12,
+                  "estimatedRouteTicks": 3.870404669304699,
+                  "predictedNpc": {
+                    "x": 0.7639574508637552,
+                    "z": 0.643564901835243
+                  },
+                  "predictedDistance": 0.8532413475105767
+                }
+              },
+              "selection": {
+                "index": 4,
+                "point": {
+                  "x": -0.06602679455185134,
+                  "z": 0.8414207823734541
+                },
+                "screen": {
+                  "x": 758.5616989982653,
+                  "y": 542.1124035371167
+                }
+              },
+              "clicked": {
+                "tick": 2139,
+                "activityId": "tending",
+                "activityElapsedTicks": 86,
+                "player": {
+                  "x": -0.5116244505215941,
+                  "z": 0.5331167730642776
+                },
+                "npc": {
+                  "x": 0.4280229446782115,
+                  "z": 0.9436748318353323
+                },
+                "distance": 1.025424374065507,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.5116244505215941,
+                    "z": 0.5331167730642776
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 30,
+                    "targetKey": "aurora_talk",
+                    "pathPoints": 2,
+                    "routeLength": 0.1670458197743235
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 33,
+                    "targetKey": "aurora_talk",
+                    "destination": {
+                      "x": -0.5116244505215941,
+                      "z": 0.5331167730642776
+                    }
+                  }
+                }
+              },
+              "error": "ground candidate became an immediate NPC interaction at distance 1.025424374065507"
+            }
+          ],
+          "clicked": {
+            "tick": 2153,
+            "activityId": "tea",
+            "activityElapsedTicks": 0,
+            "player": {
+              "x": -0.4763269781672048,
+              "z": 0.81088302091558
+            },
+            "npc": {
+              "x": 0.7934413761448025,
+              "z": 0.6172251880240758
+            },
+            "distance": 1.284451256316275,
+            "navigation": {
+              "status": "moving",
+              "targetKey": "aurora_talk",
+              "destination": {
+                "x": -0.4348625734551812,
+                "z": 1.1371786831264878
+              },
+              "lastRoute": {
+                "type": "route_started",
+                "requestId": 34,
+                "targetKey": "aurora_talk",
+                "pathPoints": 2,
+                "routeLength": 0.6089196802196205
+              },
+              "lastEvent": {
+                "type": "route_started",
+                "requestId": 34,
+                "targetKey": "aurora_talk",
+                "pathPoints": 2,
+                "routeLength": 0.6089196802196205
+              }
+            }
+          },
+          "routeOutcome": {
+            "event": {
+              "type": "arrived",
+              "requestId": 34,
+              "targetKey": "aurora_talk",
+              "destination": {
+                "x": -0.4348625734551812,
+                "z": 1.1371786831264878
+              }
+            },
+            "navigation": {
+              "status": "arrived",
+              "targetKey": null,
+              "destination": {
+                "x": -0.4348625734551812,
+                "z": 1.1371786831264878
+              },
+              "failureReason": null
+            }
+          },
+          "arrived": {
+            "tick": 2164,
+            "activityId": "tea",
+            "activityElapsedTicks": 11,
+            "player": {
+              "x": -0.4348625734551812,
+              "z": 1.1371786831264878
+            },
+            "npc": {
+              "x": 0.5432250172231169,
+              "z": 0.9098286290974414
+            },
+            "distance": 1.0041630256616145,
+            "navigation": {
+              "status": "arrived",
+              "targetKey": null,
+              "destination": {
+                "x": -0.4348625734551812,
+                "z": 1.1371786831264878
+              },
+              "lastRoute": {
+                "type": "route_started",
+                "requestId": 34,
+                "targetKey": "aurora_talk",
+                "pathPoints": 2,
+                "routeLength": 0.6089196802196205
+              },
+              "lastEvent": {
+                "type": "arrived",
+                "requestId": 34,
+                "targetKey": "aurora_talk",
+                "destination": {
+                  "x": -0.4348625734551812,
+                  "z": 1.1371786831264878
+                }
+              }
+            }
+          },
+          "stagingApproaches": [
+            {
+              "setupTick": 1861,
+              "candidate": {
+                "point": {
+                  "x": -0.06343909931426683,
+                  "z": 2.9344977564645047
+                },
+                "length": 0.34442118209237294,
+                "radius": 1.65,
+                "angleIndex": 1,
+                "destinationDistance": 1.65
+              },
+              "clicked": {
+                "tick": 1869,
+                "activityId": "reading",
+                "activityElapsedTicks": 36,
+                "player": {
+                  "x": 0.07819215509224042,
+                  "z": 3.248450839661894
+                },
+                "npc": {
+                  "x": -1.6182939085542818,
+                  "z": 2.0247311280772164
+                },
+                "distance": 2.091782707803982,
+                "navigation": {
+                  "status": "moving",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.06343929022997666,
+                    "z": 2.9344977849250364
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 27,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.34442123465701757
+                  },
+                  "lastEvent": {
+                    "type": "route_started",
+                    "requestId": 27,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.34442123465701757
+                  }
+                }
+              },
+              "routeOutcome": {
+                "event": {
+                  "type": "arrived",
+                  "requestId": 27,
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.06343929022997666,
+                    "z": 2.9344977849250364
+                  }
+                },
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.06343929022997666,
+                    "z": 2.9344977849250364
+                  },
+                  "failureReason": null
+                }
+              },
+              "arrived": {
+                "tick": 1878,
+                "activityId": "reading",
+                "activityElapsedTicks": 45,
+                "player": {
+                  "x": -0.06343929022997666,
+                  "z": 2.9344977849250364
+                },
+                "npc": {
+                  "x": -1.6525541867252227,
+                  "z": 1.7115997924692172
+                },
+                "distance": 2.0051846932927573,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.06343929022997666,
+                    "z": 2.9344977849250364
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 27,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.34442123465701757
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 27,
+                    "targetKey": null,
+                    "destination": {
+                      "x": -0.06343929022997666,
+                      "z": 2.9344977849250364
+                    }
+                  }
+                }
+              },
+              "inputOutcome": "staging_ground_route_arrived"
+            },
+            {
+              "setupTick": 1899,
+              "candidate": {
+                "point": {
+                  "x": -0.5657686468329481,
+                  "z": 2.147686198341689
+                },
+                "length": 0.9334919685176513,
+                "radius": 1.65,
+                "angleIndex": 2,
+                "destinationDistance": 1.65
+              },
+              "clicked": {
+                "tick": 1909,
+                "activityId": "reading",
+                "activityElapsedTicks": 76,
+                "player": {
+                  "x": -0.21411211634923064,
+                  "z": 2.698494184382085
+                },
+                "npc": {
+                  "x": -1.7705618115362414,
+                  "z": 0.6330363031527755
+                },
+                "distance": 2.5862428178305312,
+                "navigation": {
+                  "status": "moving",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.565766802835899,
+                    "z": 2.147686355948771
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 28,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.9334908433876176
+                  },
+                  "lastEvent": {
+                    "type": "route_started",
+                    "requestId": 28,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.9334908433876176
+                  }
+                }
+              },
+              "routeOutcome": {
+                "event": {
+                  "type": "arrived",
+                  "requestId": 28,
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.565766802835899,
+                    "z": 2.147686355948771
+                  }
+                },
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.565766802835899,
+                    "z": 2.147686355948771
+                  },
+                  "failureReason": null
+                }
+              },
+              "arrived": {
+                "tick": 1922,
+                "activityId": "reading",
+                "activityElapsedTicks": 89,
+                "player": {
+                  "x": -0.565766802835899,
+                  "z": 2.147686355948771
+                },
+                "npc": {
+                  "x": -1.8200488800053791,
+                  "z": 0.1807354850523316
+                },
+                "distance": 2.332835025806336,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.565766802835899,
+                    "z": 2.147686355948771
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 28,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.9334908433876176
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 28,
+                    "targetKey": null,
+                    "destination": {
+                      "x": -0.565766802835899,
+                      "z": 2.147686355948771
+                    }
+                  }
+                }
+              },
+              "inputOutcome": "staging_ground_route_arrived"
+            },
+            {
+              "setupTick": 1941,
+              "candidate": {
+                "point": {
+                  "x": -0.64,
+                  "z": 0.64
+                },
+                "length": 1.5095127410774938,
+                "radius": 1.5,
+                "angleIndex": 2,
+                "destinationDistance": 1.6803457650542846
+              },
+              "clicked": {
+                "tick": 1958,
+                "activityId": "tea",
+                "activityElapsedTicks": 5,
+                "player": {
+                  "x": -0.5795363422643053,
+                  "z": 1.8680251327090636
+                },
+                "npc": {
+                  "x": -1.8958345138593995,
+                  "z": -0.3750495820947761
+                },
+                "distance": 2.6007739334161504,
+                "navigation": {
+                  "status": "moving",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.64,
+                    "z": 0.64
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 29,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 1.5095127410774938
+                  },
+                  "lastEvent": {
+                    "type": "route_started",
+                    "requestId": 29,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 1.5095127410774938
+                  }
+                }
+              },
+              "routeOutcome": {
+                "event": {
+                  "type": "arrived",
+                  "requestId": 29,
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.64,
+                    "z": 0.64
+                  }
+                },
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.64,
+                    "z": 0.64
+                  },
+                  "failureReason": null
+                }
+              },
+              "arrived": {
+                "tick": 1983,
+                "activityId": "tea",
+                "activityElapsedTicks": 30,
+                "player": {
+                  "x": -0.64,
+                  "z": 0.64
+                },
+                "npc": {
+                  "x": -1.8750070831563974,
+                  "z": 0.4997025074313432
+                },
+                "distance": 1.2429504744226636,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.64,
+                    "z": 0.64
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 29,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 1.5095127410774938
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 29,
+                    "targetKey": null,
+                    "destination": {
+                      "x": -0.64,
+                      "z": 0.64
+                    }
+                  }
+                }
+              },
+              "inputOutcome": "staging_ground_route_arrived"
+            }
+          ],
+          "npcTravelDuringInputAndRoute": 0.1791054154382871,
+          "npcTravelDuringRoute": 0.38500000000000045
+        },
+        "operation": "close_ground_arrival"
+      },
+      {
+        "tick": 2228,
+        "activityId": "tea",
+        "activityElapsedTicks": 75,
+        "distance": 1.3598477540598364,
+        "operation": "talk_arrival",
+        "talkOutcome": {
+          "event": {
+            "type": "arrived",
+            "requestId": 35,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.64,
+              "z": 1.28
+            }
+          },
+          "navigation": {
+            "status": "arrived",
+            "targetKey": null,
+            "destination": {
+              "x": -0.64,
+              "z": 1.28
+            },
+            "failureReason": null
+          }
+        }
+      },
+      {
+        "tick": 2511,
+        "activityId": "tending",
+        "activityElapsedTicks": 38,
+        "distance": 0.49846845450169674,
+        "inputOutcome": "natural_npc_approach",
+        "timing": {
+          "cameraStable": {
+            "tick": 2244,
+            "stableProbes": 2,
+            "waitedMs": 884,
+            "recentSamples": [
+              {
+                "tick": 2235,
+                "player": {
+                  "x": -0.64,
+                  "z": 1.28
+                },
+                "cameraPosition": [
+                  -0.6377211290389493,
+                  5.223793157887389,
+                  8.568094507775166
+                ]
+              },
+              {
+                "tick": 2238,
+                "player": {
+                  "x": -0.64,
+                  "z": 1.28
+                },
+                "cameraPosition": [
+                  -0.6390734802087729,
+                  5.223793157887389,
+                  8.569036045253311
+                ]
+              },
+              {
+                "tick": 2241,
+                "player": {
+                  "x": -0.64,
+                  "z": 1.28
+                },
+                "cameraPosition": [
+                  -0.6396233051637379,
+                  5.223793157887389,
+                  8.569418845825433
+                ]
+              },
+              {
+                "tick": 2244,
+                "player": {
+                  "x": -0.64,
+                  "z": 1.28
+                },
+                "cameraPosition": [
+                  -0.6398468473085949,
+                  5.223793157887389,
+                  8.569574480923789
+                ]
+              }
+            ]
+          },
+          "initialSetup": {
+            "tick": 2248,
+            "player": {
+              "x": -0.64,
+              "z": 1.28
+            },
+            "npc": {
+              "x": -1.3675180872697514,
+              "z": 3.1442549063849636
+            },
+            "distance": 2.0011818816102265
+          },
+          "setup": {
+            "tick": 2511,
+            "player": {
+              "x": -0.64,
+              "z": 1.6
+            },
+            "npc": {
+              "x": -0.8248402489215292,
+              "z": 2.0629307534739265
+            },
+            "distance": 0.49846845450169674
+          },
+          "searches": 55,
+          "candidate": null,
+          "rejected": [],
+          "clicked": {
+            "tick": 2511,
+            "activityId": "tending",
+            "activityElapsedTicks": 38,
+            "player": {
+              "x": -0.64,
+              "z": 1.6
+            },
+            "npc": {
+              "x": -0.8248402489215292,
+              "z": 2.0629307534739265
+            },
+            "distance": 0.49846845450169674,
+            "navigation": {
+              "status": "arrived",
+              "targetKey": null,
+              "destination": {
+                "x": -0.64,
+                "z": 1.6
+              },
+              "lastRoute": {
+                "type": "route_started",
+                "requestId": 38,
+                "targetKey": null,
+                "pathPoints": 2,
+                "routeLength": 0.32446120310152615
+              },
+              "lastEvent": {
+                "type": "arrived",
+                "requestId": 38,
+                "targetKey": null,
+                "destination": {
+                  "x": -0.64,
+                  "z": 1.6
+                }
+              }
+            },
+            "npcMotion": {
+              "valid": true,
+              "observedTicks": 2,
+              "x": 0.026101316533327923,
+              "z": -0.023317831700803815,
+              "from": {
+                "tick": 2509,
+                "activityId": "tending",
+                "npc": {
+                  "x": -0.877042881988185,
+                  "z": 2.109566416875534
+                }
+              }
+            }
+          },
+          "arrived": {
+            "tick": 2511,
+            "activityId": "tending",
+            "activityElapsedTicks": 38,
+            "player": {
+              "x": -0.64,
+              "z": 1.6
+            },
+            "npc": {
+              "x": -0.8248402489215292,
+              "z": 2.0629307534739265
+            },
+            "distance": 0.49846845450169674,
+            "navigation": {
+              "status": "arrived",
+              "targetKey": null,
+              "destination": {
+                "x": -0.64,
+                "z": 1.6
+              },
+              "lastRoute": {
+                "type": "route_started",
+                "requestId": 38,
+                "targetKey": null,
+                "pathPoints": 2,
+                "routeLength": 0.32446120310152615
+              },
+              "lastEvent": {
+                "type": "arrived",
+                "requestId": 38,
+                "targetKey": null,
+                "destination": {
+                  "x": -0.64,
+                  "z": 1.6
+                }
+              }
+            },
+            "npcMotion": {
+              "valid": true,
+              "observedTicks": 2,
+              "x": 0.026101316533327923,
+              "z": -0.023317831700803815,
+              "from": {
+                "tick": 2509,
+                "activityId": "tending",
+                "npc": {
+                  "x": -0.877042881988185,
+                  "z": 2.109566416875534
+                }
+              }
+            }
+          },
+          "stagingApproaches": [
+            {
+              "setupTick": 2262,
+              "candidate": {
+                "point": {
+                  "x": -0.34878688508365596,
+                  "z": 1.7973989459434165
+                },
+                "length": 0.593722786797541,
+                "radius": 1.65,
+                "angleIndex": 14,
+                "destinationDistance": 1.6500000000000001
+              },
+              "clicked": {
+                "tick": 2271,
+                "activityId": "reading",
+                "activityElapsedTicks": 18,
+                "player": {
+                  "x": -0.64,
+                  "z": 1.28
+                },
+                "npc": {
+                  "x": -1.5497733522124,
+                  "z": 2.650993799293219
+                },
+                "distance": 1.6453910021925617,
+                "navigation": {
+                  "status": "moving",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.348787003951464,
+                    "z": 1.797399158201375
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 36,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.5937229134664218
+                  },
+                  "lastEvent": {
+                    "type": "route_started",
+                    "requestId": 36,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.5937229134664218
+                  }
+                }
+              },
+              "routeOutcome": {
+                "event": {
+                  "type": "arrived",
+                  "requestId": 36,
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.348787003951464,
+                    "z": 1.797399158201375
+                  }
+                },
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.348787003951464,
+                    "z": 1.797399158201375
+                  },
+                  "failureReason": null
+                }
+              },
+              "arrived": {
+                "tick": 2283,
+                "activityId": "reading",
+                "activityElapsedTicks": 30,
+                "player": {
+                  "x": -0.348787003951464,
+                  "z": 1.797399158201375
+                },
+                "npc": {
+                  "x": -1.5954537231069879,
+                  "z": 2.233485351815884
+                },
+                "distance": 1.3207380803593074,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.348787003951464,
+                    "z": 1.797399158201375
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 36,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.5937229134664218
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 36,
+                    "targetKey": null,
+                    "destination": {
+                      "x": -0.348787003951464,
+                      "z": 1.797399158201375
+                    }
+                  }
+                }
+              },
+              "inputOutcome": "staging_ground_route_arrived"
+            },
+            {
+              "setupTick": 2303,
+              "candidate": {
+                "point": {
+                  "x": -0.32158767459796755,
+                  "z": 1.537637939353662
+                },
+                "length": 0.26118134377196506,
+                "radius": 1.35,
+                "angleIndex": 0,
+                "destinationDistance": 1.35
+              },
+              "clicked": {
+                "tick": 2314,
+                "activityId": "reading",
+                "activityElapsedTicks": 61,
+                "player": {
+                  "x": -0.32158795791303313,
+                  "z": 1.5376394052939082
+                },
+                "npc": {
+                  "x": -1.7134613479180065,
+                  "z": 1.1549218624994408
+                },
+                "distance": 1.443531867111555,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.32158795791303313,
+                    "z": 1.5376394052939082
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 37,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.261179856298201
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 37,
+                    "targetKey": null,
+                    "destination": {
+                      "x": -0.32158795791303313,
+                      "z": 1.5376394052939082
+                    }
+                  }
+                }
+              },
+              "routeOutcome": {
+                "event": {
+                  "type": "arrived",
+                  "requestId": 37,
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.32158795791303313,
+                    "z": 1.5376394052939082
+                  }
+                },
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.32158795791303313,
+                    "z": 1.5376394052939082
+                  },
+                  "failureReason": null
+                }
+              },
+              "arrived": {
+                "tick": 2325,
+                "activityId": "reading",
+                "activityElapsedTicks": 72,
+                "player": {
+                  "x": -0.32158795791303313,
+                  "z": 1.5376394052939082
+                },
+                "npc": {
+                  "x": -1.7553350212380454,
+                  "z": 0.7722057856452196
+                },
+                "distance": 1.6252751359943922,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.32158795791303313,
+                    "z": 1.5376394052939082
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 37,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.261179856298201
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 37,
+                    "targetKey": null,
+                    "destination": {
+                      "x": -0.32158795791303313,
+                      "z": 1.5376394052939082
+                    }
+                  }
+                }
+              },
+              "inputOutcome": "staging_ground_route_arrived"
+            },
+            {
+              "setupTick": 2339,
+              "candidate": {
+                "point": {
+                  "x": -0.64,
+                  "z": 1.6
+                },
+                "length": 0.32446120310152615,
+                "radius": 1.65,
+                "angleIndex": 2,
+                "destinationDistance": 1.7591538094315857
+              },
+              "clicked": {
+                "tick": 2354,
+                "activityId": "reading",
+                "activityElapsedTicks": 101,
+                "player": {
+                  "x": -0.5963677187353259,
+                  "z": 1.5914546730386994
+                },
+                "npc": {
+                  "x": -1.8657292508999683,
+                  "z": -0.23677296242500132
+                },
+                "distance": 2.2256897776672657,
+                "navigation": {
+                  "status": "moving",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.64,
+                    "z": 1.6
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 38,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.32446120310152615
+                  },
+                  "lastEvent": {
+                    "type": "route_started",
+                    "requestId": 38,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.32446120310152615
+                  }
+                }
+              },
+              "routeOutcome": {
+                "event": {
+                  "type": "arrived",
+                  "requestId": 38,
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.64,
+                    "z": 1.6
+                  }
+                },
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.64,
+                    "z": 1.6
+                  },
+                  "failureReason": null
+                }
+              },
+              "arrived": {
+                "tick": 2365,
+                "activityId": "reading",
+                "activityElapsedTicks": 112,
+                "player": {
+                  "x": -0.64,
+                  "z": 1.6
+                },
+                "npc": {
+                  "x": -1.9,
+                  "z": -0.55
+                },
+                "distance": 2.4920072231034966,
+                "navigation": {
+                  "status": "arrived",
+                  "targetKey": null,
+                  "destination": {
+                    "x": -0.64,
+                    "z": 1.6
+                  },
+                  "lastRoute": {
+                    "type": "route_started",
+                    "requestId": 38,
+                    "targetKey": null,
+                    "pathPoints": 2,
+                    "routeLength": 0.32446120310152615
+                  },
+                  "lastEvent": {
+                    "type": "arrived",
+                    "requestId": 38,
+                    "targetKey": null,
+                    "destination": {
+                      "x": -0.64,
+                      "z": 1.6
+                    }
+                  }
+                }
+              },
+              "inputOutcome": "staging_ground_route_arrived"
+            }
+          ],
+          "npcTravelDuringRoute": 0
+        },
+        "operation": "close_ground_arrival"
+      }
+    ],
+    "cancelInput": {
+      "point": {
+        "x": 1235,
+        "y": 458
+      },
+      "before": {
+        "tick": 2520,
+        "activityId": "tending",
+        "activityElapsedTicks": 47,
+        "player": [
+          -0.64,
+          1.7,
+          1.6
+        ],
+        "npc": {
+          "x": -0.5899284001215779,
+          "z": 1.8530702681666897
+        },
+        "distance": 0.2579762115861558,
+        "navigation": {
+          "status": "arrived",
+          "targetKey": null,
+          "replans": 6,
+          "events": [
+            {
+              "type": "route_started",
+              "requestId": 37,
+              "targetKey": null,
+              "pathPoints": 2,
+              "routeLength": 0.261179856298201
+            },
+            {
+              "type": "arrived",
+              "requestId": 37,
+              "targetKey": null,
+              "destination": {
+                "x": -0.32158795791303313,
+                "z": 1.5376394052939082
+              }
+            },
+            {
+              "type": "route_started",
+              "requestId": 38,
+              "targetKey": null,
+              "pathPoints": 2,
+              "routeLength": 0.32446120310152615
+            },
+            {
+              "type": "arrived",
+              "requestId": 38,
+              "targetKey": null,
+              "destination": {
+                "x": -0.64,
+                "z": 1.6
+              }
+            }
+          ]
+        },
+        "tasks": [
+          {
+            "requestId": "archive-linlan-field-note-001",
+            "status": "running",
+            "startedTick": 2520
+          },
+          {
+            "requestId": "archive-linlan-field-note-002",
+            "status": "queued",
+            "startedTick": null
+          },
+          {
+            "requestId": "archive-linlan-field-note-003",
+            "status": "queued",
+            "startedTick": null
+          }
+        ]
+      },
+      "actualClick": {
+        "requestId": "archive-linlan-field-note-001",
+        "noteId": "linlan-field-note-001",
+        "client": {
+          "x": 1235,
+          "y": 458
+        },
+        "tick": 2522,
+        "distance": 0.2303806953045752,
+        "navigationRequestId": 38,
+        "navigationStatus": "arrived",
+        "tasks": [
+          {
+            "requestId": "archive-linlan-field-note-001",
+            "status": "running"
+          },
+          {
+            "requestId": "archive-linlan-field-note-002",
+            "status": "queued"
+          },
+          {
+            "requestId": "archive-linlan-field-note-003",
+            "status": "queued"
+          }
+        ]
+      }
+    },
+    "assistInput": {
+      "point": {
+        "x": 1103,
+        "y": 457.5
+      },
+      "before": {
+        "tick": 2524,
+        "player": [
+          -0.64,
+          1.7,
+          1.6
+        ],
+        "npc": {
+          "x": -0.4855231339882662,
+          "z": 1.7597989413634736
+        },
+        "distance": 0.22225841669933225,
+        "tasks": [
+          {
+            "requestId": "archive-linlan-field-note-001",
+            "status": "cancelled",
+            "startedTick": 2520
+          },
+          {
+            "requestId": "archive-linlan-field-note-002",
+            "status": "running",
+            "startedTick": 2524
+          },
+          {
+            "requestId": "archive-linlan-field-note-003",
+            "status": "queued",
+            "startedTick": null
+          }
+        ]
+      },
+      "actualClick": {
+        "requestId": "archive-linlan-field-note-002",
+        "noteId": "linlan-field-note-002",
+        "client": {
+          "x": 1103,
+          "y": 457
+        },
+        "tick": 2526,
+        "distance": 0.23563179500731327,
+        "navigationRequestId": 39,
+        "navigationStatus": "arrived",
+        "tasks": [
+          {
+            "requestId": "archive-linlan-field-note-001",
+            "status": "cancelled"
+          },
+          {
+            "requestId": "archive-linlan-field-note-002",
+            "status": "running"
+          },
+          {
+            "requestId": "archive-linlan-field-note-003",
+            "status": "queued"
+          }
+        ]
+      }
+    },
+    "assistExecution": {
+      "tick": 2526,
+      "event": {
+        "event_id": "aurora-event-00055",
+        "tick": 2526,
+        "type": "aurora_archive_task_submitted",
+        "operation_id": null,
+        "evidence_class": "simulation_model",
+        "causal_event_ids": [
+          "aurora-event-00003"
+        ],
+        "requestId": "archive-linlan-field-note-002",
+        "noteId": "linlan-field-note-002",
+        "origin": "player",
+        "deduplicated": true,
+        "newTaskCreated": false,
+        "schedulerEventId": "scheduler-event-00008",
+        "taskStatus": "running"
+      },
+      "schedulerEvent": {
+        "eventId": "scheduler-event-00008",
+        "sequence": 8,
+        "tick": 2526,
+        "type": "request_deduplicated",
+        "evidenceClass": "simulation_model",
+        "causalEventIds": [
+          "scheduler-event-00002"
+        ],
+        "requestId": "archive-linlan-field-note-002",
+        "status": "running",
+        "playerAssistanceRecorded": true,
+        "newTaskCreated": false
+      },
+      "task": {
+        "requestId": "archive-linlan-field-note-002",
+        "kind": "archive_botanical_note",
+        "resourceId": "linlan_archive_desk",
+        "origin": "linlan",
+        "playerAssisted": true,
+        "durationTicks": 12,
+        "payload": {
+          "note": {
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "draftedTick": 200,
+            "noteId": "linlan-field-note-002",
+            "semanticKey": "linlan.field-notes.002",
+            "sourceEventId": "aurora-event-00003",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "title": "溪谷野外观察 · 第002篇"
+          }
+        },
+        "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":200,\"noteId\":\"linlan-field-note-002\",\"semanticKey\":\"linlan.field-notes.002\",\"sourceEventId\":\"aurora-event-00003\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第002篇\"}}",
+        "status": "running",
+        "createdTick": 2519,
+        "startedTick": 2524,
+        "completeTick": 2536,
+        "cancelRequestedTick": null,
+        "cancelAckTick": null,
+        "terminalTick": null,
+        "result": null,
+        "submittedEventId": "scheduler-event-00002",
+        "terminalEventId": null
+      },
+      "matchingTaskCount": 1,
+      "player": [
+        -0.64,
+        1.7,
+        1.6
+      ],
+      "npc": {
+        "x": -0.43332050092161034,
+        "z": 1.7131632779618655
+      },
+      "distance": 0.23563179500731327,
+      "navigation": {
+        "status": "arrived",
+        "targetKey": null,
+        "intent": null,
+        "failureReason": null,
+        "events": [
+          {
+            "type": "arrived",
+            "requestId": 26,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": 0.07819215509224042,
+              "z": 3.248450839661894
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 27,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 0.34442123465701757
+          },
+          {
+            "type": "arrived",
+            "requestId": 27,
+            "targetKey": null,
+            "destination": {
+              "x": -0.06343929022997666,
+              "z": 2.9344977849250364
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 28,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 0.9334908433876176
+          },
+          {
+            "type": "arrived",
+            "requestId": 28,
+            "targetKey": null,
+            "destination": {
+              "x": -0.565766802835899,
+              "z": 2.147686355948771
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 29,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 1.5095127410774938
+          },
+          {
+            "type": "arrived",
+            "requestId": 29,
+            "targetKey": null,
+            "destination": {
+              "x": -0.64,
+              "z": 0.64
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 30,
+            "targetKey": "aurora_talk",
+            "pathPoints": 2,
+            "routeLength": 0.1670458197743235
+          },
+          {
+            "type": "arrived",
+            "requestId": 30,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.5116244505215941,
+              "z": 0.5331167730642776
+            }
+          },
+          {
+            "type": "arrived",
+            "requestId": 31,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.5116244505215941,
+              "z": 0.5331167730642776
+            }
+          },
+          {
+            "type": "arrived",
+            "requestId": 32,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.5116244505215941,
+              "z": 0.5331167730642776
+            }
+          },
+          {
+            "type": "arrived",
+            "requestId": 33,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.5116244505215941,
+              "z": 0.5331167730642776
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 34,
+            "targetKey": "aurora_talk",
+            "pathPoints": 2,
+            "routeLength": 0.6089196802196205
+          },
+          {
+            "type": "arrived",
+            "requestId": 34,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.4348625734551812,
+              "z": 1.1371786831264878
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 35,
+            "targetKey": "aurora_talk",
+            "pathPoints": 2,
+            "routeLength": 0.2499585812147987
+          },
+          {
+            "type": "arrived",
+            "requestId": 35,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.64,
+              "z": 1.28
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 36,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 0.5937229134664218
+          },
+          {
+            "type": "arrived",
+            "requestId": 36,
+            "targetKey": null,
+            "destination": {
+              "x": -0.348787003951464,
+              "z": 1.797399158201375
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 37,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 0.261179856298201
+          },
+          {
+            "type": "arrived",
+            "requestId": 37,
+            "targetKey": null,
+            "destination": {
+              "x": -0.32158795791303313,
+              "z": 1.5376394052939082
+            }
+          },
+          {
+            "type": "route_started",
+            "requestId": 38,
+            "targetKey": null,
+            "pathPoints": 2,
+            "routeLength": 0.32446120310152615
+          },
+          {
+            "type": "arrived",
+            "requestId": 38,
+            "targetKey": null,
+            "destination": {
+              "x": -0.64,
+              "z": 1.6
+            }
+          },
+          {
+            "type": "arrived",
+            "requestId": 39,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.64,
+              "z": 1.6
+            }
+          },
+          {
+            "type": "arrived",
+            "requestId": 40,
+            "targetKey": "aurora_talk",
+            "destination": {
+              "x": -0.64,
+              "z": 1.6
+            }
+          }
+        ]
+      }
+    },
+    "holdingPrecondition": {
+      "tick": 2672,
+      "remote": {
+        "health": "MODEL_ONLY",
+        "mode": "steady",
+        "queue": 6,
+        "in_transit": 0,
+        "processed": 16,
+        "stock": 8,
+        "producer_progress_s": 2.4,
+        "transport_progress_s": 0,
+        "travel_time_s": 2,
+        "queue_capacity": 6,
+        "stock_capacity": 8,
+        "vehicle_capacity": 2,
+        "blocked": "output_full",
+        "production_holding": true,
+        "real_shipments": 0
+      }
+    },
+    "holdingRecovery": {
+      "before": {
+        "tick": 2672,
+        "remote": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 6,
+          "in_transit": 0,
+          "processed": 16,
+          "stock": 8,
+          "producer_progress_s": 2.4,
+          "transport_progress_s": 0,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "output_full",
+          "production_holding": true,
+          "real_shipments": 0
+        }
+      },
+      "after": {
+        "tick": 2727,
+        "remote": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 5,
+          "in_transit": 2,
+          "processed": 16,
+          "stock": 0,
+          "producer_progress_s": 0.24999999999999983,
+          "transport_progress_s": 0.25,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "none",
+          "production_holding": false,
+          "real_shipments": 0
+        }
+      }
+    },
+    "holdingWindow": {
+      "source": "late_observer_after_normal_recovery",
+      "before": {
+        "tick": 2803,
+        "remote": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 2,
+          "in_transit": 2,
+          "processed": 20,
+          "stock": 4,
+          "producer_progress_s": 1.6000000000000003,
+          "transport_progress_s": 0.05,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "none",
+          "production_holding": true,
+          "real_shipments": 0
+        }
+      },
+      "observed": {
+        "tick": 2806,
+        "remote": {
+          "health": "MODEL_ONLY",
+          "mode": "steady",
+          "queue": 2,
+          "in_transit": 2,
+          "processed": 20,
+          "stock": 4,
+          "producer_progress_s": 1.6000000000000003,
+          "transport_progress_s": 0.2,
+          "travel_time_s": 2,
+          "queue_capacity": 6,
+          "stock_capacity": 8,
+          "vehicle_capacity": 2,
+          "blocked": "none",
+          "production_holding": true,
+          "real_shipments": 0
+        },
+        "productionHolding": true,
+        "transportHolding": "true"
+      }
+    },
+    "reloadRestore": {
+      "manualSaveTick": 2974,
+      "beforeUnloadSaveTick": 2981,
+      "restoredTick": 3007,
+      "conditions": {
+        "experience": true,
+        "selectedExperiment": true,
+        "researchRecords": true,
+        "allSavedPagesPreserved": true,
+        "archivedPageIdentity": true,
+        "archivedCompletionEvent": true,
+        "cancelledTask": true,
+        "cancelledDraft": true,
+        "citedSharedMemory": true,
+        "noRecoveryWarnings": true,
+        "visible": true,
+        "archiverVisible": true,
+        "archivedPageVisible": true,
+        "panelClosed": true,
+        "welcomeVisible": true,
+        "allSavedPagesRendered": true
+      },
+      "beforeUnload": {
+        "journalPages": [
+          {
+            "pageId": "linlan-field-guide-002",
+            "title": "溪谷野外观察 · 第002篇",
+            "semanticKey": "linlan.field-notes.002",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceDraftId": "linlan-field-note-002",
+            "sourceRequestId": "archive-linlan-field-note-002",
+            "sourceSchedulerEventId": "scheduler-event-00009",
+            "archivedTick": 2536
+          },
+          {
+            "pageId": "linlan-field-guide-003",
+            "title": "溪谷野外观察 · 第003篇",
+            "semanticKey": "linlan.field-notes.003",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceDraftId": "linlan-field-note-003",
+            "sourceRequestId": "archive-linlan-field-note-003",
+            "sourceSchedulerEventId": "scheduler-event-00011",
+            "archivedTick": 2548
+          },
+          {
+            "pageId": "linlan-field-guide-004",
+            "title": "溪谷野外观察 · 第004篇",
+            "semanticKey": "linlan.field-notes.004",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceDraftId": "linlan-field-note-004",
+            "sourceRequestId": "archive-linlan-field-note-004",
+            "sourceSchedulerEventId": "scheduler-event-00014",
+            "archivedTick": 2722
+          },
+          {
+            "pageId": "linlan-field-guide-005",
+            "title": "溪谷野外观察 · 第005篇",
+            "semanticKey": "linlan.field-notes.005",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceDraftId": "linlan-field-note-005",
+            "sourceRequestId": "archive-linlan-field-note-005",
+            "sourceSchedulerEventId": "scheduler-event-00017",
+            "archivedTick": 2902
+          }
+        ],
+        "drafts": [
+          {
+            "noteId": "linlan-field-note-001",
+            "title": "溪边蕨类观察 · 第一篇",
+            "semanticKey": "linlan.field-notes.001",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceEventId": null,
+            "draftedTick": 0,
+            "requestId": "archive-linlan-field-note-001",
+            "status": "cancelled",
+            "playerAssisted": false
+          }
+        ],
+        "tasks": [
+          {
+            "requestId": "archive-linlan-field-note-001",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 0,
+                "noteId": "linlan-field-note-001",
+                "semanticKey": "linlan.field-notes.001",
+                "sourceEventId": null,
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪边蕨类观察 · 第一篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。\",\"draftedTick\":0,\"noteId\":\"linlan-field-note-001\",\"semanticKey\":\"linlan.field-notes.001\",\"sourceEventId\":null,\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪边蕨类观察 · 第一篇\"}}",
+            "status": "cancelled",
+            "createdTick": 2519,
+            "startedTick": 2520,
+            "completeTick": 2532,
+            "cancelRequestedTick": 2522,
+            "cancelAckTick": 2524,
+            "terminalTick": 2524,
+            "result": null,
+            "submittedEventId": "scheduler-event-00001",
+            "terminalEventId": "scheduler-event-00006"
+          },
+          {
+            "requestId": "archive-linlan-field-note-002",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": true,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 200,
+                "noteId": "linlan-field-note-002",
+                "semanticKey": "linlan.field-notes.002",
+                "sourceEventId": "aurora-event-00003",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第002篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":200,\"noteId\":\"linlan-field-note-002\",\"semanticKey\":\"linlan.field-notes.002\",\"sourceEventId\":\"aurora-event-00003\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第002篇\"}}",
+            "status": "succeeded",
+            "createdTick": 2519,
+            "startedTick": 2524,
+            "completeTick": 2536,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": 2536,
+            "result": {
+              "output": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 200,
+                  "noteId": "linlan-field-note-002",
+                  "semanticKey": "linlan.field-notes.002",
+                  "sourceEventId": "aurora-event-00003",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第002篇"
+                }
+              }
+            },
+            "submittedEventId": "scheduler-event-00002",
+            "terminalEventId": "scheduler-event-00009"
+          },
+          {
+            "requestId": "archive-linlan-field-note-003",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 480,
+                "noteId": "linlan-field-note-003",
+                "semanticKey": "linlan.field-notes.003",
+                "sourceEventId": "aurora-event-00008",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第003篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":480,\"noteId\":\"linlan-field-note-003\",\"semanticKey\":\"linlan.field-notes.003\",\"sourceEventId\":\"aurora-event-00008\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第003篇\"}}",
+            "status": "succeeded",
+            "createdTick": 2519,
+            "startedTick": 2536,
+            "completeTick": 2548,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": 2548,
+            "result": {
+              "output": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 480,
+                  "noteId": "linlan-field-note-003",
+                  "semanticKey": "linlan.field-notes.003",
+                  "sourceEventId": "aurora-event-00008",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第003篇"
+                }
+              }
+            },
+            "submittedEventId": "scheduler-event-00003",
+            "terminalEventId": "scheduler-event-00011"
+          },
+          {
+            "requestId": "archive-linlan-field-note-004",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 2709,
+                "noteId": "linlan-field-note-004",
+                "semanticKey": "linlan.field-notes.004",
+                "sourceEventId": "aurora-event-00067",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第004篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":2709,\"noteId\":\"linlan-field-note-004\",\"semanticKey\":\"linlan.field-notes.004\",\"sourceEventId\":\"aurora-event-00067\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第004篇\"}}",
+            "status": "succeeded",
+            "createdTick": 2709,
+            "startedTick": 2710,
+            "completeTick": 2722,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": 2722,
+            "result": {
+              "output": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 2709,
+                  "noteId": "linlan-field-note-004",
+                  "semanticKey": "linlan.field-notes.004",
+                  "sourceEventId": "aurora-event-00067",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第004篇"
+                }
+              }
+            },
+            "submittedEventId": "scheduler-event-00012",
+            "terminalEventId": "scheduler-event-00014"
+          },
+          {
+            "requestId": "archive-linlan-field-note-005",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 2889,
+                "noteId": "linlan-field-note-005",
+                "semanticKey": "linlan.field-notes.005",
+                "sourceEventId": "aurora-event-00073",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第005篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":2889,\"noteId\":\"linlan-field-note-005\",\"semanticKey\":\"linlan.field-notes.005\",\"sourceEventId\":\"aurora-event-00073\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第005篇\"}}",
+            "status": "succeeded",
+            "createdTick": 2889,
+            "startedTick": 2890,
+            "completeTick": 2902,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": 2902,
+            "result": {
+              "output": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 2889,
+                  "noteId": "linlan-field-note-005",
+                  "semanticKey": "linlan.field-notes.005",
+                  "sourceEventId": "aurora-event-00073",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第005篇"
+                }
+              }
+            },
+            "submittedEventId": "scheduler-event-00015",
+            "terminalEventId": "scheduler-event-00017"
+          }
+        ],
+        "sharedMemories": [
+          {
+            "id": "rest-327",
+            "tick": 327,
+            "text": "你在居所里休息了一会儿，没有接受任何任务。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "shared-invitation-tea-30-tea",
+            "tick": 581,
+            "text": "林澜和你分享了带松木香的热茶，也聊起她为什么不再急着给每种植物固定位置。",
+            "activityId": "invitation-tea-30-tea",
+            "choice": "chat",
+            "sourcePageIds": [],
+            "sourceEventIds": [
+              "aurora-event-00001",
+              "aurora-event-00010",
+              "aurora-event-00012"
+            ]
+          },
+          {
+            "id": "quiet-tea-988",
+            "tick": 988,
+            "text": "你们在窗边安静喝了一次茶。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "plant-1043",
+            "tick": 1043,
+            "text": "你帮林澜照料了一株正在展开的蕨类。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "garden-1177",
+            "tick": 1177,
+            "text": "你在小花园发现了锈金色的花，没有急着把它变成资源。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "breeze-1252",
+            "tick": 1252,
+            "text": "你在晚风长椅上听了一会儿树叶声。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "shared-invitation-journal_review-2536-linlan-field-guide-002",
+            "tick": 2645,
+            "text": "你和林澜并肩翻完《溪谷野外观察 · 第002篇》；没有急着讨论，安静也成为了这次经历的一部分。",
+            "activityId": "invitation-journal_review-2536-linlan-field-guide-002",
+            "choice": "quiet_company",
+            "sourcePageIds": [
+              "linlan-field-guide-002"
+            ],
+            "sourceEventIds": [
+              "aurora-event-00059",
+              "aurora-event-00062",
+              "aurora-event-00064"
+            ]
+          }
+        ]
+      },
+      "restored": {
+        "selectedExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+        "researchRecordCount": 1,
+        "journalPages": [
+          {
+            "pageId": "linlan-field-guide-002",
+            "title": "溪谷野外观察 · 第002篇",
+            "semanticKey": "linlan.field-notes.002",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceDraftId": "linlan-field-note-002",
+            "sourceRequestId": "archive-linlan-field-note-002",
+            "sourceSchedulerEventId": "scheduler-event-00009",
+            "archivedTick": 2536
+          },
+          {
+            "pageId": "linlan-field-guide-003",
+            "title": "溪谷野外观察 · 第003篇",
+            "semanticKey": "linlan.field-notes.003",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceDraftId": "linlan-field-note-003",
+            "sourceRequestId": "archive-linlan-field-note-003",
+            "sourceSchedulerEventId": "scheduler-event-00011",
+            "archivedTick": 2548
+          },
+          {
+            "pageId": "linlan-field-guide-004",
+            "title": "溪谷野外观察 · 第004篇",
+            "semanticKey": "linlan.field-notes.004",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceDraftId": "linlan-field-note-004",
+            "sourceRequestId": "archive-linlan-field-note-004",
+            "sourceSchedulerEventId": "scheduler-event-00014",
+            "archivedTick": 2722
+          },
+          {
+            "pageId": "linlan-field-guide-005",
+            "title": "溪谷野外观察 · 第005篇",
+            "semanticKey": "linlan.field-notes.005",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceDraftId": "linlan-field-note-005",
+            "sourceRequestId": "archive-linlan-field-note-005",
+            "sourceSchedulerEventId": "scheduler-event-00017",
+            "archivedTick": 2902
+          }
+        ],
+        "drafts": [
+          {
+            "noteId": "linlan-field-note-001",
+            "title": "溪边蕨类观察 · 第一篇",
+            "semanticKey": "linlan.field-notes.001",
+            "content": "[公开副本已隐藏内部敏感内容]",
+            "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "sourceEventId": null,
+            "draftedTick": 0,
+            "requestId": "archive-linlan-field-note-001",
+            "status": "cancelled",
+            "playerAssisted": false
+          }
+        ],
+        "tasks": [
+          {
+            "requestId": "archive-linlan-field-note-001",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 0,
+                "noteId": "linlan-field-note-001",
+                "semanticKey": "linlan.field-notes.001",
+                "sourceEventId": null,
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪边蕨类观察 · 第一篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。\",\"draftedTick\":0,\"noteId\":\"linlan-field-note-001\",\"semanticKey\":\"linlan.field-notes.001\",\"sourceEventId\":null,\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪边蕨类观察 · 第一篇\"}}",
+            "status": "cancelled",
+            "createdTick": 2519,
+            "startedTick": 2520,
+            "completeTick": 2532,
+            "cancelRequestedTick": 2522,
+            "cancelAckTick": 2524,
+            "terminalTick": 2524,
+            "result": null,
+            "submittedEventId": "scheduler-event-00001",
+            "terminalEventId": "scheduler-event-00006"
+          },
+          {
+            "requestId": "archive-linlan-field-note-002",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": true,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 200,
+                "noteId": "linlan-field-note-002",
+                "semanticKey": "linlan.field-notes.002",
+                "sourceEventId": "aurora-event-00003",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第002篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":200,\"noteId\":\"linlan-field-note-002\",\"semanticKey\":\"linlan.field-notes.002\",\"sourceEventId\":\"aurora-event-00003\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第002篇\"}}",
+            "status": "succeeded",
+            "createdTick": 2519,
+            "startedTick": 2524,
+            "completeTick": 2536,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": 2536,
+            "result": {
+              "output": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 200,
+                  "noteId": "linlan-field-note-002",
+                  "semanticKey": "linlan.field-notes.002",
+                  "sourceEventId": "aurora-event-00003",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第002篇"
+                }
+              }
+            },
+            "submittedEventId": "scheduler-event-00002",
+            "terminalEventId": "scheduler-event-00009"
+          },
+          {
+            "requestId": "archive-linlan-field-note-003",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 480,
+                "noteId": "linlan-field-note-003",
+                "semanticKey": "linlan.field-notes.003",
+                "sourceEventId": "aurora-event-00008",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第003篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":480,\"noteId\":\"linlan-field-note-003\",\"semanticKey\":\"linlan.field-notes.003\",\"sourceEventId\":\"aurora-event-00008\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第003篇\"}}",
+            "status": "succeeded",
+            "createdTick": 2519,
+            "startedTick": 2536,
+            "completeTick": 2548,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": 2548,
+            "result": {
+              "output": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 480,
+                  "noteId": "linlan-field-note-003",
+                  "semanticKey": "linlan.field-notes.003",
+                  "sourceEventId": "aurora-event-00008",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第003篇"
+                }
+              }
+            },
+            "submittedEventId": "scheduler-event-00003",
+            "terminalEventId": "scheduler-event-00011"
+          },
+          {
+            "requestId": "archive-linlan-field-note-004",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 2709,
+                "noteId": "linlan-field-note-004",
+                "semanticKey": "linlan.field-notes.004",
+                "sourceEventId": "aurora-event-00067",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第004篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":2709,\"noteId\":\"linlan-field-note-004\",\"semanticKey\":\"linlan.field-notes.004\",\"sourceEventId\":\"aurora-event-00067\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第004篇\"}}",
+            "status": "succeeded",
+            "createdTick": 2709,
+            "startedTick": 2710,
+            "completeTick": 2722,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": 2722,
+            "result": {
+              "output": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 2709,
+                  "noteId": "linlan-field-note-004",
+                  "semanticKey": "linlan.field-notes.004",
+                  "sourceEventId": "aurora-event-00067",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第004篇"
+                }
+              }
+            },
+            "submittedEventId": "scheduler-event-00012",
+            "terminalEventId": "scheduler-event-00014"
+          },
+          {
+            "requestId": "archive-linlan-field-note-005",
+            "kind": "archive_botanical_note",
+            "resourceId": "linlan_archive_desk",
+            "origin": "linlan",
+            "playerAssisted": false,
+            "durationTicks": 12,
+            "payload": {
+              "note": {
+                "content": "[公开副本已隐藏内部敏感内容]",
+                "draftedTick": 2889,
+                "noteId": "linlan-field-note-005",
+                "semanticKey": "linlan.field-notes.005",
+                "sourceEventId": "aurora-event-00073",
+                "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                "title": "溪谷野外观察 · 第005篇"
+              }
+            },
+            "payloadJson": "{\"note\":{\"content\":\"林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。\",\"draftedTick\":2889,\"noteId\":\"linlan-field-note-005\",\"semanticKey\":\"linlan.field-notes.005\",\"sourceEventId\":\"aurora-event-00073\",\"sourceExperimentId\":\"archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be\",\"title\":\"溪谷野外观察 · 第005篇\"}}",
+            "status": "succeeded",
+            "createdTick": 2889,
+            "startedTick": 2890,
+            "completeTick": 2902,
+            "cancelRequestedTick": null,
+            "cancelAckTick": null,
+            "terminalTick": 2902,
+            "result": {
+              "output": {
+                "note": {
+                  "content": "[公开副本已隐藏内部敏感内容]",
+                  "draftedTick": 2889,
+                  "noteId": "linlan-field-note-005",
+                  "semanticKey": "linlan.field-notes.005",
+                  "sourceEventId": "aurora-event-00073",
+                  "sourceExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+                  "title": "溪谷野外观察 · 第005篇"
+                }
+              }
+            },
+            "submittedEventId": "scheduler-event-00015",
+            "terminalEventId": "scheduler-event-00017"
+          }
+        ],
+        "sharedMemories": [
+          {
+            "id": "rest-327",
+            "tick": 327,
+            "text": "你在居所里休息了一会儿，没有接受任何任务。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "shared-invitation-tea-30-tea",
+            "tick": 581,
+            "text": "林澜和你分享了带松木香的热茶，也聊起她为什么不再急着给每种植物固定位置。",
+            "activityId": "invitation-tea-30-tea",
+            "choice": "chat",
+            "sourcePageIds": [],
+            "sourceEventIds": [
+              "aurora-event-00001",
+              "aurora-event-00010",
+              "aurora-event-00012"
+            ]
+          },
+          {
+            "id": "quiet-tea-988",
+            "tick": 988,
+            "text": "你们在窗边安静喝了一次茶。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "plant-1043",
+            "tick": 1043,
+            "text": "你帮林澜照料了一株正在展开的蕨类。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "garden-1177",
+            "tick": 1177,
+            "text": "你在小花园发现了锈金色的花，没有急着把它变成资源。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "breeze-1252",
+            "tick": 1252,
+            "text": "你在晚风长椅上听了一会儿树叶声。",
+            "activityId": null,
+            "choice": null,
+            "sourcePageIds": [],
+            "sourceEventIds": []
+          },
+          {
+            "id": "shared-invitation-journal_review-2536-linlan-field-guide-002",
+            "tick": 2645,
+            "text": "你和林澜并肩翻完《溪谷野外观察 · 第002篇》；没有急着讨论，安静也成为了这次经历的一部分。",
+            "activityId": "invitation-journal_review-2536-linlan-field-guide-002",
+            "choice": "quiet_company",
+            "sourcePageIds": [
+              "linlan-field-guide-002"
+            ],
+            "sourceEventIds": [
+              "aurora-event-00059",
+              "aurora-event-00062",
+              "aurora-event-00064"
+            ]
+          }
+        ],
+        "recoveryWarnings": [],
+        "view": {
+          "visible": true,
+          "npcPosition": [
+            -1.1967451143118613,
+            0,
+            -0.03369304658049968
+          ],
+          "playerPosition": [
+            2.56,
+            0,
+            0
+          ],
+          "characterArt": "original_2d_billboards_and_dialogue_portrait",
+          "characterOutfit": "new_chinese_life",
+          "characterAssetId": "linlan-life-v1-original-fictional-adult",
+          "playerCharacterId": "player",
+          "playerOutfitId": "visiting_researcher",
+          "playerAssetId": "player-traveler-v1-original-fictional-adult",
+          "playerAssetLoaded": true,
+          "playerAssetLoadError": false,
+          "playerImageSize": [
+            524,
+            1492
+          ],
+          "playerWorldSize": [
+            0.7164611260053619,
+            2.04
+          ],
+          "playerFootClearance": 0.030808237922893777,
+          "waterRippleCount": 3,
+          "lifeOutfitVisible": true,
+          "researchOutfitVisible": false,
+          "navigationMarkerVisible": false,
+          "navigationPathPoints": 0,
+          "archiverVisible": true,
+          "archivedPageVisible": true,
+          "transportStockVisible": 2,
+          "transportVehicleVisible": true,
+          "productionHolding": false,
+          "ui": {
+            "open": false,
+            "activeTab": "moment",
+            "welcomeVisible": true,
+            "encounter": false,
+            "portraitExpression": "warm",
+            "portraitOutfit": "new_chinese_life",
+            "portraitAsset": "assets/aurora/linlan-life.webp",
+            "navigationVisible": false,
+            "navigation": {
+              "status": "idle",
+              "title": "",
+              "detail": ""
+            },
+            "selectedExperimentId": "archive-study-21a7a97d-bba1-4cf6-9882-106fa37221be",
+            "renderedEvents": 16,
+            "renderedPages": 4,
+            "renderedDrafts": 1,
+            "invitationStatus": "offered",
+            "invitationChoice": null,
+            "sharedChoicesVisible": false,
+            "taskStatuses": [
+              {
+                "requestId": "archive-linlan-field-note-001",
+                "status": "cancelled"
+              },
+              {
+                "requestId": "archive-linlan-field-note-002",
+                "status": "succeeded"
+              },
+              {
+                "requestId": "archive-linlan-field-note-003",
+                "status": "succeeded"
+              },
+              {
+                "requestId": "archive-linlan-field-note-004",
+                "status": "succeeded"
+              },
+              {
+                "requestId": "archive-linlan-field-note-005",
+                "status": "succeeded"
+              }
+            ]
+          },
+          "transport_position": {
+            "x": 4,
+            "z": 0
+          },
+          "experience": "aurora",
+          "mode": "business"
+        },
+        "renderedPageIds": [
+          "linlan-field-guide-002",
+          "linlan-field-guide-003",
+          "linlan-field-guide-004",
+          "linlan-field-guide-005"
+        ]
       }
     }
   },
@@ -1229,7 +4946,6 @@
   "console_errors": [],
   "expected_local_health_failures": [],
   "internal_api_requests": [
-    "GET /api/health",
     "GET /api/health",
     "GET /api/health",
     "GET /api/health",
@@ -1254,6 +4970,18 @@
     "GET /api/health",
     "GET /api/health",
     "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
+    "GET /api/health",
     "GET /api/health"
   ],
   "source_content_requests": [
@@ -1263,68 +4991,68 @@
   "screenshots": {
     "aurora-entry": {
       "path": "reports/aurora/aurora-entry.png",
-      "sha256": "2a08eea9301d799067923661d0a7827efbcd24b9f5af7e2826c4de5ba5e78dfa",
-      "bytes": 675795
+      "sha256": "24c40eb02419665cf5ce4a1074cc4710eac4f0adaf1f0654395d263d04a81300",
+      "bytes": 676184
     },
     "aurora-ground-arrived": {
       "path": "reports/aurora/aurora-ground-arrived.png",
-      "sha256": "fc1270a5775247c13b25b01d2255399c741d6e5eeee9e32de625f510d098c9ea",
-      "bytes": 658125
-    },
-    "aurora-unreachable": {
-      "path": "reports/aurora/aurora-unreachable.png",
-      "sha256": "30176662da21f37bb848a6b0f3e1c20faf4d9340d6b86490f0291bea0008cad6",
-      "bytes": 663967
-    },
-    "aurora-life": {
-      "path": "reports/aurora/aurora-life.png",
-      "sha256": "e3db97092fe4cb88fd8f5474b135880ed5573c0e3d7e0730537caaa580145b3d",
-      "bytes": 564972
+      "sha256": "7bf4e9a8003735a2d048951f61a9b8331b03328a28b7846a3f3bc6b4d5b5f17c",
+      "bytes": 659261
     },
     "aurora-field-notes": {
       "path": "reports/aurora/aurora-field-notes.png",
-      "sha256": "7e2b560e6194a846501e80dfe5e0c06559e9cb6bb650b262de1f4f3bc30bcd22",
-      "bytes": 555339
+      "sha256": "c52509834599bca987becd885570cc3c7a60bff343952bdef0fe516a545c47d8",
+      "bytes": 549641
     },
     "aurora-encounter": {
       "path": "reports/aurora/aurora-encounter.png",
-      "sha256": "f2b0eaee0396e1bcf3a5a208db002bf6cf75e8e703a00eb9713a9f94b16b9119",
-      "bytes": 717848
+      "sha256": "77b02c449f06840a3d736dc76ac281159fa6369116baab16f8cc4989407343aa",
+      "bytes": 649493
+    },
+    "aurora-unreachable": {
+      "path": "reports/aurora/aurora-unreachable.png",
+      "sha256": "4ab66d2d60d111167065edb7bd171c08a79c9f5c9ec41ac0130bf3b7760e126a",
+      "bytes": 663134
+    },
+    "aurora-life": {
+      "path": "reports/aurora/aurora-life.png",
+      "sha256": "82804e34c466ea178e7b7130d872d9d59eb4dc003c1c3764bc2a0d8312524ce2",
+      "bytes": 652626
     },
     "aurora-research": {
       "path": "reports/aurora/aurora-research.png",
-      "sha256": "112e396618081c135fb5a75daa585e08ff7e5516db29ef6825d18e603cdbe5a4",
-      "bytes": 604228
+      "sha256": "38c819b3c84d0c63859d2e5f8d6c390ad0a9096709f31b60fc9034c826b5a6bf",
+      "bytes": 594201
     },
     "aurora-created": {
       "path": "reports/aurora/aurora-created.png",
-      "sha256": "53f89bbd376eebbdb7599ac8ddddc9d2964c2129a01894a5e002b59521dc26d8",
-      "bytes": 630055
+      "sha256": "83795bcadc2c005c720db2d1d3774be96e7331afc42a51dbc1eed2ac9b8c640e",
+      "bytes": 622368
     },
     "aurora-holding": {
       "path": "reports/aurora/aurora-holding.png",
-      "sha256": "d2d5e5140cf84670c41f59d9f68db3b6d4a219c63876e070486fb7bb35713f34",
-      "bytes": 628325
+      "sha256": "aba87f7a0a40887ee401f00e92238a0142cc0b5cf2a19d4416f0a274e367b6ad",
+      "bytes": 624979
     },
     "aurora-restored": {
       "path": "reports/aurora/aurora-restored.png",
-      "sha256": "f01697c25fbf8af1aa7c32ea7d0c49ab5c41f55c12474e77f0f4ee8cd99ba373",
-      "bytes": 631649
+      "sha256": "c98ca301f545cb861053c8576fefb651c0c4562a57ebf14fb96f86e5d98f6320",
+      "bytes": 616108
     },
     "aurora-rover-regression": {
       "path": "reports/aurora/aurora-rover-regression.png",
-      "sha256": "48daa00c591eb6f1a6e8ba393106f17ce2807f87d4756f19aee3f22b859e911f",
-      "bytes": 338459
+      "sha256": "70e57901340c3284775a8266f225dd33d67c62f1f52752398869f02d410a313b",
+      "bytes": 338087
     }
   },
   "video": {
     "path": "reports/aurora/browser.webm",
-    "sha256": "0c21e9fc187faa1ed8b780a1ed03ebb9ead7f7af53e26007d306434d53d99e3f",
-    "bytes": 9978936,
+    "sha256": "0cb58024b5ee44049f1c767f7708d6906e3e2998cbf3020c60e6edc9afcfb73a",
+    "bytes": 81414263,
     "browser_reached_ended": true,
-    "duration_s": 111.44,
-    "presented_frames": 2786,
-    "dropped_frames": 19,
+    "duration_s": 165.04,
+    "presented_frames": 4126,
+    "dropped_frames": 18,
     "media_error": null
   },
   "video_decode_verified": true,
@@ -1333,15 +5061,256 @@
   "realCtpInputChainExecuted": false,
   "visibility_scope": "DOM visibility, WebGL scene flags, viewport screenshots and decoded browser recording; not human sight or production CTP scanout",
   "human_playtest": "not_performed_automation_cannot_judge_belonging_character_appeal_or_long_term_attraction",
-  "passed": 28,
-  "total": 28,
+  "passed": 37,
+  "total": 37,
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "cc7697548d40eaf1ec406bbce80eca3764017a791ce175efa8b72111f1cac7ce",
-    "redacted_field_count": 0,
-    "redacted_fields": [],
-    "registered_source_ranges_scanned": 56,
+    "internal_report_sha256": "bc7a02bcc5a1fcb65a95b06d3e21cbe961ecbecf1373ccf5d3d75602779ab897",
+    "redacted_field_count": 60,
+    "redacted_fields": [
+      {
+        "path": "checks[23].details.cancellationConfirmed.first.payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[23].details.cancellationConfirmed.second.payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[24].details.page.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.journalPages[0].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.journalPages[1].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.journalPages[2].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.journalPages[3].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.drafts[0].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[0].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[1].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[1].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[2].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[2].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[3].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[3].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[4].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.beforeUnload.tasks[4].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.journalPages[0].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.journalPages[1].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.journalPages[2].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.journalPages[3].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.drafts[0].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[0].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[1].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[1].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[2].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[2].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[3].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[3].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[4].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "checks[31].details.restored.tasks[4].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.assistExecution.task.payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.journalPages[0].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.journalPages[1].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.journalPages[2].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.journalPages[3].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.drafts[0].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[0].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[1].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[1].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[2].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[2].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[3].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[3].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[4].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.beforeUnload.tasks[4].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.journalPages[0].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.journalPages[1].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.journalPages[2].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.journalPages[3].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.drafts[0].content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[0].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[1].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[1].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[2].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[2].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[3].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[3].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[4].payload.note.content",
+        "rule": "unreviewed_raw_content"
+      },
+      {
+        "path": "observations.reloadRestore.restored.tasks[4].result.output.note.content",
+        "rule": "unreviewed_raw_content"
+      }
+    ],
+    "registered_source_ranges_scanned": 58,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

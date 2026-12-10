@@ -791,8 +791,11 @@ worker.onmessage = event =&gt; {
         rest: &#x27;你休息了一会儿，世界继续运转。&#x27;,
         talk: &#x27;林澜回应了你；她也保留自己的节奏。&#x27;,
         listen_research: &#x27;林澜分享了归档问题。是否研究仍由你决定。&#x27;,
-        accept_invitation: &#x27;你接受了林澜的邀请，一起喝了茶。&#x27;,
-        decline_invitation: &#x27;你拒绝了这次邀请，没有惩罚；林澜继续自己的生活。&#x27;
+        accept_invitation: &#x27;你接受了邀请。先安顿下来，共同记忆要等相处完成后才会写入。&#x27;,
+        decline_invitation: &#x27;你拒绝了这次邀请，没有惩罚；林澜继续自己的生活。&#x27;,
+        choose_shared_activity: &#x27;你的相处选择已写入世界；这一阶段仍在继续。&#x27;,
+        assist_archiving: &#x27;已复用这篇草稿的原请求身份，没有创建第二个任务。&#x27;,
+        cancel_archive: &#x27;取消请求已提交；运行中的任务仍需等待停止确认。&#x27;
       };
       ui.notify(labels[message.action] || &#x27;居所操作已写入世界状态。&#x27;, &#x27;interaction&#x27;);
     } else if (message.reason === &#x27;respect_solitude&#x27;) {
@@ -1131,8 +1134,8 @@ const auroraUi = createAuroraUi({
   onCollect() {
     startAuroraRoute(null, &#x27;aurora_remote&#x27;);
   },
-  onNavigate(target, intent = null) {
-    startAuroraRoute(null, target, intent);
+  onNavigate(target, intent = null, value = null) {
+    startAuroraRoute(null, target, value === null ? intent : {type: intent, value});
   },
   onCancelMove() {
     auroraGestureMetrics.cancels += 1;
@@ -1423,9 +1426,12 @@ function activateInteraction(target, intent = null) {
   else if (target === &#x27;aurora_garden&#x27;) sendAuroraAction(&#x27;observe_garden&#x27;);
   else if (target === &#x27;aurora_overlook&#x27;) sendAuroraAction(&#x27;enjoy_breeze&#x27;);
   else if (target === &#x27;aurora_talk&#x27;) {
-    const action = [&#x27;accept_invitation&#x27;, &#x27;decline_invitation&#x27;, &#x27;listen_research&#x27;].includes(intent) ? intent : &#x27;talk&#x27;;
-    sendAuroraAction(action);
-    auroraUi.open(action === &#x27;listen_research&#x27; ? &#x27;research&#x27; : &#x27;moment&#x27;, true);
+    const requestedAction = typeof intent === &#x27;string&#x27; ? intent : intent?.type;
+    const action = [&#x27;accept_invitation&#x27;, &#x27;decline_invitation&#x27;, &#x27;listen_research&#x27;, &#x27;choose_shared_activity&#x27;, &#x27;assist_archiving&#x27;, &#x27;cancel_archive&#x27;].includes(requestedAction)
+      ? requestedAction : &#x27;talk&#x27;;
+    const value = intent &amp;&amp; typeof intent === &#x27;object&#x27; ? intent.value : null;
+    sendAuroraAction(action, value);
+    auroraUi.open(action === &#x27;listen_research&#x27; ? &#x27;research&#x27; : [&#x27;assist_archiving&#x27;, &#x27;cancel_archive&#x27;].includes(action) ? &#x27;shelf&#x27; : &#x27;moment&#x27;, true);
   }
   else if (target === &#x27;aurora_light&#x27;) {
     const current = latestState?.aurora.life.light || &#x27;warm&#x27;;

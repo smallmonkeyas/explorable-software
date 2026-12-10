@@ -784,8 +784,11 @@ worker.onmessage = event => {
         rest: '你休息了一会儿，世界继续运转。',
         talk: '林澜回应了你；她也保留自己的节奏。',
         listen_research: '林澜分享了归档问题。是否研究仍由你决定。',
-        accept_invitation: '你接受了林澜的邀请，一起喝了茶。',
-        decline_invitation: '你拒绝了这次邀请，没有惩罚；林澜继续自己的生活。'
+        accept_invitation: '你接受了邀请。先安顿下来，共同记忆要等相处完成后才会写入。',
+        decline_invitation: '你拒绝了这次邀请，没有惩罚；林澜继续自己的生活。',
+        choose_shared_activity: '你的相处选择已写入世界；这一阶段仍在继续。',
+        assist_archiving: '已复用这篇草稿的原请求身份，没有创建第二个任务。',
+        cancel_archive: '取消请求已提交；运行中的任务仍需等待停止确认。'
       };
       ui.notify(labels[message.action] || '居所操作已写入世界状态。', 'interaction');
     } else if (message.reason === 'respect_solitude') {
@@ -1124,8 +1127,8 @@ const auroraUi = createAuroraUi({
   onCollect() {
     startAuroraRoute(null, 'aurora_remote');
   },
-  onNavigate(target, intent = null) {
-    startAuroraRoute(null, target, intent);
+  onNavigate(target, intent = null, value = null) {
+    startAuroraRoute(null, target, value === null ? intent : {type: intent, value});
   },
   onCancelMove() {
     auroraGestureMetrics.cancels += 1;
@@ -1416,9 +1419,12 @@ function activateInteraction(target, intent = null) {
   else if (target === 'aurora_garden') sendAuroraAction('observe_garden');
   else if (target === 'aurora_overlook') sendAuroraAction('enjoy_breeze');
   else if (target === 'aurora_talk') {
-    const action = ['accept_invitation', 'decline_invitation', 'listen_research'].includes(intent) ? intent : 'talk';
-    sendAuroraAction(action);
-    auroraUi.open(action === 'listen_research' ? 'research' : 'moment', true);
+    const requestedAction = typeof intent === 'string' ? intent : intent?.type;
+    const action = ['accept_invitation', 'decline_invitation', 'listen_research', 'choose_shared_activity', 'assist_archiving', 'cancel_archive'].includes(requestedAction)
+      ? requestedAction : 'talk';
+    const value = intent && typeof intent === 'object' ? intent.value : null;
+    sendAuroraAction(action, value);
+    auroraUi.open(action === 'listen_research' ? 'research' : ['assist_archiving', 'cancel_archive'].includes(action) ? 'shelf' : 'moment', true);
   }
   else if (target === 'aurora_light') {
     const current = latestState?.aurora.life.light || 'warm';

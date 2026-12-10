@@ -118,7 +118,7 @@
     "internal_report_sha256": "73998ee88ef1b69cbdcf8a3b14d8cd214d679fcf845de6531e65765797d34bf6",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 56,
+    "registered_source_ranges_scanned": 58,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

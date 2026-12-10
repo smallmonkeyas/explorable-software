@@ -98,10 +98,10 @@ class PublicReviewEncodingTests(unittest.TestCase):
                 MODULE.public_coverage(&quot;must-not-build&quot;)
         self.assertEqual(&quot;stale_model&quot;, raised.exception.code)
 
-    def test_public_release_metadata_and_whitelist_are_g06b11(self) -&gt; None:
-        self.assertEqual(MODULE.PUBLIC_VERSION, &quot;G0.6-B1.1&quot;)
+    def test_public_release_metadata_and_whitelist_are_g06b2(self) -&gt; None:
+        self.assertEqual(MODULE.PUBLIC_VERSION, &quot;G0.6-B2&quot;)
         self.assertEqual(MODULE.PACKAGE_VERSION, &quot;0.6.0&quot;)
-        self.assertEqual(MODULE.RELEASE_PREFIX, &quot;g06b11&quot;)
+        self.assertEqual(MODULE.RELEASE_PREFIX, &quot;g06b2&quot;)
         self.assertEqual(MODULE.BASELINE_SOURCE_COMMIT, &quot;605fd887caa68ec5b390855c5bf17df6eaf38090&quot;)
         self.assertEqual(MODULE.BASELINE_SOURCE_SNAPSHOT_SHA256, &quot;d9540754fd2088830882dae7f7ab0ef6551b370596308fcf4b790daee4a07676&quot;)
         expected = {
@@ -112,13 +112,16 @@ class PublicReviewEncodingTests(unittest.TestCase):
             &quot;game/aurora_scene.js&quot;,
             &quot;game/aurora_ui.js&quot;,
             &quot;game/guest_tool_model.js&quot;,
+            &quot;game/guest_tool_scheduler.js&quot;,
             &quot;tools/test_aurora_model.mjs&quot;,
+            &quot;tools/test_guest_tool_scheduler.mjs&quot;,
             &quot;tools/test_aurora_startup.mjs&quot;,
             &quot;tools/test_aurora_world.mjs&quot;,
             &quot;tools/test_aurora_browser.mjs&quot;,
             &quot;tools/test_aurora_navigation.mjs&quot;,
             &quot;tools/test_aurora_mobile.mjs&quot;,
             &quot;reports/aurora/model.json&quot;,
+            &quot;reports/aurora/scheduler.json&quot;,
             &quot;reports/aurora/startup.json&quot;,
             &quot;reports/aurora/navigation.json&quot;,
             &quot;reports/aurora/world.json&quot;,
@@ -219,6 +222,26 @@ class PublicReviewEncodingTests(unittest.TestCase):
         }
         self.assertEqual(expected, set(MODULE.SOURCE_BOUND_EVIDENCE_FILES))
         self.assertIn(&quot;reports/g0.5/spike/spike_acceptance.json&quot;, MODULE.SOURCE_BOUND_EVIDENCE_FILES)
+
+    def test_charter_sanitizer_supports_current_and_legacy_boundaries(self) -&gt; None:
+        current = MODULE.sanitize_charter((ROOT / &quot;docs/PRODUCT_CHARTER.md&quot;).read_bytes()).decode(&quot;utf-8&quot;)
+        self.assertIn(&quot;## 10. 安全与工程边界（PC-09、13、22）&quot;, current)
+        self.assertIn(&quot;公开内容须采用授权白名单及最小必要信息。&quot;, current)
+        self.assertIn(&quot;不得把不同源码版本拼接为未经证实的生产端到端链路。&quot;, current)
+        self.assertNotIn(&quot;当前指定的本地资料范围如下&quot;, current)
+        self.assertNotIn(&quot;D:\\prj&quot;, current)
+
+        legacy = (
+            &quot;### 6.2 当前指定资料边界\n\n&quot;
+            &quot;内部路径：`D:\\prj\\private`。\n\n&quot;
+            &quot;### 6.3 三类执行主体\n&quot;
+        ).encode(&quot;utf-8&quot;)
+        sanitized_legacy = MODULE.sanitize_charter(legacy).decode(&quot;utf-8&quot;)
+        self.assertIn(&quot;### 6.2 公开版资料边界&quot;, sanitized_legacy)
+        self.assertIn(&quot;### 6.3 三类执行主体&quot;, sanitized_legacy)
+        self.assertNotIn(&quot;D:\\prj&quot;, sanitized_legacy)
+        with self.assertRaises(ValueError):
+            MODULE.sanitize_charter(b&quot;# Missing public boundary\n&quot;)
 
     def test_public_change_index_compares_sanitized_core_files_to_sanitized_baseline(self) -&gt; None:
         raw_by_path = {

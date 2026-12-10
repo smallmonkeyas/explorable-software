@@ -16,6 +16,7 @@ const sourcePaths = [
   'game/aurora_model.js',
   'game/aurora_characters.js',
   'game/aurora_navigation.js',
+  'game/guest_tool_scheduler.js',
   'game/world_worker.js',
   'tools/test_aurora_mobile.mjs'
 ];

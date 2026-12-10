@@ -23,6 +23,7 @@ const sourcePaths = [
   &#x27;game/aurora_navigation.js&#x27;,
   &#x27;game/aurora_model.js&#x27;,
   &#x27;game/guest_tool_model.js&#x27;,
+  &#x27;game/guest_tool_scheduler.js&#x27;,
   &#x27;game/business_model.js&#x27;,
   &#x27;game/rover_model.js&#x27;,
   &#x27;game/rover_frame_renderer.js&#x27;,
@@ -266,11 +267,34 @@ try {
       // Install only when the naturally running transport has both stock and an
       // in-flight shipment. No test-only state mutation or Worker backdoor used.
       const readyToInstall = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp;
-        message.state.remote.stock &gt;= 4 &amp;&amp; message.state.remote.in_transit &gt; 0, &#x27;stock plus in-flight shipment&#x27;);
+        message.state.remote.stock &gt;= 4 &amp;&amp; message.state.remote.in_transit &gt; 0 &amp;&amp;
+        message.state.remote.transport_progress_s &lt;= message.state.remote.travel_time_s - 1.2 &amp;&amp; message.state.aurora.ownGoal.drafts.length &gt;= 2,
+      &#x27;stock, in-flight shipment and multiple natural drafts&#x27;);
       worker.postMessage({type: &#x27;aurora_install&#x27;, operation_id: &#x27;worker-install-valid-001&#x27;});
       const installResult = await waitFor(message =&gt; message.type === &#x27;aurora_install_result&#x27; &amp;&amp; message.operation_id === &#x27;worker-install-valid-001&#x27;, &#x27;install archiver&#x27;);
       const installed = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.creation.installed &amp;&amp;
-        message.state.aurora.journalPages.length === 1 &amp;&amp; message.state.remote.production_holding, &#x27;installed and held&#x27;);
+        message.state.aurora.journalPages.length === 0 &amp;&amp; message.state.aurora.scheduler.tasks.length &gt;= 2 &amp;&amp; message.state.remote.production_holding,
+      &#x27;installed with queued work and no immediate page&#x27;);
+      const firstRequestId = &#x27;archive-linlan-field-note-001&#x27;;
+      const secondRequestId = &#x27;archive-linlan-field-note-002&#x27;;
+      await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.scheduler.tasks.find(task =&gt; task.requestId === firstRequestId)?.status === &#x27;running&#x27;,
+        &#x27;first draft running&#x27;);
+      const cancelRequested = await action(&#x27;cancel_archive&#x27;, &#x27;worker-cancel-running-001&#x27;, firstRequestId);
+      const cancellationPending = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp;
+        message.state.aurora.scheduler.tasks.find(task =&gt; task.requestId === firstRequestId)?.status === &#x27;cancel_requested&#x27; &amp;&amp;
+        message.state.aurora.scheduler.tasks.find(task =&gt; task.requestId === secondRequestId)?.status === &#x27;queued&#x27;,
+      &#x27;cancellation retains desk before acknowledgement&#x27;);
+      const cancellationConfirmed = await waitFor(message =&gt; {
+        if (message.type !== &#x27;snapshot&#x27;) return false;
+        const first = message.state.aurora.scheduler.tasks.find(task =&gt; task.requestId === firstRequestId);
+        const second = message.state.aurora.scheduler.tasks.find(task =&gt; task.requestId === secondRequestId);
+        return first?.status === &#x27;cancelled&#x27; &amp;&amp; second?.status === &#x27;running&#x27; &amp;&amp; second.startedTick &gt;= first.terminalTick;
+      }, &#x27;stop acknowledgement releases desk before following task starts&#x27;);
+      const assisted = await action(&#x27;assist_archiving&#x27;, &#x27;worker-assist-second-001&#x27;, &#x27;linlan-field-note-002&#x27;);
+      const archived = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp;
+        message.state.aurora.journalPages.some(page =&gt; page.sourceRequestId === secondRequestId) &amp;&amp;
+        message.state.aurora.invitation.status === &#x27;offered&#x27; &amp;&amp; message.state.aurora.invitation.kind === &#x27;journal_review&#x27;,
+      &#x27;completed second draft creates page and review invitation&#x27;);
       worker.postMessage({type: &#x27;aurora_install&#x27;, operation_id: &#x27;worker-install-repeat-001&#x27;});
       const repeatedInstall = await waitFor(message =&gt; message.type === &#x27;aurora_install_result&#x27; &amp;&amp; message.operation_id === &#x27;worker-install-repeat-001&#x27;, &#x27;repeat install&#x27;);
 
@@ -281,8 +305,24 @@ try {
         message.state.aurora.creation.installed &amp;&amp; message.state.aurora.research.selectedExperimentId === &#x27;archive-study-worker-001&#x27; &amp;&amp;
         message.state.aurora.journalPages.length === 1, &#x27;restored creation&#x27;);
       syncPlayer(navigator.isWalkable(restored.state.player) ? restored.state.player : {x: 0, z: 4.15});
+      const reviewNavigation = await navigate(&#x27;aurora_talk&#x27;);
+      const reviewAccepted = await action(&#x27;accept_invitation&#x27;, &#x27;worker-accept-review-001&#x27;);
+      const reviewSettling = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.invitation.status === &#x27;settling&#x27; &amp;&amp;
+        message.state.aurora.sharedMemories.every(memory =&gt; memory.activityId !== message.state.aurora.invitation.id), &#x27;review settling without memory&#x27;);
+      const reviewReady = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.invitation.status === &#x27;awaiting_choice&#x27;, &#x27;review choice ready&#x27;);
+      const reviewChoice = await action(&#x27;choose_shared_activity&#x27;, &#x27;worker-choose-review-quiet-001&#x27;, &#x27;quiet_company&#x27;);
+      const reviewTogether = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.invitation.status === &#x27;together&#x27; &amp;&amp;
+        message.state.aurora.sharedMemories.every(memory =&gt; memory.activityId !== message.state.aurora.invitation.id), &#x27;review together without early memory&#x27;);
+      const shared = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.aurora.invitation.status === &#x27;completed&#x27; &amp;&amp;
+        message.state.aurora.sharedMemories.some(memory =&gt; memory.activityId === message.state.aurora.invitation.id &amp;&amp;
+          memory.choice === &#x27;quiet_company&#x27; &amp;&amp; memory.sourcePageIds.includes(message.state.aurora.invitation.sourcePageId)), &#x27;completed cited shared memory&#x27;);
+      worker.postMessage({type: &#x27;init&#x27;, saved: savedMessage.state, experience: &#x27;aurora&#x27;});
+      const heldFixture = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.experience === &#x27;aurora&#x27; &amp;&amp;
+        message.state.remote.production_holding &amp;&amp; message.state.remote.in_transit &gt; 0, &#x27;public restore of held transport fixture&#x27;);
+      syncPlayer(navigator.isWalkable(heldFixture.state.player) ? heldFixture.state.player : {x: 0, z: 4.15});
       const heldBefore = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.remote.production_holding &amp;&amp;
-        message.state.remote.in_transit &gt; 0 &amp;&amp; message.state.tick &gt; restored.state.tick, &#x27;held with active transport&#x27;);
+        message.state.remote.in_transit &gt; 0 &amp;&amp; message.state.remote.transport_progress_s &lt;= message.state.remote.travel_time_s - 0.3 &amp;&amp;
+        message.state.tick &gt; restored.state.tick, &#x27;held with active transport and observation margin&#x27;);
       const heldLater = await waitFor(message =&gt; message.type === &#x27;snapshot&#x27; &amp;&amp; message.state.remote.production_holding &amp;&amp;
         message.state.remote.in_transit === heldBefore.state.remote.in_transit &amp;&amp;
         message.state.remote.transport_progress_s &gt; heldBefore.state.remote.transport_progress_s &amp;&amp;
@@ -345,9 +385,21 @@ try {
         readyToInstall: readyToInstall.state,
         installResult,
         installed: installed.state,
+        cancelRequested,
+        cancellationPending: cancellationPending.state,
+        cancellationConfirmed: cancellationConfirmed.state,
+        assisted,
+        archived: archived.state,
         repeatedInstall,
         saved: savedMessage.state,
         restored: restored.state,
+        reviewNavigation,
+        reviewAccepted,
+        reviewSettling: reviewSettling.state,
+        reviewReady: reviewReady.state,
+        reviewChoice,
+        reviewTogether: reviewTogether.state,
+        shared: shared.state,
         heldBefore: heldBefore.state,
         heldLater: heldLater.state,
         farNotice,
@@ -405,12 +457,29 @@ try {
     o.record.experiment.worlds.A.metrics.appendSideEffects === 2 &amp;&amp; o.record.experiment.worlds.B.metrics.appendSideEffects === 1 &amp;&amp;
     o.record.experiment.worlds.B.metrics.unknownOutcomes === 1 &amp;&amp; o.record.experiment.comparison.naiveReplaySafetyClaimFalsified === true &amp;&amp;
     o.record.experiment.guestToolExecutorExecuted === false &amp;&amp; o.record.experiment.v4DocumentReview.engineeringAcceptanceExecuted === false);
-  check(&#x27;AURORA-WORLD-005&#x27;, &#x27;creation changes game state exactly once and adds one journal page&#x27;, o.installResult.accepted &amp;&amp; o.installed.aurora.journalPages.length === 1 &amp;&amp;
+  check(&#x27;AURORA-WORLD-005&#x27;, &#x27;creation submits bounded real model work without an installation-flag page&#x27;, o.installResult.accepted &amp;&amp; o.installResult.page === null &amp;&amp;
+    o.installed.aurora.journalPages.length === 0 &amp;&amp; o.installed.aurora.scheduler.tasks.length &gt;= 2 &amp;&amp;
     o.installed.aurora.creation.sourceExperimentId === &#x27;archive-study-worker-001&#x27; &amp;&amp; o.repeatedInstall.accepted === false &amp;&amp;
     o.repeatedInstall.reason === &#x27;already_installed&#x27;);
-  check(&#x27;AURORA-WORLD-006&#x27;, &#x27;save/init restores bound research, creation and journal page&#x27;, o.restored.aurora.research.records.length === o.saved.aurora.research.records.length &amp;&amp;
+  check(&#x27;AURORA-WORLD-006&#x27;, &#x27;save/init restores bound research, creation, scheduler and completion-created journal page&#x27;, o.restored.aurora.research.records.length === o.saved.aurora.research.records.length &amp;&amp;
     o.restored.aurora.creation.sourceExperimentId === o.saved.aurora.creation.sourceExperimentId &amp;&amp;
-    o.restored.aurora.journalPages[0]?.pageId === &#x27;linlan-field-guide-001&#x27; &amp;&amp; o.restored.aurora.recoveryWarnings.length === 0);
+    o.restored.aurora.journalPages[0]?.pageId === o.archived.aurora.journalPages[0]?.pageId &amp;&amp;
+    o.restored.aurora.journalPages[0]?.sourceRequestId === &#x27;archive-linlan-field-note-002&#x27; &amp;&amp;
+    o.restored.aurora.scheduler.schemaVersion === o.saved.aurora.scheduler.schemaVersion &amp;&amp; o.restored.aurora.recoveryWarnings.length === 0);
+  check(&#x27;AURORA-WORLD-016&#x27;, &#x27;running cancellation retains the desk until confirmation and following work cannot start early&#x27;, o.cancelRequested.accepted &amp;&amp;
+    o.cancellationPending.aurora.scheduler.tasks.find(task =&gt; task.requestId === &#x27;archive-linlan-field-note-001&#x27;)?.status === &#x27;cancel_requested&#x27; &amp;&amp;
+    o.cancellationPending.aurora.scheduler.tasks.find(task =&gt; task.requestId === &#x27;archive-linlan-field-note-002&#x27;)?.status === &#x27;queued&#x27; &amp;&amp;
+    o.cancellationConfirmed.aurora.scheduler.tasks.find(task =&gt; task.requestId === &#x27;archive-linlan-field-note-002&#x27;)?.startedTick &gt;=
+      o.cancellationConfirmed.aurora.scheduler.tasks.find(task =&gt; task.requestId === &#x27;archive-linlan-field-note-001&#x27;)?.terminalTick &amp;&amp;
+    !o.cancellationConfirmed.aurora.journalPages.some(page =&gt; page.sourceRequestId === &#x27;archive-linlan-field-note-001&#x27;));
+  check(&#x27;AURORA-WORLD-017&#x27;, &#x27;assistance deduplicates work and journal review completes one cited shared memory&#x27;, o.assisted.accepted &amp;&amp; o.assisted.deduplicated &amp;&amp;
+    o.assisted.newTaskCreated === false &amp;&amp; o.archived.aurora.journalPages.some(page =&gt; page.sourceRequestId === &#x27;archive-linlan-field-note-002&#x27;) &amp;&amp;
+    o.reviewSettling.aurora.sharedMemories.every(memory =&gt; memory.activityId !== o.reviewSettling.aurora.invitation.id) &amp;&amp;
+    o.reviewTogether.aurora.sharedMemories.every(memory =&gt; memory.activityId !== o.reviewTogether.aurora.invitation.id) &amp;&amp; o.reviewChoice.accepted &amp;&amp;
+    o.shared.aurora.invitation.status === &#x27;completed&#x27; &amp;&amp; o.shared.aurora.sharedMemories.some(memory =&gt;
+      memory.activityId === o.shared.aurora.invitation.id &amp;&amp; memory.choice === &#x27;quiet_company&#x27; &amp;&amp;
+      memory.sourcePageIds.includes(o.shared.aurora.invitation.sourcePageId) &amp;&amp; memory.sourceEventIds.includes(o.reviewAccepted.eventId) &amp;&amp;
+      memory.sourceEventIds.includes(o.reviewChoice.eventId)));
   check(&#x27;AURORA-WORLD-007&#x27;, &#x27;stock threshold freezes producer progress while in-flight transport advances&#x27;, o.heldBefore.remote.stock &gt;= 4 &amp;&amp;
     o.heldLater.remote.stock === o.heldBefore.remote.stock &amp;&amp; o.heldLater.remote.in_transit === o.heldBefore.remote.in_transit &amp;&amp;
     o.heldLater.remote.producer_progress_s === o.heldBefore.remote.producer_progress_s &amp;&amp;

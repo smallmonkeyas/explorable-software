@@ -21,6 +21,21 @@ const savedFixture = JSON.stringify({
 });
 const hash = value => createHash('sha256').update(value).digest('hex');
 const workspacePath = path => relative(root, path).replace(/\\/g, '/');
+function reportValue(value) {
+  if (Array.isArray(value)) return value.map(reportValue);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, reportValue(child)]));
+  }
+  if (typeof value !== 'string') return value;
+  try {
+    const url = new URL(value);
+    const workspacePrefix = `/@fs/${root.replace(/\\/g, '/')}/`;
+    if (url.pathname.toLowerCase().startsWith(workspacePrefix.toLowerCase())) {
+      return url.pathname.slice(workspacePrefix.length) + url.search + url.hash;
+    }
+  } catch { /* Not an absolute URL; preserve the original evidence value. */ }
+  return value;
+}
 const startupControlIds = ['quality', 'return-business', 'open-business', 'view', 'follow', 'data-follow', 'interact', 'map', 'history', 'pause', 'save'];
 const sourceFiles = [
   'game/main.js', 'game/ui.js', 'game/aurora_ui.js', 'game/aurora_scene.js',
@@ -259,6 +274,6 @@ if (disabledScenario) {
   report.screenshot = disabledScenario.screenshot;
 }
 const reportPath = resolve(output, diagnostic ? 'baseline.json' : 'startup.json');
-writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
+writeFileSync(reportPath, `${JSON.stringify(reportValue(report), null, 2)}\n`);
 console.log(JSON.stringify({result: report.result, report: workspacePath(reportPath), scenarios: report.scenarios.map(item => ({name: item.name, result: item.result, error: item.error?.message})), checks: report.checks}, null, 2));
 if (!diagnostic && report.result !== 'passed') process.exitCode = 1;

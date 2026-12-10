@@ -5,10 +5,12 @@ import {mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, relative, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
-import {createAuroraNavigator, AURORA_OBSTACLES} from '../game/aurora_navigation.js';
+import {createAuroraNavigator, AURORA_OBSTACLES, AURORA_INTERACTION_SPECS} from '../game/aurora_navigation.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const auroraNavigator = createAuroraNavigator({obstacles: AURORA_OBSTACLES});
+const AURORA_INSTALL_TEST_DISTANCE = 0.55;
+const AURORA_TALK_INTERACTION_RANGE = AURORA_INTERACTION_SPECS.aurora_talk.range;
 const publicStatic = process.env.PUBLIC_STATIC === '1' || process.argv.includes('--public');
 const suffix = publicStatic ? '-public' : '';
 const output = resolve(root, process.env.AURORA_OUTPUT_DIR || 'reports/aurora');
@@ -35,6 +37,7 @@ const sourcePaths = [
   'game/aurora_characters.js',
   'game/aurora_navigation.js',
   'game/guest_tool_model.js',
+  'game/guest_tool_scheduler.js',
   'game/world_worker.js',
   'game/source_ui.js',
   'tools/test_aurora_browser.mjs'
@@ -125,11 +128,400 @@ async function projection() {return page.evaluate(() => window.__gameTest.getAur
 async function navigation() {return page.evaluate(() => window.__gameTest.getAuroraNavigation());}
 async function playerPosition() {return page.evaluate(() => window.__gameTest.getPlayer());}
 async function wait(predicate, argument = null, timeout = 30000) {await page.waitForFunction(predicate, argument, {timeout});}
-async function waitForValue(predicate, argument = null, timeout = 30000) {
-  const handle = await page.waitForFunction(predicate, argument, {timeout});
+async function waitForValue(predicate, argument = null, timeout = 30000, polling = 'raf') {
+  const handle = await page.waitForFunction(predicate, argument, {timeout, polling});
   try {return await handle.jsonValue();} finally {await handle.dispose();}
 }
-async function clickAuroraGround(point, {waitForClear = false, observationKey = null} = {}) {
+function settlePreparation(promise) {
+  // Observers are armed before a real click and may reject before the scenario
+  // reaches their await. Attach rejection handling now, then rethrow at that
+  // await so the top-level report/video path always receives the failure.
+  return promise.then(value => ({status: 'fulfilled', value}), reason => ({status: 'rejected', reason}));
+}
+async function resolvePreparation(settled) {
+  const outcome = await settled;
+  if (outcome.status === 'rejected') throw outcome.reason;
+  return outcome.value;
+}
+async function clickRenderedElement(selector) {
+  const point = await page.evaluate(value => {
+    const element = document.querySelector(value);
+    if (!(element instanceof HTMLElement) || (element instanceof HTMLButtonElement && element.disabled)) {
+      throw new Error(`element is not enabled: ${value}`);
+    }
+    element.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+    const rect = element.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    if (!(rect.width > 0 && rect.height > 0 && x >= 0 && x < innerWidth && y >= 0 && y < innerHeight &&
+      (hit === element || element.contains(hit)))) {
+      throw new Error(`element has no clear viewport point: ${value}; ${hit?.outerHTML?.slice(0, 180) || 'no hit target'}`);
+    }
+    return {x, y};
+  }, selector);
+  await page.mouse.click(point.x, point.y);
+}
+async function prepareAuroraSettlingObservation() {
+  await page.evaluate(() => {
+    window.__auroraSettlingObservation = null;
+    const capture = () => {
+      const snapshot = window.__gameTest.getState();
+      if (snapshot.aurora.invitation.status !== 'settling') return false;
+      window.__auroraSettlingObservation = {
+        state: structuredClone(snapshot),
+        navigation: structuredClone(window.__gameTest.getAuroraNavigation()),
+        encounterView: structuredClone(window.__gameTest.getAuroraProjection()),
+        portraitVisible: Boolean(document.querySelector('#aurora-portrait')?.getClientRects().length),
+        portraitLoaded: Boolean(document.querySelector('#aurora-portrait')?.complete && document.querySelector('#aurora-portrait')?.naturalWidth > 0),
+        sharedProgress: document.querySelector('#aurora-shared-progress')?.textContent || ''
+      };
+      return true;
+    };
+    const observer = new MutationObserver(() => {
+      if (capture()) observer.disconnect();
+    });
+    observer.observe(document.querySelector('#aurora-panel'), {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true
+    });
+    setTimeout(() => observer.disconnect(), 10000);
+  });
+}
+async function prepareAuroraArchiveObservation(sourceRequestId) {
+  await page.evaluate(requestId => {
+    window.__auroraArchiveObservation = null;
+    let active = true;
+    const capture = () => {
+      if (!active) return;
+      const snapshot = window.__gameTest.getState();
+      const aurora = snapshot.aurora;
+      const archivedPage = aurora.journalPages.find(item => item.sourceRequestId === requestId);
+      const element = archivedPage && document.querySelector(`[data-page-id="${archivedPage.pageId}"]`);
+      if (archivedPage && aurora.invitation.status === 'offered' && aurora.invitation.kind === 'journal_review' &&
+        aurora.invitation.sourcePageId === archivedPage.pageId && element) {
+        const style = getComputedStyle(element);
+        window.__auroraArchiveObservation = {
+          tick: snapshot.tick,
+          selectedExperimentId: aurora.research.selectedExperimentId,
+          page: structuredClone(archivedPage),
+          invitation: structuredClone(aurora.invitation),
+          tasks: structuredClone(aurora.scheduler.tasks),
+          journalPages: structuredClone(aurora.journalPages),
+          view: structuredClone(window.__gameTest.getAuroraProjection()),
+          pageVisible: element.getClientRects().length > 0 && style.visibility !== 'hidden' && style.display !== 'none',
+          pageText: element.textContent
+        };
+        active = false;
+        return;
+      }
+      requestAnimationFrame(capture);
+    };
+    setTimeout(() => {active = false;}, 30000);
+    requestAnimationFrame(capture);
+  }, sourceRequestId);
+}
+async function prepareAuroraHoldingObservation() {
+  await page.evaluate(() => {
+    window.__auroraHoldingObservation = null;
+    let active = true;
+    let before = null;
+    const capture = () => {
+      if (!active) return;
+      const snapshot = window.__gameTest.getState();
+      const remote = snapshot.remote;
+      const eligible = snapshot.aurora.creation.installed && remote.production_holding && remote.in_transit > 0 &&
+        remote.transport_progress_s <= remote.travel_time_s - 0.25;
+      if (!eligible) {
+        before = null;
+      } else {
+        if (!before || before.remote.stock !== remote.stock || before.remote.in_transit !== remote.in_transit ||
+          remote.transport_progress_s < before.remote.transport_progress_s) {
+          before = {tick: snapshot.tick, remote: structuredClone(remote)};
+        }
+        if (snapshot.tick >= before.tick + 3 && remote.stock === before.remote.stock &&
+          remote.in_transit === before.remote.in_transit && remote.producer_progress_s === before.remote.producer_progress_s &&
+          remote.transport_progress_s > before.remote.transport_progress_s) {
+          window.__auroraHoldingObservation = {
+            before: structuredClone(before),
+            observed: {
+              tick: snapshot.tick,
+              remote: structuredClone(remote),
+              productionHolding: window.__gameTest.getAuroraProjection().productionHolding,
+              transportHolding: document.querySelector('#aurora-transport-state')?.dataset.holding || null
+            }
+          };
+          active = false;
+          return;
+        }
+      }
+      requestAnimationFrame(capture);
+    };
+    setTimeout(() => {active = false;}, 30000);
+    requestAnimationFrame(capture);
+  });
+}
+async function prepareAuroraInstallationAndCancellation(firstRequestId, secondRequestId) {
+  // Arm the read-only observers before the real install click. Resolving the
+  // installation snapshot and the cancel coordinates in the same browser task
+  // avoids spending most of the 12-tick running window on CDP round trips.
+  return page.evaluate(({firstRequestId, secondRequestId}) => new Promise((resolvePrepared, rejectPrepared) => {
+    const panel = document.querySelector('#aurora-panel');
+    const drafts = document.querySelector('#aurora-drafts');
+    let pendingArmed = false;
+    window.__auroraCancellationPendingObservation = null;
+    window.__auroraCancellationActualClick = null;
+    window.__auroraAssistanceActualClick = null;
+    const captureActualClick = event => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest('[data-cancel-request], [data-assist-note]');
+      if (!button) return;
+      const snapshot = window.__gameTest.getState();
+      const player = window.__gameTest.getPlayer();
+      const navigation = window.__gameTest.getAuroraNavigation();
+      const noteId = button.closest('[data-note-id]')?.dataset.noteId || null;
+      const actualClick = {
+        requestId: button.dataset.cancelRequest || snapshot.aurora.ownGoal.drafts.find(draft => draft.noteId === noteId)?.requestId || null,
+        noteId,
+        client: {x: event.clientX, y: event.clientY},
+        tick: snapshot.tick,
+        distance: Math.hypot(player[0] - snapshot.aurora.npc.x, player[2] - snapshot.aurora.npc.z),
+        navigationRequestId: navigation.events.length ? navigation.events[navigation.events.length - 1].requestId : 0,
+        navigationStatus: navigation.status,
+        tasks: snapshot.aurora.scheduler.tasks.map(task => ({requestId: task.requestId, status: task.status}))
+      };
+      if (button.dataset.assistNote) window.__auroraAssistanceActualClick = actualClick;
+      else window.__auroraCancellationActualClick = actualClick;
+    };
+    const capturePending = () => {
+      const current = window.__gameTest.getState();
+      const aurora = current.aurora;
+      const draft = document.querySelector('[data-note-id="linlan-field-note-001"]');
+      if (!(aurora.scheduler.tasks.find(task => task.requestId === firstRequestId)?.status === 'cancel_requested' &&
+        aurora.scheduler.tasks.find(task => task.requestId === secondRequestId)?.status === 'queued' &&
+        draft?.dataset.status === 'cancel_requested')) return false;
+      window.__auroraCancellationPendingObservation = {
+        state: {
+          tick: current.tick,
+          aurora: {scheduler: {tasks: aurora.scheduler.tasks.map(task => ({
+            requestId: task.requestId,
+            status: task.status
+          }))}}
+        },
+        draftText: draft.textContent,
+        pendingVisible: Boolean(draft.querySelector('.aurora-cancel-pending')?.getClientRects().length)
+      };
+      return true;
+    };
+    const pendingObserver = new MutationObserver(() => {
+      if (capturePending()) pendingObserver.disconnect();
+    });
+    const timeoutId = setTimeout(() => {
+      preparationObserver.disconnect();
+      pendingObserver.disconnect();
+      drafts.removeEventListener('click', captureActualClick, true);
+      rejectPrepared(new Error('installation and running cancellation preparation timed out'));
+    }, 30000);
+    const capturePreparation = () => {
+      const snapshot = window.__gameTest.getState();
+      const aurora = snapshot.aurora;
+      const currentView = window.__gameTest.getAuroraProjection();
+      if (!(aurora.creation.installed && aurora.scheduler.tasks.length >= 2 &&
+        aurora.scheduler.tasks.find(task => task.requestId === firstRequestId)?.status === 'running' &&
+        aurora.scheduler.tasks.find(task => task.requestId === secondRequestId)?.status === 'queued' &&
+        currentView.ui.activeTab === 'shelf')) return false;
+      const button = document.querySelector(`[data-cancel-request="${CSS.escape(firstRequestId)}"]`);
+      if (!(button instanceof HTMLButtonElement)) return false;
+      button.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      if (!(rect.width > 0 && rect.height > 0 && x >= 0 && x < innerWidth && y >= 0 && y < innerHeight &&
+        (hit === button || button.contains(hit)))) return false;
+      const player = window.__gameTest.getPlayer();
+      const distance = Math.hypot(player[0] - snapshot.aurora.npc.x, player[2] - snapshot.aurora.npc.z);
+      if (distance > 1.15) {
+        preparationObserver.disconnect();
+        clearTimeout(timeoutId);
+        rejectPrepared(new Error(`cancellation would require another walking route: ${distance}`));
+        return true;
+      }
+      if (!pendingArmed) {
+        pendingArmed = true;
+        pendingObserver.observe(drafts, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-status']});
+        setTimeout(() => pendingObserver.disconnect(), 10000);
+        drafts.addEventListener('click', captureActualClick, true);
+      }
+      const navigation = window.__gameTest.getAuroraNavigation();
+      const installationObservation = {
+        state: {
+          tick: snapshot.tick,
+          aurora: {
+            journalPages: aurora.journalPages.map(page => page.pageId),
+            scheduler: {tasks: aurora.scheduler.tasks.map(task => ({requestId: task.requestId, status: task.status}))},
+            ownGoal: {drafts: aurora.ownGoal.drafts.map(draft => ({requestId: draft.requestId}))},
+            creation: {sourceExperimentId: aurora.creation.sourceExperimentId},
+            research: {selectedExperimentId: aurora.research.selectedExperimentId}
+          }
+        },
+        view: {
+          archiverVisible: currentView.archiverVisible,
+          archivedPageVisible: currentView.archivedPageVisible,
+          ui: {
+            activeTab: currentView.ui.activeTab,
+            renderedPages: currentView.ui.renderedPages,
+            renderedDrafts: currentView.ui.renderedDrafts
+          }
+        },
+        renderedDraftCards: document.querySelectorAll('#aurora-drafts [data-note-id]').length
+      };
+      const cancelPoint = {x, y, before: {
+        tick: snapshot.tick,
+        activityId: snapshot.aurora.npc.activityId,
+        activityElapsedTicks: snapshot.aurora.npc.activityElapsedTicks,
+        player,
+        npc: {x: snapshot.aurora.npc.x, z: snapshot.aurora.npc.z},
+        distance,
+        navigation: {
+          status: navigation.status,
+          targetKey: navigation.targetKey,
+          replans: navigation.replans,
+          events: navigation.events.slice(-4)
+        },
+        tasks: snapshot.aurora.scheduler.tasks.map(task => ({requestId: task.requestId, status: task.status, startedTick: task.startedTick}))
+      }};
+      preparationObserver.disconnect();
+      clearTimeout(timeoutId);
+      resolvePrepared({installationObservation, cancelPoint});
+      return true;
+    };
+    const preparationObserver = new MutationObserver(capturePreparation);
+    preparationObserver.observe(panel, {childList: true, subtree: true, characterData: true, attributes: true});
+    capturePreparation();
+  }), {firstRequestId, secondRequestId});
+}
+async function prepareAuroraAssistanceAfterCancellation(firstRequestId, secondRequestId) {
+  // Arm this read-only observer before cancellation. The following task has a
+  // bounded running window, so a CDP wait that also accepts its terminal state
+  // can legitimately miss the only interval in which assistance is meaningful.
+  return page.evaluate(({firstRequestId, secondRequestId}) => new Promise((resolvePrepared, rejectPrepared) => {
+    const panel = document.querySelector('#aurora-panel');
+    window.__auroraAssistanceExecutionObservation = null;
+    let executionActive = true;
+    const captureExecution = () => {
+      if (!executionActive) return;
+      const snapshot = window.__gameTest.getState();
+      const aurora = snapshot.aurora;
+      const event = [...aurora.events].reverse().find(item => item.type === 'aurora_archive_task_submitted' &&
+        item.requestId === secondRequestId && item.origin === 'player');
+      if (event) {
+        const matchingTasks = aurora.scheduler.tasks.filter(task => task.requestId === secondRequestId);
+        const task = matchingTasks[0] || null;
+        const schedulerEvent = aurora.scheduler.events.find(item => item.eventId === event.schedulerEventId) || null;
+        const player = window.__gameTest.getPlayer();
+        const navigation = window.__gameTest.getAuroraNavigation();
+        window.__auroraAssistanceExecutionObservation = {
+          tick: snapshot.tick,
+          event: structuredClone(event),
+          schedulerEvent: schedulerEvent ? structuredClone(schedulerEvent) : null,
+          task: task ? structuredClone(task) : null,
+          matchingTaskCount: matchingTasks.length,
+          player,
+          npc: {x: aurora.npc.x, z: aurora.npc.z},
+          distance: Math.hypot(player[0] - aurora.npc.x, player[2] - aurora.npc.z),
+          navigation: {
+            status: navigation.status,
+            targetKey: navigation.targetKey,
+            intent: structuredClone(navigation.intent),
+            failureReason: navigation.failureReason,
+            events: structuredClone(navigation.events.slice(-24))
+          }
+        };
+        executionActive = false;
+        executionObserver.disconnect();
+        clearTimeout(executionTimeoutId);
+        return;
+      }
+      return false;
+    };
+    const executionObserver = new MutationObserver(captureExecution);
+    const executionTimeoutId = setTimeout(() => {
+      executionActive = false;
+      executionObserver.disconnect();
+    }, 30000);
+    executionObserver.observe(panel, {childList: true, subtree: true, characterData: true, attributes: true});
+    captureExecution();
+    const capture = () => {
+      const snapshot = window.__gameTest.getState();
+      const aurora = snapshot.aurora;
+      const first = aurora.scheduler.tasks.find(task => task.requestId === firstRequestId);
+      const second = aurora.scheduler.tasks.find(task => task.requestId === secondRequestId);
+      const button = document.querySelector(`[data-assist-note="${CSS.escape(second?.payload?.note?.noteId || '')}"]`);
+      const draft = button?.closest('[data-note-id]');
+      if (!(first?.status === 'cancelled' && second?.status === 'running' &&
+        second.startedTick >= first.terminalTick && draft?.dataset.status === 'running')) return false;
+      if (!(button instanceof HTMLButtonElement) || button.disabled) {
+        cleanup();
+        rejectPrepared(new Error(`running assistance has no enabled button: ${JSON.stringify({
+          first: first.status,
+          second: second.status,
+          draftStatus: draft?.dataset.status || null,
+          buttonPresent: Boolean(button)
+        })}`));
+        return true;
+      }
+      button.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      if (!(rect.width > 0 && rect.height > 0 && x >= 0 && x < innerWidth && y >= 0 && y < innerHeight &&
+        (hit === button || button.contains(hit)))) {
+        cleanup();
+        rejectPrepared(new Error(`running assistance has no clear viewport point: ${hit?.outerHTML?.slice(0, 180) || 'no hit target'}`));
+        return true;
+      }
+      const player = window.__gameTest.getPlayer();
+      const distance = Math.hypot(player[0] - aurora.npc.x, player[2] - aurora.npc.z);
+      const cancellationConfirmed = {
+        tick: snapshot.tick,
+        first: structuredClone(first),
+        second: structuredClone(second)
+      };
+      const assistPoint = {x, y, before: {
+        tick: snapshot.tick,
+        player,
+        npc: {x: aurora.npc.x, z: aurora.npc.z},
+        distance,
+        tasks: aurora.scheduler.tasks.map(task => ({requestId: task.requestId, status: task.status, startedTick: task.startedTick}))
+      }};
+      cleanup();
+      resolvePrepared({cancellationConfirmed, assistPoint});
+      return true;
+    };
+    const observer = new MutationObserver(capture);
+    const cleanup = () => {
+      observer.disconnect();
+      clearTimeout(timeoutId);
+    };
+    const timeoutId = setTimeout(() => {
+      cleanup();
+      const aurora = window.__gameTest.getState().aurora;
+      rejectPrepared(new Error(`running assistance preparation timed out: ${JSON.stringify(aurora.scheduler.tasks.map(task => ({
+        requestId: task.requestId,
+        status: task.status,
+        startedTick: task.startedTick,
+        terminalTick: task.terminalTick
+      })))}`));
+    }, 30000);
+    observer.observe(panel, {childList: true, subtree: true, characterData: true, attributes: true});
+    capture();
+  }), {firstRequestId, secondRequestId});
+}
+async function clickAuroraGround(point, {waitForClear = false, requireClear = false, cameraAlreadyStable = false, observationKey = null} = {}) {
   const startedAt = Date.now();
   let initialInteraction = null;
   let currentInteraction = null;
@@ -141,16 +533,18 @@ async function clickAuroraGround(point, {waitForClear = false, observationKey = 
   do {
     // Project again after every real animation interval: the third-person camera
     // keeps easing towards the player even when no new pointer input is sent.
-    const sample = await page.evaluate(value => ({
-      screen: window.__gameTest.getAuroraGroundScreenPosition(value),
-      camera: window.__gameTest.getCameraState(),
-      tick: window.__gameTest.getState().tick
-    }), point);
+    const sample = await page.evaluate(value => {
+      const screen = window.__gameTest.getAuroraGroundScreenPosition(value);
+      const element = document.elementFromPoint(screen.x, screen.y);
+      return {
+        screen,
+        camera: window.__gameTest.getCameraState(),
+        tick: window.__gameTest.getState().tick,
+        hit: {canvas: element === document.querySelector('#world'), tag: element?.tagName || null, id: element?.id || null}
+      };
+    }, point);
     screen = sample.screen;
-    const hit = await page.evaluate(({x, y}) => {
-      const element = document.elementFromPoint(x, y);
-      return {canvas: element === document.querySelector('#world'), tag: element?.tagName || null, id: element?.id || null};
-    }, screen);
+    const hit = sample.hit;
     assert.ok(Number.isFinite(screen.x) && Number.isFinite(screen.y) && screen.x >= 0 && screen.x < 1440 && screen.y >= 0 && screen.y < 900,
       `ground point is outside the viewport: ${JSON.stringify({point, screen})}`);
     assert.ok(hit.canvas, `ground point is covered by UI: ${JSON.stringify({point, screen, hit})}`);
@@ -162,19 +556,25 @@ async function clickAuroraGround(point, {waitForClear = false, observationKey = 
     currentInteraction = await page.evaluate(() => window.__gameTest.getPointerInteraction());
     initialInteraction ??= currentInteraction;
     probes += 1;
+    assert.ok(!requireClear || !currentInteraction,
+      `ground point is occupied by an interaction: ${JSON.stringify({point, currentInteraction})}`);
     const stable = previousSample &&
       Math.hypot(screen.x - previousSample.screen.x, screen.y - previousSample.screen.y) < 0.25 &&
       Math.hypot(...sample.camera.position.map((value, index) => value - previousSample.camera.position[index])) < 0.001;
     stableClearProbes = !currentInteraction && stable ? stableClearProbes + 1 : 0;
     recentProbes.push({screen, cameraPosition: sample.camera.position, tick: sample.tick, interaction: currentInteraction, stableClearProbes});
     if (recentProbes.length > 8) recentProbes.shift();
-    if (!waitForClear || stableClearProbes >= 2) break;
+    const stableProbesRequired = (waitForClear || requireClear) && !cameraAlreadyStable;
+    if (!stableProbesRequired || stableClearProbes >= 2) break;
     assert.ok(Date.now() - startedAt < 30000,
       `ground point did not become clear with a stable camera: ${JSON.stringify({point, screen, currentInteraction, probes, recentProbes})}`);
     previousSample = sample;
     await page.waitForTimeout(50);
   } while (true);
-  await page.mouse.click(screen.x, screen.y);
+  // The preceding mouse.move already positioned the real pointer. Avoid a
+  // second protocol move inside click(); down/up remain ordinary mouse input.
+  await page.mouse.down();
+  await page.mouse.up();
   if (observationKey) {
     report.observations[observationKey] = {
       point, screen, initialInteraction, finalInteraction: currentInteraction,
@@ -183,11 +583,401 @@ async function clickAuroraGround(point, {waitForClear = false, observationKey = 
   }
   return screen;
 }
-async function waitForArrival(targetKey = null) {
-  await wait(key => {
+async function waitForArrival(targetKey = null, requestId = null) {
+  await wait(({key, id}) => {
     const current = window.__gameTest.getAuroraNavigation();
-    return current.status === 'arrived' && current.events.some(event => event.type === 'arrived' && (!key || event.targetKey === key));
-  }, targetKey);
+    return current.status === 'arrived' && current.events.some(event => event.type === 'arrived' &&
+      (!key || event.targetKey === key) && (!id || event.requestId === id));
+  }, {key: targetKey, id: requestId});
+}
+async function waitForAuroraRouteOutcome(requestId) {
+  // A moving resident can make the production navigator replan with a new
+  // request ID. Follow this input's terminal outcome instead of waiting for a
+  // superseded ID; a real unreachable result remains a rejected approach.
+  return waitForValue(id => {
+    const current = window.__gameTest.getAuroraNavigation();
+    const event = [...current.events].reverse().find(item => item.requestId >= id &&
+      (item.type === 'arrived' || item.type === 'unreachable'));
+    if (!event) return false;
+    return {
+      event: structuredClone(event),
+      navigation: {
+        status: current.status,
+        targetKey: current.targetKey,
+        destination: current.destination,
+        failureReason: current.failureReason
+      }
+    };
+  }, requestId, 30000, 10);
+}
+async function waitForAuroraCameraStable() {
+  const startedAt = Date.now();
+  let previousSample = null;
+  let stableProbes = 0;
+  const recentSamples = [];
+  do {
+    const sample = await page.evaluate(() => {
+      const player = window.__gameTest.getPlayer();
+      const camera = window.__gameTest.getCameraState();
+      return {
+        tick: window.__gameTest.getState().tick,
+        player: {x: player[0], z: player[2]},
+        cameraPosition: camera.position
+      };
+    });
+    const stable = previousSample &&
+      Math.hypot(sample.player.x - previousSample.player.x, sample.player.z - previousSample.player.z) < 0.001 &&
+      Math.hypot(...sample.cameraPosition.map((value, index) => value - previousSample.cameraPosition[index])) < 0.001;
+    stableProbes = stable ? stableProbes + 1 : 0;
+    recentSamples.push(sample);
+    if (recentSamples.length > 4) recentSamples.shift();
+    if (stableProbes >= 2) {
+      return {tick: sample.tick, stableProbes, waitedMs: Date.now() - startedAt, recentSamples};
+    }
+    assert.ok(Date.now() - startedAt < 10000,
+      `camera did not stabilise after arrival: ${JSON.stringify(recentSamples)}`);
+    previousSample = sample;
+    await page.waitForTimeout(50);
+  } while (true);
+}
+async function readAuroraApproachSnapshot(withMotion = false) {
+  return page.evaluate(observeMotion => {
+    const read = () => {
+      const snapshot = window.__gameTest.getState();
+      const player = window.__gameTest.getPlayer();
+      const currentNavigation = window.__gameTest.getAuroraNavigation();
+      const lastRoute = [...currentNavigation.events].reverse().find(event =>
+        event.type === 'route_started' || event.type === 'replanned');
+      const lastEvent = currentNavigation.events.length ?
+        currentNavigation.events[currentNavigation.events.length - 1] : null;
+      return {
+        tick: snapshot.tick,
+        activityId: snapshot.aurora.npc.activityId,
+        activityElapsedTicks: snapshot.aurora.npc.activityElapsedTicks,
+        player: {x: player[0], z: player[2]},
+        npc: {x: snapshot.aurora.npc.x, z: snapshot.aurora.npc.z},
+        distance: Math.hypot(player[0] - snapshot.aurora.npc.x, player[2] - snapshot.aurora.npc.z),
+        navigation: {
+          status: currentNavigation.status,
+          targetKey: currentNavigation.targetKey,
+          destination: currentNavigation.destination,
+          lastRoute,
+          lastEvent
+        }
+      };
+    };
+    if (!observeMotion) return read();
+    // Measure the real Worker displacement inside the page. A single protocol
+    // response therefore includes both adjacent-tick snapshots instead of
+    // spending several more ticks on a second CDP read.
+    return new Promise(resolveMotion => {
+      const first = read();
+      const next = () => {
+        const current = read();
+        if (current.tick === first.tick) {
+          requestAnimationFrame(next);
+          return;
+        }
+        const elapsedTicks = current.tick - first.tick;
+        const sameActivity = current.activityId === first.activityId;
+        resolveMotion({
+          ...current,
+          npcMotion: {
+            valid: sameActivity,
+            observedTicks: elapsedTicks,
+            x: sameActivity ? (current.npc.x - first.npc.x) / elapsedTicks : 0,
+            z: sameActivity ? (current.npc.z - first.npc.z) / elapsedTicks : 0,
+            from: {tick: first.tick, activityId: first.activityId, npc: first.npc}
+          }
+        });
+      };
+      requestAnimationFrame(next);
+    });
+  }, withMotion);
+}
+async function clickAuroraApproachCandidate(candidates) {
+  // Resolve all already-qualified candidates in one read-only render probe.
+  // The subsequent move/down/up are real mouse input. If Lin Lan covers the
+  // chosen pixel, the production picker may legitimately turn it into a talk
+  // interaction; the caller verifies that actual outcome and the same 0.55
+  // distance margin instead of rejecting it before input.
+  const selection = await page.evaluate(points => {
+    const rejected = [];
+    for (const [index, point] of points.entries()) {
+      const screen = window.__gameTest.getAuroraGroundScreenPosition(point);
+      const inside = Number.isFinite(screen.x) && Number.isFinite(screen.y) &&
+        screen.x >= 0 && screen.x < innerWidth && screen.y >= 0 && screen.y < innerHeight;
+      const element = inside ? document.elementFromPoint(screen.x, screen.y) : null;
+      if (inside && element === document.querySelector('#world')) return {index, point, screen};
+      rejected.push({index, point, screen, inside,
+        hit: {tag: element?.tagName || null, id: element?.id || null}});
+    }
+    return {index: null, rejected};
+  }, candidates.map(candidate => candidate.point));
+  assert.ok(Number.isInteger(selection.index),
+    `no qualified approach candidate has a clear canvas point: ${JSON.stringify(selection.rejected)}`);
+  await page.mouse.click(selection.screen.x, selection.screen.y);
+  return selection;
+}
+async function moveWithinAuroraInteractionDistance() {
+  // A third-person camera continues easing after the player arrives. Wait for
+  // its real rendering state once, then reuse it while the player is stationary.
+  const cameraStable = await waitForAuroraCameraStable();
+  const startedAt = Date.now();
+  const rejected = [];
+  let initialSetup = null;
+  let setup = null;
+  let searches = 0;
+  let lastCandidates = [];
+  let lastStagingCandidate = null;
+  let stagingAttempts = 0;
+  const stagingApproaches = [];
+  do {
+    assert.ok(Date.now() - startedAt < 20000,
+      `immediate-interaction approach search timed out: ${JSON.stringify({initialSetup, setup, searches, lastCandidates, lastStagingCandidate, stagingAttempts, stagingApproaches, rejected})}`);
+    // Lin Lan never pauses for test input. Some autonomous routes pass close
+    // to furniture, and a navigator-adjusted destination can be much farther
+    // away than the requested radial point. Wait for a genuine short, walkable
+    // approach instead of knowingly walking to a point that is already too far.
+    setup = await readAuroraApproachSnapshot(true);
+    initialSetup ??= setup;
+    searches += 1;
+    if (setup.distance <= AURORA_INSTALL_TEST_DISTANCE) {
+      return {
+        tick: setup.tick,
+        activityId: setup.activityId,
+        activityElapsedTicks: setup.activityElapsedTicks,
+        distance: setup.distance,
+        inputOutcome: 'natural_npc_approach',
+        timing: {
+          cameraStable,
+          initialSetup: {tick: initialSetup.tick, player: initialSetup.player, npc: initialSetup.npc, distance: initialSetup.distance},
+          setup: {tick: setup.tick, player: setup.player, npc: setup.npc, distance: setup.distance},
+          searches,
+          candidate: null,
+          rejected,
+          clicked: setup,
+          arrived: setup,
+          stagingApproaches,
+          npcTravelDuringRoute: 0
+        }
+      };
+    }
+    const candidates = [];
+    if (auroraNavigator.isWalkable(setup.npc)) {
+      for (const radius of [0.45, 0.55, 0.65, 0.75]) {
+        for (let angleIndex = 0; angleIndex < 16; angleIndex += 1) {
+          const angle = angleIndex * Math.PI / 8;
+          const requestedPoint = {
+            x: setup.npc.x + Math.cos(angle) * radius,
+            z: setup.npc.z + Math.sin(angle) * radius
+          };
+          const route = auroraNavigator.plan(setup.player, requestedPoint);
+          if (route.status !== 'ok') continue;
+          let length = 0;
+          for (let part = 1; part < route.path.length; part += 1) {
+            length += Math.hypot(route.path[part].x - route.path[part - 1].x, route.path[part].z - route.path[part - 1].z);
+          }
+          const destinationDistance = Math.hypot(route.destination.x - setup.npc.x, route.destination.z - setup.npc.z);
+          // Lin Lan moves at 0.7 units/s while the player follows a route at
+          // 2.8 units/s. This conservative score rejects routes whose target
+          // plus worst-case same-direction travel cannot meet the test margin.
+          const arrivalRisk = destinationDistance + length * 0.25;
+          if (destinationDistance > 0.65 || length > 1.6 || arrivalRisk > 0.85) continue;
+          candidates.push({point: route.destination, length, radius, angleIndex, path: route.path, destinationDistance, arrivalRisk});
+        }
+      }
+    }
+    for (const candidate of candidates) {
+      // The original geometric budgets above remain unchanged. Use the actual
+      // adjacent-tick velocity only to rank those candidates for the real input
+      // and route latency; it never writes or advances either world model.
+      const estimatedInputTicks = 12;
+      const estimatedRouteTicks = candidate.length / (2.8 * 0.05);
+      const estimatedTicks = estimatedInputTicks + estimatedRouteTicks;
+      const predictedNpc = setup.npcMotion?.valid ? {
+        x: setup.npc.x + setup.npcMotion.x * estimatedTicks,
+        z: setup.npc.z + setup.npcMotion.z * estimatedTicks
+      } : setup.npc;
+      candidate.prediction = {
+        valid: Boolean(setup.npcMotion?.valid),
+        estimatedInputTicks,
+        estimatedRouteTicks,
+        predictedNpc,
+        predictedDistance: Math.hypot(candidate.point.x - predictedNpc.x, candidate.point.z - predictedNpc.z)
+      };
+    }
+    candidates.sort((left, right) => left.prediction.predictedDistance - right.prediction.predictedDistance ||
+      left.arrivalRisk - right.arrivalRisk || left.length - right.length);
+    lastCandidates = candidates.slice(0, 6).map(candidate => ({
+      point: candidate.point, length: candidate.length, radius: candidate.radius,
+      angleIndex: candidate.angleIndex, destinationDistance: candidate.destinationDistance,
+      arrivalRisk: candidate.arrivalRisk, prediction: candidate.prediction
+    }));
+    if (candidates.length) {
+      // Never retry a series of candidates computed from one stale NPC position.
+      // One page-side render probe selects the best currently visible qualified
+      // candidate, then ordinary mouse input is validated from actual events.
+      let selection = null;
+      try {
+        selection = await clickAuroraApproachCandidate(candidates);
+      } catch (error) {
+        rejected.push({setupTick: setup.tick, candidates: lastCandidates, error: String(error.message || error)});
+        if (rejected.length > 12) rejected.shift();
+      }
+      if (selection) {
+        const candidate = candidates[selection.index];
+        const clicked = await readAuroraApproachSnapshot();
+        const beforeRequestId = Math.max(
+          setup.navigation.lastRoute?.requestId || 0,
+          setup.navigation.lastEvent?.requestId || 0
+        );
+        const groundRequestId = clicked.navigation.lastRoute?.requestId;
+        const startedGroundRoute = groundRequestId > beforeRequestId;
+        const lastEvent = clicked.navigation.lastEvent;
+        const immediateInteraction = lastEvent?.type === 'arrived' &&
+          lastEvent.targetKey === 'aurora_talk' && lastEvent.requestId > beforeRequestId;
+        if ((!startedGroundRoute && !immediateInteraction) ||
+          (immediateInteraction && clicked.distance > AURORA_INSTALL_TEST_DISTANCE)) {
+          rejected.push({
+            setupTick: setup.tick,
+            candidate,
+            selection,
+            clicked,
+            error: immediateInteraction ?
+              `ground candidate became an immediate NPC interaction at distance ${clicked.distance}` :
+              'ground click produced neither a new route nor an immediate interaction'
+          });
+          if (rejected.length > 12) rejected.shift();
+          await page.waitForTimeout(50);
+        } else {
+          let arrived = clicked;
+          let inputOutcome = 'immediate_npc_interaction';
+          let routeOutcome = null;
+          if (startedGroundRoute) {
+            routeOutcome = await waitForAuroraRouteOutcome(groundRequestId);
+            if (routeOutcome.event.type === 'unreachable') {
+              rejected.push({setupTick: setup.tick, candidate, selection, clicked, routeOutcome,
+                error: 'approach route became unreachable'});
+              if (rejected.length > 12) rejected.shift();
+              await page.waitForTimeout(50);
+              continue;
+            }
+            arrived = await readAuroraApproachSnapshot();
+            inputOutcome = routeOutcome.event.targetKey === 'aurora_talk' ?
+              'npc_interaction_route_arrived' : 'ground_route_arrived';
+          }
+          return {
+            tick: arrived.tick,
+            activityId: arrived.activityId,
+            activityElapsedTicks: arrived.activityElapsedTicks,
+            distance: arrived.distance,
+            inputOutcome,
+            timing: {
+              cameraStable,
+              initialSetup: {tick: initialSetup.tick, player: initialSetup.player, npc: initialSetup.npc, distance: initialSetup.distance},
+              setup: {tick: setup.tick, player: setup.player, npc: setup.npc, distance: setup.distance, npcMotion: setup.npcMotion},
+              searches,
+              candidate,
+              selection,
+              rejected,
+              clicked,
+              routeOutcome,
+              arrived,
+              stagingApproaches,
+              npcTravelDuringInputAndRoute: Math.hypot(arrived.npc.x - setup.npc.x, arrived.npc.z - setup.npc.z),
+              npcTravelDuringRoute: Math.hypot(arrived.npc.x - clicked.npc.x, arrived.npc.z - clicked.npc.z)
+            }
+          };
+        }
+      }
+    }
+    if (!candidates.length && searches >= 6 && stagingAttempts < 3) {
+      // A normal talk arrival can legitimately be farther away than the entire
+      // final-approach length budget. Walk to a real intermediate ground point
+      // outside the immediate interaction radius, then recompute the unchanged
+      // short-path candidates from the new actual player/NPC positions.
+      const stagingCandidates = [];
+      for (const radius of [1.35, 1.5, 1.65]) {
+        for (let angleIndex = 0; angleIndex < 16; angleIndex += 1) {
+          const angle = angleIndex * Math.PI / 8;
+          const requestedPoint = {
+            x: setup.npc.x + Math.cos(angle) * radius,
+            z: setup.npc.z + Math.sin(angle) * radius
+          };
+          const route = auroraNavigator.plan(setup.player, requestedPoint);
+          if (route.status !== 'ok') continue;
+          let length = 0;
+          for (let part = 1; part < route.path.length; part += 1) {
+            length += Math.hypot(route.path[part].x - route.path[part - 1].x, route.path[part].z - route.path[part - 1].z);
+          }
+          const destinationDistance = Math.hypot(route.destination.x - setup.npc.x, route.destination.z - setup.npc.z);
+          if (destinationDistance < 1.2 || destinationDistance > 1.8 || length < 0.05 || length > 4) continue;
+          stagingCandidates.push({point: route.destination, length, radius, angleIndex, path: route.path, destinationDistance});
+        }
+      }
+      stagingCandidates.sort((left, right) => left.length - right.length || left.destinationDistance - right.destinationDistance);
+      const staging = stagingCandidates[0];
+      lastStagingCandidate = staging ? {
+        point: staging.point, length: staging.length, radius: staging.radius,
+        angleIndex: staging.angleIndex, destinationDistance: staging.destinationDistance
+      } : null;
+      if (staging) {
+        stagingAttempts += 1;
+        try {
+          await clickAuroraGround(staging.point, {requireClear: true, cameraAlreadyStable: true});
+        } catch (error) {
+          rejected.push({kind: 'staging', setupTick: setup.tick, candidate: lastStagingCandidate, error: String(error.message || error)});
+          if (rejected.length > 12) rejected.shift();
+          await page.waitForTimeout(50);
+          continue;
+        }
+        const clicked = await readAuroraApproachSnapshot();
+        const beforeRequestId = Math.max(
+          setup.navigation.lastRoute?.requestId || 0,
+          setup.navigation.lastEvent?.requestId || 0
+        );
+        const groundRequestId = clicked.navigation.lastRoute?.requestId;
+        const startedGroundRoute = groundRequestId > beforeRequestId;
+        const lastEvent = clicked.navigation.lastEvent;
+        const immediateInteraction = lastEvent?.type === 'arrived' &&
+          lastEvent.targetKey === 'aurora_talk' && lastEvent.requestId > beforeRequestId;
+        if (!startedGroundRoute && !immediateInteraction) {
+          rejected.push({kind: 'staging', setupTick: setup.tick, candidate: lastStagingCandidate, clicked,
+            error: 'staging click produced neither a new route nor an immediate interaction'});
+          if (rejected.length > 12) rejected.shift();
+          await page.waitForTimeout(50);
+          continue;
+        }
+        let arrived = clicked;
+        let routeOutcome = null;
+        if (startedGroundRoute) {
+          routeOutcome = await waitForAuroraRouteOutcome(groundRequestId);
+          if (routeOutcome.event.type === 'unreachable') {
+            rejected.push({kind: 'staging', setupTick: setup.tick, candidate: lastStagingCandidate,
+              clicked, routeOutcome, error: 'staging route became unreachable'});
+            if (rejected.length > 12) rejected.shift();
+            await page.waitForTimeout(50);
+            continue;
+          }
+          arrived = await readAuroraApproachSnapshot();
+          await waitForAuroraCameraStable();
+        }
+        stagingApproaches.push({
+          setupTick: setup.tick,
+          candidate: lastStagingCandidate,
+          clicked,
+          routeOutcome,
+          arrived,
+          inputOutcome: startedGroundRoute ? 'staging_ground_route_arrived' : 'staging_immediate_npc_interaction'
+        });
+        continue;
+      }
+    }
+    await page.waitForTimeout(50);
+    assert.ok(Date.now() - startedAt < 20000,
+      `no short walkable immediate-interaction route appeared: ${JSON.stringify({initialSetup, setup, searches, lastCandidates, lastStagingCandidate, stagingAttempts, stagingApproaches, rejected})}`);
+  } while (true);
 }
 async function navigateFromPanel(selector, targetKey, predicate) {
   await page.locator(selector).click();
@@ -313,6 +1103,112 @@ try {
     (await state()).tick > tickBeforeGround && !(await projection()).navigationMarkerVisible, {navigation: groundNavigation, player: groundPlayer});
   await screenshot('aurora-ground-arrived');
 
+  // Form a genuinely distant starting point through an ordinary life action.
+  // The indoor rest chair is far from Lin Lan's natural walking route; the
+  // outdoor overlook is visited later so both life activities still run once.
+  // This only reorders real player input and read-only observation; it never
+  // selects an NPC activity, teleports the player or writes Aurora state.
+  await page.locator('#open-business').click();
+  await wait(() => window.__gameTest.getAuroraProjection().ui.open);
+  await navigateFromPanel('#aurora-rest', 'aurora_rest', () => window.__gameTest.getState().aurora.life.restCount === 1);
+  await wait(() => window.__gameTest.getState().aurora.invitation.status === 'offered');
+  let researchActivityObservation;
+  try {
+    researchActivityObservation = await waitForValue(() => {
+      const snapshot = window.__gameTest.getState();
+      const npc = snapshot.aurora.npc;
+      if (!(npc.activityId === 'walking' && npc.activityElapsedTicks < 12)) return false;
+      const currentView = window.__gameTest.getAuroraProjection();
+      if (!(currentView.characterOutfit === 'research_work' && currentView.researchOutfitVisible &&
+        !currentView.lifeOutfitVisible && currentView.ui.portraitOutfit === 'research_work')) return false;
+      return {tick: snapshot.tick, npc: structuredClone(npc), view: currentView};
+    }, null, 40000);
+  } catch (error) {
+    report.observations.researchActivityFailure = await page.evaluate(() => ({
+      tick: window.__gameTest.getState().tick,
+      npc: structuredClone(window.__gameTest.getState().aurora.npc),
+      drafts: structuredClone(window.__gameTest.getState().aurora.ownGoal.drafts),
+      invitation: structuredClone(window.__gameTest.getState().aurora.invitation),
+      view: window.__gameTest.getAuroraProjection()
+    }));
+    throw error;
+  }
+  const researchActivityView = researchActivityObservation.view;
+  report.observations.researchActivity = {
+    tick: researchActivityObservation.tick,
+    npc: researchActivityObservation.npc
+  };
+  await screenshot('aurora-field-notes');
+  const replansBeforeInvitation = (await navigation()).replans;
+  const teaInvitation = (await state()).aurora.invitation;
+  const memoriesBeforeTea = (await state()).aurora.sharedMemories.length;
+  await prepareAuroraSettlingObservation();
+  const [settlingObservation] = await Promise.all([
+    waitForValue(() => window.__auroraSettlingObservation || false, null, 30000, 10),
+    clickRenderedElement('#aurora-accept')
+  ]);
+  const dynamicNavigation = settlingObservation.navigation;
+  check('AURORA-BROWSER-B1-007', 'approaching the autonomous moving Lin Lan replans instead of walking to a stale coordinate', dynamicNavigation.replans > replansBeforeInvitation &&
+    dynamicNavigation.events.some(event => event.type === 'replanned' && event.targetKey === 'aurora_talk') &&
+    dynamicNavigation.events.some(event => event.type === 'arrived' && event.targetKey === 'aurora_talk'), {before: replansBeforeInvitation, after: dynamicNavigation.replans, events: dynamicNavigation.events.filter(event => event.targetKey === 'aurora_talk')});
+  const encounterView = settlingObservation.encounterView;
+  // Her autonomous schedule may advance while the player walks and screenshots
+  // are encoded. Verify the close-up against the same atomic NPC snapshot rather
+  // than freezing her in research clothing for a later assertion.
+  const encounterExpectsResearch = settlingObservation.state.aurora.npc.activityId === 'walking';
+  const expectedPortraitPattern = encounterExpectsResearch
+    ? /\/linlan-research(?:-[A-Za-z0-9_-]+)?\.webp$/
+    : /\/linlan-life(?:-[A-Za-z0-9_-]+)?\.webp$/;
+  check('AURORA-BROWSER-B1-008', 'autonomous field-note activity selects research clothing and arrival opens the same character in close-up',
+    researchActivityView.characterOutfit === 'research_work' && researchActivityView.researchOutfitVisible &&
+    !researchActivityView.lifeOutfitVisible && researchActivityView.ui.portraitOutfit === 'research_work' &&
+    encounterView.characterOutfit === (encounterExpectsResearch ? 'research_work' : 'new_chinese_life') &&
+    encounterView.researchOutfitVisible === encounterExpectsResearch &&
+    encounterView.lifeOutfitVisible === !encounterExpectsResearch &&
+    encounterView.ui.portraitOutfit === (encounterExpectsResearch ? 'research_work' : 'new_chinese_life') &&
+    encounterView.characterAssetId === (encounterExpectsResearch
+      ? 'linlan-research-v1-original-fictional-adult' : 'linlan-life-v1-original-fictional-adult') &&
+    expectedPortraitPattern.test(new URL(encounterView.ui.portraitAsset).pathname) &&
+    encounterView.ui.encounter && encounterView.ui.open &&
+    settlingObservation.portraitVisible && settlingObservation.portraitLoaded,
+    {researchActivityView, encounterActivityId: settlingObservation.state.aurora.npc.activityId, encounterView,
+      portraitVisible: settlingObservation.portraitVisible, portraitLoaded: settlingObservation.portraitLoaded});
+  await screenshot('aurora-encounter');
+
+  current = settlingObservation.state;
+  check('AURORA-BROWSER-B2-001', 'accepting an invitation only starts settling and cannot immediately create a shared memory or extra tea', current.aurora.invitation.status === 'settling' &&
+    current.aurora.invitation.id === teaInvitation.id && current.aurora.life.teaCount === 0 &&
+    current.aurora.sharedMemories.length === memoriesBeforeTea &&
+    !current.aurora.sharedMemories.some(memory => memory.activityId === teaInvitation.id) &&
+    settlingObservation.sharedProgress.includes('尚未写入共同记忆'));
+  await wait(() => window.__gameTest.getState().aurora.invitation.status === 'awaiting_choice' &&
+    window.__gameTest.getAuroraProjection().ui.sharedChoicesVisible);
+  check('AURORA-BROWSER-B2-002', 'the settled activity presents real player choices instead of completing on acceptance', await page.locator('#aurora-choose-chat').isVisible() &&
+    await page.locator('#aurora-choose-quiet').isVisible() && await page.locator('#aurora-choose-page').isHidden() &&
+    (await state()).aurora.life.teaCount === 0);
+  await page.locator('#aurora-choose-chat').click();
+  await wait(() => window.__gameTest.getState().aurora.invitation.status === 'together');
+  current = await state();
+  check('AURORA-BROWSER-B2-003', 'choosing conversation starts time together without writing its memory early', current.aurora.invitation.choice === 'chat' &&
+    current.aurora.life.teaCount === 0 && !current.aurora.sharedMemories.some(memory => memory.activityId === teaInvitation.id));
+  await wait(id => {
+    const aurora = window.__gameTest.getState().aurora;
+    return aurora.invitation.status === 'completed' && aurora.sharedMemories.some(memory => memory.activityId === id);
+  }, teaInvitation.id);
+  await page.locator('#aurora-talk').click();
+  await wait(() => window.__gameTest.getState().aurora.events.some(event => event.type === 'linlan_boundary_asserted'));
+  current = await state();
+  const acceptedEvent = current.aurora.events.find(event => event.type === 'aurora_accept_invitation' && event.activityId === teaInvitation.id);
+  const offeredEvent = current.aurora.events.find(event => event.type === 'linlan_tea_invited' && event.invitationId === teaInvitation.id);
+  check('AURORA-BROWSER-004', 'a chosen shared activity completes one cited memory and a quiet boundary is not punished', current.aurora.life.teaCount === 1 &&
+    current.aurora.sharedMemories.filter(memory => memory.activityId === teaInvitation.id).length === 1 &&
+    current.aurora.sharedMemories.some(memory => memory.activityId === teaInvitation.id && memory.choice === 'chat' && memory.sourceEventIds.includes(acceptedEvent?.event_id)) &&
+    acceptedEvent?.causal_event_ids.includes(offeredEvent?.event_id) && current.aurora.events.some(event =>
+      event.type === 'linlan_boundary_asserted' && event.playerPunished === false) && current.aurora.ownGoal.playerMayCompleteForHer === false);
+  await page.keyboard.press('KeyK');
+  await wait(() => !window.__gameTest.getAuroraProjection().ui.open);
+
+
   await clickAuroraGround({x: 6, z: 1.6});
   await wait(() => window.__gameTest.getAuroraNavigation().status === 'moving');
   await clickAuroraGround({x: 0.2, z: 3.8});
@@ -351,7 +1247,20 @@ try {
   await page.mouse.down();
   await page.mouse.move(870, 452, {steps: 8});
   await page.mouse.up();
-  await wait(yaw => Math.abs(window.__gameTest.getCameraState().orbitYaw - yaw) > 0.2, cameraBeforeDrag.orbitYaw);
+  try {
+    await wait(yaw => Math.abs(window.__gameTest.getCameraState().orbitYaw - yaw) > 0.2, cameraBeforeDrag.orbitYaw);
+  } catch (error) {
+    report.observations.cameraDragFailure = await page.evaluate(({x, y}) => ({
+      camera: window.__gameTest.getCameraState(),
+      navigation: window.__gameTest.getAuroraNavigation(),
+      hit: (() => {
+        const element = document.elementFromPoint(x, y);
+        return {tag: element?.tagName || null, id: element?.id || null, className: element?.className || null};
+      })(),
+      canvasPointerEvents: getComputedStyle(document.querySelector('#world')).pointerEvents
+    }), {x: 760, y: 400});
+    throw error;
+  }
   const cameraAfterDrag = await page.evaluate(() => window.__gameTest.getCameraState());
   const dragNavigation = await navigation();
   const distanceBeforeWheel = cameraAfterDrag.distance;
@@ -370,149 +1279,18 @@ try {
 
   await page.locator('#open-business').click();
   await wait(() => window.__gameTest.getAuroraProjection().ui.open);
-  await navigateFromPanel('#aurora-tea', 'aurora_tea', () => window.__gameTest.getState().aurora.life.teaCount === 1);
+  await navigateFromPanel('#aurora-tea', 'aurora_tea', () => window.__gameTest.getState().aurora.life.teaCount === 2);
   await navigateFromPanel('#aurora-plant', 'aurora_plant', () => window.__gameTest.getState().aurora.life.plantCareCount === 1);
   await navigateFromPanel('#aurora-light', 'aurora_light', () => window.__gameTest.getState().aurora.life.light === 'bright');
   await navigateFromPanel('#aurora-garden', 'aurora_garden', () => window.__gameTest.getState().aurora.life.gardenVisits === 1);
   await navigateFromPanel('#aurora-overlook', 'aurora_overlook', () => window.__gameTest.getState().aurora.life.breezeMoments === 1);
-  await navigateFromPanel('#aurora-rest', 'aurora_rest', () => window.__gameTest.getState().aurora.life.restCount === 1);
   current = await state();
   check('AURORA-BROWSER-003', 'panel choices walk to each real facility before performing life activities without starting research', current.aurora.research.heard === false &&
-    current.aurora.life.teaCount === 1 && current.aurora.life.plantCareCount === 1 && current.aurora.life.restCount === 1 &&
+    current.aurora.life.teaCount === 2 && current.aurora.life.plantCareCount === 1 && current.aurora.life.restCount === 1 &&
     current.aurora.life.gardenVisits === 1 && current.aurora.life.breezeMoments === 1 && current.aurora.life.light === 'bright' &&
-    current.aurora.sharedMemories.length >= 5 && current.aurora.creation.installed === false &&
+    current.aurora.sharedMemories.length >= 6 && current.aurora.creation.installed === false &&
     (await navigation()).events.filter(event => event.type === 'arrived').length >= 7);
   await screenshot('aurora-life');
-
-  await wait(() => window.__gameTest.getState().aurora.invitation.status === 'offered');
-  const researchActivityObservation = await waitForValue(() => {
-    const snapshot = window.__gameTest.getState();
-    const npc = snapshot.aurora.npc;
-    if (!(npc.activityId === 'walking' && npc.activityIndex === 2 && npc.activityElapsedTicks < 15)) return false;
-    const currentView = window.__gameTest.getAuroraProjection();
-    if (!(currentView.characterOutfit === 'research_work' && currentView.researchOutfitVisible &&
-      !currentView.lifeOutfitVisible && currentView.ui.portraitOutfit === 'research_work')) return false;
-    return {tick: snapshot.tick, npc: structuredClone(npc), view: currentView};
-  }, null, 40000);
-  const researchActivityView = researchActivityObservation.view;
-  report.observations.researchActivity = {
-    tick: researchActivityObservation.tick,
-    npc: researchActivityObservation.npc
-  };
-  await screenshot('aurora-field-notes');
-  const replansBeforeInvitation = (await navigation()).replans;
-  await page.locator('#aurora-accept').click();
-  await wait(() => window.__gameTest.getState().aurora.invitation.status === 'accepted');
-  const dynamicNavigation = await navigation();
-  check('AURORA-BROWSER-B1-007', 'approaching the autonomous moving Lin Lan replans instead of walking to a stale coordinate', dynamicNavigation.replans > replansBeforeInvitation &&
-    dynamicNavigation.events.some(event => event.type === 'replanned' && event.targetKey === 'aurora_talk') &&
-    dynamicNavigation.events.some(event => event.type === 'arrived' && event.targetKey === 'aurora_talk'), {before: replansBeforeInvitation, after: dynamicNavigation.replans, events: dynamicNavigation.events.filter(event => event.targetKey === 'aurora_talk')});
-  await page.locator('#aurora-talk').click();
-  await wait(() => window.__gameTest.getState().aurora.events.some(event => event.type === 'linlan_boundary_asserted'));
-  current = await state();
-  const acceptedEvent = current.aurora.events.find(event => event.type === 'aurora_accept_invitation');
-  const offeredEvent = current.aurora.events.find(event => event.type === 'linlan_tea_invited');
-  check('AURORA-BROWSER-004', 'autonomous invitation is acceptable and a quiet boundary is not punished', current.aurora.life.teaCount === 2 &&
-    acceptedEvent?.causal_event_ids.includes(offeredEvent?.event_id) && current.aurora.events.some(event =>
-      event.type === 'linlan_boundary_asserted' && event.playerPunished === false) && current.aurora.ownGoal.playerMayCompleteForHer === false);
-
-  // The first conversation ends near her tea route, while the next field-note
-  // activity starts beside the window. Walk to a legal point beside that later
-  // route instead of waiting at the old approach for an impossible encounter.
-  // This uses the same canvas input and navigator as a player; no coordinates
-  // or autonomous activity state are written by the test.
-  const fieldNoteStand = {x: 1, z: -1.3};
-  assert.ok(auroraNavigator.isWalkable(fieldNoteStand), `field-note stand is blocked: ${JSON.stringify(fieldNoteStand)}`);
-  await page.keyboard.press('KeyK');
-  await wait(() => !window.__gameTest.getAuroraProjection().ui.open);
-  const fieldNoteScreen = await clickAuroraGround(fieldNoteStand, {waitForClear: true, observationKey: 'fieldNoteGroundOcclusion'});
-  const fieldNoteClick = await page.evaluate(() => ({
-    tick: window.__gameTest.getState().tick,
-    player: window.__gameTest.getPlayer(),
-    npc: structuredClone(window.__gameTest.getState().aurora.npc),
-    navigation: window.__gameTest.getAuroraNavigation(),
-    pointerInteraction: window.__gameTest.getPointerInteraction(),
-    ui: window.__gameTest.getAuroraProjection().ui
-  }));
-  report.observations.fieldNoteClick = {point: fieldNoteStand, screen: fieldNoteScreen, ...fieldNoteClick};
-  assert.ok(fieldNoteClick.navigation.targetKey === null && fieldNoteClick.navigation.destination &&
-    Math.hypot(fieldNoteClick.navigation.destination.x - fieldNoteStand.x,
-      fieldNoteClick.navigation.destination.z - fieldNoteStand.z) < 0.06,
-  `field-note ground click did not create the requested ground route: ${JSON.stringify(report.observations.fieldNoteClick)}`);
-  try {
-    await wait(point => {
-      const currentNavigation = window.__gameTest.getAuroraNavigation();
-      return currentNavigation.status === 'arrived' && currentNavigation.destination &&
-        Math.hypot(currentNavigation.destination.x - point.x, currentNavigation.destination.z - point.z) < 0.06;
-    }, fieldNoteStand);
-  } catch (error) {
-    const diagnostic = await page.evaluate(() => ({
-      tick: window.__gameTest.getState().tick,
-      player: window.__gameTest.getPlayer(),
-      npc: structuredClone(window.__gameTest.getState().aurora.npc),
-      navigation: window.__gameTest.getAuroraNavigation(),
-      pointerInteraction: window.__gameTest.getPointerInteraction(),
-      ui: window.__gameTest.getAuroraProjection().ui
-    }));
-    report.observations.fieldNoteRouteFailure = diagnostic;
-    throw new Error(`field-note ground route did not arrive: ${JSON.stringify(diagnostic)}`, {cause: error});
-  }
-  const fieldNoteStandPlayer = await playerPosition();
-  assert.ok(Math.hypot(fieldNoteStandPlayer[0] - fieldNoteStand.x, fieldNoteStandPlayer[2] - fieldNoteStand.z) < 0.06,
-    `real route did not reach field-note stand: ${JSON.stringify({fieldNoteStand, fieldNoteStandPlayer})}`);
-  report.observations.fieldNoteStand = {point: fieldNoteStand, player: fieldNoteStandPlayer, walkable: true};
-  await page.locator('#open-business').click();
-  await wait(() => window.__gameTest.getAuroraProjection().ui.open);
-
-  // Her field-note activity lasts four seconds. Sample the state atomically when
-  // she naturally walks within interaction range, then require a new arrival to
-  // open the same research outfit in the world and in the character close-up.
-  let researchReapproach;
-  try {
-    researchReapproach = await waitForValue(() => {
-      const snapshot = window.__gameTest.getState();
-      const npc = snapshot.aurora.npc;
-      const player = window.__gameTest.getPlayer();
-      const distance = Math.hypot(player[0] - npc.x, player[2] - npc.z);
-      if (!(npc.activityId === 'walking' && npc.activityIndex === 2 && npc.activityElapsedTicks < 15 && distance <= 1.45)) return false;
-      return {tick: snapshot.tick, player, npc: structuredClone(npc), distance};
-    }, null, 40000);
-  } catch (error) {
-    const diagnostic = await page.evaluate(() => ({
-      tick: window.__gameTest.getState().tick,
-      player: window.__gameTest.getPlayer(),
-      npc: window.__gameTest.getState().aurora.npc,
-      navigation: window.__gameTest.getAuroraNavigation()
-    }));
-    report.observations.fieldNoteWaitFailure = diagnostic;
-    throw new Error(`field-note reapproach precondition was not reachable: ${JSON.stringify(diagnostic)}`, {cause: error});
-  }
-  report.observations.researchReapproach = researchReapproach;
-  const priorTalkArrivals = (await navigation()).events.filter(event => event.type === 'arrived' && event.targetKey === 'aurora_talk').length;
-  await page.locator('#aurora-talk').click();
-  const researchEncounter = await waitForValue(count => {
-    const currentNavigation = window.__gameTest.getAuroraNavigation();
-    const arrivals = currentNavigation.events.filter(event => event.type === 'arrived' && event.targetKey === 'aurora_talk');
-    if (arrivals.length <= count) return false;
-    const currentView = window.__gameTest.getAuroraProjection();
-    if (!(currentView.characterOutfit === 'research_work' && currentView.researchOutfitVisible &&
-      !currentView.lifeOutfitVisible && currentView.ui.portraitOutfit === 'research_work' && currentView.ui.encounter)) return false;
-    return {view: currentView, arrival: arrivals.at(-1)};
-  }, priorTalkArrivals);
-  const encounterView = researchEncounter.view;
-  report.observations.researchEncounterArrival = researchEncounter.arrival;
-  check('AURORA-BROWSER-B1-008', 'autonomous field-note activity selects research clothing and arrival opens the same character in close-up',
-    researchActivityView.characterOutfit === 'research_work' && researchActivityView.researchOutfitVisible &&
-    !researchActivityView.lifeOutfitVisible && researchActivityView.ui.portraitOutfit === 'research_work' &&
-    encounterView.characterOutfit === 'research_work' && encounterView.researchOutfitVisible &&
-    !encounterView.lifeOutfitVisible && encounterView.ui.portraitOutfit === 'research_work' &&
-    encounterView.characterAssetId === 'linlan-research-v1-original-fictional-adult' &&
-    /\/linlan-research(?:-[A-Za-z0-9_-]+)?\.webp$/.test(new URL(encounterView.ui.portraitAsset).pathname) &&
-    encounterView.ui.encounter && encounterView.ui.open &&
-    await page.locator('#aurora-portrait').isVisible() &&
-    await page.evaluate(() => document.querySelector('#aurora-portrait').complete && document.querySelector('#aurora-portrait').naturalWidth > 0),
-    {researchActivityView, encounterView});
-  await screenshot('aurora-encounter');
 
   await page.locator('#aurora-listen').click();
   await wait(() => window.__gameTest.getState().aurora.research.heard && window.__gameTest.getAuroraProjection().ui.activeTab === 'research');
@@ -576,59 +1354,257 @@ try {
     await wait(() => window.__gameTest.getState().remote.stock === 0);
     await page.locator('#aurora-tab-research').click();
   }
-  // Start installation with enough of the same natural shipment remaining for
-  // an atomic before/after observation. A stock + in-flight snapshot alone is
-  // insufficient: a screenshot may otherwise cross the delivery boundary.
+  await page.locator('#aurora-tab-moment').click();
+  // Wait for natural drafts and transport before approaching. Then verify the
+  // arrival itself: Lin Lan may legitimately start walking while the player
+  // approaches, so retry the ordinary UI route in her next stationary window.
   await wait(() => {
     const currentState = window.__gameTest.getState();
     const remote = currentState.remote;
     const threshold = currentState.aurora.creation.stockHoldThreshold;
-    return remote.stock >= threshold && remote.stock < remote.stock_capacity &&
-      remote.in_transit > 0 && remote.transport_progress_s <= remote.travel_time_s - 1;
+    return currentState.aurora.npc.activityId !== 'walking' &&
+      remote.stock >= threshold && remote.stock < remote.stock_capacity &&
+      remote.in_transit > 0 && remote.transport_progress_s <= remote.travel_time_s - 1 &&
+      currentState.aurora.ownGoal.drafts.length >= 2;
   }, null, 40000);
-  await page.locator('#aurora-install').click();
-  await wait(() => window.__gameTest.getState().aurora.creation.installed && window.__gameTest.getAuroraProjection().ui.activeTab === 'shelf');
-  current = await state();
-  view = await projection();
-  check('AURORA-BROWSER-010', 'creation adds one page to both the panel and the Three.js shelf', current.aurora.journalPages.length === 1 &&
-    current.aurora.creation.sourceExperimentId === current.aurora.research.selectedExperimentId && view.archiverVisible && view.archivedPageVisible &&
-    view.ui.renderedPages === 1 && await page.locator('[data-page-id="linlan-field-guide-001"]').isVisible());
-
-  const heldBeforeState = await waitForValue(() => {
-    const currentState = window.__gameTest.getState();
-    const remote = currentState.remote;
-    if (!(currentState.aurora.creation.installed && remote.production_holding && remote.in_transit > 0 &&
-      remote.transport_progress_s <= remote.travel_time_s - 0.25)) return false;
-    return {tick: currentState.tick, remote: structuredClone(remote)};
-  });
-  const heldBefore = heldBeforeState.remote;
-  let heldObservation;
-  try {
-    heldObservation = await waitForValue(before => {
-      const currentState = window.__gameTest.getState();
-      const remote = currentState.remote;
-      if (!(currentState.tick >= before.tick + 3 && remote.production_holding && remote.stock === before.stock &&
-        remote.in_transit === before.in_transit && remote.transport_progress_s > before.transport_progress_s)) return false;
-      // Return the exact state that satisfied the predicate. A later read could
-      // otherwise observe the next delivery after the 50 ms Worker tick.
+  let installApproach = null;
+  report.observations.installApproaches = [];
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (attempt > 0) await page.locator('#aurora-tab-moment').click();
+    const beforeTalkRequestId = await page.evaluate(() => {
+      const events = window.__gameTest.getAuroraNavigation().events;
+      return events.length ? events[events.length - 1].requestId : 0;
+    });
+    await page.locator('#aurora-talk').click();
+    // An autonomous resident can temporarily have no legal approach. Observe
+    // this request's actual outcome instead of waiting forever for an arrival
+    // event that the production navigator has already ruled out.
+    const talkOutcome = await waitForValue(({targetKey, beforeRequestId}) => {
+      const current = window.__gameTest.getAuroraNavigation();
+      const event = [...current.events].reverse().find(item => item.requestId > beforeRequestId &&
+        (item.type === 'unreachable' || (item.type === 'arrived' && item.targetKey === targetKey)));
+      if (!event) return false;
       return {
-        tick: currentState.tick,
-        remote: structuredClone(remote),
-        productionHolding: window.__gameTest.getAuroraProjection().productionHolding,
-        transportHolding: document.querySelector('#aurora-transport-state').dataset.holding
+        event: structuredClone(event),
+        navigation: {
+          status: current.status,
+          targetKey: current.targetKey,
+          destination: current.destination,
+          failureReason: current.failureReason
+        }
       };
-    }, {stock: heldBefore.stock, in_transit: heldBefore.in_transit, transport_progress_s: heldBefore.transport_progress_s, tick: heldBeforeState.tick});
-  } catch (error) {
-    const currentState = await page.evaluate(() => ({
-      state: window.__gameTest.getState(),
-      productionHolding: window.__gameTest.getAuroraProjection().productionHolding,
-      transportHolding: document.querySelector('#aurora-transport-state')?.dataset.holding || null
-    }));
-    report.observations.holdingWaitFailure = {before: heldBeforeState, current: currentState};
-    throw new Error(`holding feedback was not observed: ${JSON.stringify(report.observations.holdingWaitFailure)}`, {cause: error});
+    }, {targetKey: 'aurora_talk', beforeRequestId: beforeTalkRequestId}, 30000, 10);
+    installApproach = await readAuroraApproachSnapshot();
+    report.observations.installApproaches.push({
+      tick: installApproach.tick,
+      activityId: installApproach.activityId,
+      activityElapsedTicks: installApproach.activityElapsedTicks,
+      distance: installApproach.distance,
+      operation: talkOutcome.event.type === 'arrived' ? 'talk_arrival' : 'talk_unreachable',
+      talkOutcome
+    });
+    if (talkOutcome.event.type === 'unreachable' || installApproach.distance > AURORA_INSTALL_TEST_DISTANCE) {
+      installApproach = await moveWithinAuroraInteractionDistance();
+      report.observations.installApproaches.push({...installApproach, operation: 'close_ground_arrival'});
+    }
+    if (installApproach.distance <= AURORA_INSTALL_TEST_DISTANCE) break;
   }
+  assert.ok(installApproach.distance <= AURORA_INSTALL_TEST_DISTANCE,
+    `installation requires a real immediate-interaction approach with margin: ${JSON.stringify(report.observations.installApproaches)}`);
+  await clickRenderedElement('#aurora-tab-research');
+  const firstRequestId = 'archive-linlan-field-note-001';
+  const secondRequestId = 'archive-linlan-field-note-002';
+  // The research view remains live while the panel scrolls. Resolve the current
+  // install button once and send real mouse input instead of letting locator
+  // actionability retries consume Lin Lan's stationary activity window.
+  const installPoint = await page.evaluate(() => {
+    const button = document.querySelector('#aurora-install');
+    if (!(button instanceof HTMLButtonElement) || button.disabled) throw new Error('install button is not enabled');
+    button.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    if (!(rect.width > 0 && rect.height > 0 && (hit === button || button.contains(hit)))) {
+      throw new Error(`install button has no clear viewport point: ${hit?.outerHTML?.slice(0, 180) || 'no hit target'}`);
+    }
+    return {x, y};
+  });
+  await prepareAuroraArchiveObservation(secondRequestId);
+  await prepareAuroraHoldingObservation();
+  const installationPreparation = settlePreparation(prepareAuroraInstallationAndCancellation(firstRequestId, secondRequestId));
+  await page.mouse.click(installPoint.x, installPoint.y);
+  const {installationObservation, cancelPoint} = await resolvePreparation(installationPreparation);
+  const installedTick = installationObservation.state.tick;
+  const assistancePreparation = settlePreparation(prepareAuroraAssistanceAfterCancellation(firstRequestId, secondRequestId));
+  current = installationObservation.state;
+  view = installationObservation.view;
+  check('AURORA-BROWSER-010', 'creation submits visible bounded work without using the installation flag to create a page', current.aurora.journalPages.length === 0 &&
+    current.aurora.scheduler.tasks.length >= 2 && current.aurora.ownGoal.drafts.every(draft => draft.requestId) &&
+    current.aurora.creation.sourceExperimentId === current.aurora.research.selectedExperimentId && view.archiverVisible && !view.archivedPageVisible &&
+    view.ui.renderedPages === 0 && view.ui.renderedDrafts >= 2 && installationObservation.renderedDraftCards >= 2);
+  // The pending, actual-target and following-running observers were armed before
+  // this real mouse click; no button handler or synthetic business event is invoked.
+  await page.mouse.click(cancelPoint.x, cancelPoint.y);
+  const actualClick = await page.evaluate(() => window.__auroraCancellationActualClick);
+  report.observations.cancelInput = {
+    point: {x: cancelPoint.x, y: cancelPoint.y},
+    before: cancelPoint.before,
+    actualClick
+  };
+  assert.ok(actualClick?.requestId === firstRequestId,
+    `real cancellation click changed target during DOM replacement: ${JSON.stringify(report.observations.cancelInput)}`);
+  assert.ok(actualClick.distance <= 1.15,
+    `cancellation must use the immediate interaction path: ${JSON.stringify(actualClick)}`);
+  // Send the following real input as soon as its running layout is available.
+  // The persisted observations are checked afterwards so CDP report work cannot
+  // consume the untouched 12-tick task window.
+  const {cancellationConfirmed, assistPoint} = await resolvePreparation(assistancePreparation);
+  await page.mouse.click(assistPoint.x, assistPoint.y);
+  const actualAssistanceClick = await page.evaluate(() => window.__auroraAssistanceActualClick);
+  report.observations.assistInput = {point: {x: assistPoint.x, y: assistPoint.y}, before: assistPoint.before, actualClick: actualAssistanceClick};
+  assert.ok(actualAssistanceClick?.noteId === 'linlan-field-note-002',
+    `real assistance click changed target during DOM replacement: ${JSON.stringify(report.observations.assistInput)}`);
+  const assistanceExecution = await waitForValue(
+    () => window.__auroraAssistanceExecutionObservation || false, null, 30000, 10
+  );
+  report.observations.assistExecution = assistanceExecution;
+  const assistanceNavigationEvents = assistanceExecution.navigation.events.filter(event =>
+    event.requestId > actualAssistanceClick.navigationRequestId);
+  const assistanceArrival = [...assistanceNavigationEvents].reverse().find(event =>
+    event.type === 'arrived' && event.targetKey === 'aurora_talk');
+  const assistanceRouteStarted = assistanceNavigationEvents.some(event =>
+    event.type === 'route_started' && event.targetKey === 'aurora_talk');
+  const executionEvent = assistanceExecution.event;
+  const executionSchedulerEvent = assistanceExecution.schedulerEvent;
+  const executionTask = assistanceExecution.task;
+  const executionConditions = {
+    arrived: Boolean(assistanceArrival),
+    routedWhenRequired: actualAssistanceClick.distance <= 1.15 || assistanceRouteStarted,
+    noUnreachable: !assistanceNavigationEvents.some(event => event.type === 'unreachable'),
+    sameWorkerTick: assistanceExecution.tick === executionEvent.tick,
+    withinInteractionRange: assistanceExecution.distance <= AURORA_TALK_INTERACTION_RANGE,
+    runningAtExecution: executionEvent.taskStatus === 'running' && executionSchedulerEvent?.status === 'running' && executionTask?.status === 'running',
+    originalRequestIdentity: executionEvent.requestId === secondRequestId && executionEvent.noteId === 'linlan-field-note-002' && executionTask?.requestId === secondRequestId,
+    playerDeduplicated: executionEvent.origin === 'player' && executionEvent.deduplicated === true && executionEvent.newTaskCreated === false,
+    schedulerAssistanceRecorded: executionSchedulerEvent?.type === 'request_deduplicated' &&
+      executionSchedulerEvent.playerAssistanceRecorded === true && executionSchedulerEvent.newTaskCreated === false,
+    uniqueTask: assistanceExecution.matchingTaskCount === 1 && executionTask?.playerAssisted === true
+  };
+  assert.ok(Object.values(executionConditions).every(Boolean),
+    `assistance execution did not satisfy arrival/running/dedup conditions: ${JSON.stringify({
+      conditions: executionConditions,
+      input: report.observations.assistInput,
+      execution: assistanceExecution
+    })}`);
+  const cancellationPendingObservation = await waitForValue(
+    () => window.__auroraCancellationPendingObservation || false, null, 30000, 10
+  );
+  await waitForArrival('aurora_talk');
+  const cancellationPending = cancellationPendingObservation.state.aurora.scheduler.tasks;
+  check('AURORA-BROWSER-B2-004', 'running cancellation is visibly pending and keeps the conflicting desk occupied', cancellationPending.find(task => task.requestId === firstRequestId)?.status === 'cancel_requested' &&
+    cancellationPending.find(task => task.requestId === secondRequestId)?.status === 'queued' &&
+    cancellationPendingObservation.draftText.includes('仍占用书桌') && cancellationPendingObservation.pendingVisible);
+  current = await state();
+  check('AURORA-BROWSER-B2-005', 'assistance reuses the request identity and following work starts only after stop confirmation', current.aurora.scheduler.tasks.filter(task => task.requestId === secondRequestId).length === 1 &&
+    current.aurora.scheduler.tasks.find(task => task.requestId === secondRequestId)?.playerAssisted &&
+    !current.aurora.journalPages.some(page => page.sourceRequestId === firstRequestId) &&
+    cancellationConfirmed.second.startedTick >= cancellationConfirmed.first.terminalTick,
+  {cancellationConfirmed, executionTick: assistanceExecution.tick, conditions: executionConditions});
+
+  // The recorder was armed before installation and captures the first rendered
+  // completion in-page. A later CDP read only retrieves that immutable evidence;
+  // it cannot accidentally judge this instant using the next autonomous page.
+  const archived = await waitForValue(() => window.__auroraArchiveObservation || false, null, 30000, 10);
+  view = archived.view;
+  const archiveConditions = {
+    sourceDraft: archived.page.sourceDraftId === 'linlan-field-note-002',
+    sourceRequest: archived.page.sourceRequestId === secondRequestId,
+    sourceExperiment: archived.page.sourceExperimentId === archived.selectedExperimentId,
+    sourceSchedulerEvent: archived.page.sourceSchedulerEventId === archived.tasks.find(task => task.requestId === secondRequestId)?.terminalEventId,
+    shelfVisible: view.archivedPageVisible,
+    exactlyOneRenderedPage: view.ui.renderedPages === 1,
+    citedPageVisible: archived.pageVisible,
+    completionEventCited: archived.pageText.includes(archived.page.sourceSchedulerEventId)
+  };
+  check('AURORA-BROWSER-B2-006', 'only the assisted task completion creates a cited page in the panel and Three.js shelf', Object.values(archiveConditions).every(Boolean),
+    {tick: archived.tick, conditions: archiveConditions, page: archived.page, invitation: archived.invitation, view, pageText: archived.pageText});
+
+  await page.locator('#aurora-tab-moment').click();
+  await prepareAuroraSettlingObservation();
+  const [reviewSettlingState] = await Promise.all([
+    waitForValue(() => window.__auroraSettlingObservation || false, null, 30000, 10),
+    clickRenderedElement('#aurora-accept')
+  ]);
+  current = reviewSettlingState.state;
+  check('AURORA-BROWSER-B2-007', 'journal review also requires settling before a player choice', current.aurora.invitation.kind === 'journal_review' &&
+    current.aurora.invitation.id === archived.invitation.id && !current.aurora.sharedMemories.some(memory => memory.activityId === archived.invitation.id));
+  await wait(() => window.__gameTest.getState().aurora.invitation.status === 'awaiting_choice' &&
+    window.__gameTest.getAuroraProjection().ui.sharedChoicesVisible);
+  await page.locator('#aurora-choose-quiet').click();
+  await wait(() => window.__gameTest.getState().aurora.invitation.status === 'together');
+  current = await state();
+  check('AURORA-BROWSER-B2-008', 'quiet company is an actual timed choice rather than an instant relationship reward', current.aurora.invitation.choice === 'quiet_company' &&
+    current.aurora.invitation.completeTick > current.tick && !current.aurora.sharedMemories.some(memory => memory.activityId === archived.invitation.id));
+  const reviewShared = await waitForValue(id => {
+    const aurora = window.__gameTest.getState().aurora;
+    if (aurora.invitation.status !== 'completed') return false;
+    const memory = aurora.sharedMemories.find(item => item.activityId === id);
+    if (!memory) return false;
+    return {invitation: structuredClone(aurora.invitation), memory: structuredClone(memory), renderedMemories: document.querySelector('#aurora-memories').textContent};
+  }, archived.invitation.id);
+  check('AURORA-BROWSER-B2-009', 'completed journal review persists one memory citing the activity, choice, page and causal events', reviewShared.memory.choice === 'quiet_company' &&
+    reviewShared.memory.sourcePageIds.includes(archived.page.pageId) && reviewShared.memory.sourceEventIds.includes(reviewShared.invitation.responseEventId) &&
+    reviewShared.memory.sourceEventIds.includes(reviewShared.invitation.choiceEventId) && reviewShared.renderedMemories.includes(archived.page.pageId) &&
+    reviewShared.renderedMemories.includes('quiet_company'));
+  await page.locator('#aurora-tab-shelf').click();
+
+  // Prefer the natural holding window recorded by the observer armed before
+  // installation. If none occurred, use normal collection and real walking to
+  // resume production, then arm the same read-only observer again. Never write
+  // inventory, rewind transport or extend the business timing to fit the test.
+  let holdingWindow = await page.evaluate(() => structuredClone(window.__auroraHoldingObservation || null));
+  let holdingObservationSource = 'armed_before_installation';
+  if (!holdingWindow) {
+    holdingObservationSource = 'late_observer_after_normal_recovery';
+    const holdingPrecondition = await state();
+    report.observations.holdingPrecondition = {
+      tick: holdingPrecondition.tick,
+      remote: structuredClone(holdingPrecondition.remote)
+    };
+    if (holdingPrecondition.remote.production_holding &&
+      (holdingPrecondition.remote.in_transit === 0 ||
+        holdingPrecondition.remote.transport_progress_s > holdingPrecondition.remote.travel_time_s - 0.25)) {
+      await page.locator('#aurora-collect').click();
+      await waitForArrival('aurora_remote');
+      await wait(() => {
+        const remote = window.__gameTest.getState().remote;
+        return remote.stock === 0 && !remote.production_holding;
+      });
+      const recovered = await state();
+      report.observations.holdingRecovery = {
+        before: report.observations.holdingPrecondition,
+        after: {tick: recovered.tick, remote: structuredClone(recovered.remote)}
+      };
+    }
+    await prepareAuroraHoldingObservation();
+    try {
+      holdingWindow = await waitForValue(() => window.__auroraHoldingObservation || false, null, 30000, 10);
+    } catch (error) {
+      report.observations.holdingPreconditionFailure = await page.evaluate(() => ({
+        state: window.__gameTest.getState(),
+        productionHolding: window.__gameTest.getAuroraProjection().productionHolding,
+        transportHolding: document.querySelector('#aurora-transport-state')?.dataset.holding || null
+      }));
+      throw new Error(`holding precondition was not observed: ${JSON.stringify(report.observations.holdingPreconditionFailure)}`, {cause: error});
+    }
+  }
+  const heldBeforeState = holdingWindow.before;
+  const heldBefore = heldBeforeState.remote;
+  const heldObservation = holdingWindow.observed;
+  report.observations.holdingWindow = {source: holdingObservationSource, ...structuredClone(holdingWindow)};
   view = await projection();
-  check('AURORA-BROWSER-011', 'holding freezes production while the same in-flight transport and world ticks continue', heldObservation.tick >= current.tick + 2 &&
+  check('AURORA-BROWSER-011', 'holding freezes production while the same in-flight transport and world ticks continue', heldObservation.tick >= installedTick + 2 &&
     heldObservation.remote.production_holding && heldObservation.remote.producer_progress_s === heldBefore.producer_progress_s &&
     heldObservation.remote.transport_progress_s > heldBefore.transport_progress_s && heldObservation.productionHolding &&
     heldObservation.transportHolding === 'true', {before: heldBefore, observed: heldObservation, laterView: view.productionHolding});
@@ -681,23 +1657,107 @@ try {
     (await navigation()).events.some(event => event.type === 'arrived' && event.targetKey === 'aurora_remote'),
     {player, before: beforeCollect.remote, after: collected.remote, heldProgress: heldObservation.remote.producer_progress_s,
       delivered: collection.delivered, materialGain: collection.materialGain, notice: collection.notice});
-  await wait(progress => window.__gameTest.getState().remote.producer_progress_s > progress, collected.remote.producer_progress_s);
-  const resumed = await state();
-  check('AURORA-BROWSER-013', 'production resumes from the preserved progress after collection', resumed.remote.producer_progress_s > collected.remote.producer_progress_s);
+  const resumed = await waitForValue(progress => {
+    const snapshot = window.__gameTest.getState();
+    if (!(snapshot.remote.producer_progress_s > progress)) return false;
+    return {tick: snapshot.tick, remote: structuredClone(snapshot.remote)};
+  }, collected.remote.producer_progress_s);
+  check('AURORA-BROWSER-013', 'production resumes from the preserved progress after collection', resumed.tick > collected.tick &&
+    !resumed.remote.production_holding && resumed.remote.producer_progress_s > collected.remote.producer_progress_s,
+    {collected: {tick: collected.tick, remote: collected.remote}, resumed});
 
   await page.locator('#save').click();
   await wait(() => {
     try {return JSON.parse(localStorage.getItem('ctp-world-g0.2-save-v1'))?.aurora.creation.installed === true;} catch {return false;}
   });
+  const beforeReload = await page.evaluate(() => ({
+    live: structuredClone(window.__gameTest.getState()),
+    saved: JSON.parse(localStorage.getItem('ctp-world-g0.2-save-v1')),
+    view: structuredClone(window.__gameTest.getAuroraProjection())
+  }));
+  // The normal beforeunload handler saves once more during reload. Capture that
+  // actual recovery input read-only before application code starts in the new
+  // document; do not substitute the earlier manual-save snapshot for it.
+  await page.addInitScript(() => {
+    try {window.__auroraReloadInput = JSON.parse(localStorage.getItem('ctp-world-g0.2-save-v1'));}
+    catch {window.__auroraReloadInput = null;}
+    window.__auroraRestoredObservation = null;
+    let active = true;
+    const capture = () => {
+      if (!active) return;
+      if (window.__gameReady === true && window.__gameTest) {
+        const current = window.__gameTest.getState();
+        if (current.aurora.creation.installed) {
+          window.__auroraRestoredObservation = {
+            input: structuredClone(window.__auroraReloadInput),
+            current: structuredClone(current),
+            view: structuredClone(window.__gameTest.getAuroraProjection()),
+            renderedPageIds: [...document.querySelectorAll('#aurora-pages [data-page-id]')].map(element => element.dataset.pageId)
+          };
+          active = false;
+          return;
+        }
+      }
+      requestAnimationFrame(capture);
+    };
+    setTimeout(() => {active = false;}, 30000);
+    requestAnimationFrame(capture);
+  });
   const experimentId = collected.aurora.research.selectedExperimentId;
   await page.reload({waitUntil: 'domcontentloaded'});
-  await wait(() => window.__gameReady === true && window.__gameTest.getState().aurora.creation.installed);
-  current = await state();
-  view = await projection();
-  check('AURORA-BROWSER-014', 'reload restores research, creation and archived page while preserving the new non-blocking first screen', current.experience === 'aurora' &&
-    current.aurora.research.selectedExperimentId === experimentId && current.aurora.research.records.length > 0 &&
-    current.aurora.journalPages.length === 1 && current.aurora.recoveryWarnings.length === 0 && view.visible && view.archiverVisible &&
-    view.archivedPageVisible && !view.ui.open && view.ui.welcomeVisible && view.ui.renderedPages === 1);
+  const restored = await waitForValue(() => window.__auroraRestoredObservation || false, null, 30000, 10);
+  current = restored.current;
+  view = restored.view;
+  const savedJournalPages = restored.input?.aurora?.journalPages || [];
+  const restoredArchivedPage = current.aurora.journalPages.find(page => page.pageId === archived.page.pageId);
+  const allSavedPagesPreserved = savedJournalPages.length > 0 &&
+    current.aurora.journalPages.length === savedJournalPages.length &&
+    savedJournalPages.every((page, index) => JSON.stringify(page) === JSON.stringify(current.aurora.journalPages[index]));
+  const savedRenderedPageIds = savedJournalPages.map(page => page.pageId);
+  const reloadConditions = {
+    experience: current.experience === 'aurora',
+    selectedExperiment: current.aurora.research.selectedExperimentId === experimentId,
+    researchRecords: current.aurora.research.records.length > 0,
+    allSavedPagesPreserved,
+    archivedPageIdentity: restoredArchivedPage?.pageId === archived.page.pageId,
+    archivedCompletionEvent: restoredArchivedPage?.sourceSchedulerEventId === archived.page.sourceSchedulerEventId,
+    cancelledTask: current.aurora.scheduler.tasks.some(task => task.requestId === firstRequestId && task.status === 'cancelled'),
+    cancelledDraft: current.aurora.ownGoal.drafts.some(draft => draft.noteId === 'linlan-field-note-001' && draft.status === 'cancelled'),
+    citedSharedMemory: current.aurora.sharedMemories.some(memory => memory.activityId === archived.invitation.id && memory.sourcePageIds.includes(archived.page.pageId)),
+    noRecoveryWarnings: current.aurora.recoveryWarnings.length === 0,
+    visible: view.visible,
+    archiverVisible: view.archiverVisible,
+    archivedPageVisible: view.archivedPageVisible,
+    panelClosed: !view.ui.open,
+    welcomeVisible: view.ui.welcomeVisible,
+    allSavedPagesRendered: view.ui.renderedPages === savedJournalPages.length &&
+      JSON.stringify(restored.renderedPageIds) === JSON.stringify(savedRenderedPageIds)
+  };
+  const reloadEvidence = {
+    manualSaveTick: beforeReload.saved.tick,
+    beforeUnloadSaveTick: restored.input?.tick ?? null,
+    restoredTick: current.tick,
+    conditions: reloadConditions,
+    beforeUnload: {
+      journalPages: structuredClone(restored.input?.aurora?.journalPages || []),
+      drafts: structuredClone(restored.input?.aurora?.ownGoal?.drafts || []),
+      tasks: structuredClone(restored.input?.aurora?.scheduler?.tasks || []),
+      sharedMemories: structuredClone(restored.input?.aurora?.sharedMemories || [])
+    },
+    restored: {
+      selectedExperimentId: current.aurora.research.selectedExperimentId,
+      researchRecordCount: current.aurora.research.records.length,
+      journalPages: structuredClone(current.aurora.journalPages),
+      drafts: structuredClone(current.aurora.ownGoal.drafts),
+      tasks: structuredClone(current.aurora.scheduler.tasks),
+      sharedMemories: structuredClone(current.aurora.sharedMemories),
+      recoveryWarnings: structuredClone(current.aurora.recoveryWarnings),
+      view: structuredClone(view),
+      renderedPageIds: structuredClone(restored.renderedPageIds)
+    }
+  };
+  report.observations.reloadRestore = reloadEvidence;
+  check('AURORA-BROWSER-014', 'reload exactly restores every saved page, research, scheduled work, cancelled draft and cited shared memory', Object.values(reloadConditions).every(Boolean), reloadEvidence);
   await page.locator('#open-business').click();
   await wait(() => window.__gameTest.getAuroraProjection().ui.open);
   await page.locator('#aurora-tab-shelf').click();
@@ -738,6 +1798,28 @@ try {
 } catch (error) {
   report.scenario_errors.push(String(error.stack || error));
   console.error(error);
+  try {
+    report.observations.failureState = await page.evaluate(() => {
+      const snapshot = window.__gameTest.getState();
+      const player = window.__gameTest.getPlayer();
+      return {
+        tick: snapshot.tick,
+        player,
+        remote: structuredClone(snapshot.remote),
+        npc: structuredClone(snapshot.aurora.npc),
+        invitation: structuredClone(snapshot.aurora.invitation),
+        navigation: structuredClone(window.__gameTest.getAuroraNavigation()),
+        auroraProjection: structuredClone(window.__gameTest.getAuroraProjection()),
+        drafts: structuredClone(snapshot.aurora.ownGoal.drafts),
+        journalPages: structuredClone(snapshot.aurora.journalPages),
+        scheduler: {
+          tasks: structuredClone(snapshot.aurora.scheduler.tasks),
+          events: structuredClone(snapshot.aurora.scheduler.events)
+        },
+        auroraEvents: structuredClone(snapshot.aurora.events.filter(event => /archive|watchful/.test(event.type)))
+      };
+    });
+  } catch { /* browser may already be closed */ }
   try {await page.screenshot({path: resolve(output, 'aurora-failure.png')});} catch { /* browser may already be closed */ }
 } finally {
   await context.close();

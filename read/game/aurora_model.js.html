@@ -14,19 +14,32 @@
   runGuestToolResearchExperiment,
   validateGuestToolExperiment
 } from &#x27;./guest_tool_model.js&#x27;;
+import {
+  advanceGuestToolScheduler,
+  createGuestToolSchedulerState,
+  getGuestToolTask,
+  requestGuestToolCancellation,
+  restoreGuestToolSchedulerState,
+  submitGuestToolTask
+} from &#x27;./guest_tool_scheduler.js&#x27;;
 
 export const AURORA_SCHEMA_VERSION = &#x27;ctp_world.aurora.v1&#x27;;
 export const AURORA_CREATION_ID = &#x27;watchful_archiver&#x27;;
 export const AURORA_STOCK_HOLD_THRESHOLD = 4;
 export const AURORA_MAX_RESEARCH_RECORDS = 8;
 export const AURORA_MAX_EVENTS = 64;
+export const AURORA_MAX_DRAFTS = 3;
+export const AURORA_SHARED_SETTLE_TICKS = 4;
+export const AURORA_SHARED_TOGETHER_TICKS = 20;
 
 const ACTIVITIES = Object.freeze([
-  {id: &#x27;reading&#x27;, label: &#x27;读《河谷植物志》&#x27;, x: -1.9, z: -0.55, durationTicks: 120},
-  {id: &#x27;tending&#x27;, label: &#x27;照料她培育的蕨类&#x27;, x: 2.1, z: -0.55, durationTicks: 100},
-  {id: &#x27;walking&#x27;, label: &#x27;沿窗散步并整理野外笔记&#x27;, x: 2.8, z: 2.2, durationTicks: 80},
-  {id: &#x27;tea&#x27;, label: &#x27;给自己泡一壶茶&#x27;, x: -1.8, z: 3.65, durationTicks: 100}
+  {id: &#x27;reading&#x27;, label: &#x27;读《河谷植物志》&#x27;, x: -1.9, z: -0.55, durationTicks: 120, need: &#x27;solitude&#x27;},
+  {id: &#x27;tending&#x27;, label: &#x27;照料她培育的蕨类&#x27;, x: 2.1, z: -0.55, durationTicks: 100, need: &#x27;plantCare&#x27;},
+  {id: &#x27;walking&#x27;, label: &#x27;沿窗散步并整理野外笔记&#x27;, x: 2.8, z: 2.2, durationTicks: 80, need: &#x27;inspiration&#x27;},
+  {id: &#x27;tea&#x27;, label: &#x27;给自己泡一壶茶&#x27;, x: -1.8, z: 3.65, durationTicks: 100, need: &#x27;rest&#x27;}
 ]);
+const ACTIVE_INVITATION_STATUSES = new Set([&#x27;offered&#x27;, &#x27;settling&#x27;, &#x27;awaiting_choice&#x27;, &#x27;together&#x27;]);
+const SHARED_CHOICES = new Set([&#x27;discuss_page&#x27;, &#x27;chat&#x27;, &#x27;quiet_company&#x27;]);
 
 function copy(value) {
   return structuredClone(value);
@@ -40,8 +53,40 @@ function safeInteger(value, fallback = 0, maximum = 1000000) {
   return Number.isSafeInteger(value) &amp;&amp; value &gt;= 0 &amp;&amp; value &lt;= maximum ? value : fallback;
 }
 
+function optionalTick(value) {
+  return value === null || (Number.isSafeInteger(value) &amp;&amp; value &gt;= 0) ? value : null;
+}
+
 function validIdentity(value) {
   return typeof value === &#x27;string&#x27; &amp;&amp; /^[A-Za-z0-9._:-]{3,128}$/.test(value);
+}
+
+function clampNeed(value) {
+  return Math.max(0, Math.min(100, value));
+}
+
+function draftIdentity(sequence) {
+  return String(sequence).padStart(3, &#x27;0&#x27;);
+}
+
+function makeDraft(sequence, tick, source = {}) {
+  const suffix = draftIdentity(sequence);
+  return {
+    noteId: `linlan-field-note-${suffix}`,
+    title: source.title || `溪谷野外观察 · 第${suffix}篇`,
+    semanticKey: source.semanticKey || `linlan.field-notes.${suffix}`,
+    content: source.content || &#x27;林澜沿窗散步时记下的叶形、水汽和光线。她还没有决定这一页最终该怎样讲述。&#x27;,
+    sourceExperimentId: validIdentity(source.sourceExperimentId) ? source.sourceExperimentId : null,
+    sourceEventId: validIdentity(source.sourceEventId) ? source.sourceEventId : null,
+    draftedTick: safeInteger(tick),
+    requestId: null,
+    status: &#x27;unsubmitted&#x27;,
+    playerAssisted: false
+  };
+}
+
+function syncDraftCount(state) {
+  state.ownGoal.draftCount = state.ownGoal.drafts.length;
 }
 
 export function createAuroraState() {
@@ -62,13 +107,16 @@ export function createAuroraState() {
       activityId: ACTIVITIES[0].id,
       activityLabel: ACTIVITIES[0].label,
       dialogue: &#x27;窗边的蕨类刚展开新叶。你可以随便坐坐，不必帮我解决什么。&#x27;,
-      quietUntilTick: 0
+      quietUntilTick: 0,
+      needs: {rest: 32, plantCare: 28, inspiration: 58, solitude: 44, companionship: 36}
     },
     ownGoal: {
       id: &#x27;linlan-botanical-field-guide&#x27;,
       title: &#x27;完成一册属于自己的溪谷植物志&#x27;,
       progress: 0.35,
       draftCount: 1,
+      drafts: [makeDraft(1, 0)],
+      nextDraftSequence: 2,
       careSessions: 0,
       playerMayCompleteForHer: false
     },
@@ -81,10 +129,21 @@ export function createAuroraState() {
       light: &#x27;warm&#x27;
     },
     invitation: {
+      id: null,
+      kind: null,
       status: &#x27;not_offered&#x27;,
       offeredTick: null,
       responseTick: null,
+      readyTick: null,
+      choiceTick: null,
+      completeTick: null,
+      choice: null,
+      sourcePageId: null,
+      sourceTaskId: null,
       offeredEventId: null,
+      responseEventId: null,
+      choiceEventId: null,
+      memoryId: null,
       nextOfferTick: 30
     },
     sharedMemories: [],
@@ -100,8 +159,10 @@ export function createAuroraState() {
       installed: false,
       installedTick: null,
       stockHoldThreshold: AURORA_STOCK_HOLD_THRESHOLD,
-      sourceExperimentId: null
+      sourceExperimentId: null,
+      pendingReviewPageIds: []
     },
+    scheduler: createGuestToolSchedulerState(),
     events: [],
     nextEventSequence: 1,
     recoveryWarnings: [],
@@ -129,8 +190,16 @@ function appendEvent(state, tick, type, operationId, details = {}, causalEventId
   return event;
 }
 
-function addMemory(state, tick, id, text) {
-  state.sharedMemories.push({id, tick, text: boundedText(text, 500)});
+function addMemory(state, tick, id, text, references = {}) {
+  state.sharedMemories.push({
+    id,
+    tick,
+    text: boundedText(text, 500),
+    activityId: validIdentity(references.activityId) ? references.activityId : null,
+    choice: SHARED_CHOICES.has(references.choice) ? references.choice : null,
+    sourcePageIds: (references.sourcePageIds || []).filter(validIdentity).slice(0, 4),
+    sourceEventIds: (references.sourceEventIds || []).filter(validIdentity).slice(0, 8)
+  });
   state.sharedMemories = state.sharedMemories.slice(-8);
 }
 
@@ -148,57 +217,309 @@ function moveToward(npc, target) {
   npc.z += dz / distance * step;
 }
 
-export function advanceAuroraState(state, tick) {
-  if (!Number.isSafeInteger(tick) || tick &lt; 0) throw new RangeError(&#x27;Aurora tick must be a non-negative integer&#x27;);
+function findDraft(state, noteId) {
+  return state.ownGoal.drafts.find(draft =&gt; draft.noteId === noteId) || null;
+}
+
+function submitDraftForArchiving(state, tick, draft, origin = &#x27;linlan&#x27;) {
+  if (!state.creation.installed) return {accepted: false, reason: &#x27;archiver_not_installed&#x27;};
+  const requestId = draft.requestId || `archive-${draft.noteId}`;
+  const submitted = submitGuestToolTask(state.scheduler, tick, {
+    requestId,
+    kind: &#x27;archive_botanical_note&#x27;,
+    resourceId: &#x27;linlan_archive_desk&#x27;,
+    origin,
+    durationTicks: 12,
+    payload: {note: {
+      noteId: draft.noteId,
+      title: draft.title,
+      semanticKey: draft.semanticKey,
+      content: draft.content,
+      sourceExperimentId: draft.sourceExperimentId,
+      sourceEventId: draft.sourceEventId,
+      draftedTick: draft.draftedTick
+    }}
+  });
+  if (submitted.task) {
+    draft.requestId = requestId;
+    draft.status = submitted.task.status;
+    draft.playerAssisted = submitted.task.playerAssisted;
+  }
+  if (submitted.accepted) {
+    appendEvent(state, tick, &#x27;aurora_archive_task_submitted&#x27;, null, {
+      requestId,
+      noteId: draft.noteId,
+      origin,
+      deduplicated: submitted.deduplicated,
+      newTaskCreated: !submitted.deduplicated,
+      schedulerEventId: submitted.eventId,
+      taskStatus: submitted.task.status
+    }, [draft.sourceEventId]);
+  }
+  return {...submitted, requestId, noteId: draft.noteId};
+}
+
+function offerInvitation(state, tick, kind, sourcePageId = null, sourceTaskId = null, sourceEventId = null) {
+  const id = `invitation-${kind}-${tick}-${sourcePageId || &#x27;tea&#x27;}`;
+  state.invitation = {
+    id,
+    kind,
+    status: &#x27;offered&#x27;,
+    offeredTick: tick,
+    responseTick: null,
+    readyTick: null,
+    choiceTick: null,
+    completeTick: null,
+    choice: null,
+    sourcePageId,
+    sourceTaskId,
+    offeredEventId: null,
+    responseEventId: null,
+    choiceEventId: null,
+    memoryId: null,
+    nextOfferTick: state.invitation.nextOfferTick
+  };
+  state.npc.dialogue = kind === &#x27;journal_review&#x27;
+    ? &#x27;新页面已经放上书架了。愿意和我一起翻看吗？你也可以继续自己的安排。&#x27;
+    : &#x27;我刚温了一壶茶。愿意陪我坐一会儿吗？如果你想自己走走，也很好。&#x27;;
+  const event = appendEvent(state, tick, kind === &#x27;journal_review&#x27; ? &#x27;linlan_journal_review_invited&#x27; : &#x27;linlan_tea_invited&#x27;, null, {
+    invitationId: id,
+    kind,
+    sourcePageId,
+    sourceTaskId,
+    autonomous: true,
+    acceptsDecline: true
+  }, [sourceEventId]);
+  state.invitation.offeredEventId = event.event_id;
+}
+
+function completeSharedActivity(state, tick) {
+  const invitation = state.invitation;
+  const page = state.journalPages.find(item =&gt; item.pageId === invitation.sourcePageId);
+  const memoryId = `shared-${invitation.id}`;
+  const text = invitation.kind === &#x27;journal_review&#x27;
+    ? invitation.choice === &#x27;discuss_page&#x27;
+      ? `你和林澜一起翻看了《${page?.title || &#x27;新植物志&#x27;}》，谈论这页记录，也谈起等待终于有了结果。`
+      : `你和林澜并肩翻完《${page?.title || &#x27;新植物志&#x27;}》；没有急着讨论，安静也成为了这次经历的一部分。`
+    : invitation.choice === &#x27;chat&#x27;
+      ? &#x27;林澜和你分享了带松木香的热茶，也聊起她为什么不再急着给每种植物固定位置。&#x27;
+      : &#x27;你和林澜在窗边安静喝了一次茶，没有谁需要找话题。&#x27;;
+  addMemory(state, tick, memoryId, text, {
+    activityId: invitation.id,
+    choice: invitation.choice,
+    sourcePageIds: invitation.sourcePageId ? [invitation.sourcePageId] : [],
+    sourceEventIds: [invitation.offeredEventId, invitation.responseEventId, invitation.choiceEventId]
+  });
+  invitation.status = &#x27;completed&#x27;;
+  invitation.memoryId = memoryId;
+  state.npc.quietUntilTick = tick + 30;
+  state.npc.needs.companionship = clampNeed(state.npc.needs.companionship - 45);
+  if (invitation.kind === &#x27;tea&#x27;) state.life.teaCount += 1;
+  state.npc.dialogue = invitation.choice === &#x27;quiet_company&#x27;
+    ? &#x27;刚才那样就很好。你随时可以去做自己的事，不必急着告别。&#x27;
+    : &#x27;我会记得这一次。不是因为你完成了什么，而是因为我们真的一起度过了这段时间。&#x27;;
+  appendEvent(state, tick, &#x27;aurora_shared_activity_completed&#x27;, null, {
+    activityId: invitation.id,
+    kind: invitation.kind,
+    phase: &#x27;completed&#x27;,
+    choice: invitation.choice,
+    sourcePageId: invitation.sourcePageId,
+    sourceTaskId: invitation.sourceTaskId,
+    memoryId,
+    memoryWrittenOnce: true
+  }, [invitation.offeredEventId, invitation.responseEventId, invitation.choiceEventId]);
+}
+
+function advanceInvitation(state, tick) {
+  const invitation = state.invitation;
+  if (invitation.status === &#x27;settling&#x27; &amp;&amp; tick &gt;= invitation.readyTick) {
+    invitation.status = &#x27;awaiting_choice&#x27;;
+    state.npc.dialogue = invitation.kind === &#x27;journal_review&#x27;
+      ? &#x27;我坐到书架边了。你想聊聊这页新记录，还是只一起安静看一会儿？&#x27;
+      : &#x27;我坐下来了。想聊一会儿，还是只安静喝口茶？两种都可以。&#x27;;
+    appendEvent(state, tick, &#x27;aurora_shared_activity_ready&#x27;, null, {
+      activityId: invitation.id,
+      phase: &#x27;awaiting_choice&#x27;
+    }, [invitation.responseEventId]);
+  } else if (invitation.status === &#x27;together&#x27; &amp;&amp; tick &gt;= invitation.completeTick) {
+    completeSharedActivity(state, tick);
+  }
+  if (ACTIVE_INVITATION_STATUSES.has(state.invitation.status)) return;
+  if (state.creation.pendingReviewPageIds.length &amp;&amp; tick &gt;= state.npc.quietUntilTick) {
+    const pageId = state.creation.pendingReviewPageIds.shift();
+    const page = state.journalPages.find(item =&gt; item.pageId === pageId);
+    if (page) offerInvitation(state, tick, &#x27;journal_review&#x27;, page.pageId, page.sourceRequestId, page.sourceSchedulerEventId);
+    return;
+  }
+  if (state.invitation.status === &#x27;not_offered&#x27; &amp;&amp; tick &gt;= state.invitation.nextOfferTick) {
+    offerInvitation(state, tick, &#x27;tea&#x27;);
+  }
+}
+
+function archiveCompletedNote(state, tick, schedulerEvent) {
+  const note = schedulerEvent.result?.output?.note;
+  const draft = note &amp;&amp; findDraft(state, note.noteId);
+  if (!draft || draft.requestId !== schedulerEvent.requestId ||
+    note.sourceExperimentId !== state.creation.sourceExperimentId || draft.sourceExperimentId !== note.sourceExperimentId) {
+    appendEvent(state, tick, &#x27;aurora_archive_result_unbound&#x27;, null, {
+      requestId: schedulerEvent.requestId,
+      noteId: validIdentity(note?.noteId) ? note.noteId : null,
+      pageCreated: false
+    }, [schedulerEvent.eventId]);
+    return;
+  }
+  const pageId = draft.noteId.replace(&#x27;linlan-field-note-&#x27;, &#x27;linlan-field-guide-&#x27;);
+  if (state.journalPages.some(page =&gt; page.pageId === pageId || page.semanticKey === draft.semanticKey)) {
+    appendEvent(state, tick, &#x27;aurora_duplicate_archive_ignored&#x27;, null, {
+      requestId: schedulerEvent.requestId,
+      noteId: draft.noteId,
+      pageCreated: false
+    }, [schedulerEvent.eventId]);
+    return;
+  }
+  const page = {
+    pageId,
+    title: draft.title,
+    semanticKey: draft.semanticKey,
+    content: draft.content,
+    sourceExperimentId: draft.sourceExperimentId,
+    sourceDraftId: draft.noteId,
+    sourceRequestId: schedulerEvent.requestId,
+    sourceSchedulerEventId: schedulerEvent.eventId,
+    archivedTick: tick
+  };
+  state.journalPages.push(page);
+  state.journalPages = state.journalPages.slice(-8);
+  state.ownGoal.drafts = state.ownGoal.drafts.filter(item =&gt; item.noteId !== draft.noteId);
+  syncDraftCount(state);
+  state.ownGoal.progress = Math.min(1, state.ownGoal.progress + 0.05);
+  state.creation.pendingReviewPageIds.push(page.pageId);
+  state.creation.pendingReviewPageIds = [...new Set(state.creation.pendingReviewPageIds)].slice(-8);
+  state.npc.dialogue = `《${page.title}》已经完成并入架了。不是安装标志，是这篇草稿真正等到了它的完成应答。`;
+  appendEvent(state, tick, &#x27;aurora_botanical_page_archived&#x27;, null, {
+    pageId: page.pageId,
+    noteId: draft.noteId,
+    requestId: schedulerEvent.requestId,
+    schedulerEventId: schedulerEvent.eventId,
+    sourceExperimentId: page.sourceExperimentId,
+    playerAssisted: schedulerEvent.playerAssisted,
+    pageCreated: true
+  }, [schedulerEvent.eventId, draft.sourceEventId]);
+  for (const pending of state.ownGoal.drafts.filter(item =&gt; item.status === &#x27;unsubmitted&#x27;)) {
+    submitDraftForArchiving(state, tick, pending, &#x27;linlan&#x27;);
+  }
+}
+
+function advanceScheduler(state, tick) {
+  for (const event of advanceGuestToolScheduler(state.scheduler, tick)) {
+    const noteId = event.result?.output?.note?.noteId || state.scheduler.tasks.find(task =&gt; task.requestId === event.requestId)?.payload?.note?.noteId;
+    const draft = noteId ? findDraft(state, noteId) : null;
+    if (draft) {
+      draft.status = getGuestToolTask(state.scheduler, draft.requestId)?.status || draft.status;
+      draft.playerAssisted = getGuestToolTask(state.scheduler, draft.requestId)?.playerAssisted === true;
+    }
+    if (event.type === &#x27;task_started&#x27;) {
+      appendEvent(state, tick, &#x27;aurora_archive_task_started&#x27;, null, {
+        requestId: event.requestId,
+        noteId,
+        resourceId: event.resourceId,
+        resourceAcquired: true
+      }, [event.eventId]);
+    } else if (event.type === &#x27;task_succeeded&#x27;) {
+      archiveCompletedNote(state, tick, event);
+    } else if (event.type === &#x27;task_cancelled&#x27;) {
+      state.npc.dialogue = &#x27;这次归档已经停下来了。没有生成的页面不必假装存在，草稿还在这里。&#x27;;
+      appendEvent(state, tick, &#x27;aurora_archive_cancel_confirmed&#x27;, null, {
+        requestId: event.requestId,
+        noteId,
+        confirmation: event.confirmation,
+        pageCreated: false
+      }, [event.eventId]);
+    }
+  }
+}
+
+function chooseNextActivity(state, completedId) {
+  const needs = state.npc.needs;
+  const scores = {
+    reading: needs.solitude + needs.inspiration * 0.25,
+    tending: needs.plantCare * 1.15,
+    walking: needs.inspiration * 1.1 + (state.ownGoal.drafts.length &lt; AURORA_MAX_DRAFTS ? 18 : -120),
+    tea: needs.rest * 1.1 + needs.companionship * 0.2
+  };
+  if (scores[completedId] !== undefined) scores[completedId] -= 12;
+  const nextId = ACTIVITIES.map(activity =&gt; activity.id).sort((left, right) =&gt; scores[right] - scores[left] || left.localeCompare(right))[0];
+  return {activity: ACTIVITIES.find(activity =&gt; activity.id === nextId), scores};
+}
+
+function advanceAutonomousActivity(state, tick) {
   const npc = state.npc;
+  for (const key of [&#x27;rest&#x27;, &#x27;plantCare&#x27;, &#x27;inspiration&#x27;, &#x27;solitude&#x27;, &#x27;companionship&#x27;]) {
+    const drift = {rest: 0.08, plantCare: 0.05, inspiration: 0.06, solitude: 0.04, companionship: 0.03}[key];
+    npc.needs[key] = clampNeed(npc.needs[key] + drift);
+  }
+  if ([&#x27;settling&#x27;, &#x27;awaiting_choice&#x27;, &#x27;together&#x27;].includes(state.invitation.status)) return;
   const activity = ACTIVITIES[npc.activityIndex] || ACTIVITIES[0];
   npc.activityId = activity.id;
   npc.activityLabel = activity.label;
   moveToward(npc, activity);
   npc.activityElapsedTicks += 1;
-  if (npc.activityElapsedTicks &gt;= activity.durationTicks) {
-    const completed = activity;
-    npc.activityIndex = (npc.activityIndex + 1) % ACTIVITIES.length;
-    npc.activityElapsedTicks = 0;
-    const next = ACTIVITIES[npc.activityIndex];
-    // Publish the whole activity identity atomically. A renderer must never see
-    // the next index with the previous activity&#x27;s clothing for one world tick.
-    npc.activityId = next.id;
-    npc.activityLabel = next.label;
-    if (completed.id === &#x27;tending&#x27;) {
-      state.ownGoal.careSessions += 1;
-      state.ownGoal.progress = Math.min(1, state.ownGoal.progress + 0.02);
-    }
-    if (completed.id === &#x27;walking&#x27;) {
-      state.ownGoal.draftCount += 1;
-      appendEvent(state, tick, &#x27;linlan_field_note_drafted&#x27;, null, {
+  if (npc.activityElapsedTicks &lt; activity.durationTicks) return;
+  if (activity.id === &#x27;tending&#x27;) {
+    state.ownGoal.careSessions += 1;
+    state.ownGoal.progress = Math.min(1, state.ownGoal.progress + 0.02);
+    npc.needs.plantCare = clampNeed(npc.needs.plantCare - 55);
+  } else if (activity.id === &#x27;walking&#x27;) {
+    npc.needs.inspiration = clampNeed(npc.needs.inspiration - 55);
+    if (state.ownGoal.drafts.length &lt; AURORA_MAX_DRAFTS) {
+      const sequence = state.ownGoal.nextDraftSequence;
+      state.ownGoal.nextDraftSequence += 1;
+      const drafted = appendEvent(state, tick, &#x27;linlan_field_note_drafted&#x27;, null, {
         owner: &#x27;linlan&#x27;,
-        draftCount: state.ownGoal.draftCount,
-        playerAssigned: false
+        noteId: `linlan-field-note-${draftIdentity(sequence)}`,
+        playerAssigned: false,
+        boundedDraftCount: state.ownGoal.drafts.length + 1
       });
+      const draft = makeDraft(sequence, tick, {
+        sourceExperimentId: state.creation.sourceExperimentId,
+        sourceEventId: drafted.event_id,
+        content: &#x27;林澜在窗边走动时补完了这段观察：叶尖朝着晚风，水汽比清晨更浅。她想保留这些不必急着得出结论的细节。&#x27;
+      });
+      state.ownGoal.drafts.push(draft);
+      syncDraftCount(state);
+      if (state.creation.installed) submitDraftForArchiving(state, tick, draft, &#x27;linlan&#x27;);
     }
-    appendEvent(state, tick, &#x27;linlan_activity_changed&#x27;, null, {
-      from: completed.id,
-      to: next.id,
-      autonomous: true
-    });
+  } else if (activity.id === &#x27;reading&#x27;) {
+    npc.needs.solitude = clampNeed(npc.needs.solitude - 40);
+    npc.needs.inspiration = clampNeed(npc.needs.inspiration - 20);
+  } else if (activity.id === &#x27;tea&#x27;) {
+    npc.needs.rest = clampNeed(npc.needs.rest - 50);
   }
-  if (state.invitation.status === &#x27;not_offered&#x27; &amp;&amp; tick &gt;= state.invitation.nextOfferTick) {
-    state.invitation.status = &#x27;offered&#x27;;
-    state.invitation.offeredTick = tick;
-    state.npc.dialogue = &#x27;我刚温了一壶茶。愿意陪我坐一会儿吗？如果你想自己走走，也很好。&#x27;;
-    const event = appendEvent(state, tick, &#x27;linlan_tea_invited&#x27;, null, {
-      autonomous: true,
-      acceptsDecline: true
-    });
-    state.invitation.offeredEventId = event.event_id;
-  }
+  const {activity: next, scores} = chooseNextActivity(state, activity.id);
+  npc.activityIndex = ACTIVITIES.findIndex(item =&gt; item.id === next.id);
+  npc.activityElapsedTicks = 0;
+  npc.activityId = next.id;
+  npc.activityLabel = next.label;
+  appendEvent(state, tick, &#x27;linlan_activity_changed&#x27;, null, {
+    from: activity.id,
+    to: next.id,
+    selectedNeed: next.need,
+    needScores: scores,
+    autonomous: true
+  });
+}
+
+export function advanceAuroraState(state, tick) {
+  if (!Number.isSafeInteger(tick) || tick &lt; 0) throw new RangeError(&#x27;Aurora tick must be a non-negative integer&#x27;);
+  advanceScheduler(state, tick);
+  advanceAutonomousActivity(state, tick);
+  advanceInvitation(state, tick);
 }
 
 export function submitAuroraAction(state, tick, action = {}) {
   const type = action.type;
   const operationId = validIdentity(action.operationId) ? action.operationId : null;
-  const supported = [&#x27;talk&#x27;, &#x27;accept_invitation&#x27;, &#x27;decline_invitation&#x27;, &#x27;drink_tea&#x27;, &#x27;care_plant&#x27;, &#x27;set_light&#x27;, &#x27;rest&#x27;, &#x27;observe_garden&#x27;, &#x27;enjoy_breeze&#x27;, &#x27;listen_research&#x27;];
+  const supported = [&#x27;talk&#x27;, &#x27;accept_invitation&#x27;, &#x27;decline_invitation&#x27;, &#x27;choose_shared_activity&#x27;, &#x27;assist_archiving&#x27;, &#x27;cancel_archive&#x27;, &#x27;drink_tea&#x27;, &#x27;care_plant&#x27;, &#x27;set_light&#x27;, &#x27;rest&#x27;, &#x27;observe_garden&#x27;, &#x27;enjoy_breeze&#x27;, &#x27;listen_research&#x27;];
   if (!supported.includes(type)) return {accepted: false, reason: &#x27;unknown_action&#x27;};
   if (type === &#x27;talk&#x27; &amp;&amp; tick &lt; state.npc.quietUntilTick) {
     state.npc.dialogue = &#x27;我想先把这一页读完。茶给你留着，晚些时候再来，好吗？&#x27;;
@@ -213,22 +534,61 @@ export function submitAuroraAction(state, tick, action = {}) {
   let causalEventIds = [];
   if (type === &#x27;accept_invitation&#x27;) {
     if (state.invitation.status !== &#x27;offered&#x27;) return {accepted: false, reason: &#x27;no_open_invitation&#x27;};
-    state.invitation.status = &#x27;accepted&#x27;;
+    state.invitation.status = &#x27;settling&#x27;;
     state.invitation.responseTick = tick;
-    state.life.teaCount += 1;
-    state.npc.quietUntilTick = tick + 40;
-    state.npc.dialogue = &#x27;真好。先不谈工作——你闻到茶里的松木香了吗？&#x27;;
-    addMemory(state, tick, `tea-${tick}`, &#x27;林澜和你分享了带松木香的热茶。&#x27;);
+    state.invitation.readyTick = tick + AURORA_SHARED_SETTLE_TICKS;
+    state.npc.dialogue = &#x27;好，我把书签放好，再挪一把椅子。稍等我一下，不必现在就想好要聊什么。&#x27;;
     causalEventIds = [state.invitation.offeredEventId];
-    details = {...details, sharedTea: true};
+    details = {...details, activityId: state.invitation.id, phase: &#x27;settling&#x27;, memoryWritten: false};
   } else if (type === &#x27;decline_invitation&#x27;) {
-    if (state.invitation.status !== &#x27;offered&#x27;) return {accepted: false, reason: &#x27;no_open_invitation&#x27;};
+    if (!ACTIVE_INVITATION_STATUSES.has(state.invitation.status)) return {accepted: false, reason: &#x27;no_open_invitation&#x27;};
     state.invitation.status = &#x27;declined&#x27;;
     state.invitation.responseTick = tick;
     state.npc.quietUntilTick = tick + 80;
     state.npc.dialogue = &#x27;好，我正好再读几页。你去看看院子吧，不用迁就我。&#x27;;
-    causalEventIds = [state.invitation.offeredEventId];
-    details = {...details, invitationDeclinedWithoutPenalty: true};
+    causalEventIds = [state.invitation.offeredEventId, state.invitation.responseEventId, state.invitation.choiceEventId];
+    details = {...details, activityId: state.invitation.id, invitationDeclinedWithoutPenalty: true, memoryWritten: false};
+  } else if (type === &#x27;choose_shared_activity&#x27;) {
+    if (state.invitation.status !== &#x27;awaiting_choice&#x27;) return {accepted: false, reason: &#x27;shared_activity_not_ready&#x27;};
+    const allowed = state.invitation.kind === &#x27;journal_review&#x27; ? [&#x27;discuss_page&#x27;, &#x27;quiet_company&#x27;] : [&#x27;chat&#x27;, &#x27;quiet_company&#x27;];
+    if (!allowed.includes(action.value)) return {accepted: false, reason: &#x27;unknown_shared_choice&#x27;};
+    state.invitation.status = &#x27;together&#x27;;
+    state.invitation.choice = action.value;
+    state.invitation.choiceTick = tick;
+    state.invitation.completeTick = tick + AURORA_SHARED_TOGETHER_TICKS;
+    state.npc.dialogue = action.value === &#x27;discuss_page&#x27;
+      ? &#x27;我也想听听你看见的细节。不是检查它有没有用，只是聊聊这页为什么值得留下。&#x27;
+      : action.value === &#x27;chat&#x27; ? &#x27;那就聊一会儿吧。最近的烦恼也可以先放在一边。&#x27; : &#x27;嗯，那就不用找话题。我们在这里待一会儿。&#x27;;
+    causalEventIds = [state.invitation.offeredEventId, state.invitation.responseEventId];
+    details = {...details, activityId: state.invitation.id, phase: &#x27;together&#x27;, choice: action.value, memoryWritten: false};
+  } else if (type === &#x27;assist_archiving&#x27;) {
+    const hasRequestedDraft = action.value !== null &amp;&amp; action.value !== undefined;
+    const draft = hasRequestedDraft
+      ? findDraft(state, action.value)
+      : state.ownGoal.drafts.find(item =&gt; [&#x27;unsubmitted&#x27;, &#x27;queued&#x27;, &#x27;running&#x27;].includes(item.status));
+    if (!draft) return {accepted: false, reason: hasRequestedDraft ? &#x27;unknown_archive_draft&#x27; : &#x27;no_assistable_draft&#x27;};
+    const assisted = submitDraftForArchiving(state, tick, draft, &#x27;player&#x27;);
+    details = {...details, requestId: assisted.requestId, noteId: draft.noteId, deduplicated: assisted.deduplicated === true,
+      newTaskCreated: assisted.accepted &amp;&amp; !assisted.deduplicated, taskStatus: assisted.task?.status || draft.status};
+    if (!assisted.accepted) {
+      appendEvent(state, tick, &#x27;aurora_archive_assistance_rejected&#x27;, operationId, {...details, reason: assisted.reason});
+      return {accepted: false, reason: assisted.reason, requestId: assisted.requestId};
+    }
+    state.npc.dialogue = &#x27;你还是用了这篇草稿原来的请求身份。谢谢，我们一起等它自己的终态，不另造一份任务。&#x27;;
+  } else if (type === &#x27;cancel_archive&#x27;) {
+    const task = getGuestToolTask(state.scheduler, action.value);
+    const noteId = task?.payload?.note?.noteId;
+    if (!task || task.kind !== &#x27;archive_botanical_note&#x27; || !findDraft(state, noteId)) return {accepted: false, reason: &#x27;unknown_archive_request&#x27;};
+    const cancelled = requestGuestToolCancellation(state.scheduler, tick, action.value);
+    if (!cancelled.accepted) return {accepted: false, reason: cancelled.reason};
+    const draft = findDraft(state, noteId);
+    draft.status = cancelled.task.status;
+    state.npc.dialogue = cancelled.task.status === &#x27;cancel_requested&#x27;
+      ? &#x27;好，我已经请它停下。但停止请求还不是停止证据，这张书桌暂时仍被这次执行占用。&#x27;
+      : &#x27;这篇还没开始，已经直接撤下了，不会生成一页假成果。&#x27;;
+    details = {...details, requestId: action.value, noteId, taskStatus: cancelled.task.status,
+      cancelRequestedTick: cancelled.task.cancelRequestedTick, cancelAckTick: cancelled.task.cancelAckTick,
+      resourceReleased: cancelled.task.status === &#x27;cancelled&#x27;, deduplicated: cancelled.deduplicated};
   } else if (type === &#x27;talk&#x27;) {
     state.npc.quietUntilTick = tick + 40;
     state.npc.dialogue = state.research.heard
@@ -269,7 +629,9 @@ export function submitAuroraAction(state, tick, action = {}) {
   }
   const eventType = type === &#x27;listen_research&#x27; ? &#x27;linlan_archive_problem_shared&#x27; : `aurora_${type}`;
   const event = appendEvent(state, tick, eventType, operationId, details, causalEventIds);
-  return {accepted: true, reason: null, eventId: event.event_id};
+  if (type === &#x27;accept_invitation&#x27; || type === &#x27;decline_invitation&#x27;) state.invitation.responseEventId = event.event_id;
+  if (type === &#x27;choose_shared_activity&#x27;) state.invitation.choiceEventId = event.event_id;
+  return {accepted: true, reason: null, eventId: event.event_id, ...details};
 }
 
 export function runAuroraResearch(state, tick, options = {}) {
@@ -324,26 +686,29 @@ export function installWatchfulArchiver(state, tick, operationId = null) {
   state.creation.installed = true;
   state.creation.installedTick = tick;
   state.creation.sourceExperimentId = selected.experiment.experimentId;
-  const page = {
-    pageId: &#x27;linlan-field-guide-001&#x27;,
-    title: selected.experiment.parameters.entryTitle,
-    semanticKey: selected.experiment.parameters.semanticKey,
-    content: &#x27;清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。&#x27;,
-    sourceExperimentId: selected.experiment.experimentId,
-    archivedTick: tick
-  };
-  if (!state.journalPages.some(item =&gt; item.pageId === page.pageId)) state.journalPages.push(page);
-  state.journalPages = state.journalPages.slice(-8);
-  state.npc.dialogue = &#x27;它真的只归档了一次。第一篇已经放到书架上了——谢谢你陪我等到那个迟到的答案。&#x27;;
-  addMemory(state, tick, `archive-${selected.experiment.experimentId}`, &#x27;你们创造的守候归档器让第一篇植物志安全入架。&#x27;);
+  for (const draft of state.ownGoal.drafts) {
+    draft.sourceExperimentId = selected.experiment.experimentId;
+  }
+  const first = findDraft(state, &#x27;linlan-field-note-001&#x27;);
+  if (first) {
+    first.title = selected.experiment.parameters.entryTitle;
+    first.semanticKey = selected.experiment.parameters.semanticKey;
+    first.content = &#x27;清晨的溪边，蕨叶背面还留着水汽。林澜记下它舒展的方向，也记下这一次等待没有被误写成第二次到来。&#x27;;
+  }
+  state.npc.dialogue = &#x27;守候归档器已经接上书桌了。第一篇还只是待执行草稿，我们一起等它自己的完成事件。&#x27;;
   const event = appendEvent(state, tick, &#x27;watchful_archiver_installed&#x27;, operationId, {
     creationId: AURORA_CREATION_ID,
     sourceExperimentId: selected.experiment.experimentId,
-    journalPageId: page.pageId,
+    pageCreatedImmediately: false,
     stockHoldThreshold: state.creation.stockHoldThreshold,
     realWorldSourceModified: false
   }, [selected.researchEventId]);
-  return {accepted: true, reason: null, eventId: event.event_id, page: copy(page)};
+  const submissions = state.ownGoal.drafts.map(draft =&gt; submitDraftForArchiving(state, tick, draft, &#x27;linlan&#x27;));
+  const accepted = submissions.find(submission =&gt; submission.accepted);
+  return {accepted: true, reason: null, eventId: event.event_id, page: null,
+    requestId: accepted?.requestId || submissions[0]?.requestId || null,
+    submissions: submissions.map(submission =&gt; ({requestId: submission.requestId, accepted: submission.accepted,
+      deduplicated: submission.deduplicated, reason: submission.reason, status: submission.task?.status || null}))};
 }
 
 export function isAuroraProductionHeld(state, remote) {
@@ -383,6 +748,28 @@ function restoreResearch(saved, warnings) {
   return {records, selected};
 }
 
+function restoreDraft(saved) {
+  if (!validIdentity(saved?.noteId) || !validIdentity(saved.semanticKey) || typeof saved.title !== &#x27;string&#x27; || !saved.title ||
+    typeof saved.content !== &#x27;string&#x27; || ![&#x27;unsubmitted&#x27;, &#x27;queued&#x27;, &#x27;running&#x27;, &#x27;cancel_requested&#x27;, &#x27;cancelled&#x27;].includes(saved.status)) {
+    throw new TypeError(&#x27;invalid draft&#x27;);
+  }
+  const requestId = saved.requestId === null ? null : saved.requestId;
+  if (requestId !== null &amp;&amp; (!validIdentity(requestId) || requestId !== `archive-${saved.noteId}`)) throw new TypeError(&#x27;invalid draft request binding&#x27;);
+  if ((saved.status === &#x27;unsubmitted&#x27;) !== (requestId === null)) throw new TypeError(&#x27;draft status and request identity disagree&#x27;);
+  return {
+    noteId: saved.noteId,
+    title: boundedText(saved.title, 160),
+    semanticKey: saved.semanticKey,
+    content: boundedText(saved.content),
+    sourceExperimentId: validIdentity(saved.sourceExperimentId) ? saved.sourceExperimentId : null,
+    sourceEventId: validIdentity(saved.sourceEventId) ? saved.sourceEventId : null,
+    draftedTick: safeInteger(saved.draftedTick),
+    requestId,
+    status: saved.status,
+    playerAssisted: saved.playerAssisted === true
+  };
+}
+
 export function restoreAuroraState(saved) {
   const fresh = createAuroraState();
   if (!saved || saved.schemaVersion !== AURORA_SCHEMA_VERSION) {
@@ -402,25 +789,77 @@ export function restoreAuroraState(saved) {
     dialogue: boundedText(saved.npc?.dialogue, 500) || fresh.npc.dialogue,
     quietUntilTick: safeInteger(saved.npc?.quietUntilTick)
   };
+  for (const key of Object.keys(fresh.npc.needs)) {
+    if (Number.isFinite(saved.npc?.needs?.[key])) fresh.npc.needs[key] = clampNeed(saved.npc.needs[key]);
+  }
+  const hasDraftCollection = Array.isArray(saved.ownGoal?.drafts);
+  const restoredDrafts = [];
+  if (hasDraftCollection) {
+    const draftIdentities = new Set();
+    for (const draft of saved.ownGoal.drafts.slice(-AURORA_MAX_DRAFTS)) {
+      try {
+        if (draftIdentities.has(draft?.noteId)) throw new TypeError(&#x27;duplicate draft&#x27;);
+        const restored = restoreDraft(draft);
+        draftIdentities.add(restored.noteId);
+        restoredDrafts.push(restored);
+      } catch {
+        warnings.push(`discarded_invalid_draft:${boundedText(draft?.noteId || &#x27;unknown&#x27;, 128)}`);
+      }
+    }
+  }
   fresh.ownGoal = {
     ...fresh.ownGoal,
     progress: Number.isFinite(saved.ownGoal?.progress) ? Math.max(0, Math.min(1, saved.ownGoal.progress)) : fresh.ownGoal.progress,
-    draftCount: safeInteger(saved.ownGoal?.draftCount, fresh.ownGoal.draftCount),
+    drafts: hasDraftCollection ? restoredDrafts : fresh.ownGoal.drafts,
+    nextDraftSequence: safeInteger(saved.ownGoal?.nextDraftSequence, fresh.ownGoal.nextDraftSequence),
     careSessions: safeInteger(saved.ownGoal?.careSessions)
   };
+  syncDraftCount(fresh);
   for (const key of [&#x27;teaCount&#x27;, &#x27;plantCareCount&#x27;, &#x27;restCount&#x27;, &#x27;gardenVisits&#x27;, &#x27;breezeMoments&#x27;]) fresh.life[key] = safeInteger(saved.life?.[key]);
   fresh.life.light = [&#x27;warm&#x27;, &#x27;bright&#x27;, &#x27;dim&#x27;].includes(saved.life?.light) ? saved.life.light : &#x27;warm&#x27;;
-  const invitationStatus = [&#x27;not_offered&#x27;, &#x27;offered&#x27;, &#x27;accepted&#x27;, &#x27;declined&#x27;].includes(saved.invitation?.status) ? saved.invitation.status : &#x27;not_offered&#x27;;
+  const savedInvitationStatus = saved.invitation?.status;
+  const invitationStatus = [&#x27;not_offered&#x27;, &#x27;offered&#x27;, &#x27;accepted&#x27;, &#x27;declined&#x27;, &#x27;settling&#x27;, &#x27;awaiting_choice&#x27;, &#x27;together&#x27;, &#x27;completed&#x27;].includes(savedInvitationStatus)
+    ? savedInvitationStatus : &#x27;not_offered&#x27;;
+  const migratedStatus = invitationStatus === &#x27;accepted&#x27; ? &#x27;completed&#x27; : invitationStatus;
+  const sourcePageId = validIdentity(saved.invitation?.sourcePageId) ? saved.invitation.sourcePageId : null;
   fresh.invitation = {
-    status: invitationStatus,
-    offeredTick: saved.invitation?.offeredTick === null || Number.isSafeInteger(saved.invitation?.offeredTick) ? saved.invitation.offeredTick : null,
-    responseTick: saved.invitation?.responseTick === null || Number.isSafeInteger(saved.invitation?.responseTick) ? saved.invitation.responseTick : null,
+    id: validIdentity(saved.invitation?.id) ? saved.invitation.id : migratedStatus === &#x27;not_offered&#x27; ? null : `legacy-invitation-${safeInteger(saved.invitation?.offeredTick)}`,
+    kind: [&#x27;tea&#x27;, &#x27;journal_review&#x27;].includes(saved.invitation?.kind) ? saved.invitation.kind : sourcePageId ? &#x27;journal_review&#x27; : migratedStatus === &#x27;not_offered&#x27; ? null : &#x27;tea&#x27;,
+    status: migratedStatus,
+    offeredTick: optionalTick(saved.invitation?.offeredTick),
+    responseTick: optionalTick(saved.invitation?.responseTick),
+    readyTick: optionalTick(saved.invitation?.readyTick),
+    choiceTick: optionalTick(saved.invitation?.choiceTick),
+    completeTick: optionalTick(saved.invitation?.completeTick),
+    choice: SHARED_CHOICES.has(saved.invitation?.choice) ? saved.invitation.choice : null,
+    sourcePageId,
+    sourceTaskId: validIdentity(saved.invitation?.sourceTaskId) ? saved.invitation.sourceTaskId : null,
     offeredEventId: validIdentity(saved.invitation?.offeredEventId) ? saved.invitation.offeredEventId : null,
+    responseEventId: validIdentity(saved.invitation?.responseEventId) ? saved.invitation.responseEventId : null,
+    choiceEventId: validIdentity(saved.invitation?.choiceEventId) ? saved.invitation.choiceEventId : null,
+    memoryId: validIdentity(saved.invitation?.memoryId) ? saved.invitation.memoryId : null,
     nextOfferTick: safeInteger(saved.invitation?.nextOfferTick, 30)
   };
+  if ([&#x27;settling&#x27;, &#x27;awaiting_choice&#x27;].includes(migratedStatus) &amp;&amp; fresh.invitation.readyTick === null) {
+    fresh.invitation.readyTick = (fresh.invitation.responseTick ?? fresh.invitation.offeredTick ?? 0) + AURORA_SHARED_SETTLE_TICKS;
+  }
+  if (migratedStatus === &#x27;awaiting_choice&#x27;) fresh.invitation.readyTick = fresh.invitation.responseTick ?? fresh.invitation.offeredTick ?? 0;
+  if (migratedStatus === &#x27;together&#x27; &amp;&amp; (fresh.invitation.completeTick === null || !fresh.invitation.choice)) {
+    fresh.invitation.status = &#x27;awaiting_choice&#x27;;
+    fresh.invitation.completeTick = null;
+    warnings.push(&#x27;restored_shared_activity_to_choice&#x27;);
+  }
   fresh.sharedMemories = (Array.isArray(saved.sharedMemories) ? saved.sharedMemories : []).filter(memory =&gt;
-    validIdentity(memory?.id) &amp;&amp; Number.isSafeInteger(memory.tick) &amp;&amp; typeof memory.text === &#x27;string&#x27;
-  ).slice(-8).map(memory =&gt; ({id: memory.id, tick: memory.tick, text: boundedText(memory.text, 500)}));
+    validIdentity(memory?.id) &amp;&amp; Number.isSafeInteger(memory.tick) &amp;&amp; memory.tick &gt;= 0 &amp;&amp; typeof memory.text === &#x27;string&#x27;
+  ).slice(-8).map(memory =&gt; ({
+    id: memory.id,
+    tick: memory.tick,
+    text: boundedText(memory.text, 500),
+    activityId: validIdentity(memory.activityId) ? memory.activityId : null,
+    choice: SHARED_CHOICES.has(memory.choice) ? memory.choice : null,
+    sourcePageIds: (Array.isArray(memory.sourcePageIds) ? memory.sourcePageIds : []).filter(validIdentity).slice(0, 4),
+    sourceEventIds: (Array.isArray(memory.sourceEventIds) ? memory.sourceEventIds : []).filter(validIdentity).slice(0, 8)
+  }));
   const restoredResearch = restoreResearch(saved.research, warnings);
   fresh.research = {
     heard: saved.research?.heard === true || restoredResearch.records.length &gt; 0,
@@ -436,7 +875,8 @@ export function restoreAuroraState(saved) {
     ...fresh.creation,
     installed: Boolean(creationValid),
     installedTick: creationValid &amp;&amp; Number.isSafeInteger(saved.creation.installedTick) ? saved.creation.installedTick : null,
-    sourceExperimentId: creationValid ? source.experiment.experimentId : null
+    sourceExperimentId: creationValid ? source.experiment.experimentId : null,
+    pendingReviewPageIds: []
   };
   fresh.journalPages = creationValid ? (Array.isArray(saved.journalPages) ? saved.journalPages : []).filter(page =&gt;
     validIdentity(page?.pageId) &amp;&amp; validIdentity(page.semanticKey) &amp;&amp; page.sourceExperimentId === source.experiment.experimentId &amp;&amp;
@@ -447,12 +887,75 @@ export function restoreAuroraState(saved) {
     semanticKey: page.semanticKey,
     content: boundedText(page.content),
     sourceExperimentId: page.sourceExperimentId,
+    sourceDraftId: validIdentity(page.sourceDraftId) ? page.sourceDraftId : null,
+    sourceRequestId: validIdentity(page.sourceRequestId) ? page.sourceRequestId : null,
+    sourceSchedulerEventId: validIdentity(page.sourceSchedulerEventId) ? page.sourceSchedulerEventId : null,
     archivedTick: safeInteger(page.archivedTick)
   })) : [];
+  fresh.scheduler = creationValid ? restoreGuestToolSchedulerState(saved.scheduler) : createGuestToolSchedulerState();
+  if (!hasDraftCollection &amp;&amp; fresh.journalPages.length) fresh.ownGoal.drafts = [];
+  fresh.ownGoal.drafts = fresh.ownGoal.drafts.filter(draft =&gt; {
+    if (!creationValid) return true;
+    if (draft.sourceExperimentId !== source.experiment.experimentId &amp;&amp; draft.requestId !== null) {
+      warnings.push(`discarded_unbound_draft:${draft.noteId}`);
+      return false;
+    }
+    draft.sourceExperimentId = source.experiment.experimentId;
+    if (fresh.journalPages.some(page =&gt; page.sourceDraftId === draft.noteId || page.semanticKey === draft.semanticKey)) return false;
+    return true;
+  });
+  if (!creationValid) {
+    for (const draft of fresh.ownGoal.drafts) {
+      draft.sourceExperimentId = null;
+      draft.requestId = null;
+      draft.status = &#x27;unsubmitted&#x27;;
+      draft.playerAssisted = false;
+    }
+  } else {
+    for (const draft of [...fresh.ownGoal.drafts]) {
+      if (!draft.requestId) continue;
+      const task = getGuestToolTask(fresh.scheduler, draft.requestId);
+      const note = task?.payload?.note;
+      const bindingValid = task &amp;&amp; note &amp;&amp; note.noteId === draft.noteId &amp;&amp; note.semanticKey === draft.semanticKey &amp;&amp;
+        note.sourceExperimentId === source.experiment.experimentId;
+      if (!bindingValid) {
+        if (draft.status === &#x27;cancelled&#x27; &amp;&amp; !task) continue;
+        warnings.push(`reset_unbound_draft_task:${draft.noteId}`);
+        draft.requestId = null;
+        draft.status = &#x27;unsubmitted&#x27;;
+        draft.playerAssisted = false;
+        continue;
+      }
+      if (task.status === &#x27;succeeded&#x27;) {
+        fresh.ownGoal.drafts = fresh.ownGoal.drafts.filter(item =&gt; item.noteId !== draft.noteId);
+        warnings.push(`discarded_succeeded_draft_without_page:${draft.noteId}`);
+        continue;
+      }
+      draft.status = task.status;
+      draft.playerAssisted = task.playerAssisted;
+    }
+  }
+  syncDraftCount(fresh);
+  const sequenceCandidates = [fresh.ownGoal.nextDraftSequence, 1];
+  for (const identity of [...fresh.ownGoal.drafts.map(draft =&gt; draft.noteId), ...fresh.journalPages.map(page =&gt; page.sourceDraftId || page.pageId)]) {
+    const sequence = Number(/(\d+)$/.exec(identity || &#x27;&#x27;)?.[1]);
+    if (Number.isSafeInteger(sequence)) sequenceCandidates.push(sequence + 1);
+  }
+  fresh.ownGoal.nextDraftSequence = Math.max(...sequenceCandidates);
+  fresh.creation.pendingReviewPageIds = creationValid &amp;&amp; Array.isArray(saved.creation?.pendingReviewPageIds)
+    ? [...new Set(saved.creation.pendingReviewPageIds.filter(pageId =&gt; fresh.journalPages.some(page =&gt; page.pageId === pageId)))].slice(-8) : [];
+  if (fresh.invitation.kind === &#x27;journal_review&#x27; &amp;&amp; !fresh.journalPages.some(page =&gt; page.pageId === fresh.invitation.sourcePageId)) {
+    fresh.invitation.status = &#x27;declined&#x27;;
+    fresh.invitation.sourcePageId = null;
+    fresh.invitation.sourceTaskId = null;
+    warnings.push(&#x27;reset_unbound_journal_invitation&#x27;);
+  }
+  fresh.creation.pendingReviewPageIds = fresh.creation.pendingReviewPageIds.filter(pageId =&gt; pageId !== fresh.invitation.sourcePageId);
   fresh.events = (Array.isArray(saved.events) ? saved.events : []).filter(event =&gt;
     validIdentity(event?.event_id) &amp;&amp; Number.isSafeInteger(event.tick) &amp;&amp; typeof event.type === &#x27;string&#x27; &amp;&amp; event.evidence_class === &#x27;simulation_model&#x27;
   ).slice(-AURORA_MAX_EVENTS).map(copy);
   fresh.nextEventSequence = Math.max(safeInteger(saved.nextEventSequence, 1), fresh.events.length + 1, 1);
+  warnings.push(...fresh.scheduler.recoveryWarnings.map(warning =&gt; `scheduler:${warning}`));
   fresh.recoveryWarnings = warnings.slice(0, 16);
   return fresh;
 }

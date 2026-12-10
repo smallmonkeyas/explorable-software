@@ -1,14 +1,14 @@
 {
   "schema_version": "ctp_world.g05b1-browser-path.v1",
-  "generated_at": "2026-12-08T18:32:24.226Z",
+  "generated_at": "2026-12-10T02:22:06.030Z",
   "result": "passed",
   "execution_class": "simulation_model_with_archived_real_component_comparison",
   "public_static": true,
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85"
+      "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c"
     },
     {
       "path": "game/rover_ui.js",
@@ -39,15 +39,15 @@
       "sha256": "cfc35cf339100b8d3b0dab3172c232bd07b38ee31f092cad92f0ed250be4d348"
     }
   ],
-  "url": "http://127.0.0.1:8766/explorable-software/play?public=1",
+  "url": "http://127.0.0.1:8877/explorable-software/play/?public=1",
   "checks": [
     {
       "id": "G05B1-PATH-ENTER",
       "name": "actual W down enters the same operation with resolved message identity",
       "passed": true,
       "details": {
-        "downId": "rover-input-42d38f41-b757-42d6-99ea-ba83a427141a",
-        "actual": "rover-input-42d38f41-b757-42d6-99ea-ba83a427141a",
+        "downId": "rover-input-b4feb644-28a2-476c-8ddf-9a4717eadf7a",
+        "actual": "rover-input-b4feb644-28a2-476c-8ddf-9a4717eadf7a",
         "messageIntegrity": "resolved"
       }
     },
@@ -56,8 +56,8 @@
       "name": "same gesture retains its independent W up operation and message",
       "passed": true,
       "details": {
-        "upId": "rover-input-ee6b7c07-0e5a-4e57-af11-7bba8354f1b3",
-        "counterpart": "rover-input-ee6b7c07-0e5a-4e57-af11-7bba8354f1b3"
+        "upId": "rover-input-c74a6fc3-9faa-49fd-aa1f-2d17b6f7b13e",
+        "counterpart": "rover-input-c74a6fc3-9faa-49fd-aa1f-2d17b6f7b13e"
       }
     },
     {
@@ -65,8 +65,8 @@
       "name": "software exploration refreshes while the Rover world continues ticking",
       "passed": true,
       "details": {
-        "tickBefore": 241,
-        "tickAfter": 246
+        "tickBefore": 260,
+        "tickAfter": 266
       }
     },
     {
@@ -75,7 +75,7 @@
       "passed": true,
       "details": {
         "presentedBefore": 93,
-        "drawn": "rover-session-8fd651b5-6e07-4459-8b3d-6513d36f4a1c:frame:94",
+        "drawn": "rover-session-c1e53fbe-664d-4cd1-bc6c-79adf7e25540:frame:94",
         "presented": null
       }
     },
@@ -156,10 +156,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "d5abcb51632f1a3fb05d59ef92f6ed4823351b77bf50cbc0351dd8b18f2a6614",
+    "internal_report_sha256": "ee6a5cf1f44bc105362b1b28c1ef4536a95b4a7bd33d93c9c442df0aef440776",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 56,
+    "registered_source_ranges_scanned": 58,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }

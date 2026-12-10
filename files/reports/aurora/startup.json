@@ -1,6 +1,6 @@
 {
   "schema_version": "ctp_world.aurora-startup.v2",
-  "generated_at": "2026-12-08T17:58:14.463Z",
+  "generated_at": "2026-12-10T02:21:17.079Z",
   "mode": "fault_matrix",
   "result": "passed",
   "execution_class": "real_edge_browser_startup_fault_injection",
@@ -8,12 +8,12 @@
   "real_phone_executed": false,
   "production_execution": false,
   "guest_tool_executor_executed": false,
-  "git_commit": "0aaf9a06a4e33a95c2a9d817ff67dbe61c87dd34",
+  "git_commit": "9ef235e252e00966c222aac332a03ffa66b2ef1d",
   "git_worktree_dirty": true,
   "source_files": [
     {
       "path": "game/main.js",
-      "sha256": "736acb7cbf64666c8162bddd2b94d7eef840e0571dad4cb89c24c501320c6a85"
+      "sha256": "aec8b00676fbfa85c688ca525d62910316055e986a57039c2fbf322cf30e7f1c"
     },
     {
       "path": "game/ui.js",
@@ -21,7 +21,7 @@
     },
     {
       "path": "game/aurora_ui.js",
-      "sha256": "127eb4f63a7f0a9df0d7f718b579b477b8657a5ba905cc7e7f4bb18d374e5466"
+      "sha256": "f3cd93848f01890532bc124108db88bc73615484d81b78a94e277685de986ce1"
     },
     {
       "path": "game/aurora_scene.js",
@@ -29,19 +29,19 @@
     },
     {
       "path": "game/world_worker.js",
-      "sha256": "6ce201205c3c2cc49be56b6b1699ea56a8cee1bc1733bb8c6b2d10673b1af87f"
+      "sha256": "8e13c9e2321b2c4b5c11d95f9fa114264020c1a2fdc60749e950ae2c7e19bb4f"
     },
     {
       "path": "game/styles.css",
-      "sha256": "9859c1a39544c1db36550ec5bfb2a8dcd774ffb4d8756c191c23a749b7a12e8c"
+      "sha256": "da3bf294c080799e03da9cea1d42b75bf71ef58801fe660358b9253adf731456"
     },
     {
       "path": "index.html",
-      "sha256": "41912c5d51edeb8d3eef3aa9da3b7976415708b215852ee617674e8f4ab23f04"
+      "sha256": "0415df33c5c2757560e6b4ad4ff5c79a456d398f04662d30bd3652a2c3c03110"
     },
     {
       "path": "tools/test_aurora_startup.mjs",
-      "sha256": "69ce25962dca2fea94c80c0db2eaabd6858a3fa31dc3cf12751a8365cc408818"
+      "sha256": "b9b625a72de218fbe83b4a7129a9f035c8e0468a0350fc2f95d4852908db78d3"
     }
   ],
   "url": "http://127.0.0.1:5173/?experience=aurora&public=1",
@@ -243,7 +243,7 @@
         "new_user_commands": []
       },
       "observations": {
-        "title": "CTP World · G0.6-B1.1 Project Aurora 与雾溪谷",
+        "title": "CTP World · G0.6-B2 Project Aurora 与雾溪谷",
         "brand": "林间居所 AURORA",
         "mode_description": "G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么",
         "tick_text": "0",
@@ -277,31 +277,31 @@
             "type": "webgl2",
             "created": false,
             "canvas_id": "world",
-            "at_ms": 216
+            "at_ms": 265
           },
           {
             "type": "webgl2",
             "created": false,
             "canvas_id": "world",
-            "at_ms": 216
+            "at_ms": 265.19999998807907
           },
           {
             "type": "webgl",
             "created": false,
             "canvas_id": null,
-            "at_ms": 3518.8000000044703
+            "at_ms": 3566.899999976158
           },
           {
             "type": "webgl2",
             "created": false,
             "canvas_id": null,
-            "at_ms": 3518.8000000044703
+            "at_ms": 3566.899999976158
           }
         ],
         "window_errors": [
           {
             "message": "Uncaught Error: Error creating WebGL context.",
-            "filename": "http://127.0.0.1:5173/node_modules/.vite/deps/chunk-SCGUQBHX.js?v=2c828b98",
+            "filename": "http://127.0.0.1:5173/node_modules/.vite/deps/chunk-SCGUQBHX.js?v=76edf40e",
             "lineno": 40047
           }
         ],
@@ -767,26 +767,26 @@
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x50a4003d4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x7d84003cd800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x50a4003d4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x7d84003cd800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x50a4003d4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x7d84003cd800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x50a4003d4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+          "text": "[.WebGL-0x7d84003cd800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
         }
       ],
       "page_errors": [],
       "worker_requests": [
         {
           "method": "GET",
-          "url": "http://127.0.0.1:5173/game/world_worker.js?worker_file&type=module"
+          "url": "game/world_worker.js?worker_file&type=module"
         }
       ],
       "checks": [
@@ -939,7 +939,7 @@
               {
                 "worker_id": 0,
                 "message": "Uncaught Error: Injected worker startup failure",
-                "filename": "http://127.0.0.1:5173/game/world_worker.js?worker_file&type=module",
+                "filename": "game/world_worker.js?worker_file&type=module",
                 "lineno": 1
               }
             ]
@@ -970,7 +970,7 @@
         "new_user_commands": []
       },
       "observations": {
-        "title": "CTP World · G0.6-B1.1 Project Aurora 与雾溪谷",
+        "title": "CTP World · G0.6-B2 Project Aurora 与雾溪谷",
         "brand": "林间居所 AURORA",
         "mode_description": "G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么",
         "tick_text": "0",
@@ -1001,7 +1001,7 @@
             {
               "worker_id": 0,
               "message": "Uncaught Error: Injected worker startup failure",
-              "filename": "http://127.0.0.1:5173/game/world_worker.js?worker_file&type=module",
+              "filename": "game/world_worker.js?worker_file&type=module",
               "lineno": 1
             }
           ]
@@ -1011,277 +1011,277 @@
             "type": "webgl2",
             "created": true,
             "canvas_id": "world",
-            "at_ms": 210.89999999850988
+            "at_ms": 225.09999999403954
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 227.80000000447035
+            "at_ms": 243.69999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 260.8999999985099
+            "at_ms": 277.89999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 268
+            "at_ms": 285.39999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 271
+            "at_ms": 289.39999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 272.70000000298023
+            "at_ms": 291.39999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 275
+            "at_ms": 294
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 277.8999999985099
+            "at_ms": 296.89999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 280.1000000014901
+            "at_ms": 298.59999999403954
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 287.20000000298023
+            "at_ms": 303.5
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 288.30000000447035
+            "at_ms": 304.69999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 289.1000000014901
+            "at_ms": 305.59999999403954
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 289.70000000298023
+            "at_ms": 306.19999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 290.5
+            "at_ms": 307
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 294.5
+            "at_ms": 311.5
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 297.3999999985099
+            "at_ms": 315
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 299.3999999985099
+            "at_ms": 316.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 303.1000000014901
+            "at_ms": 320.5
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 305.20000000298023
+            "at_ms": 322.69999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 308.20000000298023
+            "at_ms": 325.39999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 309
+            "at_ms": 326.19999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 309.8999999985099
+            "at_ms": 327.09999999403954
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 310.8999999985099
+            "at_ms": 328.19999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 312.70000000298023
+            "at_ms": 329.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 315.20000000298023
+            "at_ms": 331.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 317.6000000014901
+            "at_ms": 333.2999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 320
+            "at_ms": 335.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 323.70000000298023
+            "at_ms": 339.19999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 324.8999999985099
+            "at_ms": 340.59999999403954
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 326.1000000014901
+            "at_ms": 341.69999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 326.8999999985099
+            "at_ms": 342.59999999403954
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 327.70000000298023
+            "at_ms": 343.5
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 328.6000000014901
+            "at_ms": 344.5
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 328.8999999985099
+            "at_ms": 344.89999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 333.80000000447035
+            "at_ms": 349.69999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 347.1000000014901
+            "at_ms": 365.19999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 349.5
+            "at_ms": 368.69999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 352.5
+            "at_ms": 373
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 357.1000000014901
+            "at_ms": 378.39999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 360.80000000447035
+            "at_ms": 382.19999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 364.3999999985099
+            "at_ms": 385.69999998807907
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 368.30000000447035
+            "at_ms": 390
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 370
+            "at_ms": 391.89999997615814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": "rover-display",
-            "at_ms": 374.5
+            "at_ms": 396.89999997615814
           },
           {
             "type": "webgl",
             "created": true,
             "canvas_id": null,
-            "at_ms": 2005.8000000044703
+            "at_ms": 2065.899999976158
           },
           {
             "type": "webgl2",
             "created": false,
             "canvas_id": null,
-            "at_ms": 2005.8000000044703
+            "at_ms": 2065.899999976158
           }
         ],
         "window_errors": [],
@@ -1947,6 +1947,27 @@
           {
             "id": "aurora-decline",
             "text": "走过去告诉她，这次先不了",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
+            "id": "aurora-choose-page",
+            "text": "聊聊这页新记录",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
+            "id": "aurora-choose-chat",
+            "text": "随意聊一会儿",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
+            "id": "aurora-choose-quiet",
+            "text": "安静相处",
             "disabled": false,
             "inert": true,
             "visible": false
@@ -2321,26 +2342,26 @@
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x5974003ce400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x262400631800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x5974003ce400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x262400631800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x5974003ce400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x262400631800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x5974003ce400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+          "text": "[.WebGL-0x262400631800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
         }
       ],
       "page_errors": [],
       "worker_requests": [
         {
           "method": "GET",
-          "url": "http://127.0.0.1:5173/game/world_worker.js?worker_file&type=module"
+          "url": "game/world_worker.js?worker_file&type=module"
         }
       ],
       "checks": [
@@ -2517,7 +2538,7 @@
         "new_user_commands": []
       },
       "observations": {
-        "title": "CTP World · G0.6-B1.1 Project Aurora 与雾溪谷",
+        "title": "CTP World · G0.6-B2 Project Aurora 与雾溪谷",
         "brand": "林间居所 AURORA",
         "mode_description": "G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么",
         "tick_text": "0",
@@ -2551,187 +2572,25 @@
             "type": "webgl2",
             "created": true,
             "canvas_id": "world",
-            "at_ms": 182.60000000149012
+            "at_ms": 231.30000001192093
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 200
+            "at_ms": 248.2000000178814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 232.10000000149012
+            "at_ms": 282.2000000178814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 239.10000000149012
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 241.89999999850988
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 244.20000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 247.20000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 248.70000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 250.60000000149012
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 255.10000000149012
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 256.20000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 257
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 257.79999999701977
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 258.5
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 262.70000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 266.1000000014901
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 268
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 270.8999999985099
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 273
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 275.3999999985099
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 276.3999999985099
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 277.29999999701977
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 278.20000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 279.70000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 281.70000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 283.70000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 285.5
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 289
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 290.20000000298023
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 291.29999999701977
-          },
-          {
-            "type": "2d",
-            "created": true,
-            "canvas_id": null,
-            "at_ms": 292.20000000298023
+            "at_ms": 290.10000002384186
           },
           {
             "type": "2d",
@@ -2743,85 +2602,247 @@
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 294
+            "at_ms": 295.2000000178814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 294.29999999701977
+            "at_ms": 297.40000000596046
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 299.29999999701977
+            "at_ms": 300.80000001192093
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 311.79999999701977
+            "at_ms": 302.80000001192093
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 314.20000000298023
+            "at_ms": 308.10000002384186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 316.79999999701977
+            "at_ms": 309.30000001192093
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 321.3999999985099
+            "at_ms": 310.2000000178814
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 325.5
+            "at_ms": 310.90000000596046
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 328.79999999701977
+            "at_ms": 312.60000002384186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 332.79999999701977
+            "at_ms": 317.30000001192093
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 334.5
+            "at_ms": 321.2000000178814
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 323.30000001192093
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 327.2000000178814
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 329.90000000596046
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 333.60000002384186
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 335
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 336.40000000596046
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 337.60000002384186
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 339.7000000178814
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 341.60000002384186
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 344.10000002384186
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 346.30000001192093
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 350.40000000596046
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 351.90000000596046
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 353
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 354
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 354.80000001192093
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 355.80000001192093
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 356.10000002384186
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 361.2000000178814
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 378.60000002384186
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 381.2000000178814
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 384.60000002384186
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 389.5
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 393.5
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 397.30000001192093
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 401.90000000596046
+          },
+          {
+            "type": "2d",
+            "created": true,
+            "canvas_id": null,
+            "at_ms": 403.90000000596046
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": "rover-display",
-            "at_ms": 338.79999999701977
+            "at_ms": 409.40000000596046
           },
           {
             "type": "webgl",
             "created": true,
             "canvas_id": null,
-            "at_ms": 31469.70000000298
+            "at_ms": 31557
           },
           {
             "type": "webgl2",
             "created": false,
             "canvas_id": null,
-            "at_ms": 31469.70000000298
+            "at_ms": 31557
           }
         ],
         "window_errors": [],
@@ -3487,6 +3508,27 @@
           {
             "id": "aurora-decline",
             "text": "走过去告诉她，这次先不了",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
+            "id": "aurora-choose-page",
+            "text": "聊聊这页新记录",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
+            "id": "aurora-choose-chat",
+            "text": "随意聊一会儿",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
+            "id": "aurora-choose-quiet",
+            "text": "安静相处",
             "disabled": false,
             "inert": true,
             "visible": false
@@ -3865,26 +3907,26 @@
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x577c003cea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x1bbc003cde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x577c003cea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x1bbc003cde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x577c003cea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+          "text": "[.WebGL-0x1bbc003cde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
         },
         {
           "type": "warning",
-          "text": "[.WebGL-0x577c003cea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+          "text": "[.WebGL-0x1bbc003cde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
         }
       ],
       "page_errors": [],
       "worker_requests": [
         {
           "method": "GET",
-          "url": "http://127.0.0.1:5173/game/world_worker.js?worker_file&type=module"
+          "url": "game/world_worker.js?worker_file&type=module"
         }
       ],
       "checks": [
@@ -4098,7 +4140,12 @@
             51,
             52,
             53,
-            54
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
           ]
         },
         {
@@ -4133,6 +4180,11 @@
               "snapshot",
               "snapshot",
               "notice",
+              "snapshot",
+              "snapshot",
+              "snapshot",
+              "snapshot",
+              "snapshot",
               "snapshot",
               "snapshot",
               "snapshot",
@@ -4214,7 +4266,12 @@
               51,
               52,
               53,
-              54
+              54,
+              55,
+              56,
+              57,
+              58,
+              59
             ],
             "errors": []
           }
@@ -4255,7 +4312,7 @@
         "new_user_commands": []
       },
       "observations": {
-        "title": "CTP World · G0.6-B1.1 Project Aurora 与雾溪谷",
+        "title": "CTP World · G0.6-B2 Project Aurora 与雾溪谷",
         "brand": "林间居所 AURORA",
         "mode_description": "G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么",
         "tick_text": "7",
@@ -4306,6 +4363,11 @@
             "snapshot",
             "snapshot",
             "notice",
+            "snapshot",
+            "snapshot",
+            "snapshot",
+            "snapshot",
+            "snapshot",
             "snapshot",
             "snapshot",
             "snapshot",
@@ -4387,7 +4449,12 @@
             51,
             52,
             53,
-            54
+            54,
+            55,
+            56,
+            57,
+            58,
+            59
           ],
           "errors": []
         },
@@ -4396,277 +4463,277 @@
             "type": "webgl2",
             "created": true,
             "canvas_id": "world",
-            "at_ms": 233.70000000298023
+            "at_ms": 449.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 249.70000000298023
+            "at_ms": 470.40000000596046
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 282.70000000298023
+            "at_ms": 512.1999999880791
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 289.6000000014901
+            "at_ms": 521.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 292.30000000447035
+            "at_ms": 524.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 294.30000000447035
+            "at_ms": 527.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 296.40000000596046
+            "at_ms": 529.2999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 298.40000000596046
+            "at_ms": 531.9000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 300.1000000014901
+            "at_ms": 533.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 304.40000000596046
+            "at_ms": 539
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 305.40000000596046
+            "at_ms": 540.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 306.20000000298023
+            "at_ms": 541.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 306.90000000596046
+            "at_ms": 542.1999999880791
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 307.70000000298023
+            "at_ms": 543.5999999940395
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 311.90000000596046
+            "at_ms": 549.1999999880791
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 315.20000000298023
+            "at_ms": 554.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 316.80000000447035
+            "at_ms": 557.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 320.30000000447035
+            "at_ms": 562.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 322.20000000298023
+            "at_ms": 565.5999999940395
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 324.6000000014901
+            "at_ms": 569.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 325.40000000596046
+            "at_ms": 571.0999999940395
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 326.40000000596046
+            "at_ms": 572.5
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 327.20000000298023
+            "at_ms": 573.9000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 328.70000000298023
+            "at_ms": 576.1999999880791
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 330.6000000014901
+            "at_ms": 579.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 332.30000000447035
+            "at_ms": 582.5
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 334.40000000596046
+            "at_ms": 585.2999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 337.80000000447035
+            "at_ms": 590.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 339
+            "at_ms": 592.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 340.20000000298023
+            "at_ms": 594.5
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 341
+            "at_ms": 596.0999999940395
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 341.80000000447035
+            "at_ms": 597.1999999880791
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 342.6000000014901
+            "at_ms": 598.1999999880791
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 342.90000000596046
+            "at_ms": 598.5999999940395
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 347.1000000014901
+            "at_ms": 605.2999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 359.80000000447035
+            "at_ms": 623.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 362
+            "at_ms": 626.9000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 365.1000000014901
+            "at_ms": 631.4000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 369.5
+            "at_ms": 635.6999999880791
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 373
+            "at_ms": 640.1999999880791
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 376.80000000447035
+            "at_ms": 643.7999999821186
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 381.40000000596046
+            "at_ms": 648.0999999940395
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": null,
-            "at_ms": 383.1000000014901
+            "at_ms": 649.9000000059605
           },
           {
             "type": "2d",
             "created": true,
             "canvas_id": "rover-display",
-            "at_ms": 387.70000000298023
+            "at_ms": 655
           },
           {
             "type": "webgl",
             "created": true,
             "canvas_id": null,
-            "at_ms": 3394.60000000149
+            "at_ms": 4027.4000000059605
           },
           {
             "type": "webgl2",
             "created": false,
             "canvas_id": null,
-            "at_ms": 3394.60000000149
+            "at_ms": 4027.4000000059605
           }
         ],
         "window_errors": [],
@@ -5337,6 +5404,27 @@
             "visible": false
           },
           {
+            "id": "aurora-choose-page",
+            "text": "聊聊这页新记录",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
+            "id": "aurora-choose-chat",
+            "text": "随意聊一会儿",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
+            "id": "aurora-choose-quiet",
+            "text": "安静相处",
+            "disabled": false,
+            "inert": true,
+            "visible": false
+          },
+          {
             "id": "aurora-tea",
             "text": "喝一杯茶走到茶桌旁，不需要先完成任务",
             "disabled": false,
@@ -5672,8 +5760,8 @@
       },
       "screenshot": {
         "path": "reports/aurora/startup-player-resource-failure.png",
-        "sha256": "71b1f15f0f51d1e977051d1df66b1a6a6f072932eca74521f61d2d31c9c5005d",
-        "bytes": 687837
+        "sha256": "ff1095aecc299db3512abd9f1755d2de0b0eb47dc5955933d47fb4ae3d4c8f9f",
+        "bytes": 687921
       }
     }
   ],
@@ -5955,7 +6043,7 @@
           {
             "worker_id": 0,
             "message": "Uncaught Error: Injected worker startup failure",
-            "filename": "http://127.0.0.1:5173/game/world_worker.js?worker_file&type=module",
+            "filename": "game/world_worker.js?worker_file&type=module",
             "lineno": 1
           }
         ]
@@ -6319,7 +6407,12 @@
         51,
         52,
         53,
-        54
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
       ]
     },
     {
@@ -6354,6 +6447,11 @@
           "snapshot",
           "snapshot",
           "notice",
+          "snapshot",
+          "snapshot",
+          "snapshot",
+          "snapshot",
+          "snapshot",
           "snapshot",
           "snapshot",
           "snapshot",
@@ -6435,7 +6533,12 @@
           51,
           52,
           53,
-          54
+          54,
+          55,
+          56,
+          57,
+          58,
+          59
         ],
         "errors": []
       }
@@ -6459,7 +6562,7 @@
     "unchanged": true
   },
   "observations": {
-    "title": "CTP World · G0.6-B1.1 Project Aurora 与雾溪谷",
+    "title": "CTP World · G0.6-B2 Project Aurora 与雾溪谷",
     "brand": "林间居所 AURORA",
     "mode_description": "G0.6-B1.1 · Project Aurora · 先在这里生活，再决定想创造什么",
     "tick_text": "0",
@@ -6493,31 +6596,31 @@
         "type": "webgl2",
         "created": false,
         "canvas_id": "world",
-        "at_ms": 216
+        "at_ms": 265
       },
       {
         "type": "webgl2",
         "created": false,
         "canvas_id": "world",
-        "at_ms": 216
+        "at_ms": 265.19999998807907
       },
       {
         "type": "webgl",
         "created": false,
         "canvas_id": null,
-        "at_ms": 3518.8000000044703
+        "at_ms": 3566.899999976158
       },
       {
         "type": "webgl2",
         "created": false,
         "canvas_id": null,
-        "at_ms": 3518.8000000044703
+        "at_ms": 3566.899999976158
       }
     ],
     "window_errors": [
       {
         "message": "Uncaught Error: Error creating WebGL context.",
-        "filename": "http://127.0.0.1:5173/node_modules/.vite/deps/chunk-SCGUQBHX.js?v=2c828b98",
+        "filename": "http://127.0.0.1:5173/node_modules/.vite/deps/chunk-SCGUQBHX.js?v=76edf40e",
         "lineno": 40047
       }
     ],
@@ -6984,10 +7087,10 @@
   "public_redaction": {
     "schema_version": "ctp_world.public-evidence-redaction.v1",
     "public_copy": true,
-    "internal_report_sha256": "c8a77421aa8de00db75726518bb1b6ee67da0fdfa4d5938f4953fc3ce221138e",
+    "internal_report_sha256": "25e8978b8f4f09aef8130f16ace26190039181118e3f4b11d9e8db942e16282f",
     "redacted_field_count": 0,
     "redacted_fields": [],
-    "registered_source_ranges_scanned": 56,
+    "registered_source_ranges_scanned": 58,
     "sensitive_text_findings": 0,
     "conclusions_and_source_bindings_preserved": true
   }
